@@ -1,0 +1,17 @@
+// Cấu hình Cloudflare cho Ā Bǎo 抢答 – chỉ dùng tính năng có trong gói Workers Free (0đ).
+// Trước khi deploy lần đầu: xem README.md (tạo D1, dán database_id, đặt ADMIN_KEY bằng secret).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "baokhua-lop",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Trang web (giáo viên + học sinh) phục vụ cùng tên miền với máy chủ phòng chơi.
+  "assets": { "directory": "../../lop", "binding": "ASSETS", "run_worker_first": ["/api/*", "/ws/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  // Gói 0đ chỉ cho Durable Object dùng SQLite: bắt buộc "new_sqlite_classes".
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "d1_databases": [{ "binding": "DB", "database_name": "baokhua-lop", "database_id": "THAY_BANG_ID_SAU_KHI_TAO_D1" }],
+  "vars": { "ALLOWED_ORIGINS": "https://baokhua.com,https://www.baokhua.com,http://127.0.0.1:8765,http://localhost:8765" },
+  "observability": { "enabled": false }
+}

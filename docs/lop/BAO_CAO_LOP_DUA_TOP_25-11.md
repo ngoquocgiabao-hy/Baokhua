@@ -2,6 +2,7 @@
 Nghiên cứu đối thủ, MVP, phương án kỹ thuật và bản chạy thử · 25/11/2026
 
 **Trạng thái:** đề xuất, chờ chủ duyệt. Nằm trên nhánh `claude/lop-dua-top`, tách từ `main` đang chạy (36bae52). Chưa merge, chưa push, chưa đăng.
+**Cập nhật 25/11 tối – bản v2:** chủ trả lời "Chưa đăng", yêu cầu đẹp và mượt hơn, thêm giáo trình 3D tự xây, câu hỏi tự cập nhật theo giáo trình, học sinh dùng được thật, thu thập được giáo trình của thầy cô, làm Cloudflare 0đ trước. Xem **mục 11**. Các mục 1–10 là bản v1 (giữ để đối chiếu).
 **Người soạn:** Claude Code (Xưởng Game và Web).
 **GIẢ ĐỊNH:** tên tạm "Ā Bǎo 抢答 · Lớp đua top" và đường dẫn tạm `baokhua.com/lop/`. Chủ chốt tên thật.
 
@@ -203,6 +204,61 @@ Theo luật đội, mỗi ngày chỉ hỏi tối đa 3 câu. Khối CHỦ DUY�
 
 ---
 
+## 11. Bản v2 (25/11 tối): giáo trình 3D, máy chủ thật, thu thập giáo trình
+**Chủ yêu cầu:** chưa đăng; đẹp và mượt hơn, nhiều hiệu ứng; giáo viên tự xây giáo trình; câu hỏi tự cập nhật theo giáo trình; giáo trình 3D; thu thập được dữ liệu giáo trình của thầy cô; học sinh dùng được thật; làm Cloudflare 0đ trước.
+
+### 11.1 Đã làm
+| Phần | Nội dung | Tệp |
+|---|---|---|
+| Giáo trình | Thầy cô tự tạo nhiều giáo trình: bài → mục tiêu, từ vựng (từ, phiên âm, nghĩa), mẫu câu, ghi chú. Dán thẳng nhiều dòng từ Excel / Google Trang tính (3 cột, hoặc `từ \| phiên âm \| nghĩa`). Pinyin gõ số tự ra dấu. Tự lưu khi gõ. Nhập/xuất JSON. 2 giáo trình mẫu (tiếng Trung lễ tân 3 bài lấy từ và câu của game đang chạy; Hotel English 2 bài mẫu thử). | `lop/index.html` |
+| Câu hỏi tự sinh | Mỗi từ, mỗi mẫu câu sinh nhiều kiểu: nghĩa của từ, từ ← nghĩa (kèm pinyin dưới đáp án), thanh điệu (tự sinh 4 pinyin), nghe chọn nghĩa, nghĩa của câu, nghe câu. Đáp án nhiễu lấy từ chính giáo trình, ưu tiên cùng bài. Sửa giáo trình là ngân hàng câu cập nhật ngay (ví dụ giáo trình mẫu: 74 câu; thêm 4 từ thành 89). | `lop/index.html` (`gtBank`, `gtGenerate`) |
+| Tự cập nhật theo lớp | Mỗi câu có mã cố định `<giáo trình>:<mục>:<kiểu>`. Hết phiên, số lượt và số đúng cộng dồn (bỏ học sinh ảo). Lần sau, câu lớp sai từ 50% trở lên được hỏi lại trước, tối đa nửa số câu; còn lại xen kẽ đều các kiểu, không hỏi trùng từ. Trang giáo trình có mục "Điểm yếu của lớp". | `lop/index.html` |
+| Giáo trình 3D | Các bài xếp thành vòng cung 3D (ít hơn 8 thẻ) hoặc vòng tròn kín (từ 8 thẻ). Vuốt có quán tính, phím ← →, nút ◀ ▶. Từ vựng là thẻ lật 3D: mặt trước chữ Hán tô màu thanh điệu + pinyin, mặt sau nghĩa + câu ví dụ tự tìm trong bài, lật thì đọc mẫu. Toàn màn hình để giảng trên máy chiếu. Chỉ dùng CSS 3D (transform, opacity), không thư viện. | `lop/index.html` (`Ring`, `GtView`) |
+| Giao diện, hiệu ứng | Nền chuyển động chậm, thẻ giáo trình nghiêng theo chuột, chuyển trang mượt (View Transitions), nút gợn khi chạm, đồng hồ vòng tròn đổi đỏ và đập ở 5 giây cuối, đáp án trồi lên lần lượt, cột phân bố đáp án, bảng xếp hạng trượt hàng theo hạng cũ → mới và đếm điểm, bục vinh quang mọc lên + pháo giấy, màn học sinh nháy xanh/đỏ, rung, đếm điểm. Âm thanh tự tổng hợp (chỉ sóng sin/tam giác, nhỏ, có nút tắt). Tắt toàn bộ hiệu ứng khi máy bật "giảm chuyển động". | `lop/index.html` |
+| Mã QR | Tự viết bộ tạo QR (không thư viện). Đã đọc lại bằng bộ đọc mã vạch của trình duyệt: đúng ở 6 độ dài (phiên bản 1–8, có chữ Việt và chữ Hán). | `lop/index.html` (`QR`) |
+| Máy chủ thật, 0đ | Cloudflare Workers + Durable Objects (1 phòng = 1 đối tượng, WebSocket ngủ đông) + D1. Học sinh vào từ điện thoại của mình bằng QR hoặc PIN. Học sinh mất mạng thì tự nối lại; giáo viên tải lại trang thì phòng được khôi phục (cùng PIN, đủ người, đúng câu). | `tools/lop-server/` |
+| Thu thập giáo trình | Thầy cô đăng ký bằng tên hiển thị, **bắt buộc tích đồng ý điều khoản** (không mặc định), không cần email/mật khẩu. Giáo trình tự lưu lên máy chủ khi sửa. Chủ dự án xem và tải toàn bộ ở trang `#kho` bằng khoá quản trị. Thầy cô tự xoá được toàn bộ dữ liệu của mình. **Không lưu tên học sinh trên máy chủ**; chỉ lưu số lượt/đúng của từng câu. | `lop/index.html` (`Cloud`, `Account`, `Admin`), `tools/lop-server/src/index.js` |
+
+### 11.2 Đã kiểm (máy chủ chạy thật trên máy bằng `wrangler dev`, cùng mã sẽ chạy trên Cloudflare)
+| Kiểm | Kết quả |
+|---|---|
+| Bài kiểm máy chủ `tools/lop-server/test.mjs` (26 mục) | Đạt 26/26 |
+| Kiểm pinyin `tools/test/lop-py.js` | Đạt |
+| Giáo viên ở tab 1280×720, học sinh ở tab khác 375×667, nối **qua WebSocket của máy chủ** | Vào phòng, nhận câu, chọn đáp án, nhận điểm/hạng, màn cuối: đạt |
+| Học sinh tải lại trang giữa trận | Tự vào lại, giữ 567 điểm, đúng câu 3: đạt |
+| Giáo viên tải lại trang giữa trận | Phòng khôi phục: cùng PIN, 14 người, câu 3 hỏi lại; học sinh vẫn nối: đạt |
+| Học sinh vào giữa câu hỏi (màn ngang 667×375) | Nhận ngay câu đang hỏi: đạt |
+| 3 tổ trả lời sai một câu → thống kê | Lên máy chủ `luot 3, dung 0`; trang giáo trình hiện ở "Điểm yếu của lớp"; lần sinh câu sau luôn có câu đó (3/3 lần thử) |
+| Đăng ký giáo viên | Nút chỉ bấm được sau khi tích đồng ý; 2 giáo trình lên máy chủ; sửa trên điện thoại tự đồng bộ (18 từ) |
+| Trang Kho dữ liệu | 1 giáo viên, 2 giáo trình, 23 từ, 16 mẫu câu, tải JSON: đạt |
+| Dán nhiều dòng | `xie4xie5` → `xièxie`, dòng cách bằng Tab đọc đúng, `<b>x</b>` lưu thành chữ, không thành thẻ HTML |
+| Bộ sinh câu (3 lần × 10 câu) | Đủ 6 kiểu, 10 từ khác nhau, đáp án không trùng; tiếng Anh không sinh câu thanh điệu |
+| 360×640: 16 màn (trang chủ, giáo trình 3D, bài, soạn, tài khoản, kho, vào phòng, báo cáo, phòng chờ, câu hỏi, đáp án, bảng xếp hạng, bục…) | Không tràn ngang (đã sửa 4 px tràn ở trang chủ) |
+| Màn ngang 667×375 giáo viên và học sinh; máy chiếu 1280×720 nền tối và nền sáng | Không vỡ bố cục |
+| Lỗi console, gọi mạng ngoài | Không có lỗi mới; chỉ gọi máy chủ của chính trang |
+
+**Lỗi đã sửa trong lượt v2:** mã bài/từ bị `null` (kiểm mã bằng regex trên `undefined` vẫn khớp chữ "undefined"); vòng 3D chỉ có 3 bài thì 2 thẻ bên bị khuất (đổi sang vòng cung); hiệu ứng trồi lên giữ trạng thái cuối nên đáp án "mờ" không mờ; chuyển trang lúc tab ẩn báo lỗi promise; thẻ xếp chồng làm tràn 4 px ở 360; bộ chọn câu lệch kiểu.
+
+**Chưa kiểm:** điện thoại thật (iPhone, Android), mạng 4G yếu, lớp đông thật (> 30 máy), trình đọc màn hình, Cloudflare thật (chưa có tài khoản, mới chạy giả lập cục bộ của chính Cloudflare). Giọng đọc phụ thuộc giọng có sẵn trong máy.
+
+### 11.3 Cloudflare 0đ: cách làm
+Hướng dẫn từng bước ở `tools/lop-server/README.md`.
+- **Thử ngay hôm nay, chưa cần tài khoản:** chạy máy chủ trên máy Mac (`wrangler dev --ip 0.0.0.0`), điện thoại học sinh cùng Wi-Fi quét QR. Lớp thật dùng được ngay, 0đ.
+- **Đưa lên mạng:** chủ tự tạo tài khoản Cloudflare (không cần thẻ), đăng nhập `wrangler login`, tự đặt khoá quản trị; sau đó 4 lệnh (tạo D1, tạo bảng, deploy). Địa chỉ dạng `https://baokhua-lop.<tên>.workers.dev`.
+- **Giới hạn gói 0đ:** Durable Objects 100.000 request/ngày và 13.000 GB-giây/ngày; D1 5 triệu dòng đọc và 100.000 dòng ghi mỗi ngày, 500 MB mỗi cơ sở dữ liệu. Ước tính đủ khoảng 170 buổi 30 học sinh mỗi ngày (chưa đo). Vượt mức thì bị chặn trong ngày, không tự trừ tiền. [23][36][37]
+
+### 11.4 Thu thập giáo trình: rủi ro và cách đang làm
+- **Dữ liệu thu là gì:** tên hiển thị giáo viên, giáo trình (bài, từ, câu, ghi chú), thời điểm và phiên bản điều khoản đã đồng ý, thống kê câu đúng/sai. Không có tên, ảnh, giọng hay số điện thoại học sinh.
+- **Đồng ý:** giáo viên phải tự tích, điều khoản nói rõ Bảo Khựa được dùng nội dung (không kèm tên) để làm ngân hàng câu chung, máy chủ có thể ở ngoài Việt Nam, và giáo viên tự xoá được dữ liệu. Nghị định 356/2025 cấm mặc định đồng ý và yêu cầu lưu bằng chứng đồng ý: đã lưu `dong_y_luc`, `dong_y_ban`.
+- **Còn thiếu (cần chủ quyết):** điều khoản chính thức do luật sư duyệt (quyền dùng nội dung giáo viên, bản quyền giáo trình họ đưa lên, chuyển dữ liệu ra nước ngoài); hình thức pháp nhân đứng tên bên kiểm soát dữ liệu; trang chính sách quyền riêng tư công khai trước khi mời giáo viên ngoài dùng.
+
+### 11.5 CHỦ DUYỆT cho bản v2 (thay 3 câu ở mục 10)
+1. **Tài khoản, tiền thật:** chủ tự tạo tài khoản Cloudflare gói 0đ (không nhập thẻ) và chạy `wrangler login`, để Xưởng đưa bản thử lên `*.workers.dev` cho học sinh dùng thật?
+2. **Đăng công khai:** khi đã lên `*.workers.dev`, chỉ gửi link cho lớp của Bảo và 3–5 giáo viên quen để thử (chưa gắn vào baokhua.com)?
+3. **Pháp lý:** dùng điều khoản nháp hiện tại cho giai đoạn thử với người quen, và hỏi luật sư trước khi mở cho giáo viên ngoài?
+
+---
+
 ## Nguồn
 1. Kahoot – gói cho trường: https://kahoot.com/schools/plans
 2. Kahoot – bảng giá theo nguồn thứ ba: https://brighterly.com/blog/kahoot-pricing · https://nibble-app.com/blog/kahoot-cost
@@ -239,3 +295,5 @@ Theo luật đội, mỗi ngày chỉ hỏi tối đa 3 câu. Khối CHỦ DUY�
 33. Nghị định 53/2022 – KPMG: https://advisory.kpmg.us:443/content/dam/kpmg/vn/pdf/Legal-Update/2022/9/legal-alert-for-decree-53-guiding-cybersecurity-law-vn.pdf
 34. Dữ liệu phải lưu tại Việt Nam: https://lsvn.vn/tu-01102022-du-lieu-nguoi-dung-internet-tai-viet-nam-se-duoc-luu-tru1661052929-a122807.html
 35. Thời hạn lưu 24 tháng: https://viettimes.vn/nhung-loai-du-lieu-nao-phai-duoc-luu-tru-tai-viet-nam-post159713.html
+36. Cloudflare D1 – giá: https://developers.cloudflare.com/d1/platform/pricing/
+37. Cloudflare D1 – giới hạn: https://developers.cloudflare.com/d1/platform/limits/
