@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B1A33">
+<title>Ā Bǎo 抢答 · Lớp đua top (bản chạy thử)</title>
+<link rel="icon" href="../favicon.ico">
+<style>
+:root{
+  --sun:#FFD91F; --amber:#F2B200; --cream:#FFF7D6; --denim:#1E5AA8; --deep:#0F3468;
+  --bg:#0B1A33; --bg2:#0F2244; --card:#132A52; --line:rgba(255,255,255,.14);
+  --fg:#F4F7FF; --mut:#AFC1E0; --ok:#2FBF71; --bad:#E5484D; --btn:#1F3D70;
+  --a:#D94A38; --b:#2F6FCC; --c:#E9B200; --d:#22936A;
+  --t1:#FF6B6B; --t2:#FFB020; --t3:#4ED18A; --t4:#7DB0FF; --t5:#C3CCDA;
+  --r:14px;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","Source Han Sans SC",sans-serif;
+}
+body.light{
+  --bg:#FFFDF3; --bg2:#FFF7D6; --card:#FFFFFF; --line:rgba(22,23,27,.14);
+  --fg:#16171B; --mut:#5B5536; --btn:#EDE6C8;
+  --t1:#D62E2E; --t2:#C76A00; --t3:#1E8A52; --t4:#1E5AA8; --t5:#6B7280;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--ui);-webkit-text-size-adjust:100%}
+[lang^="zh"]{font-family:var(--zh)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{color:var(--sun)}
+.hide{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 48px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 auto;min-width:0}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--btn);font-weight:600;text-decoration:none;color:var(--fg);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--sun);color:#16171B;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.dan{background:transparent;color:var(--bad);border-color:rgba(229,72,77,.5)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.seal{flex:none;width:46px;height:46px;border-radius:12px;background:var(--sun);color:#7a1d10;display:grid;place-items:center;font-size:28px;font-weight:800}
+.brand h1{margin:0;font-size:22px;line-height:1.2}
+.brand p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;margin:8px 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 12px;color:var(--mut);font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--fg);border-color:var(--sun)}
+.list{display:grid;gap:10px}
+.set h3{margin:0 0 4px;font-size:17px}
+.set .row{margin-top:10px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.note{border-left:4px solid var(--sun);padding:10px 12px;background:var(--bg2);border-radius:8px;font-size:14px;color:var(--mut)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input.i,select.i,textarea.i{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg)}
+textarea.i{min-height:64px;resize:vertical}
+input.i:focus,select.i:focus,textarea.i:focus{outline:2px solid var(--sun);outline-offset:1px}
+.pyprev{min-height:24px;margin-top:4px;font-size:17px}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+details.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px}
+details.q>summary{list-style:none;padding:12px 14px;display:flex;gap:10px;align-items:center;cursor:pointer}
+details.q>summary::-webkit-details-marker{display:none}
+details.q .body{padding:0 14px 14px}
+.qn{flex:none;width:30px;height:30px;border-radius:8px;background:var(--bg2);display:grid;place-items:center;font-weight:800;font-size:14px}
+.warn{color:var(--bad);font-size:13px}
+.ansrow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.ansrow input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.ansrow .k{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.ka{background:var(--a)}.kb{background:var(--b)}.kc{background:var(--c);color:#1a1300!important}.kd{background:var(--d)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--mut);font-size:13px}
+.bad{color:var(--bad)}.okc{color:var(--ok)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;background:#000c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Màn phòng chơi (máy chiếu + điện thoại) ---------- */
+.stage{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.sbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sbar .pin{font-weight:800;letter-spacing:.08em;color:var(--sun)}
+.sbar .btn{min-height:38px;padding:6px 10px}
+.sbody{flex:1;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px);padding:clamp(10px,2vw,28px);min-height:0}
+.qtxt{font-size:clamp(17px,min(2.4vw,4vh),34px);font-weight:700;margin:0}
+.big{font-size:clamp(30px,min(6vw,10vh),92px);line-height:1.15;font-weight:700;margin:0;word-break:break-word}
+.pyl{font-size:clamp(17px,min(2.6vw,4.4vh),38px);margin:0}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.clock{flex:none;width:clamp(48px,min(7vw,11vh),96px);height:clamp(48px,min(7vw,11vh),96px);border-radius:50%;background:var(--sun);color:#16171B;display:grid;place-items:center;font-weight:800;font-size:clamp(20px,min(3vw,5vh),40px)}
+.tbar{height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;flex:none}
+.tbar i{display:block;height:100%;background:var(--sun);transform-origin:left center;transform:scaleX(1)}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,16px);flex:1;min-height:0;align-content:stretch}
+.opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:clamp(56px,12vh,150px);border-radius:var(--r);padding:10px 14px;font-size:clamp(17px,min(2.6vw,4.6vh),38px);font-weight:700;color:#fff;border:0;text-align:left;transition:opacity .25s,transform .25s}
+.opt .k{flex:none;width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:10px;background:rgba(0,0,0,.25);font-size:.9em}
+.opt .tx{flex:1;min-width:0;word-break:break-word;position:relative;z-index:1}
+.opt .tx small{display:block;font-weight:500;font-size:.62em;opacity:.92}
+.opt.a{background:var(--a)}.opt.b{background:var(--b)}.opt.c{background:var(--c);color:#1a1300}.opt.d{background:var(--d)}
+.opt .fill{position:absolute;inset:0;background:rgba(255,255,255,.22);transform-origin:left center;transform:scaleX(0);transition:transform .6s ease-out}
+.opt .cnt{position:relative;z-index:1;flex:none;font-size:.85em;background:rgba(0,0,0,.25);border-radius:99px;padding:2px 12px}
+.opt.dim{opacity:.38}
+.opt.win{box-shadow:0 0 0 4px var(--fg) inset}
+.opt.pick{box-shadow:0 0 0 5px var(--sun) inset}
+.expl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:clamp(15px,min(1.9vw,3.4vh),26px)}
+.teams{display:grid;gap:6px}
+.team{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.team b{min-width:64px}
+.team button{min-width:46px;min-height:40px;border-radius:10px;border:0;font-weight:800;color:#fff}
+.team button[disabled]{opacity:.3}
+.team .done{color:var(--ok);font-weight:700}
+.lobby{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.joinbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,2.4vw,28px) clamp(16px,4vw,48px)}
+.joinbox .pinbig{font-size:clamp(44px,min(10vw,16vh),120px);font-weight:800;letter-spacing:.08em;color:var(--sun);line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700;font-size:clamp(14px,1.8vw,22px);animation:pop .25s ease-out}
+.chip.ao{opacity:.75}
+.chip.to{border-color:var(--sun)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.board{display:grid;gap:8px;max-width:900px;width:100%;margin:0 auto}
+.brow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:clamp(16px,min(2.4vw,4.4vh),32px);font-weight:700;animation:slide .35s ease-out both}
+.brow .rk{width:1.8em;text-align:center;color:var(--sun)}
+.brow .sc{margin-left:auto}
+.brow .up{color:var(--ok);font-size:.7em}
+.brow .gain{font-size:.62em;color:var(--mut);font-weight:600}
+.brow.me{outline:3px solid var(--sun)}
+@keyframes slide{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,24px);flex:none;padding-top:12px;margin-top:auto}
+.pcol{width:clamp(90px,22vw,240px);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pcol .nm{font-weight:800;font-size:clamp(15px,2.2vw,28px);word-break:break-word}
+.pcol .pt{color:var(--mut);font-size:clamp(13px,1.6vw,20px)}
+.pbar{width:100%;border-radius:12px 12px 0 0;background:var(--sun);color:#16171B;display:grid;place-items:center;font-size:clamp(28px,5vw,64px);font-weight:800;transform-origin:bottom;animation:grow .7s ease-out both}
+.p1 .pbar{height:clamp(110px,30vh,300px)}.p2 .pbar{height:clamp(80px,21vh,210px);background:#D9DEE8;animation-delay:.2s}.p3 .pbar{height:clamp(60px,15vh,150px);background:#E5A46A;animation-delay:.4s}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.res .ico{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:60px;font-weight:800;color:#fff;animation:pop .3s ease-out}
+.res .ico.ok{background:var(--ok)}.res .ico.no{background:var(--bad)}.res .ico.wait{background:var(--btn);color:var(--fg)}
+.res h2{margin:0;font-size:28px}
+.res p{margin:0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
+.pgrid .opt{min-height:0;height:100%;font-size:clamp(17px,min(5vw,4.2vh),30px);flex-direction:column;justify-content:center;text-align:center;gap:6px}
+.pgrid .opt .k{width:2em;height:2em}
+@media (max-width:600px) and (orientation:portrait){
+  .stage.host .ans{grid-template-columns:1fr}
+  .stage.host .opt{min-height:56px}
+}
+@media (max-height:460px) and (orientation:landscape){
+  .sbody{gap:6px;padding:8px 12px}
+  .opt{min-height:44px;padding:6px 10px}
+  .pgrid .opt{flex-direction:row;text-align:left;justify-content:flex-start}
+  .pgrid .opt .k{width:1.6em;height:1.6em}
+  .res .ico{width:70px;height:70px;font-size:38px}
+  .res h2{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ==========================================================================
+   Ā Bǎo 抢答 (qiǎngdá – thi giành trả lời) · BẢN CHẠY THỬ 25/11/2026
+   Giáo viên tạo bộ câu hỏi → mở phòng (mã PIN) → học sinh vào → đua top →
+   bảng xếp hạng → báo cáo + xuất CSV.
+   Một tệp HTML + CSS + JS, không thư viện ngoài, không máy chủ, không dịch vụ trả phí.
+   GIỚI HẠN BẢN THỬ: phòng chơi nối qua BroadcastChannel, nên máy giáo viên và
+   học sinh phải là các tab/cửa sổ của CÙNG MỘT trình duyệt (hoặc dùng "học sinh ảo",
+   "chơi theo tổ"). Bản thật chỉ thay lớp Net bằng WebSocket tới máy chủ phòng,
+   giữ nguyên định dạng tin nhắn bên dưới.
+   ========================================================================== */
+
+/* ---------- 1. BỘ CÂU HỎI MẪU ----------
+   Mỗi câu dùng ĐỊNH DẠNG CÂU HỎI CHUNG của đội (mục 3 hồ sơ đội):
+     id, chang, ngon_ngu, do_kho, cau_hoi, dap_an[4], dung, pinyin, giai_thich
+   cộng các trường phụ của 抢答:
+     loai: "chon" (trắc nghiệm) | "nghe" (nghe rồi chọn) | "thanh_dieu" (chọn pinyin đúng thanh điệu, đáp án tự sinh)
+     han: câu hiện to (chữ Hán hoặc câu tiếng Anh); pinyin là phiên âm của "han" nếu có, nếu không là của đáp án đúng
+     doc: câu máy đọc mẫu; dap_an_py: pinyin dưới từng đáp án; giay: giây trả lời
+   Câu bc-01 → bc-09 lấy nguyên từ ngân hàng game Đánh Boss đang chạy trên baokhua.com.
+   Bộ tiếng Anh là MẪU THỬ, chờ Biên tập viên kiểm trước khi dùng thật. */
+const BO_MAU = [
+  {id:'mau-le-tan', ten:'Lễ tân khách sạn · tiếng Trung HSK1', ngon_ngu:'zh', cau:[
+    {id:'bc-01',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'chon',cau_hoi:'Khách đến quầy lễ tân — câu nào hỏi số người trong đoàn?',han:'',dap_an:['请问您几位？','请问您住几天？','请问您贵姓？','请问您有预订吗？'],dap_an_py:['Qǐngwèn nín jǐ wèi?','Qǐngwèn nín zhù jǐ tiān?','Qǐngwèn nín guìxìng?','Qǐngwèn nín yǒu yùdìng ma?'],dung:0,pinyin:'Qǐngwèn nín jǐ wèi?',giai_thich:'请问您几位？ (Qǐngwèn nín jǐ wèi?) – Xin hỏi quý khách có mấy vị?',doc:'请问您几位？',giay:20},
+    {id:'bc-02',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'chon',cau_hoi:'Khách muốn làm gì?',han:'我想办理入住。',dap_an:['Nhận phòng','Trả phòng','Gọi taxi','Đặt bàn'],dung:0,pinyin:'Wǒ xiǎng bànlǐ rùzhù.',giai_thich:'Tôi muốn làm thủ tục nhận phòng.',doc:'我想办理入住。',giay:20},
+    {id:'bc-03',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'chon',cau_hoi:'“Trả phòng” tiếng Trung là gì?',han:'',dap_an:['入住','退房','早餐','护照'],dap_an_py:['rùzhù','tuìfáng','zǎocān','hùzhào'],dung:1,pinyin:'tuìfáng',giai_thich:'退房 (tuìfáng) – trả phòng / check-out. 入住 nhận phòng · 早餐 bữa sáng · 护照 hộ chiếu.',doc:'退房',giay:20},
+    {id:'bc-04',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'chon',cau_hoi:'Lễ tân đang yêu cầu gì?',han:'请出示您的护照。',dap_an:['Xin số điện thoại','Xin xem hộ chiếu','Mời uống trà','Hỏi số phòng'],dung:1,pinyin:'Qǐng chūshì nín de hùzhào.',giai_thich:'Xin xuất trình hộ chiếu của anh/chị.',doc:'请出示您的护照。',giay:20},
+    {id:'bc-05',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'chon',cau_hoi:'Khách hỏi gì?',han:'早餐几点开始？',dap_an:['Mấy giờ ăn sáng','Phòng giá bao nhiêu','Wifi mật khẩu gì','Bể bơi ở đâu'],dung:0,pinyin:'Zǎocān jǐ diǎn kāishǐ?',giai_thich:'Bữa sáng bắt đầu lúc mấy giờ?',doc:'早餐几点开始？',giay:20},
+    {id:'bc-06',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'chon',cau_hoi:'Phòng khách ở đâu?',han:'您的房间在八楼。',dap_an:['Tầng 1','Tầng 6','Tầng 8','Tầng 10'],dung:2,pinyin:'Nín de fángjiān zài bā lóu.',giai_thich:'Phòng của anh/chị ở tầng tám.',doc:'您的房间在八楼。',giay:20},
+    {id:'bc-07',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'chon',cau_hoi:'Giờ trả phòng là mấy giờ?',han:'退房时间是中午十二点。',dap_an:['10 giờ sáng','12 giờ trưa','2 giờ chiều','6 giờ tối'],dung:1,pinyin:'Tuìfáng shíjiān shì zhōngwǔ shí\'èr diǎn.',giai_thich:'Giờ trả phòng là 12 giờ trưa.',doc:'退房时间是中午十二点。',giay:20},
+    {id:'bc-08',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'nghe',cau_hoi:'Nghe và chọn nghĩa đúng.',han:'电梯在那边。',dap_an:['Thang máy ở bên kia','Xin xem hộ chiếu','Mời uống trà','Hỏi số phòng'],dung:0,pinyin:'Diàntī zài nàbiān.',giai_thich:'Thang máy ở bên kia.',doc:'电梯在那边。',giay:20},
+    {id:'bc-09',chang:'Bãi Cháy – Lễ tân',ngon_ngu:'zh',do_kho:1,loai:'nghe',cau_hoi:'Nghe câu khách nói — họ cần gì?',han:'WiFi密码是多少？',dap_an:['Giờ trả phòng','Mật khẩu WiFi','Giá phòng','Số tầng'],dung:1,pinyin:'WiFi mìmǎ shì duōshǎo?',giai_thich:'Mật khẩu WiFi là bao nhiêu?',doc:'WiFi密码是多少？',giay:20}
+  ]},
+  {id:'mau-thanh-dieu', ten:'Thanh điệu · từ lễ tân (đáp án tự sinh)', ngon_ngu:'zh', cau:[
+    {id:'td-01',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:1,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'入住',dap_an:['','','',''],dung:0,pinyin:'rùzhù',giai_thich:'入住 (rùzhù) – nhận phòng.',doc:'入住',giay:15},
+    {id:'td-02',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:1,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'退房',dap_an:['','','',''],dung:0,pinyin:'tuìfáng',giai_thich:'退房 (tuìfáng) – trả phòng.',doc:'退房',giay:15},
+    {id:'td-03',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:1,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'护照',dap_an:['','','',''],dung:0,pinyin:'hùzhào',giai_thich:'护照 (hùzhào) – hộ chiếu.',doc:'护照',giay:15},
+    {id:'td-04',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:1,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'早餐',dap_an:['','','',''],dung:0,pinyin:'zǎocān',giai_thich:'早餐 (zǎocān) – bữa sáng.',doc:'早餐',giay:15},
+    {id:'td-05',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:1,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'电梯',dap_an:['','','',''],dung:0,pinyin:'diàntī',giai_thich:'电梯 (diàntī) – thang máy.',doc:'电梯',giay:15},
+    {id:'td-06',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:1,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'房间',dap_an:['','','',''],dung:0,pinyin:'fángjiān',giai_thich:'房间 (fángjiān) – phòng.',doc:'房间',giay:15},
+    {id:'td-07',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:2,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'欢迎',dap_an:['','','',''],dung:0,pinyin:'huānyíng',giai_thich:'欢迎 (huānyíng) – chào mừng, hoan nghênh.',doc:'欢迎',giay:15},
+    {id:'td-08',chang:'Thanh điệu',ngon_ngu:'zh',do_kho:2,loai:'thanh_dieu',cau_hoi:'Chọn pinyin đúng thanh điệu',han:'几位',dap_an:['','','',''],dung:0,pinyin:'jǐ wèi',giai_thich:'几位 (jǐ wèi) – mấy vị (hỏi số người, lịch sự).',doc:'几位',giay:15}
+  ]},
+  {id:'mau-hotel-en', ten:'Hotel English · lễ tân cơ bản (mẫu thử)', ngon_ngu:'en', cau:[
+    {id:'en-01',chang:'Front desk',ngon_ngu:'en',do_kho:1,loai:'chon',cau_hoi:'Khách nói câu này để làm gì?',han:'I\'d like to check in, please.',dap_an:['Nhận phòng','Trả phòng','Đặt bàn','Gọi taxi'],dung:0,pinyin:'',giai_thich:'check in = làm thủ tục nhận phòng; check out = trả phòng.',doc:'I\'d like to check in, please.',giay:20},
+    {id:'en-02',chang:'Front desk',ngon_ngu:'en',do_kho:1,loai:'chon',cau_hoi:'“Hộ chiếu” tiếng Anh là gì?',han:'',dap_an:['passport','password','postcard','passenger'],dung:0,pinyin:'',giai_thich:'passport = hộ chiếu · password = mật khẩu · postcard = bưu thiếp · passenger = hành khách.',doc:'passport',giay:15},
+    {id:'en-03',chang:'Front desk',ngon_ngu:'en',do_kho:1,loai:'nghe',cau_hoi:'Nghe khách hỏi — họ cần gì?',han:'What time is breakfast?',dap_an:['Mấy giờ ăn sáng','Phòng giá bao nhiêu','Mật khẩu Wi-Fi','Thang máy ở đâu'],dung:0,pinyin:'',giai_thich:'What time is breakfast? – Mấy giờ có bữa sáng?',doc:'What time is breakfast?',giay:20},
+    {id:'en-04',chang:'Front desk',ngon_ngu:'en',do_kho:1,loai:'chon',cau_hoi:'Phòng khách ở tầng mấy?',han:'Your room is on the eighth floor.',dap_an:['Tầng 1','Tầng 6','Tầng 8','Tầng 10'],dung:2,pinyin:'',giai_thich:'eighth floor = tầng tám.',doc:'Your room is on the eighth floor.',giay:20},
+    {id:'en-05',chang:'Front desk',ngon_ngu:'en',do_kho:2,loai:'chon',cau_hoi:'Câu nào lịch sự nhất để xin xem hộ chiếu?',han:'',dap_an:['May I see your passport, please?','Give me passport.','Passport now!','Where passport?'],dung:0,pinyin:'',giai_thich:'May I…, please? là cách hỏi lịch sự.',doc:'May I see your passport, please?',giay:20},
+    {id:'en-06',chang:'Front desk',ngon_ngu:'en',do_kho:1,loai:'nghe',cau_hoi:'Nghe và chọn nghĩa đúng.',han:'The elevator is over there.',dap_an:['Thang máy ở bên kia','Bể bơi ở tầng 2','Nhà hàng đã đóng cửa','Phòng đã dọn xong'],dung:0,pinyin:'',giai_thich:'elevator = thang máy · over there = ở đằng kia.',doc:'The elevator is over there.',giay:20}
+  ]}
+];
+const MAX_PLAYERS = 200;       // trần người chơi một phòng ở bản thử
+const MAX_PHIEN = 40;          // số phiên giữ lại trong máy
+const KEY = 'bk_lop_v1';       // khoá localStorage (riêng, không đụng khoá game Khách sạn)
+const LOAI = {chon:'Trắc nghiệm', nghe:'Nghe rồi chọn', thanh_dieu:'Chọn thanh điệu'};
+const NN = {zh:'Tiếng Trung', en:'Tiếng Anh', vi:'Tiếng Việt'};
+const KEYS = ['A','B','C','D'];
+
+/* ---------- 2. TIỆN ÍCH (mọi chữ người dùng nhập đi qua textContent, không chèn HTML) ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'open') e[k] = !!v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const num = n => Number(n || 0).toLocaleString('vi-VN');
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmtTime(ts) { const d = new Date(ts); const p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function slug(s) { return String(s || 'bo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) || 'bo'; }
+function cleanName(s) { return String(s || '').replace(/[\u0000-\u001F\u007F<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+const HAN = /\p{Script=Han}/u;
+const HAN_RUN = /[\p{Script=Han}　-〿！-～]+/gu;
+// Chỉ gắn lang="zh-CN" (phông Trung) cho đoạn chữ Hán; chữ Việt lẫn trong câu giữ phông hệ thống.
+function zhSpan(text, cls) {
+  text = String(text == null ? '' : text);
+  const span = h('span', {class: cls || null});
+  if (!HAN.test(text)) { span.textContent = text; return span; }
+  let p = 0;
+  for (const m of text.matchAll(HAN_RUN)) {
+    if (m.index > p) span.append(text.slice(p, m.index));
+    span.append(h('span', {lang: 'zh-CN', text: m[0]}));
+    p = m.index + m[0].length;
+  }
+  if (p < text.length) span.append(text.slice(p));
+  return span;
+}
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function download(name, text, mime) {
+  const blob = new Blob([text], {type: mime || 'text/plain;charset=utf-8'});
+  const a = h('a', {href: URL.createObjectURL(blob), download: name});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
+
+/* ---------- 3. PINYIN: gõ số → dấu, tách âm tiết, tô màu thanh điệu, sinh đáp án thanh điệu ---------- */
+const PY = (() => {
+  const V = {a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ'};
+  const TM = {};
+  for (const b in V) [...V[b]].forEach((c, k) => { TM[c] = [b, k + 1]; TM[c.toUpperCase()] = [b.toUpperCase(), k + 1]; });
+  const INI = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's', 'y', 'w', ''];
+  const FIN = ['iang', 'iong', 'uang', 'ueng', 'iao', 'ian', 'uai', 'uan', 'üan', 'ang', 'eng', 'ing', 'ong', 'ai', 'ei', 'ao', 'ou', 'an', 'en', 'er', 'in', 'un', 'ün', 'ia', 'ie', 'iu', 'ua', 'uo', 'ue', 'üe', 'ui', 'a', 'o', 'e', 'i', 'u', 'ü'];
+  // Đặt dấu theo quy tắc: a/e trước, "ou" đặt ở o, còn lại đặt ở nguyên âm cuối.
+  function mark(base, tone) {
+    if (!(tone >= 1 && tone <= 4)) return base;
+    const low = base.toLowerCase();
+    let i = low.indexOf('a');
+    if (i < 0) i = low.indexOf('e');
+    if (i < 0 && low.includes('ou')) i = low.indexOf('o');
+    if (i < 0) for (let k = low.length - 1; k >= 0; k--) if ('iouü'.includes(low[k])) { i = k; break; }
+    if (i < 0) return base;
+    let m = V[low[i]][tone - 1];
+    if (base[i] !== low[i]) m = m.toUpperCase();
+    return base.slice(0, i) + m + base.slice(i + 1);
+  }
+  // "ni3 hao3" / "Qing3wen4" / "lv4" / "nu:3" → "nǐ hǎo" / "Qǐngwèn" / "lǜ" / "nǚ"
+  function fromNumbers(str) {
+    return String(str || '').normalize('NFC').replace(/([A-Za-zÜü:]+?)([0-5])/g, (all, b, t) => {
+      const base = b.replace(/u:/g, 'ü').replace(/U:/g, 'Ü').replace(/v/g, 'ü').replace(/V/g, 'Ü');
+      return mark(base, +t);
+    });
+  }
+  const hasNumbers = s => /[a-zü:]+[1-5]/i.test(s || '');
+  function strip(s) { let b = '', t = []; for (const c of s) { const m = TM[c]; if (m) { b += m[0]; t.push(m[1]); } else { b += c; t.push(0); } } return {b, t}; }
+  function seg(s, i, memo) {
+    if (i === s.length) return [];
+    if (memo[i] !== undefined) return memo[i];
+    for (const ini of INI) {
+      if (ini && !s.startsWith(ini, i)) continue;
+      const j = i + ini.length;
+      for (const fin of FIN) {
+        if (!s.startsWith(fin, j)) continue;
+        if (!ini && !'aoe'.includes(fin[0])) continue;
+        const rest = seg(s, j + fin.length, memo);
+        if (rest) return (memo[i] = [[i, j + fin.length], ...rest]);
+      }
+    }
+    return (memo[i] = null);
+  }
+  // Trả về danh sách âm tiết {s,e,base,tone} theo vị trí trong chuỗi gốc.
+  function syllables(str) {
+    str = String(str || '').normalize('NFC');
+    const out = [], re = /[A-Za-z\u00C0-\u024F]+/g; let m;
+    while ((m = re.exec(str))) {
+      const tok = m[0], {b, t} = strip(tok), low = b.toLowerCase();
+      const segs = seg(low, 0, {});
+      if (!segs) continue;
+      for (const [s, e] of segs) {
+        const tone = t.slice(s, e).find(x => x) || 5;
+        out.push({s: m.index + s, e: m.index + e, base: b.slice(s, e), tone});
+      }
+    }
+    return out;
+  }
+  function colorize(str) {
+    str = String(str || '').normalize('NFC');
+    const f = document.createDocumentFragment(); let p = 0;
+    for (const y of syllables(str)) { if (y.s > p) f.append(str.slice(p, y.s)); f.append(h('span', {class: 't' + y.tone, text: str.slice(y.s, y.e)})); p = y.e; }
+    if (p < str.length) f.append(str.slice(p));
+    return f;
+  }
+  // Tô màu chữ Hán theo thanh khi số chữ Hán khớp số âm tiết pinyin.
+  function colorHan(han, py) {
+    const chars = [...String(han || '')], syl = syllables(py);
+    const hanIdx = chars.map((c, i) => HAN.test(c) ? i : -1).filter(i => i >= 0);
+    if (!syl.length || hanIdx.length !== syl.length) return zhSpan(han);
+    const span = h('span', null);
+    let k = 0;
+    chars.forEach(c => { if (HAN.test(c)) span.append(h('span', {lang: 'zh-CN', class: 't' + syl[k++].tone, text: c})); else span.append(zhSpan(c)); });
+    return span;
+  }
+  function render(str, syl, tones) {
+    str = String(str || '').normalize('NFC'); let out = '', p = 0;
+    syl.forEach((y, k) => { out += str.slice(p, y.s) + mark(y.base, tones[k]); p = y.e; });
+    return out + str.slice(p);
+  }
+  // Sinh 4 phương án cho câu "chọn thanh điệu": 1 đúng + 3 nhiễu đổi thanh 1–2 âm tiết.
+  function toneOptions(py) {
+    const syl = syllables(py); if (!syl.length) return null;
+    const right = syl.map(y => y.tone), key = t => t.join('');
+    const seen = new Set([key(right)]), opts = [right]; let guard = 0;
+    while (opts.length < 4 && guard++ < 300) {
+      const t = right.slice(), n = t.length, k = n === 1 ? 1 : (Math.random() < .6 ? 1 : 2);
+      for (let j = 0; j < k; j++) { const i = Math.floor(Math.random() * n); let nt; do { nt = 1 + Math.floor(Math.random() * 4); } while (nt === t[i]); t[i] = nt; }
+      if (!seen.has(key(t))) { seen.add(key(t)); opts.push(t); }
+    }
+    const strs = opts.map(t => render(py, syl, t)), order = shuffle(strs.map((_, i) => i));
+    return {opts: order.map(i => strs[i]), dung: order.indexOf(0)};
+  }
+  return {fromNumbers, hasNumbers, syllables, colorize, colorHan, toneOptions, mark};
+})();
+
+/* ---------- 4. GIỌNG ĐỌC MẪU (giọng có sẵn trong máy, Web Speech API – không gọi dịch vụ ngoài) ---------- */
+const Voice = {
+  ok: 'speechSynthesis' in window,
+  langOf: nn => nn === 'zh' ? 'zh-CN' : nn === 'en' ? 'en-US' : 'vi-VN',
+  pick(lang) {
+    if (!this.ok) return null;
+    const vs = speechSynthesis.getVoices() || [], l = lang.toLowerCase(), pre = l.split('-')[0];
+    return vs.find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === l) || vs.find(v => v.lang && v.lang.toLowerCase().startsWith(pre)) || null;
+  },
+  has(nn) { return !!this.pick(this.langOf(nn)); },
+  say(text, nn) {
+    if (!this.ok || !text) return false;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text), lang = this.langOf(nn), v = this.pick(lang);
+      u.lang = lang; if (v) u.voice = v; u.rate = nn === 'zh' ? .85 : .95; u.volume = 1;
+      speechSynthesis.speak(u);
+      if (!v) toast(nn === 'zh' ? 'Máy chưa có giọng tiếng Trung – xem pinyin, hoặc cài giọng 中文 trong cài đặt máy.' : 'Máy chưa có giọng đọc cho ngôn ngữ này.');
+      return !!v;
+    } catch (e) { return false; }
+  }
+};
+if (Voice.ok) try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => {}); } catch (e) {}
+
+/* ---------- 5. LƯU TRỮ (localStorage, chỉ trên máy này) ---------- */
+const Store = {
+  d: {sets: [], phien: []},
+  load() {
+    try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.sets)) this.d = {sets: d.sets, phien: Array.isArray(d.phien) ? d.phien : []}; } } catch (e) {}
+    if (!this.d.sets.length && lsGet(KEY + '_seeded') !== '1') { this.d.sets = JSON.parse(JSON.stringify(BO_MAU)); lsSet(KEY + '_seeded', '1'); this.save(); }
+  },
+  save() { try { localStorage.setItem(KEY, JSON.stringify(this.d)); return true; } catch (e) { toast('Không lưu được: bộ nhớ trình duyệt đầy hoặc đang ẩn danh.'); return false; } },
+  set(id) { return this.d.sets.find(s => s.id === id); },
+  phien(id) { return this.d.phien.find(p => p.id === id); }
+};
+
+/* ---------- 6. CHUẨN HOÁ + KIỂM CÂU HỎI ---------- */
+function normQ(q0, nn) {
+  const q = Object.assign({}, q0 || {});
+  q.id = String(q.id || uid()).slice(0, 40);
+  q.loai = LOAI[q.loai] ? q.loai : (q.type === 'listen' ? 'nghe' : 'chon');
+  q.ngon_ngu = NN[q.ngon_ngu] ? q.ngon_ngu : (nn || 'zh');
+  q.cau_hoi = String(q.cau_hoi || '');
+  q.han = String(q.han != null ? q.han : (q.zh || ''));
+  q.doc = String(q.doc != null ? q.doc : (q.speak || ''));
+  q.pinyin = String(q.pinyin || '');
+  q.giai_thich = String(q.giai_thich || '');
+  const da = Array.isArray(q.dap_an) ? q.dap_an.map(x => String(x == null ? '' : x)) : [];
+  while (da.length < 4) da.push('');
+  q.dap_an = da.slice(0, 4);
+  const py = Array.isArray(q.dap_an_py) ? q.dap_an_py.map(x => String(x || '')) : (Array.isArray(q.optionPy) ? q.optionPy.map(x => String(x || '')) : []);
+  q.dap_an_py = py.slice(0, 4);
+  q.dung = clamp(parseInt(q.dung, 10) || 0, 0, 3);
+  q.do_kho = clamp(parseInt(q.do_kho, 10) || 1, 1, 5);
+  q.giay = clamp(parseInt(q.giay, 10) || 20, 5, 120);
+  q.chang = String(q.chang || '');
+  delete q.type; delete q.zh; delete q.speak; delete q.optionPy; delete q.optionVi; delete q.topic;
+  return q;
+}
+function checkQ(q) {
+  if (q.loai === 'thanh_dieu') {
+    if (!q.han.trim()) return 'Thiếu chữ Hán.';
+    if (!PY.syllables(q.pinyin).length) return 'Pinyin chưa đúng (gõ kiểu hu4zhao4).';
+    return '';
+  }
+  if (!q.cau_hoi.trim() && !q.han.trim() && !q.doc.trim()) return 'Thiếu nội dung câu hỏi.';
+  if (q.loai === 'nghe' && !q.doc.trim() && !q.han.trim()) return 'Câu nghe cần câu đọc mẫu.';
+  const filled = q.dap_an.filter(x => x.trim()).length;
+  if (filled < 2) return 'Cần ít nhất 2 đáp án.';
+  if (!q.dap_an[q.dung].trim()) return 'Đáp án đúng đang để trống.';
+  return '';
+}
+function normSet(s0) {
+  const s = {id: String(s0.id || uid()), ten: String(s0.ten || 'Bộ câu hỏi').slice(0, 80), ngon_ngu: NN[s0.ngon_ngu] ? s0.ngon_ngu : 'zh'};
+  s.cau = (Array.isArray(s0.cau) ? s0.cau : []).slice(0, 100).map(q => normQ(q, s.ngon_ngu));
+  return s;
+}
+// Câu để chơi: bỏ đáp án trống, sinh đáp án thanh điệu.
+function prepQuestions(set) {
+  const out = [];
+  for (const q0 of set.cau) {
+    const q = normQ(q0, set.ngon_ngu); if (checkQ(q)) continue;
+    if (q.loai === 'thanh_dieu') {
+      const g = PY.toneOptions(q.pinyin); if (!g) continue;
+      out.push(Object.assign({}, q, {dap_an: g.opts, dung: g.dung, dap_an_py: []}));
+    } else {
+      const idx = [0, 1, 2, 3].filter(i => q.dap_an[i].trim());
+      out.push(Object.assign({}, q, {dap_an: idx.map(i => q.dap_an[i]), dap_an_py: idx.map(i => q.dap_an_py[i] || ''), dung: idx.indexOf(q.dung)}));
+    }
+  }
+  return out;
+}
+// Pinyin hiện lúc đang hỏi chỉ khi là phiên âm của câu hiện to (không lộ đáp án).
+const showPyDuring = q => !!(q.han && q.pinyin && q.loai === 'chon');
+
+/* ---------- 7. LỚP NỐI (Net) ----------
+   Bản thử: BroadcastChannel giữa các tab cùng trình duyệt (dự phòng: sự kiện storage).
+   Bản thật: thay bằng WebSocket tới 1 phòng trên máy chủ (vd. Cloudflare Durable Object),
+   giữ nguyên các tin: hello/room, join/joined, q, ans/got, kq, bang, het, kick, dong. */
+function openNet(pin, onMsg) {
+  let bc = null;
+  try { bc = new BroadcastChannel('bk-lop-' + pin); } catch (e) {}
+  if (bc) { bc.onmessage = e => onMsg(e.data); return {send: m => { try { bc.postMessage(m); } catch (e) {} }, close: () => bc.close()}; }
+  const k = 'bk_lop_bus_' + pin, fn = e => { if (e.key === k && e.newValue) try { onMsg(JSON.parse(e.newValue).m); } catch (_) {} };
+  addEventListener('storage', fn);
+  return {send: m => lsSet(k, JSON.stringify({m, r: Math.random()})), close: () => removeEventListener('storage', fn)};
+}
+
+/* ---------- 8. ĐIỂM ---------- */
+// Đúng: 500–1000 theo tốc độ; chuỗi đúng liên tiếp cộng thêm 100/câu, tối đa +400.
+function scoreOf(ms, limitMs, streak) {
+  const base = Math.round(1000 * (1 - clamp(ms / limitMs, 0, 1) / 2));
+  return base + Math.min(Math.max(streak - 1, 0), 4) * 100;
+}
+function ranking(players) {
+  return [...players].sort((a, b) => b.diem - a.diem || a.tg - b.tg || a.ten.localeCompare(b.ten, 'vi'));
+}
+
+/* ---------- 9. ĐIỀU HƯỚNG ---------- */
+let curHash = location.hash;
+function route() {
+  if (Host.busy() && !location.hash.startsWith('#phong/')) {
+    if (!confirm('Đang chạy phòng chơi. Thoát thì học sinh mất kết nối. Thoát?')) { history.replaceState(null, '', curHash); return; }
+  }
+  curHash = location.hash;
+  Host.stop(); Player.stop();
+  try { if (Voice.ok) speechSynthesis.cancel(); } catch (e) {}
+  document.body.classList.remove('light');
+  const [p, a] = location.hash.replace(/^#\/?/, '').split('/');
+  const app = $('#app'); app.textContent = ''; window.scrollTo(0, 0);
+  if (p === 'vao') return Player.view(app, a);
+  if (p === 'sua') return Editor.view(app, a);
+  if (p === 'phong') return Host.view(app, a);
+  if (p === 'bao-cao') return Report.view(app, a);
+  return Home.view(app, p === 'lich-su' ? 'ls' : 'bo');
+}
+addEventListener('hashchange', route);
+addEventListener('beforeunload', e => { if (Host.busy()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- 10. TRANG CHỦ GIÁO VIÊN ---------- */
+const Home = {
+  view(app, tab) {
+    const brand = h('div', {class: 'brand'},
+      h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}),
+      h('div', null, h('h1', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · Lớp đua top'),
+        h('p', null, 'qiǎngdá – thi giành trả lời · bản chạy thử, dữ liệu chỉ lưu trên máy này')));
+    const tabs = h('div', {class: 'tabs'},
+      h('button', {class: tab === 'bo' ? 'on' : '', onclick: () => { location.hash = '#bo'; }}, 'Bộ câu hỏi (' + Store.d.sets.length + ')'),
+      h('button', {class: tab === 'ls' ? 'on' : '', onclick: () => { location.hash = '#lich-su'; }}, 'Báo cáo (' + Store.d.phien.length + ')'));
+    app.append(h('div', {class: 'wrap'}, brand,
+      h('div', {class: 'row'},
+        h('a', {class: 'btn pri', href: '#vao'}, '🙋 Học sinh vào phòng'),
+        h('span', {class: 'mut small'}, 'Học sinh mở trang này, nhập mã PIN trên máy chiếu.')),
+      tabs, tab === 'ls' ? this.history() : this.sets(), this.help()));
+  },
+  sets() {
+    const box = h('div', null);
+    const file = h('input', {type: 'file', accept: '.json,application/json', class: 'hide', onchange: e => importFile(e.target.files[0])});
+    box.append(h('div', {class: 'row', style: 'margin-bottom:12px'},
+      h('button', {class: 'btn pri', onclick: () => { const s = normSet({ten: 'Bộ câu hỏi mới', ngon_ngu: 'zh', cau: [{}]}); Store.d.sets.unshift(s); Store.save(); location.hash = '#sua/' + s.id; }}, '＋ Bộ câu hỏi mới'),
+      h('button', {class: 'btn', onclick: () => file.click()}, '⇪ Nhập tệp JSON'),
+      h('button', {class: 'btn ghost', onclick: () => pasteImport()}, 'Dán JSON'), file));
+    const list = h('div', {class: 'list'});
+    if (!Store.d.sets.length) list.append(h('div', {class: 'note'}, 'Chưa có bộ câu hỏi. Bấm “＋ Bộ câu hỏi mới”.'));
+    for (const s of Store.d.sets) {
+      const ok = prepQuestions(s).length;
+      list.append(h('div', {class: 'card set'},
+        h('h3', null, zhSpan(s.ten)),
+        h('div', null, h('span', {class: 'tag'}, NN[s.ngon_ngu] || ''), h('span', {class: 'tag'}, s.cau.length + ' câu'),
+          ok < s.cau.length ? h('span', {class: 'tag bad'}, (s.cau.length - ok) + ' câu chưa đủ') : null),
+        h('div', {class: 'row'},
+          h('button', {class: 'btn pri sm', disabled: !ok, onclick: () => { location.hash = '#phong/' + s.id; }}, '▶ Mở phòng'),
+          h('a', {class: 'btn sm', href: '#sua/' + s.id}, '✎ Sửa'),
+          h('button', {class: 'btn sm ghost', onclick: () => { const c = normSet(JSON.parse(JSON.stringify(s))); c.id = uid(); c.ten = s.ten + ' (bản sao)'; Store.d.sets.unshift(c); Store.save(); route(); }}, '⧉ Nhân bản'),
+          h('button', {class: 'btn sm dan', onclick: () => { if (confirm('Xoá bộ “' + s.ten + '”?')) { Store.d.sets = Store.d.sets.filter(x => x !== s); Store.save(); route(); } }}, 'Xoá'))));
+    }
+    box.append(list);
+    return box;
+  },
+  history() {
+    const list = h('div', {class: 'list'});
+    if (!Store.d.phien.length) list.append(h('div', {class: 'note'}, 'Chưa có phiên nào. Mở phòng, chơi xong sẽ có báo cáo ở đây.'));
+    for (const p of Store.d.phien) {
+      const st = sessionStats(p);
+      list.append(h('a', {class: 'card set', href: '#bao-cao/' + p.id, style: 'text-decoration:none;color:inherit;display:block'},
+        h('h3', null, zhSpan(p.ten)),
+        h('div', {class: 'mut small'}, fmtTime(p.luc) + ' · PIN ' + p.pin),
+        h('div', {style: 'margin-top:6px'}, h('span', {class: 'tag'}, st.nHs + ' người chơi'), h('span', {class: 'tag'}, p.qs.length + ' câu'), h('span', {class: 'tag'}, 'Đúng TB ' + st.pct + '%'))));
+    }
+    return list;
+  },
+  help() {
+    return h('div', {class: 'note', style: 'margin-top:18px'},
+      h('b', null, 'Cách thử nhanh: '), 'bấm ▶ Mở phòng trên máy tính (chiếu lên màn hình lớn). Bấm “Mở tab học sinh” vài lần để có người chơi, hoặc “＋ Học sinh ảo” để thử bảng xếp hạng đông người. ',
+      'Lớp không có điện thoại: dùng “＋ Tổ” – học sinh giơ thẻ A/B/C/D, giáo viên bấm thay. ',
+      h('br'), h('b', null, 'Giới hạn bản thử: '), 'chưa có máy chủ, nên điện thoại học sinh chỉ vào được phòng mở trên cùng trình duyệt. Bản thật sẽ vào bằng mã PIN/QR từ mọi máy.');
+  }
+};
+function importData(data) {
+  let sets = [];
+  if (Array.isArray(data)) sets = data.length && data[0] && Array.isArray(data[0].cau) ? data : [{ten: 'Bộ nhập ' + fmtTime(Date.now()), cau: data}];
+  else if (data && Array.isArray(data.cau)) sets = [data];
+  else if (data && Array.isArray(data.sets)) sets = data.sets;
+  sets = sets.slice(0, 50).map(s => { const n = normSet(s); n.id = uid(); return n; }).filter(s => s.cau.length);
+  if (!sets.length) { toast('Không đọc được câu hỏi trong tệp.'); return; }
+  Store.d.sets.unshift(...sets); Store.save();
+  toast('Đã nhập ' + sets.length + ' bộ, ' + sets.reduce((a, s) => a + s.cau.length, 0) + ' câu.');
+  route();
+}
+function importFile(f) {
+  if (!f) return;
+  if (f.size > 2e6) { toast('Tệp quá lớn (tối đa 2 MB).'); return; }
+  const r = new FileReader();
+  r.onload = () => { try { importData(JSON.parse(r.result)); } catch (e) { toast('Tệp không phải JSON hợp lệ.'); } };
+  r.readAsText(f);
+}
+function pasteImport() {
+  const t = prompt('Dán JSON (một mảng câu theo định dạng chung của đội, hoặc {"ten":..., "cau":[...]})');
+  if (!t) return;
+  try { importData(JSON.parse(t)); } catch (e) { toast('JSON không hợp lệ.'); }
+}
+
+/* ---------- 11. SOẠN BỘ CÂU HỎI (tự lưu khi gõ) ---------- */
+const Editor = {
+  view(app, id) {
+    const s0 = Store.set(id);
+    if (!s0) { app.append(h('div', {class: 'wrap'}, h('p', null, 'Không thấy bộ câu hỏi.'), h('a', {class: 'btn', href: '#bo'}, '← Về thư viện'))); return; }
+    const s = normSet(s0); s.id = s0.id;
+    let saveT = 0;
+    const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) { Store.d.sets[i] = s; Store.save(); } }, 300); };
+    const list = h('div', null);
+    const draw = (openIdx) => { list.textContent = ''; s.cau.forEach((q, i) => list.append(this.qCard(s, q, i, save, draw, i === openIdx))); };
+    app.append(h('div', {class: 'wrap'},
+      h('div', {class: 'row', style: 'margin-bottom:10px'},
+        h('a', {class: 'btn sm ghost', href: '#bo'}, '← Thư viện'),
+        h('span', {class: 'grow'}),
+        h('button', {class: 'btn sm', onclick: () => download(slug(s.ten) + '.json', JSON.stringify({ten: s.ten, ngon_ngu: s.ngon_ngu, cau: s.cau}, null, 1), 'application/json')}, '⇩ Xuất JSON'),
+        h('button', {class: 'btn sm pri', onclick: () => { clearTimeout(saveT); const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) Store.d.sets[i] = s; Store.save(); location.hash = '#phong/' + s.id; }}, '▶ Mở phòng')),
+      h('label', {class: 'f'}, 'Tên bộ câu hỏi'),
+      h('input', {class: 'i', value: s.ten, maxlength: 80, oninput: e => { s.ten = e.target.value; save(); }}),
+      h('label', {class: 'f'}, 'Ngôn ngữ chính'),
+      h('select', {class: 'i', onchange: e => { s.ngon_ngu = e.target.value; save(); }},
+        Object.keys(NN).map(k => h('option', {value: k, selected: k === s.ngon_ngu}, NN[k]))),
+      h('p', {class: 'mut small'}, 'Tự lưu khi gõ. Pinyin gõ số cũng được: ', h('b', null, 'ni3 hao3'), ' → ', h('b', null, 'nǐ hǎo'), ', ', h('b', null, 'lv4'), ' → ', h('b', null, 'lǜ'), '. Màu: ',
+        h('span', {class: 't1'}, 'thanh 1'), ' · ', h('span', {class: 't2'}, 'thanh 2'), ' · ', h('span', {class: 't3'}, 'thanh 3'), ' · ', h('span', {class: 't4'}, 'thanh 4'), ' · ', h('span', {class: 't5'}, 'nhẹ'), '.'),
+      list,
+      h('button', {class: 'btn pri', style: 'width:100%', onclick: () => { s.cau.push(normQ({ngon_ngu: s.ngon_ngu}, s.ngon_ngu)); save(); draw(s.cau.length - 1); setTimeout(() => list.lastChild && list.lastChild.scrollIntoView({behavior: 'smooth', block: 'start'}), 50); }}, '＋ Thêm câu hỏi')));
+    draw(s.cau.length === 1 ? 0 : -1);
+  },
+  qCard(s, q, i, save, draw, open) {
+    const err = h('div', {class: 'warn'});
+    const sumTxt = h('span', {class: 'grow'});
+    const refresh = () => {
+      const e = checkQ(q); err.textContent = e ? '⚠ ' + e : '';
+      sumTxt.textContent = '';
+      sumTxt.append(q.loai === 'thanh_dieu' && q.han ? zhSpan(q.han + (q.pinyin ? ' ' + q.pinyin : '')) : zhSpan(q.cau_hoi || q.han || '(câu trống)'), h('span', {class: 'mut small'}, ' · ' + LOAI[q.loai]));
+      sumTxt.classList.toggle('bad', !!e);
+    };
+    const change = () => { refresh(); save(); };
+    const pyPrev = h('div', {class: 'pyprev'});
+    const drawPy = () => { pyPrev.textContent = ''; if (q.pinyin) pyPrev.append(PY.colorize(q.pinyin)); if (q.han && q.pinyin) { pyPrev.append('  '); pyPrev.append(PY.colorHan(q.han, q.pinyin)); } };
+    const toneBox = h('div', {class: 'mut small'});
+    const drawTone = () => { toneBox.textContent = ''; if (q.loai !== 'thanh_dieu') return; const g = PY.toneOptions(q.pinyin); toneBox.append(g ? 'Đáp án tự sinh khi chơi, ví dụ: ' + g.opts.join(' · ') : 'Nhập chữ Hán và pinyin đúng để máy tự sinh 4 phương án.'); };
+    const ansBox = h('div', null);
+    const drawAns = () => {
+      ansBox.textContent = '';
+      if (q.loai === 'thanh_dieu') return;
+      ansBox.append(h('label', {class: 'f'}, 'Đáp án (chấm tròn = đáp án đúng; để trống nếu chỉ cần 2–3 đáp án)'));
+      q.dap_an.forEach((t, k) => ansBox.append(h('div', {class: 'ansrow'},
+        h('input', {type: 'radio', name: 'd' + q.id, checked: q.dung === k, 'aria-label': 'Đáp án đúng ' + KEYS[k], onchange: () => { q.dung = k; change(); }}),
+        h('span', {class: 'k k' + KEYS[k].toLowerCase(), text: KEYS[k]}),
+        h('input', {class: 'i', value: t, maxlength: 120, placeholder: 'Đáp án ' + KEYS[k], oninput: e => { q.dap_an[k] = e.target.value; change(); }}))));
+      if (q.ngon_ngu === 'zh') {
+        ansBox.append(h('label', {class: 'f'}, 'Pinyin dưới từng đáp án (tuỳ chọn, cho lớp mới học)'));
+        [0, 1, 2, 3].forEach(k => ansBox.append(h('div', {class: 'ansrow'}, h('span', {class: 'k k' + KEYS[k].toLowerCase(), text: KEYS[k]}),
+          h('input', {class: 'i', value: q.dap_an_py[k] || '', maxlength: 120, placeholder: 'vd. tui4fang2',
+            onchange: e => { const v = PY.hasNumbers(e.target.value) ? PY.fromNumbers(e.target.value) : e.target.value; e.target.value = v; q.dap_an_py[k] = v; change(); }}))));
+      }
+    };
+    const hanLbl = h('label', {class: 'f'});
+    const pyWrap = h('div', null);
+    const drawLang = () => {
+      hanLbl.textContent = q.ngon_ngu === 'zh' ? 'Câu hiện to (chữ Hán) – để trống nếu đáp án là chữ Hán' : q.ngon_ngu === 'en' ? 'Câu hiện to (câu tiếng Anh)' : 'Câu hiện to (tuỳ chọn)';
+      pyWrap.classList.toggle('hide', q.ngon_ngu !== 'zh');
+    };
+    const body = h('div', {class: 'body'},
+      h('div', {class: 'row'},
+        h('div', {class: 'grow'}, h('label', {class: 'f'}, 'Loại câu'),
+          h('select', {class: 'i', onchange: e => { q.loai = e.target.value; if (q.loai === 'thanh_dieu' && !q.cau_hoi) q.cau_hoi = 'Chọn pinyin đúng thanh điệu'; drawAns(); drawTone(); change(); }},
+            Object.keys(LOAI).map(k => h('option', {value: k, selected: k === q.loai}, LOAI[k])))),
+        h('div', {class: 'grow'}, h('label', {class: 'f'}, 'Ngôn ngữ'),
+          h('select', {class: 'i', onchange: e => { q.ngon_ngu = e.target.value; drawLang(); drawAns(); change(); }},
+            Object.keys(NN).map(k => h('option', {value: k, selected: k === q.ngon_ngu}, NN[k])))),
+        h('div', {style: 'width:110px'}, h('label', {class: 'f'}, 'Thời gian'),
+          h('select', {class: 'i', onchange: e => { q.giay = +e.target.value; change(); }},
+            [10, 15, 20, 30, 45, 60, 90].map(v => h('option', {value: v, selected: v === q.giay}, v + ' giây'))))),
+      h('label', {class: 'f'}, 'Câu hỏi (tiếng Việt)'),
+      h('textarea', {class: 'i', value: q.cau_hoi, maxlength: 300, oninput: e => { q.cau_hoi = e.target.value; change(); }}),
+      hanLbl,
+      h('input', {class: 'i', lang: 'zh-CN', value: q.han, maxlength: 120, oninput: e => { q.han = e.target.value; drawPy(); change(); }}),
+      h('div', {class: 'row', style: 'align-items:flex-end;flex-wrap:nowrap'},
+        h('div', {class: 'grow', style: 'flex:1 1 0'}, h('label', {class: 'f'}, 'Câu máy đọc mẫu (để trống = đọc câu hiện to)'),
+          h('input', {class: 'i', value: q.doc, maxlength: 200, oninput: e => { q.doc = e.target.value; change(); }})),
+        h('button', {class: 'btn', type: 'button', title: 'Nghe thử', onclick: () => Voice.say(q.doc || q.han, q.ngon_ngu)}, '🔊')),
+      pyWrap,
+      ansBox, toneBox,
+      h('label', {class: 'f'}, 'Giải thích (hiện sau khi trả lời)'),
+      h('textarea', {class: 'i', value: q.giai_thich, maxlength: 400, oninput: e => { q.giai_thich = e.target.value; change(); }}),
+      err,
+      h('div', {class: 'row', style: 'margin-top:10px'},
+        h('button', {class: 'btn sm', disabled: i === 0, onclick: () => { [s.cau[i - 1], s.cau[i]] = [s.cau[i], s.cau[i - 1]]; save(); draw(i - 1); }}, '↑'),
+        h('button', {class: 'btn sm', disabled: i === s.cau.length - 1, onclick: () => { [s.cau[i + 1], s.cau[i]] = [s.cau[i], s.cau[i + 1]]; save(); draw(i + 1); }}, '↓'),
+        h('button', {class: 'btn sm ghost', onclick: () => { const c = normQ(JSON.parse(JSON.stringify(q)), s.ngon_ngu); c.id = uid(); s.cau.splice(i + 1, 0, c); save(); draw(i + 1); }}, '⧉ Nhân bản'),
+        h('span', {class: 'grow'}),
+        h('button', {class: 'btn sm dan', onclick: () => { if (confirm('Xoá câu ' + (i + 1) + '?')) { s.cau.splice(i, 1); save(); draw(-1); } }}, 'Xoá câu')));
+    pyWrap.append(h('label', {class: 'f'}, q.loai === 'thanh_dieu' ? 'Pinyin đúng (bắt buộc)' : 'Pinyin (của câu hiện to; nếu không có câu hiện to thì của đáp án đúng)'),
+      h('input', {class: 'i', value: q.pinyin, maxlength: 200, placeholder: 'vd. hu4zhao4 hoặc hùzhào',
+        oninput: e => { q.pinyin = e.target.value; drawPy(); drawTone(); change(); },
+        onblur: e => { if (PY.hasNumbers(e.target.value)) { e.target.value = q.pinyin = PY.fromNumbers(e.target.value); drawPy(); drawTone(); change(); } }}),
+      pyPrev);
+    drawLang(); drawAns(); drawPy(); drawTone(); refresh();
+    return h('details', {class: 'q', open},
+      h('summary', null, h('span', {class: 'qn', text: i + 1}), sumTxt), body);
+  }
+};
+
+/* ---------- 12. PHÒNG CHƠI – MÀN GIÁO VIÊN / MÁY CHIẾU ---------- */
+const BOT_NAMES = ['Lan', 'Minh', 'Hùng', 'Mai', 'Tuấn', 'Hà', 'Linh', 'Nam', 'Thảo', 'Quân', 'Vy', 'Khoa', 'Ngọc', 'Phúc', 'Trang', 'Duy', 'My', 'Long', 'Hương', 'An', 'Bình', 'Châu', 'Đức', 'Giang', 'Hiếu', 'Khánh', 'Loan', 'Nhi', 'Oanh', 'Sơn'];
+const Host = {
+  st: null,
+  busy() { return !!(this.st && this.st.phase !== 'lobby' && this.st.phase !== 'end'); },
+  stop() {
+    const st = this.st; if (!st) return;
+    clearTimeout(st.timer); clearInterval(st.tick); st.botT.forEach(clearTimeout);
+    try { st.net.send({t: 'dong'}); st.net.close(); } catch (e) {}
+    removeEventListener('keydown', st.onKey);
+    this.st = null;
+  },
+  view(app, setId) {
+    const set = Store.set(setId);
+    const qs = set ? prepQuestions(set) : [];
+    if (!qs.length) { app.append(h('div', {class: 'wrap'}, h('p', null, 'Bộ câu hỏi chưa có câu nào chơi được.'), h('a', {class: 'btn', href: set ? '#sua/' + set.id : '#bo'}, '← Sửa bộ câu hỏi'))); return; }
+    const pin = String(100000 + Math.floor(Math.random() * 900000));
+    const st = this.st = {
+      pin, set, qs, qi: -1, phase: 'lobby', players: new Map(), ans: new Map(), qStart: 0, timer: 0, tick: 0, botT: [],
+      luc: Date.now(), showPy: lsGet('bk_lop_py', '1') === '1', tone: lsGet('bk_lop_tone', '1') === '1', lastAct: 0, app, net: null, onKey: null
+    };
+    if (lsGet('bk_lop_light') === '1') document.body.classList.add('light');
+    st.net = openNet(pin, m => this.onMsg(m));
+    st.onKey = e => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); this.primary(); }
+      else if (e.key === 'f' || e.key === 'F') this.full();
+      else if (e.key === 'p' || e.key === 'P') this.togglePy();
+      else if (e.key === 's' || e.key === 'S') this.speak();
+    };
+    addEventListener('keydown', st.onKey);
+    this.render();
+  },
+  send(m) { this.st && this.st.net.send(m); },
+  onMsg(m) {
+    const st = this.st; if (!st || !m || typeof m !== 'object' || typeof m.t !== 'string') return;
+    if (m.t === 'hello' && typeof m.from === 'string') this.send({t: 'room', to: m.from, ten: st.set.ten, phase: st.phase});
+    else if (m.t === 'join') this.join(m.pid, m.ten, 'hs');
+    else if (m.t === 'ans') this.answer(m.pid, m.qi, m.chon);
+  },
+  join(pid, ten, kind) {
+    const st = this.st;
+    if (typeof pid !== 'string' || pid.length > 40) return;
+    let p = st.players.get(pid);
+    if (!p) {
+      if (st.players.size >= MAX_PLAYERS) { this.send({t: 'day', to: pid}); return; }
+      let name = cleanName(ten) || 'Bạn ẩn danh', base = name, k = 2;
+      const names = new Set([...st.players.values()].map(x => x.ten.toLowerCase()));
+      while (names.has(name.toLowerCase())) name = base.slice(0, 16) + ' ' + (k++);
+      p = {pid, ten: name, kind, diem: 0, streak: 0, tg: 0, kq: [], prev: 0, gain: 0};
+      st.players.set(pid, p);
+      this.onPlayers();
+    }
+    if (kind === 'hs') { this.send({t: 'joined', to: pid, ten: p.ten, pin: st.pin, bo: st.set.ten}); this.sync(p); }
+  },
+  kick(pid) {
+    const st = this.st, p = st.players.get(pid); if (!p) return;
+    if (!confirm('Mời “' + p.ten + '” ra khỏi phòng?')) return;
+    st.players.delete(pid); st.ans.delete(pid);
+    this.send({t: 'kick', to: pid}); this.onPlayers();
+  },
+  addBots(n) {
+    const st = this.st;
+    for (let i = 0; i < n && st.players.size < MAX_PLAYERS; i++) {
+      const used = new Set([...st.players.values()].map(p => p.ten));
+      const free = BOT_NAMES.filter(x => !used.has(x + ' 🤖'));
+      const name = (free.length ? free[Math.floor(Math.random() * free.length)] : 'Bạn ' + (st.players.size + 1)) + ' 🤖';
+      this.join('ao-' + uid(), name, 'ao');
+    }
+  },
+  addTeam() {
+    const st = this.st, n = [...st.players.values()].filter(p => p.kind === 'to').length;
+    if (n >= 8) { toast('Tối đa 8 tổ.'); return; }
+    this.join('to-' + uid(), 'Tổ ' + (n + 1), 'to');
+  },
+  onPlayers() {
+    const st = this.st;
+    if (st.phase === 'lobby') this.drawLobbyList();
+    else if (st.phase === 'q') this.drawCount();
+  },
+  qPayload(q, withLeft) {
+    const st = this.st;
+    const m = {t: 'q', qi: st.qi, n: st.qs.length, loai: q.loai, nn: q.ngon_ngu, cau_hoi: q.cau_hoi, giay: q.giay,
+      han: q.loai === 'nghe' ? '' : q.han, py: showPyDuring(q) && st.showPy ? q.pinyin : '', dap_an: q.dap_an,
+      dap_an_py: st.showPy ? q.dap_an_py : [], doc: q.loai === 'nghe' ? (q.doc || q.han) : ''};
+    if (withLeft) m.left = Math.max(0, q.giay * 1000 - (Date.now() - st.qStart));
+    return m;
+  },
+  sync(p) {
+    const st = this.st, to = p.pid;
+    if (st.phase === 'lobby') return;
+    if (st.phase === 'q') { const m = this.qPayload(st.qs[st.qi], true); m.to = to; const a = st.ans.get(to); if (a) m.chon = a.chon; this.send(m); }
+    else if (st.phase === 'reveal') this.send(Object.assign(this.kqMsg(), {to}));
+    else if (st.phase === 'board') this.send(Object.assign(this.bangMsg(), {to}));
+    else if (st.phase === 'end') this.send(Object.assign(this.hetMsg(), {to}));
+  },
+  primary() {
+    const st = this.st; if (!st) return;
+    const now = Date.now(); if (now - st.lastAct < 350) return; st.lastAct = now;
+    if (st.phase === 'lobby') { if (st.players.size) this.start(); else toast('Chưa có ai trong phòng.'); }
+    else if (st.phase === 'q') this.reveal();
+    else if (st.phase === 'reveal') this.board();
+    else if (st.phase === 'board') this.next();
+  },
+  start() { const st = this.st; st.qi = 0; this.question(); },
+  next() { const st = this.st; if (st.qi + 1 < st.qs.length) { st.qi++; this.question(); } else this.end(); },
+  question() {
+    const st = this.st, q = st.qs[st.qi];
+    st.phase = 'q'; st.ans.clear(); st.qStart = Date.now();
+    for (const p of st.players.values()) { p.prev = 0; p.gain = 0; }
+    this.send(this.qPayload(q, false));
+    clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), q.giay * 1000 + 300);
+    st.botT.forEach(clearTimeout); st.botT = [];
+    const acc = clamp(.88 - .1 * (q.do_kho - 1), .35, .95);
+    for (const p of st.players.values()) {
+      if (p.kind !== 'ao') continue;
+      const d = 1200 + Math.random() * q.giay * 1000 * .75;
+      const right = Math.random() < acc;
+      let c = q.dung;
+      if (!right) { const wrong = q.dap_an.map((_, i) => i).filter(i => i !== q.dung); c = wrong[Math.floor(Math.random() * wrong.length)]; }
+      const qi = st.qi;
+      st.botT.push(setTimeout(() => this.answer(p.pid, qi, c), d));
+    }
+    this.render();
+    if (q.loai === 'nghe') setTimeout(() => this.speak(), 350);
+  },
+  answer(pid, qi, chon) {
+    const st = this.st; if (!st || st.phase !== 'q' || qi !== st.qi) return;
+    const p = st.players.get(pid), q = st.qs[st.qi];
+    if (!p || st.ans.has(pid)) return;
+    chon = parseInt(chon, 10);
+    if (!(chon >= 0 && chon < q.dap_an.length)) return;
+    const ms = clamp(Date.now() - st.qStart, 0, q.giay * 1000);
+    st.ans.set(pid, {chon, ms});
+    if (p.kind === 'hs') this.send({t: 'got', to: pid, qi, chon});
+    this.drawCount();
+    if (st.ans.size >= st.players.size) { clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), 500); }
+  },
+  reveal() {
+    const st = this.st; if (!st || st.phase !== 'q') return;
+    clearTimeout(st.timer); clearInterval(st.tick); st.botT.forEach(clearTimeout); st.botT = [];
+    const q = st.qs[st.qi], lim = q.giay * 1000;
+    const before = ranking(st.players.values());
+    before.forEach((p, i) => { p.prev = i + 1; });
+    for (const p of st.players.values()) {
+      const a = st.ans.get(p.pid), ok = !!a && a.chon === q.dung;
+      p.streak = ok ? p.streak + 1 : 0;
+      const pts = ok ? scoreOf(a.ms, lim, p.streak) : 0;
+      p.diem += pts; p.gain = pts; p.tg += a ? a.ms : lim;
+      p.kq[st.qi] = {c: a ? a.chon : null, ok, ms: a ? a.ms : null, d: pts};
+    }
+    st.phase = 'reveal';
+    this.send(this.kqMsg());
+    this.render();
+  },
+  kqMsg() {
+    const st = this.st, q = st.qs[st.qi], rk = ranking(st.players.values()), res = {};
+    rk.forEach((p, i) => { const k = p.kq[st.qi] || {}; res[p.pid] = [k.ok ? 1 : 0, k.d || 0, p.diem, i + 1, p.streak]; });
+    return {t: 'kq', qi: st.qi, dung: q.dung, dap: q.dap_an[q.dung], py: q.pinyin, han: q.han, gt: q.giai_thich, n: rk.length, res};
+  },
+  board() { const st = this.st; st.phase = 'board'; this.send(this.bangMsg()); this.render(); },
+  bangMsg() {
+    const st = this.st, rk = ranking(st.players.values()), res = {};
+    rk.forEach((p, i) => { res[p.pid] = [i + 1, p.diem]; });
+    return {t: 'bang', qi: st.qi, n: rk.length, top: rk.slice(0, 5).map(p => [p.ten, p.diem]), last: st.qi + 1 >= st.qs.length, res};
+  },
+  end() {
+    const st = this.st; st.phase = 'end';
+    clearTimeout(st.timer); clearInterval(st.tick);
+    const rk = ranking(st.players.values());
+    const ph = {
+      id: uid(), pin: st.pin, setId: st.set.id, ten: st.set.ten, luc: st.luc, xong: Date.now(),
+      qs: st.qs.map(q => ({id: q.id, loai: q.loai, nn: q.ngon_ngu, cau_hoi: q.cau_hoi, han: q.han, pinyin: q.pinyin, dap_an: q.dap_an, dung: q.dung, giay: q.giay})),
+      hs: rk.map(p => ({ten: p.ten, kind: p.kind, diem: p.diem, kq: st.qs.map((_, i) => p.kq[i] || {c: null, ok: false, ms: null, d: 0})}))
+    };
+    Store.d.phien.unshift(ph); Store.d.phien = Store.d.phien.slice(0, MAX_PHIEN); Store.save();
+    st.phienId = ph.id;
+    this.send(this.hetMsg());
+    this.render();
+  },
+  hetMsg() {
+    const st = this.st, rk = ranking(st.players.values()), res = {};
+    rk.forEach((p, i) => { res[p.pid] = [i + 1, p.diem, p.kq.filter(k => k && k.ok).length]; });
+    return {t: 'het', n: rk.length, nq: st.qs.length, top: rk.slice(0, 3).map(p => [p.ten, p.diem]), res};
+  },
+  speak() { const st = this.st; if (!st || st.qi < 0) return; const q = st.qs[st.qi]; Voice.say(q.doc || q.han || (q.loai === 'thanh_dieu' ? q.han : ''), q.ngon_ngu); },
+  togglePy() { const st = this.st; st.showPy = !st.showPy; lsSet('bk_lop_py', st.showPy ? '1' : '0'); toast(st.showPy ? 'Hiện pinyin gợi ý' : 'Ẩn pinyin gợi ý'); if (st.phase === 'q') this.send(this.qPayload(st.qs[st.qi], true)); this.render(true); },
+  toggleTone() { const st = this.st; st.tone = !st.tone; lsSet('bk_lop_tone', st.tone ? '1' : '0'); this.render(true); },
+  toggleLight() { const on = !document.body.classList.contains('light'); document.body.classList.toggle('light', on); lsSet('bk_lop_light', on ? '1' : '0'); },
+  full() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} },
+  bar() {
+    const st = this.st;
+    return h('div', {class: 'sbar'},
+      h('a', {class: 'btn ghost sm', href: '#bo', title: 'Về thư viện'}, '←'),
+      h('span', null, 'PIN ', h('span', {class: 'pin', text: st.pin})),
+      st.qi >= 0 && st.phase !== 'end' ? h('span', {class: 'mut'}, 'Câu ' + (st.qi + 1) + '/' + st.qs.length) : null,
+      h('span', {class: 'grow'}),
+      h('button', {class: 'btn sm ghost', title: 'Pinyin gợi ý (phím P)', onclick: () => this.togglePy()}, st.showPy ? 'Pinyin: hiện' : 'Pinyin: ẩn'),
+      h('button', {class: 'btn sm ghost', title: 'Tô màu thanh điệu', onclick: () => this.toggleTone()}, st.tone ? 'Màu thanh: bật' : 'Màu thanh: tắt'),
+      h('button', {class: 'btn sm ghost', title: 'Nền sáng/tối', onclick: () => this.toggleLight()}, '☀︎/☾'),
+      h('button', {class: 'btn sm ghost', title: 'Toàn màn hình (phím F)', onclick: () => this.full()}, '⛶'));
+  },
+  render(soft) {
+    const st = this.st; if (!st) return;
+    if (soft && st.phase === 'q') { this.drawQ(true); return; }
+    const app = st.app; app.textContent = '';
+    const stage = h('div', {class: 'stage host'}, this.bar());
+    const body = h('div', {class: 'sbody'}); stage.append(body); app.append(stage);
+    st.body = body;
+    if (st.phase === 'lobby') this.drawLobby();
+    else if (st.phase === 'q') this.drawQ();
+    else if (st.phase === 'reveal') this.drawReveal();
+    else if (st.phase === 'board') this.drawBoard();
+    else if (st.phase === 'end') this.drawEnd();
+  },
+  drawLobby() {
+    const st = this.st, body = st.body;
+    const url = location.href.split('#')[0] + '#vao/' + st.pin;
+    st.chips = h('div', {class: 'chips'});
+    st.count = h('b');
+    body.append(h('div', {class: 'lobby'},
+      h('div', {class: 'joinbox'},
+        h('div', {class: 'mut'}, 'Vào trang học sinh, nhập mã PIN'),
+        h('div', {class: 'pinbig', text: st.pin}),
+        h('div', {class: 'mut small', style: 'word-break:break-all'}, url)),
+      h('h2', {style: 'margin:0'}, zhSpan(st.set.ten)),
+      h('div', {class: 'mut'}, st.qs.length + ' câu · ', st.count, ' người trong phòng'),
+      st.chips,
+      h('div', {class: 'row', style: 'justify-content:center'},
+        h('button', {class: 'btn', onclick: () => window.open(url, '_blank')}, '🙋 Mở tab học sinh'),
+        h('button', {class: 'btn', onclick: () => this.addBots(5)}, '＋5 học sinh ảo'),
+        h('button', {class: 'btn', onclick: () => this.addBots(20)}, '＋20 học sinh ảo'),
+        h('button', {class: 'btn', onclick: () => this.addTeam()}, '＋ Tổ (không cần điện thoại)')),
+      h('button', {class: 'btn pri', style: 'min-width:220px;min-height:56px;font-size:20px', onclick: () => this.primary()}, '▶ Bắt đầu'),
+      h('div', {class: 'mut small'}, 'Bấm tên để mời ra khỏi phòng. Phím tắt: Space/Enter/→ = tiếp, F = toàn màn hình, P = pinyin, S = đọc mẫu.')));
+    this.drawLobbyList();
+  },
+  drawLobbyList() {
+    const st = this.st; if (!st.chips) return;
+    st.chips.textContent = ''; st.count.textContent = st.players.size;
+    for (const p of st.players.values()) st.chips.append(h('button', {class: 'chip ' + p.kind, title: 'Mời ra', onclick: () => this.kick(p.pid)}, p.ten));
+    if (!st.players.size) st.chips.append(h('span', {class: 'mut'}, 'Đang chờ học sinh…'));
+  },
+  qMedia(q, reveal) {
+    const st = this.st, wrap = h('div', null);
+    const showHan = q.han && (q.loai !== 'nghe' || reveal);
+    if (showHan) wrap.append(h('p', {class: 'big'}, q.ngon_ngu === 'zh' && st.tone && q.pinyin && (reveal || q.loai !== 'thanh_dieu') ? PY.colorHan(q.han, q.pinyin) : zhSpan(q.han)));
+    if (q.loai === 'nghe' && !reveal) wrap.append(h('p', {class: 'big'}, h('button', {class: 'btn pri', style: 'font-size:inherit;min-height:1.6em;padding:.1em .6em', onclick: () => this.speak()}, '🔊 Nghe')));
+    const py = reveal ? q.pinyin : (showPyDuring(q) && st.showPy ? q.pinyin : '');
+    if (py && q.ngon_ngu === 'zh') wrap.append(h('p', {class: 'pyl'}, st.tone ? PY.colorize(py) : py));
+    return wrap;
+  },
+  optEl(q, i, extra) {
+    const t = q.dap_an[i], py = this.st.showPy && q.dap_an_py && q.dap_an_py[i];
+    return h('div', {class: 'opt ' + KEYS[i].toLowerCase() + (extra || '')},
+      h('span', {class: 'fill'}), h('span', {class: 'k', text: KEYS[i]}),
+      h('span', {class: 'tx'}, zhSpan(t), py ? h('small', {text: py}) : null));
+  },
+  drawQ(soft) {
+    const st = this.st, q = st.qs[st.qi], body = st.body;
+    body.textContent = '';
+    const left = Math.max(0, q.giay * 1000 - (Date.now() - st.qStart));
+    st.clock = h('div', {class: 'clock', text: Math.ceil(left / 1000)});
+    st.cnt = h('span');
+    const bar = h('i');
+    body.append(
+      h('div', {class: 'qhead'}, h('div', {class: 'grow'},
+        h('p', {class: 'qtxt'}, zhSpan(q.cau_hoi)), this.qMedia(q, false)), st.clock),
+      h('div', {class: 'tbar'}, bar));
+    const grid = h('div', {class: 'ans'});
+    q.dap_an.forEach((_, i) => grid.append(this.optEl(q, i)));
+    body.append(grid);
+    const teams = [...st.players.values()].filter(p => p.kind === 'to');
+    if (teams.length) {
+      st.teamBox = h('div', {class: 'teams'});
+      body.append(h('div', {class: 'card'}, h('div', {class: 'mut small', style: 'margin-bottom:6px'}, 'Tổ giơ thẻ – giáo viên bấm đáp án của từng tổ (bấm sớm được nhiều điểm hơn):'), st.teamBox));
+    } else st.teamBox = null;
+    body.append(h('div', {class: 'row'}, h('span', {class: 'mut'}, 'Đã trả lời: ', st.cnt),
+      h('span', {class: 'grow'}),
+      q.doc || q.han ? h('button', {class: 'btn sm', onclick: () => this.speak()}, '🔊 Đọc mẫu') : null,
+      h('button', {class: 'btn sm pri', onclick: () => this.primary()}, 'Hết giờ, xem đáp án →')));
+    this.drawCount();
+    // Thanh thời gian: chỉ đổi transform (mượt, không tính lại bố cục).
+    bar.style.transform = 'scaleX(' + (left / (q.giay * 1000)) + ')';
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'transform ' + left + 'ms linear'; bar.style.transform = 'scaleX(0)'; }));
+    clearInterval(st.tick);
+    st.tick = setInterval(() => { const l = Math.max(0, q.giay * 1000 - (Date.now() - st.qStart)); if (st.clock) st.clock.textContent = Math.ceil(l / 1000); }, 250);
+  },
+  drawCount() {
+    const st = this.st; if (!st || st.phase !== 'q') return;
+    if (st.cnt) st.cnt.textContent = st.ans.size + '/' + st.players.size;
+    if (st.teamBox) {
+      const q = st.qs[st.qi]; st.teamBox.textContent = '';
+      for (const p of st.players.values()) {
+        if (p.kind !== 'to') continue;
+        const a = st.ans.get(p.pid);
+        st.teamBox.append(h('div', {class: 'team'}, h('b', {text: p.ten}),
+          q.dap_an.map((_, i) => h('button', {class: 'k' + KEYS[i].toLowerCase(), disabled: !!a, onclick: () => this.answer(p.pid, st.qi, i)}, KEYS[i])),
+          a ? h('span', {class: 'done', text: '✓ đã chọn ' + KEYS[a.chon]}) : null));
+      }
+    }
+  },
+  drawReveal() {
+    const st = this.st, q = st.qs[st.qi], body = st.body;
+    const counts = q.dap_an.map(() => 0); for (const a of st.ans.values()) counts[a.chon]++;
+    const total = Math.max(1, st.ans.size), nOk = counts[q.dung] || 0;
+    body.append(h('div', {class: 'qhead'}, h('div', {class: 'grow'}, h('p', {class: 'qtxt'}, zhSpan(q.cau_hoi)), this.qMedia(q, true)),
+      h('div', {class: 'clock', style: 'background:var(--ok);color:#fff', text: Math.round(100 * nOk / Math.max(1, st.players.size)) + '%'})));
+    const grid = h('div', {class: 'ans'});
+    q.dap_an.forEach((_, i) => {
+      const o = this.optEl(q, i, i === q.dung ? ' win' : ' dim');
+      o.append(h('span', {class: 'cnt', text: (i === q.dung ? '✓ ' : '') + counts[i]}));
+      grid.append(o);
+      requestAnimationFrame(() => requestAnimationFrame(() => { o.querySelector('.fill').style.transform = 'scaleX(' + counts[i] / total + ')'; }));
+    });
+    body.append(grid);
+    if (q.giai_thich) body.append(h('div', {class: 'expl'}, zhSpan(q.giai_thich)));
+    body.append(h('div', {class: 'row'}, h('span', {class: 'mut'}, nOk + '/' + st.players.size + ' trả lời đúng'), h('span', {class: 'grow'}),
+      q.doc || q.han ? h('button', {class: 'btn sm', onclick: () => this.speak()}, '🔊 Đọc mẫu') : null,
+      h('button', {class: 'btn pri', onclick: () => this.primary()}, 'Bảng xếp hạng →')));
+  },
+  drawBoard() {
+    const st = this.st, body = st.body, rk = ranking(st.players.values());
+    const last = st.qi + 1 >= st.qs.length;
+    body.append(h('h2', {style: 'margin:0;text-align:center'}, 'Bảng xếp hạng sau câu ' + (st.qi + 1)));
+    const b = h('div', {class: 'board'});
+    rk.slice(0, 5).forEach((p, i) => b.append(h('div', {class: 'brow', style: 'animation-delay:' + i * 70 + 'ms'},
+      h('span', {class: 'rk', text: i + 1}), h('span', {class: 'grow', text: p.ten}),
+      st.qi > 0 && p.prev && p.prev > i + 1 ? h('span', {class: 'up', text: '▲' + (p.prev - i - 1)}) : null,
+      p.gain ? h('span', {class: 'gain', text: '+' + num(p.gain)}) : null,
+      p.streak >= 2 ? h('span', {class: 'gain', text: '🔥' + p.streak}) : null,
+      h('span', {class: 'sc', text: num(p.diem)}))));
+    body.append(b);
+    if (rk.length > 5) body.append(h('div', {class: 'mut', style: 'text-align:center'}, '… và ' + (rk.length - 5) + ' người nữa'));
+    body.append(h('div', {class: 'row', style: 'justify-content:center'}, h('button', {class: 'btn pri', style: 'min-width:220px', onclick: () => this.primary()}, last ? '🏆 Xem kết quả' : 'Câu tiếp theo →')));
+  },
+  drawEnd() {
+    const st = this.st, body = st.body, rk = ranking(st.players.values());
+    body.append(h('h2', {style: 'margin:0;text-align:center'}, '🏆 Kết quả · ', zhSpan(st.set.ten)));
+    const pod = h('div', {class: 'podium'});
+    [[1, 'p2'], [0, 'p1'], [2, 'p3']].forEach(([i, c]) => { const p = rk[i]; if (p) pod.append(h('div', {class: 'pcol ' + c}, h('div', {class: 'nm', text: p.ten}), h('div', {class: 'pt', text: num(p.diem) + ' điểm'}), h('div', {class: 'pbar', text: i + 1}))); });
+    body.append(pod);
+    body.append(h('div', {class: 'row', style: 'justify-content:center'},
+      h('a', {class: 'btn pri', href: '#bao-cao/' + st.phienId}, '📊 Báo cáo & CSV'),
+      h('button', {class: 'btn', onclick: () => route()}, '↻ Chơi lại (phòng mới)'),
+      h('a', {class: 'btn ghost', href: '#bo'}, 'Về thư viện')));
+  }
+};
+
+/* ---------- 13. MÀN HỌC SINH (điện thoại) ---------- */
+const Player = {
+  st: null,
+  stop() { const st = this.st; if (!st) return; clearTimeout(st.helloT); clearInterval(st.tick); try { st.net && st.net.close(); } catch (e) {} this.st = null; },
+  view(app, pinArg) {
+    const saved = (() => { try { return JSON.parse(ssGet('bk_lop_me') || 'null'); } catch (e) { return null; } })();
+    const st = this.st = {app, pid: null, pin: '', ten: '', net: null, phase: 'join', q: null, chon: null, diem: 0, rank: 0, n: 0, helloT: 0, tick: 0};
+    if (saved && saved.pid && (!pinArg || saved.pin === pinArg)) { st.pid = saved.pid; st.pin = saved.pin; st.ten = saved.ten; this.connect(true); return; }
+    this.drawJoin(pinArg || '');
+  },
+  shell(top) {
+    const st = this.st; st.app.textContent = '';
+    const stage = h('div', {class: 'stage'},
+      h('div', {class: 'sbar', style: 'flex-wrap:nowrap'}, h('span', {class: 'pin', style: 'flex:none', text: st.pin ? 'PIN ' + st.pin : 'Ā Bǎo 抢答'}),
+        h('span', {class: 'grow ell', text: st.ten ? '· ' + st.ten : ''}),
+        st.phase !== 'join' ? h('b', {style: 'flex:none;white-space:nowrap', text: num(st.diem) + ' điểm'}) : null));
+    const body = h('div', {class: 'sbody'}); stage.append(body); st.app.append(stage);
+    if (top) body.append(top);
+    return body;
+  },
+  drawJoin(pin, err) {
+    const st = this.st; st.phase = 'join';
+    const body = this.shell();
+    const pinI = h('input', {class: 'i', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 6, autocomplete: 'off', placeholder: 'Mã PIN 6 số', value: pin, style: 'font-size:28px;text-align:center;letter-spacing:.15em', oninput: e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); }});
+    const nameI = h('input', {class: 'i', maxlength: 20, autocomplete: 'nickname', placeholder: 'Tên gọi / biệt danh', value: lsGet('bk_lop_ten', ''), style: 'font-size:22px;text-align:center'});
+    const go = h('button', {class: 'btn pri', style: 'width:100%;min-height:56px;font-size:20px', type: 'submit'}, 'Vào phòng');
+    body.append(h('form', {style: 'max-width:420px;width:100%;margin:auto;display:grid;gap:12px', onsubmit: e => {
+      e.preventDefault();
+      const p = pinI.value.trim(), n = cleanName(nameI.value);
+      if (!/^\d{6}$/.test(p)) { toast('Mã PIN gồm 6 số.'); pinI.focus(); return; }
+      if (!n) { toast('Nhập tên gọi.'); nameI.focus(); return; }
+      lsSet('bk_lop_ten', n); go.disabled = true; go.textContent = 'Đang tìm phòng…';
+      st.pin = p; st.ten = n; st.pid = 'hs-' + uid(); this.connect(false);
+    }},
+      h('div', {class: 'brand', style: 'justify-content:center'}, h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}), h('div', null, h('h1', null, 'Vào lớp đua top'), h('p', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · qiǎngdá'))),
+      err ? h('div', {class: 'warn', style: 'text-align:center;font-size:15px'}, err) : null,
+      pinI, nameI, go,
+      h('p', {class: 'mut small', style: 'text-align:center;margin:0'}, 'Chỉ ghi tên gọi hoặc biệt danh. Không ghi họ tên đầy đủ, số điện thoại, tên trường.')));
+    if (!pin) pinI.focus();
+  },
+  connect(rejoin) {
+    const st = this.st;
+    try { st.net && st.net.close(); } catch (e) {}
+    st.net = openNet(st.pin, m => this.onMsg(m));
+    st.found = false;
+    st.net.send({t: 'hello', from: st.pid});
+    clearTimeout(st.helloT);
+    st.helloT = setTimeout(() => {
+      if (st.found || this.st !== st) return;
+      ssSet('bk_lop_me', null);
+      this.drawJoin(st.pin, rejoin ? 'Phòng cũ đã đóng. Nhập mã PIN mới.' : 'Không thấy phòng ' + st.pin + '. Kiểm tra mã PIN. (Bản thử: phòng phải mở trên cùng trình duyệt này.)');
+    }, 1500);
+    if (rejoin) this.drawWait('Đang nối lại phòng…');
+  },
+  onMsg(m) {
+    const st = this.st; if (!st || !m || typeof m !== 'object') return;
+    if (m.to && m.to !== st.pid) return;
+    switch (m.t) {
+      case 'room': if (!st.found) { st.found = true; clearTimeout(st.helloT); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } break;
+      case 'joined': st.ten = m.ten; ssSet('bk_lop_me', JSON.stringify({pid: st.pid, pin: st.pin, ten: st.ten})); if (st.phase === 'join' || st.phase === 'wait') { st.phase = 'lobby'; this.drawWait('Đã vào phòng “' + (m.bo || '') + '”. Chờ giáo viên bắt đầu…', true); } break;
+      case 'q': this.drawQ(m); break;
+      case 'got': if (st.phase === 'q' && m.qi === st.q.qi) this.markPick(m.chon); break;
+      case 'kq': this.drawKq(m); break;
+      case 'bang': this.drawBang(m); break;
+      case 'het': this.drawHet(m); break;
+      case 'day': ssSet('bk_lop_me', null); this.drawJoin(st.pin, 'Phòng đã đủ người.'); break;
+      case 'kick': ssSet('bk_lop_me', null); this.stopNet(); this.drawWait('Giáo viên đã mời bạn ra khỏi phòng.', false, true); break;
+      case 'dong': ssSet('bk_lop_me', null); this.stopNet(); if (st.phase !== 'het') this.drawWait('Phòng đã đóng.', false, true); break;
+    }
+  },
+  stopNet() { const st = this.st; try { st.net && st.net.close(); } catch (e) {} st.net = null; clearInterval(st.tick); },
+  drawWait(msg, lobby, leave) {
+    const st = this.st; if (!leave) st.phase = lobby ? 'lobby' : 'wait';
+    const body = this.shell();
+    body.append(h('div', {class: 'res'},
+      h('div', {class: 'ico wait', lang: 'zh-CN', text: '宝'}),
+      h('h2', {text: lobby ? 'Bạn đã vào!' : (leave ? 'Kết thúc' : 'Chờ chút…')}),
+      h('p', {class: 'mut', text: msg}),
+      lobby ? h('p', {class: 'mut small'}, 'Nhìn lên máy chiếu: tên bạn sẽ hiện ở đó.') : null,
+      leave ? h('a', {class: 'btn pri', href: '#vao', onclick: () => setTimeout(route, 0)}, 'Vào phòng khác') : null));
+  },
+  drawQ(m) {
+    const st = this.st;
+    st.phase = 'q'; st.q = m; st.chon = typeof m.chon === 'number' ? m.chon : null;
+    const body = this.shell();
+    const limit = m.giay * 1000, left = typeof m.left === 'number' ? m.left : limit;
+    const bar = h('i');
+    body.append(h('div', null,
+      h('div', {class: 'mut small'}, 'Câu ' + (m.qi + 1) + '/' + m.n),
+      h('p', {class: 'qtxt', style: 'font-size:18px'}, zhSpan(m.cau_hoi)),
+      m.han ? h('p', {class: 'big', style: 'font-size:clamp(24px,8vw,40px)'}, zhSpan(m.han)) : null,
+      m.py ? h('p', {class: 'pyl', style: 'font-size:18px'}, PY.colorize(m.py)) : null,
+      m.doc ? h('button', {class: 'btn', style: 'margin-top:4px', onclick: () => Voice.say(m.doc, m.nn)}, '🔊 Nghe trên máy mình') : null));
+    body.append(h('div', {class: 'tbar'}, bar));
+    const grid = h('div', {class: 'pgrid'});
+    st.opts = m.dap_an.map((t, i) => {
+      const b = h('button', {class: 'opt ' + KEYS[i].toLowerCase(), onclick: () => this.pick(i)},
+        h('span', {class: 'k', text: KEYS[i]}), h('span', {class: 'tx'}, zhSpan(t), m.dap_an_py && m.dap_an_py[i] ? h('small', {text: m.dap_an_py[i]}) : null));
+      grid.append(b); return b;
+    });
+    body.append(grid);
+    st.status = h('div', {class: 'mut', style: 'text-align:center;min-height:1.5em'});
+    body.append(st.status);
+    bar.style.transform = 'scaleX(' + (left / limit) + ')';
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'transform ' + left + 'ms linear'; bar.style.transform = 'scaleX(0)'; }));
+    if (st.chon != null) this.markPick(st.chon);
+  },
+  pick(i) {
+    const st = this.st; if (st.phase !== 'q' || st.chon != null || !st.net) return;
+    st.chon = i; this.markPick(i);
+    st.net.send({t: 'ans', pid: st.pid, qi: st.q.qi, chon: i});
+    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+  },
+  markPick(i) {
+    const st = this.st; st.chon = i;
+    (st.opts || []).forEach((b, k) => { b.disabled = true; b.classList.toggle('pick', k === i); b.classList.toggle('dim', k !== i); });
+    if (st.status) st.status.textContent = 'Đã chọn ' + KEYS[i] + '. Chờ cả lớp…';
+  },
+  drawKq(m) {
+    const st = this.st; st.phase = 'kq';
+    const r = m.res[st.pid];
+    if (!r) { this.drawWait('Bạn vào giữa chừng – chờ câu sau nhé.'); return; }
+    const [ok, pts, tong, rank, streak] = r; st.diem = tong; st.rank = rank; st.n = m.n;
+    const body = this.shell();
+    const answered = st.chon != null;
+    body.append(h('div', {class: 'res'},
+      h('div', {class: 'ico ' + (ok ? 'ok' : 'no'), text: ok ? '✓' : '✗'}),
+      h('h2', {text: ok ? 'Chính xác!' : (answered ? 'Chưa đúng' : 'Hết giờ')}),
+      ok ? h('p', {style: 'font-size:22px;font-weight:800', text: '+' + num(pts) + ' điểm' + (streak >= 2 ? ' · 🔥 chuỗi ' + streak : '')}) : null,
+      h('p', null, 'Đáp án: ', h('b', null, KEYS[m.dung] + '. '), zhSpan(m.dap)),
+      m.py ? h('p', {class: 'pyl', style: 'font-size:18px'}, PY.colorize(m.py)) : null,
+      m.gt ? h('p', {class: 'mut'}, zhSpan(m.gt)) : null,
+      h('p', {class: 'mut'}, 'Hạng ' + rank + '/' + m.n + ' · tổng ' + num(tong) + ' điểm')));
+  },
+  drawBang(m) {
+    const st = this.st; st.phase = 'bang';
+    const r = m.res[st.pid]; if (r) { st.rank = r[0]; st.diem = r[1]; }
+    const body = this.shell();
+    body.append(h('h2', {style: 'margin:0;text-align:center'}, r ? 'Bạn đang hạng ' + r[0] + '/' + m.n : 'Bảng xếp hạng'));
+    const b = h('div', {class: 'board'});
+    m.top.forEach(([ten, d], i) => b.append(h('div', {class: 'brow' + (ten === st.ten ? ' me' : ''), style: 'animation-delay:' + i * 70 + 'ms;font-size:18px'},
+      h('span', {class: 'rk', text: i + 1}), h('span', {class: 'grow', text: ten}), h('span', {class: 'sc', text: num(d)}))));
+    body.append(b, h('p', {class: 'mut', style: 'text-align:center'}, m.last ? 'Sắp công bố kết quả…' : 'Chờ câu tiếp theo…'));
+  },
+  drawHet(m) {
+    const st = this.st; st.phase = 'het';
+    const r = m.res[st.pid];
+    const body = this.shell();
+    body.append(h('div', {class: 'res'},
+      h('div', {class: 'ico ok', style: 'background:var(--sun);color:#16171B', text: r ? r[0] : '🏁'}),
+      h('h2', {text: r ? (r[0] === 1 ? 'Vô địch lớp!' : r[0] <= 3 ? 'Lên bục rồi!' : 'Hoàn thành!') : 'Kết thúc'}),
+      r ? h('p', {style: 'font-size:20px'}, 'Hạng ' + r[0] + '/' + m.n + ' · ' + num(r[1]) + ' điểm · đúng ' + r[2] + '/' + m.nq + ' câu') : null,
+      h('div', {class: 'board', style: 'max-width:420px'}, m.top.map(([ten, d], i) => h('div', {class: 'brow' + (ten === st.ten ? ' me' : ''), style: 'font-size:18px'},
+        h('span', {class: 'rk', text: ['🥇', '🥈', '🥉'][i]}), h('span', {class: 'grow', text: ten}), h('span', {class: 'sc', text: num(d)})))),
+      h('a', {class: 'btn pri', href: '#vao', onclick: () => { ssSet('bk_lop_me', null); setTimeout(route, 0); }}, 'Vào phòng khác')));
+    ssSet('bk_lop_me', null);
+  }
+};
+
+/* ---------- 14. BÁO CÁO + CSV ---------- */
+function sessionStats(p) {
+  const hs = p.hs, nq = p.qs.length;
+  const nHs = hs.length;
+  const okAll = hs.reduce((a, s) => a + s.kq.filter(k => k.ok).length, 0);
+  const pct = nHs && nq ? Math.round(100 * okAll / (nHs * nq)) : 0;
+  const avg = nHs ? Math.round(hs.reduce((a, s) => a + s.diem, 0) / nHs) : 0;
+  const perQ = p.qs.map((q, i) => {
+    const ks = hs.map(s => s.kq[i] || {});
+    const ans = ks.filter(k => k.c != null), ok = ks.filter(k => k.ok).length;
+    const wrongCount = {}; ans.filter(k => !k.ok).forEach(k => { wrongCount[k.c] = (wrongCount[k.c] || 0) + 1; });
+    const topWrong = Object.entries(wrongCount).sort((a, b) => b[1] - a[1])[0];
+    const tAvg = ans.length ? ans.reduce((a, k) => a + k.ms, 0) / ans.length / 1000 : 0;
+    return {i, q, nAns: ans.length, ok, pct: nHs ? Math.round(100 * ok / nHs) : 0, topWrong: topWrong ? q.dap_an[topWrong[0]] + ' (' + topWrong[1] + ')' : '', tAvg};
+  });
+  return {nHs, nq, pct, avg, perQ};
+}
+function csvCell(v) {
+  let s = String(v == null ? '' : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;           // chặn công thức khi mở bằng Excel
+  return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+const toCsv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+const KIND = {hs: 'Học sinh', ao: 'Học sinh ảo (thử)', to: 'Tổ'};
+function csvStudents(p) {
+  const head = ['Hạng', 'Tên', 'Loại', 'Điểm', 'Số câu đúng', 'Số câu', 'Tỉ lệ đúng (%)', 'Thời gian TB (giây)'];
+  p.qs.forEach((_, i) => head.push('Câu ' + (i + 1)));
+  const rows = [head];
+  p.hs.forEach((s, r) => {
+    const ans = s.kq.filter(k => k.c != null), ok = s.kq.filter(k => k.ok).length;
+    const t = ans.length ? (ans.reduce((a, k) => a + k.ms, 0) / ans.length / 1000).toFixed(1) : '';
+    rows.push([r + 1, s.ten, KIND[s.kind] || '', s.diem, ok, p.qs.length, Math.round(100 * ok / Math.max(1, p.qs.length)), t,
+      ...s.kq.map(k => k.c == null ? '—' : (k.ok ? 'Đúng' : 'Sai (' + KEYS[k.c] + ')'))]);
+  });
+  return toCsv(rows);
+}
+function csvQuestions(p) {
+  const st = sessionStats(p);
+  const rows = [['STT', 'Loại', 'Câu hỏi', 'Câu hiện to', 'Pinyin', 'Đáp án đúng', 'Số trả lời', 'Số đúng', 'Tỉ lệ đúng (%)', 'Đáp án sai chọn nhiều nhất', 'Thời gian TB (giây)']];
+  st.perQ.forEach(x => rows.push([x.i + 1, LOAI[x.q.loai] || '', x.q.cau_hoi, x.q.han, x.q.pinyin, KEYS[x.q.dung] + '. ' + x.q.dap_an[x.q.dung], x.nAns, x.ok, x.pct, x.topWrong, x.tAvg.toFixed(1)]));
+  return toCsv(rows);
+}
+const Report = {
+  view(app, id) {
+    const p = Store.phien(id);
+    if (!p) { app.append(h('div', {class: 'wrap'}, h('p', null, 'Không thấy phiên này.'), h('a', {class: 'btn', href: '#lich-su'}, '← Báo cáo'))); return; }
+    const st = sessionStats(p), stamp = new Date(p.luc).toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const hard = st.perQ.filter(x => x.pct < 50 && x.nAns > 0);
+    const skipped = st.perQ.filter(x => x.nAns === 0);
+    const hasBots = p.hs.some(s => s.kind === 'ao');
+    app.append(h('div', {class: 'wrap'},
+      h('div', {class: 'row', style: 'margin-bottom:8px'}, h('a', {class: 'btn sm ghost', href: '#lich-su'}, '← Báo cáo'), h('span', {class: 'grow'}),
+        h('button', {class: 'btn sm pri', onclick: () => download('ket-qua_' + slug(p.ten) + '_' + stamp + '_hoc-sinh.csv', csvStudents(p), 'text/csv;charset=utf-8')}, '⇩ CSV học sinh'),
+        h('button', {class: 'btn sm', onclick: () => download('ket-qua_' + slug(p.ten) + '_' + stamp + '_cau-hoi.csv', csvQuestions(p), 'text/csv;charset=utf-8')}, '⇩ CSV câu hỏi')),
+      h('h2', {style: 'margin:4px 0'}, zhSpan(p.ten)),
+      h('div', {class: 'mut small'}, fmtTime(p.luc) + ' → ' + fmtTime(p.xong) + ' · PIN ' + p.pin),
+      hasBots ? h('div', {class: 'note', style: 'margin-top:8px'}, 'Phiên này có học sinh ảo (🤖) dùng để thử – không phải kết quả thật.') : null,
+      h('div', {class: 'stats'},
+        h('div', {class: 'card stat'}, h('b', {text: st.nHs}), h('span', null, 'người chơi')),
+        h('div', {class: 'card stat'}, h('b', {text: st.pct + '%'}), h('span', null, 'tỉ lệ đúng chung')),
+        h('div', {class: 'card stat'}, h('b', {text: num(st.avg)}), h('span', null, 'điểm trung bình')),
+        h('div', {class: 'card stat'}, h('b', {class: hard.length ? 'bad' : 'okc', text: hard.length}), h('span', null, 'câu dưới 50% đúng'))),
+      hard.length ? h('div', {class: 'note'}, h('b', null, 'Nên dạy lại: '), hard.map(x => 'câu ' + (x.i + 1) + ' (' + x.pct + '%)').join(', ')) : null,
+      skipped.length ? h('div', {class: 'note', style: 'margin-top:8px'}, h('b', null, 'Không ai kịp trả lời: '), skipped.map(x => 'câu ' + (x.i + 1)).join(', '), ' – thử tăng thời gian.') : null,
+      h('h3', null, 'Từng câu (khó nhất trước)'),
+      h('div', {class: 'tblwrap'}, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, 'Câu'), h('th', {class: 'n'}, '% đúng'), h('th', null, 'Sai nhiều nhất'), h('th', {class: 'n'}, 'TB giây'))),
+        h('tbody', null, [...st.perQ].sort((a, b) => a.pct - b.pct).map(x => h('tr', null,
+          h('td', {text: x.i + 1}),
+          h('td', null, zhSpan(x.q.cau_hoi), x.q.han ? h('div', {class: 'mut small'}, zhSpan(x.q.han)) : null, h('div', {class: 'small okc'}, '✓ ', zhSpan(x.q.dap_an[x.q.dung]))),
+          h('td', {class: 'n ' + (x.pct < 50 ? 'bad' : ''), text: x.pct + '%'}),
+          h('td', null, zhSpan(x.topWrong || '—')),
+          h('td', {class: 'n', text: x.tAvg.toFixed(1)})))))),
+      h('h3', null, 'Từng học sinh'),
+      h('div', {class: 'tblwrap'}, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Hạng'), h('th', null, 'Tên'), h('th', {class: 'n'}, 'Điểm'), h('th', {class: 'n'}, 'Đúng'), h('th', null, 'Từng câu'))),
+        h('tbody', null, p.hs.map((s, r) => h('tr', null,
+          h('td', {text: r + 1}), h('td', {text: s.ten}), h('td', {class: 'n', text: num(s.diem)}),
+          h('td', {class: 'n', text: s.kq.filter(k => k.ok).length + '/' + p.qs.length}),
+          h('td', {style: 'letter-spacing:2px;white-space:nowrap'}, s.kq.map(k => h('span', {class: k.c == null ? 'mut' : k.ok ? 'okc' : 'bad', text: k.c == null ? '·' : k.ok ? '●' : '✗'})))))))),
+      h('div', {class: 'row', style: 'margin-top:16px'},
+        h('a', {class: 'btn', href: '#phong/' + p.setId}, '↻ Chơi lại bộ này'),
+        h('span', {class: 'grow'}),
+        h('button', {class: 'btn sm dan', onclick: () => { if (confirm('Xoá báo cáo phiên này?')) { Store.d.phien = Store.d.phien.filter(x => x !== p); Store.save(); location.hash = '#lich-su'; } }}, 'Xoá phiên')),
+      h('p', {class: 'mut small'}, 'Dữ liệu chỉ nằm trong trình duyệt của máy này. CSV mở được bằng Excel / Google Trang tính (UTF-8).')));
+  }
+};
+
+/* ---------- 15. KHỞI ĐỘNG ---------- */
+Store.load();
+route();
+</script>
+</body>
+</html>
