@@ -754,6 +754,77 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   .mnav__list a{opacity:1;transform:none}
   .js .reveal.clip{clip-path:none}
 }
+
+/* ===== v4 (27/11): Hai sản phẩm · Lớp đua top 抢答 · Gói học ===== */
+.prod__grid{display:grid;gap:22px;margin-top:38px}
+@media(min-width:900px){.prod__grid{grid-template-columns:1fr 1fr}}
+.prod{position:relative;padding:30px 26px 26px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line);box-shadow:0 10px 0 rgba(22,23,27,.9);overflow:hidden;display:flex;flex-direction:column;gap:12px;transition:transform .45s var(--ease-spring),box-shadow .45s}
+@media(hover:hover){.prod:hover{transform:translateY(-6px) rotate(-.3deg);box-shadow:0 16px 0 rgba(22,23,27,.9)}}
+.prod__kick{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.prod h3{font-family:var(--disp);font-size:clamp(26px,3.2vw,36px);line-height:1.15;margin:0}
+.prod p{color:var(--mut);margin:0}
+.prod ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:9px}
+.prod li{display:flex;gap:10px;font-size:15.5px;line-height:1.45}.prod li i{font-style:normal;flex:none}
+.prod__act{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:12px}
+.prod__art{position:absolute;right:-12px;top:-30px;font-family:var(--han);font-weight:900;font-size:160px;line-height:1;opacity:.07;pointer-events:none}
+.prod--b{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:0 10px 0 var(--amber)}
+.prod--b p{color:#cfc8a8}.prod--b .prod__kick{color:var(--sun)}.prod--b .prod__art{opacity:.1;color:var(--sun)}
+.prod--b .btn--main{background:var(--sun);color:var(--ink)}.prod--b .btn--ghost{--fg:var(--sun);--bg:var(--ink)}
+.prod__tag{display:inline-flex;align-self:flex-start;gap:6px;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--sun);color:var(--ink)}
+.prod__strip{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 22px;border-radius:var(--r);background:var(--sun);border:2px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.prod__strip p{margin:0;font-weight:600;max-width:62ch}
+.qd{display:grid;gap:34px;align-items:center;margin-top:10px}
+@media(min-width:980px){.qd{grid-template-columns:1.05fr 1fr}}
+.qd__feats{display:grid;gap:14px;margin-top:26px}
+@media(min-width:640px){.qd__feats{grid-template-columns:1fr 1fr}}
+.qd__f{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.qd__f b{display:block;font-size:16.5px;margin-bottom:4px}.qd__f span{color:var(--mut);font-size:15px;line-height:1.5}
+.qd__act{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.qd__stage{position:relative;height:clamp(360px,56vw,500px);perspective:1100px;--R:clamp(150px,30vw,235px)}
+.qd__ring{position:absolute;left:50%;top:42%;width:0;height:0;transform-style:preserve-3d;animation:qdSpin 26s linear infinite;will-change:transform}
+.qd__card{position:absolute;left:-84px;top:-112px;width:168px;height:224px;border-radius:22px;padding:15px;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;box-shadow:0 22px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.25);transform:rotateY(calc(var(--k) * 60deg)) translateZ(var(--R))}
+.qd__card small{font-weight:800;letter-spacing:.12em;font-size:11px;opacity:.85}
+.qd__card b{font-family:var(--disp);font-size:19px;line-height:1.2;margin-top:4px}
+.qd__card .han{margin-top:auto;font-size:38px;font-weight:900;line-height:1.1}
+.qd__card em{font-style:normal;font-size:12.5px;opacity:.92}
+.qd__c0{background:linear-gradient(135deg,#E5533F,#FF9A3C)}.qd__c1{background:linear-gradient(135deg,#2F74D6,#5AC8FA)}.qd__c2{background:linear-gradient(135deg,#1FA67A,#7BD88F)}
+.qd__c3{background:linear-gradient(135deg,#7B5CFF,#D07BFF)}.qd__c4{background:linear-gradient(135deg,#C2185B,#FF7AA8)}.qd__c5{background:linear-gradient(135deg,#0F3468,#2F74D6)}
+@keyframes qdSpin{to{transform:rotateY(-360deg)}}
+.qd__phone{position:absolute;right:3%;bottom:2%;width:156px;height:296px;border-radius:28px;background:#0b1730;border:5px solid #16171B;box-shadow:0 22px 40px rgba(0,0,0,.4);padding:16px 10px 12px;display:grid;grid-template-rows:auto 1fr;gap:8px;transform:rotate(6deg);animation:qdFloat 6s ease-in-out infinite;will-change:transform}
+.qd__phone .q{color:#fff;font-size:10.5px;font-weight:700;line-height:1.35}
+.qd__phone .q .han{display:block;font-size:26px;color:#FFD91F;margin:2px 0}
+.qd__opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qd__opts i{border-radius:11px;display:grid;place-items:center;align-content:center;color:#fff;font-style:normal;font-weight:800;font-size:12px;text-align:center;line-height:1.2;padding:4px}
+.qd__opts i u{display:block;text-decoration:none;font-size:14px}
+.qd__opts i:nth-child(1){background:#E5533F}.qd__opts i:nth-child(2){background:#2F74D6;animation:qdPick 3.4s ease-in-out infinite}.qd__opts i:nth-child(3){background:#F0B400;color:#1a1300}.qd__opts i:nth-child(4){background:#1FA67A}
+@keyframes qdPick{0%,40%{box-shadow:none;transform:none}50%,90%{box-shadow:0 0 0 3px #FFD91F;transform:scale(1.07)}}
+@keyframes qdFloat{50%{transform:rotate(4deg) translateY(-10px)}}
+.qd__board{position:absolute;left:1%;bottom:4%;width:196px;padding:12px 14px;border-radius:18px;background:rgba(22,23,27,.94);color:#FFF7D6;box-shadow:0 18px 36px rgba(0,0,0,.35);transform:rotate(-4deg)}
+.qd__board p{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#FFD91F}
+.qd__board div{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:4px 0;border-bottom:1px solid rgba(255,247,214,.12)}
+.qd__board i{display:block;height:5px;border-radius:9px;background:#FFD91F;transform-origin:left;animation:qdBar 3.4s ease-in-out infinite;margin-top:8px}
+@keyframes qdBar{0%{transform:scaleX(.15)}60%,100%{transform:scaleX(1)}}
+.qd__pin{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:800;letter-spacing:.06em;box-shadow:0 10px 24px rgba(0,0,0,.18);white-space:nowrap;font-size:14px;z-index:2}
+.qd__pin b{color:#B07A00}
+@media(max-width:520px){.qd__phone{width:128px;height:250px;right:0}.qd__board{width:160px}.qd__opts i{font-size:10.5px}.qd__opts i u{font-size:12px}}
+.price__grid{display:grid;gap:18px;margin-top:36px;text-align:left}
+@media(min-width:640px){.price__grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1080px){.price__grid{grid-template-columns:repeat(4,1fr)}}
+.price{position:relative;padding:26px 20px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:transform .4s var(--ease-spring)}
+@media(hover:hover){.price:hover{transform:translateY(-5px)}}
+.price--hot{background:linear-gradient(180deg,var(--sun-2),var(--sun));color:var(--ink);border:2.5px solid var(--sun);box-shadow:0 10px 0 rgba(0,0,0,.35)}
+.price--hot .price__per{color:#4d4514}
+.price__name{font-family:var(--disp);font-size:21px;font-weight:800;line-height:1.2}
+.price__num{font-family:var(--disp);font-size:clamp(30px,4.4vw,38px);font-weight:800;line-height:1.05;font-variant-numeric:lining-nums}
+.price__num small{font-family:var(--body);font-size:14px;font-weight:600;opacity:.75}
+.price__per{font-size:13.5px;color:var(--mut);font-weight:600}
+.price ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14.5px;line-height:1.45}
+.price li{display:flex;gap:8px}.price li::before{content:"✓";font-weight:800;color:var(--acc);flex:none}
+.price--hot li::before{color:var(--ink)}
+.price__tag{position:absolute;top:-12px;left:16px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:var(--sun);color:var(--ink);padding:5px 11px;border-radius:999px}
+.price--hot .price__tag{background:var(--ink);color:var(--sun)}
+.price__foot{margin:24px auto 0;color:var(--mut);font-size:15px;max-width:72ch}
+@media (prefers-reduced-motion:reduce){.qd__ring,.qd__phone,.qd__opts i,.qd__board i{animation:none}}
 </style>
 </head>
 <body>
@@ -766,7 +837,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <span>Bảo Khựa <span class="han">阿宝</span><small>China-ready</small></span>
     </a>
     <nav class="nav__links" aria-label="Điều hướng chính">
-      <a href="#ve-minh">Về Bảo</a><a href="#cau">Học thử</a><a href="#pho-3d">Phố 3D</a><a href="#game">Game</a><a href="#hsk">Lộ trình HSK</a><a href="#doanh-nghiep">Doanh nghiệp</a>
+      <a href="#cau">Học thử</a><a href="#game">Game 3D</a><a href="#lop-dua-top">Lớp đua top</a><a href="#hsk">Lộ trình HSK</a><a href="#goi-hoc">Gói học</a><a href="#doanh-nghiep">Doanh nghiệp</a><a href="#ve-minh">Về Bảo</a>
     </nav>
     <div class="nav__act">
       <a class="nav__play" id="navPlay" href="hotel/" data-warm><span class="nav__dot" aria-hidden="true"></span><span id="navPlayTxt">Chơi game 3D</span></a>
@@ -779,13 +850,14 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 <!-- MENU ĐIỆN THOẠI: mở toàn màn hình -->
 <div class="mnav" id="mnav" aria-hidden="true">
   <nav class="mnav__list" aria-label="Menu">
-    <a href="#ve-minh" style="--i:0"><small>01</small>Về Bảo</a>
-    <a href="#cau" style="--i:1"><small>02</small>Học thử 4 câu</a>
-    <a href="#pho-3d" style="--i:2"><small>03</small>Phố Bãi Cháy 3D</a>
-    <a href="#game" style="--i:3"><small>04</small>Game Khách sạn</a>
+    <a href="#cau" style="--i:0"><small>01</small>Học thử 4 câu</a>
+    <a href="#game" style="--i:1"><small>02</small>Game 3D Khách sạn</a>
+    <a href="#lop-dua-top" style="--i:2"><small>03</small>Lớp đua top · giáo trình 3D</a>
+    <a href="#pho-3d" style="--i:3"><small>04</small>Phố Bãi Cháy 3D</a>
     <a href="#hsk" style="--i:4"><small>05</small>Lộ trình HSK0 → HSK4</a>
-    <a href="#khai-giang" style="--i:5"><small>06</small>Thẻ tự học</a>
+    <a href="#goi-hoc" style="--i:5"><small>06</small>Gói học</a>
     <a href="#doanh-nghiep" style="--i:6"><small>07</small>Cho doanh nghiệp</a>
+    <a href="#ve-minh" style="--i:7"><small>08</small>Về Bảo</a>
   </nav>
   <div class="mnav__foot">
     <a class="btn btn--main" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo học cùng Bảo</a>
@@ -820,7 +892,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
         <picture><source srcset="v4/home/bao-portrait.webp" type="image/webp"><img class="trust__av" src="v4/home/bao-portrait.jpg" alt="Bảo cầm cúp Á quân 2025" width="540" height="720" fetchpriority="high" decoding="async"></picture>
         <p><b>Bảo · <span class="han" lang="zh-CN">阿宝</span> Ā Bǎo</b><span>Á quân Đại sứ Du lịch Biên giới Trung – Việt 2025 · Hướng dẫn viên quốc tế</span></p>
       </div>
-      <a class="sale-pill fade" style="--dl:1.35s" href="#khai-giang"><span class="sale-pill__tag">Thẻ tự học</span><span>1 năm <b>299k</b> · 3 tháng <b>99k</b></span></a>
+      <a class="sale-pill fade" style="--dl:1.35s" href="#goi-hoc"><span class="sale-pill__tag">Gói học</span><span>Tự học từ <b>99k</b> · có người kèm từ <b>1,5tr/năm</b></span></a>
     </div>
     <aside class="hero__side fade" style="--dl:1.5s" aria-label="Game Khách sạn Vịnh Ā Bǎo">
       <a class="gcard" id="gcard" href="hotel/" data-warm>
@@ -860,6 +932,47 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 </section>
 
 <!-- NGƯỜI DẠY LÀ NGƯỜI ĐÃ LÀM: khối chứng thực -->
+<!-- HAI SẢN PHẨM (27/11): game 3D cho người tự học · Lớp đua top cho thầy cô -->
+<section class="s-sun" id="san-pham" aria-labelledby="spTitle">
+  <span class="bg-han" data-speed=".1" data-rot="-6" aria-hidden="true">学</span>
+  <div class="wrap">
+    <span class="eyebrow reveal">Hai sản phẩm, một người dạy</span>
+    <h2 class="reveal" style="--i:1" id="spTitle">Tự học bằng game 3D. <em>Dạy lớp bằng giáo trình 3D.</em></h2>
+    <p class="lead reveal" style="--i:2">Người đi làm tự luyện mỗi ngày trong game Khách sạn Vịnh Ā Bǎo. Thầy cô tiếng Trung, tiếng Anh soạn giáo trình, giảng trên máy chiếu và cho cả lớp đua top bằng điện thoại.</p>
+    <div class="prod__grid">
+      <article class="prod reveal" style="--i:2">
+        <span class="prod__art han" aria-hidden="true">玩</span>
+        <span class="prod__kick">Cho người tự học</span>
+        <h3>Game 3D Khách sạn Vịnh Ā Bǎo</h3>
+        <p>Cả phố Bãi Cháy dựng 3D. Đón khách Trung, trả lời đúng để có xu, xây khách sạn từ 1★ lên 5★.</p>
+        <ul>
+          <li><i aria-hidden="true">🗺️</i>Hành trình Hạ Long 12 chương, mỗi chương 6 từ có câu mẫu</li>
+          <li><i aria-hidden="true">🛎️</i>Câu nào cũng có pinyin và nghĩa Việt, có đọc mẫu</li>
+          <li><i aria-hidden="true">🎡</i>Khu trò chơi suối nóng: <span class="han" lang="zh-CN">消消乐</span> xiāoxiāolè (ghép 3 ôn từ), Ngâm chill, Đánh Boss</li>
+        </ul>
+        <div class="prod__act"><a class="btn btn--main" href="hotel/" data-warm>▶ Chơi game 3D</a><a class="btn btn--ghost" href="#game">Xem chi tiết</a></div>
+      </article>
+      <article class="prod prod--b reveal" style="--i:3">
+        <span class="prod__art han" aria-hidden="true">答</span>
+        <span class="prod__kick">Cho thầy cô và lớp học · Trung + Anh</span>
+        <h3>Ā Bǎo <span class="han" lang="zh-CN">抢答</span> · Lớp đua top</h3>
+        <p><span lang="zh-CN" class="han">抢答</span> qiǎngdá · thi giành trả lời. Phần mềm soạn giáo trình, giảng bằng thẻ 3D và cho cả lớp đua top.</p>
+        <ul>
+          <li><i aria-hidden="true">📚</i>Tự xây giáo trình: bài, từ vựng, mẫu câu; dán thẳng từ Excel</li>
+          <li><i aria-hidden="true">⚡</i>Máy tự sinh câu hỏi theo giáo trình, câu lớp hay sai được hỏi lại</li>
+          <li><i aria-hidden="true">📱</i>Học sinh quét QR vào phòng, không cần tài khoản; báo cáo và CSV cho giáo viên</li>
+        </ul>
+        <span class="prod__tag">Đang dùng thử với lớp của Bảo và thầy cô quen</span>
+        <div class="prod__act"><a class="btn btn--main" href="lop/">Mở phần mềm</a><a class="btn btn--ghost" href="#lop-dua-top">Xem cách dùng</a></div>
+      </article>
+    </div>
+    <div class="prod__strip reveal" style="--i:4">
+      <p>Muốn có người thật nghe và sửa phát âm, hay học nhóm theo đúng nghề? Xem 4 gói học, từ tự học 99.000đ đến nhóm chuyên sâu.</p>
+      <a class="btn btn--main btn--sm" href="#goi-hoc">Xem gói học</a>
+    </div>
+  </div>
+</section>
+
 <section class="proof s-cream" id="chung-thuc">
   <div class="wrap">
     <div class="proof__head">
@@ -1067,6 +1180,42 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   </div>
 </section>
 
+<!-- LỚP ĐUA TOP 抢答 (27/11): phần mềm giáo trình 3D cho thầy cô -->
+<section class="s-cream" id="lop-dua-top" aria-labelledby="qdTitle">
+  <span class="bg-han" data-speed=".12" data-rot="6" aria-hidden="true">答</span>
+  <div class="wrap qd">
+    <div>
+      <span class="eyebrow reveal">Ā Bǎo <span class="han" lang="zh-CN">抢答</span> · qiǎngdá · thi giành trả lời</span>
+      <h2 class="reveal" style="--i:1" id="qdTitle">Soạn một lần. <em>Giảng 3D, cả lớp đua top.</em></h2>
+      <p class="lead reveal" style="--i:2">Thầy cô gõ hoặc dán danh sách từ, mẫu câu. Phần mềm dựng giáo trình thành thẻ 3D để giảng trên máy chiếu, tự soạn câu hỏi, mở phòng bằng mã QR. Học sinh trả lời trên điện thoại, bảng xếp hạng nhảy sau từng câu.</p>
+      <div class="qd__feats">
+        <div class="qd__f reveal"><b>📚 Giáo trình tự xây</b><span>Nhiều bài, mỗi bài có mục tiêu, từ vựng, mẫu câu, ghi chú. Gõ <i>ni3 hao3</i> ra <i>nǐ hǎo</i>.</span></div>
+        <div class="qd__f reveal" style="--i:1"><b>🧊 Giảng bằng thẻ 3D</b><span>Vuốt vòng thẻ, chạm để lật nghĩa và nghe đọc mẫu. Chữ Hán tô màu theo thanh điệu.</span></div>
+        <div class="qd__f reveal" style="--i:2"><b>⚡ Câu hỏi tự cập nhật</b><span>6 kiểu câu: nghĩa, viết, thanh điệu, nghe, câu mẫu. Câu lớp hay sai tự được hỏi lại lần sau.</span></div>
+        <div class="qd__f reveal" style="--i:3"><b>📊 Báo cáo cho giáo viên</b><span>Ai đúng câu nào, câu nào cần dạy lại, xuất CSV. Lớp không có điện thoại thì chơi theo tổ.</span></div>
+      </div>
+      <div class="qd__act reveal" style="--i:4">
+        <a class="btn btn--main magnet" href="lop/">Mở phần mềm (giáo viên)</a>
+        <a class="btn btn--ghost" href="lop/#vao">🙋 Học sinh vào phòng</a>
+      </div>
+    </div>
+    <div class="qd__stage reveal" style="--i:2" aria-hidden="true">
+      <div class="qd__pin">PIN <b>482913</b> · quét QR để vào</div>
+      <div class="qd__ring">
+        <div class="qd__card qd__c0" style="--k:0"><small>BÀI 1</small><b>Đón khách</b><span class="han" lang="zh-CN">欢迎</span><em>huānyíng · chào mừng</em></div>
+        <div class="qd__card qd__c1" style="--k:1"><small>BÀI 2</small><b>Nhận phòng</b><span class="han" lang="zh-CN">入住</span><em>rùzhù · nhận phòng</em></div>
+        <div class="qd__card qd__c2" style="--k:2"><small>BÀI 3</small><b>Trả phòng</b><span class="han" lang="zh-CN">退房</span><em>tuìfáng · trả phòng</em></div>
+        <div class="qd__card qd__c3" style="--k:3"><small>LESSON 1</small><b>Front desk</b><span class="han" style="font-size:28px">check in</span><em>nhận phòng</em></div>
+        <div class="qd__card qd__c4" style="--k:4"><small>NHÀ MÁY</small><b>Chất lượng</b><span class="han" lang="zh-CN">质量</span><em>zhìliàng · chất lượng</em></div>
+        <div class="qd__card qd__c5" style="--k:5"><small>BÀI 4</small><b>Thang máy</b><span class="han" lang="zh-CN">电梯</span><em>diàntī · thang máy</em></div>
+      </div>
+      <div class="qd__board"><p>BẢNG XẾP HẠNG</p><div><span>👑 Lan</span><span>2.340</span></div><div><span>2 Minh</span><span>2.180</span></div><div><span>3 Hà</span><span>1.960</span></div><i></i></div>
+      <div class="qd__phone"><div class="q">Câu 3/10<span class="han" lang="zh-CN">退房</span>tuìfáng nghĩa là gì?</div>
+        <div class="qd__opts"><i><u>A</u>Nhận phòng</i><i><u>B</u>Trả phòng</i><i><u>C</u>Bữa sáng</i><i><u>D</u>Hộ chiếu</i></div></div>
+    </div>
+  </div>
+</section>
+
 <!-- CÁCH DẠY: KHỐI 3D -->
 <section class="s-sun" id="cach-day">
   <div class="wrap">
@@ -1099,21 +1248,32 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <div class="step scrub"><h3>Xem video ngắn</h3><p>Mỗi video một tình huống thật: ở quầy lễ tân, trên xe đoàn, trong nhà máy.</p></div>
       <div class="step scrub"><h3>Nhận bài trong nhóm Zalo</h3><p>Mỗi tuần 2–3 bài đầy đủ, có phiên âm và file nghe. Học trước, thấy hợp rồi hẵng tính.</p></div>
       <div class="step scrub"><h3>Chơi game 3D, luyện mỗi ngày</h3><p>Khách Trung hỏi, bạn trả lời. Sai câu nào thì game cho ôn lại câu đó.</p></div>
-      <div class="step scrub"><h3>Thấy hợp thì chọn thẻ tự học</h3><p>Thẻ gồm game, tài liệu và nhóm Zalo bài giảng theo lộ trình HSK0 → HSK4. Lớp nhóm và kèm riêng mình báo trong nhóm Zalo khi chốt lịch.</p></div>
+      <div class="step scrub"><h3>Thấy hợp thì chọn gói</h3><p>Tự học (game, tài liệu, nhóm Zalo), Đồng hành (có Bảo sửa phát âm) hoặc Chuyên sâu (nhóm nhỏ theo nghề). Mã thẻ hiện ngay khi tiền về.</p></div>
     </div>
   </div>
 </section>
 
-<!-- LỚP HỌC -->
-<section class="s-sun" id="lop">
+<!-- GÓI HỌC (27/11): 4 gói, chi tiết + đăng ký ở membership.html -->
+<section class="launch s-ink" id="goi-hoc" aria-labelledby="goiTitle">
+  <span id="khai-giang" aria-hidden="true"></span><span id="lop" aria-hidden="true"></span>
   <div class="wrap">
-    <span class="eyebrow reveal">Lớp học · lịch chưa chốt, Bảo báo trong nhóm Zalo khi mở</span>
-    <h2 class="reveal" style="--i:1">Ba cách học, <em>một người dạy.</em></h2>
-    <div class="classes">
-      <article class="class scrub"><div class="class__no han" aria-hidden="true">一</div><h3>Tiếng Trung cho người đi làm</h3><p>Du lịch, khách sạn, nhà máy, buôn bán. Học theo tình huống của đúng nghề bạn.</p><dl><dt>Hình thức</dt><dd>Nhóm 5–10 người</dd><dt>Hợp với</dt><dd>Người đã đi làm</dd></dl></article>
-      <article class="class scrub"><div class="class__no han" aria-hidden="true">二</div><h3>Luyện thi HSK (luyện tập, không phải đề chính thức)</h3><p>Ôn theo cấp, có lộ trình từ vựng và ngữ pháp, luyện đề và chữa bài trong nhóm.</p><dl><dt>Hình thức</dt><dd>Nhóm 5–10 người</dd><dt>Hợp với</dt><dd>Người cần chứng chỉ</dd></dl></article>
-      <article class="class scrub"><div class="class__no han" aria-hidden="true">三</div><h3>Kèm một một</h3><p>Lộ trình riêng theo mục tiêu của bạn: phỏng vấn, đón đoàn, đàm phán, sửa phát âm.</p><dl><dt>Hình thức</dt><dd>Một thầy một trò</dd><dt>Người dạy</dt><dd>Bảo trực tiếp đứng lớp</dd></dl></article>
+    <span class="eyebrow reveal">Gói học</span>
+    <h2 class="reveal" style="--i:1" id="goiTitle">Bắt đầu tự học. <em>Cần người kèm thì nâng gói.</em></h2>
+    <p class="lead reveal" style="--i:2">Gói nào cũng có game 3D và nhóm Zalo bài giảng HSK0 → HSK4. Đồng hành thêm người nghe và sửa phát âm. Chuyên sâu thêm nhóm nhỏ theo nghề và giờ kèm riêng với Bảo.</p>
+    <div class="price__grid">
+      <article class="price reveal"><div class="price__name">Tự học 3 tháng</div><div class="price__num">99.000<small>đ</small></div><div class="price__per">Thử nghiêm túc trong 3 tháng</div>
+        <ul><li>Game 3D mở 3★ → 5★, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng</li></ul></article>
+      <article class="price reveal" style="--i:1"><div class="price__name">Tự học 1 năm</div><div class="price__num">299.000<small>đ</small></div><div class="price__per">≈ 820đ mỗi ngày</div>
+        <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện</li></ul></article>
+      <article class="price price--hot reveal" style="--i:2"><span class="price__tag">Có người sửa phát âm</span><div class="price__name">Đồng hành 1 năm</div><div class="price__num">1.500.000<small>đ</small></div><div class="price__per">≈ 4.100đ mỗi ngày · khoảng 3 cốc trà sữa mỗi tháng</div>
+        <ul><li>Mọi thứ của Tự học 1 năm</li><li>Bảo nghe và sửa 3 đoạn ghi âm mỗi tuần</li><li>2 buổi ôn nhóm trực tuyến mỗi tháng</li></ul></article>
+      <article class="price reveal" style="--i:3"><span class="price__tag">Nhóm tối đa 6 người</span><div class="price__name">Chuyên sâu 1 năm</div><div class="price__num">3.550.000<small>đ</small></div><div class="price__per">≈ 9.700đ mỗi ngày · khoảng 7 cốc trà sữa mỗi tháng</div>
+        <ul><li>Mọi thứ của Đồng hành</li><li>Nhóm theo nghề, 4 buổi mỗi tháng</li><li>Kèm riêng 30 phút mỗi tháng</li></ul></article>
     </div>
+    <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Đồng hành và Chuyên sâu tính 12 tháng từ buổi học nhóm đầu tiên; nhóm mở khi đủ 3 người, lịch chốt cùng nhóm qua Zalo.</p>
+    <a class="btn btn--main magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem chi tiết và đăng ký</a>
+    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" data-link="zaloGroup" href="#lien-he">Hỏi Bảo qua Zalo</a>
+    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" href="hotel/#the" data-warm>🎫 Đã có mã? Nhập trong game</a>
   </div>
 </section>
 
@@ -1135,22 +1295,6 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <a class="btn btn--main magnet" href="game.html">🥷 Chơi thử trạm HSK0</a>
       <span class="road__note">Game Đánh Boss đi đúng 5 chặng này. Câu hỏi là luyện tập theo khung HSK, không phải đề thi chính thức.</span>
     </div>
-  </div>
-</section>
-
-<!-- THẺ TỰ HỌC -->
-<section class="launch s-ink" id="khai-giang">
-  <div class="wrap">
-    <span class="eyebrow reveal">Thẻ tự học</span>
-    <h2 class="reveal" style="--i:1" id="launchTitle">Thẻ 1 năm <em>299k</em><br>Thẻ 3 tháng 99k</h2>
-    <p class="lead reveal" style="--i:2" id="launchLead">Thẻ tự học đã gồm game, tài liệu và nhóm Zalo bài giảng theo lộ trình gợi ý HSK0 → HSK4. Không gồm lớp Zoom.</p>
-    <div class="chips reveal" style="--i:3">
-      <span class="chip">Lộ trình HSK0 → HSK4</span><span class="chip">Game + tài liệu + Zalo bài giảng</span><span class="chip">Không gồm Zoom</span>
-    </div>
-    <ol class="codesteps reveal" style="--i:3"><li>Chọn thẻ 3 tháng hoặc 1 năm</li><li>Chuyển khoản theo QR</li><li>Bảo gửi mã qua Zalo</li><li>Nhập mã trong game là mở 3★ → 5★</li></ol>
-    <a class="btn btn--main magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem 2 gói thẻ</a>
-    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" data-link="zaloGroup" href="#lien-he">Hỏi Bảo qua Zalo</a>
-    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" href="hotel/#the" data-warm>🎫 Đã có mã? Nhập trong game</a>
   </div>
 </section>
 
@@ -1209,7 +1353,8 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <div class="faq">
       <details class="reveal"><summary>Mình mất gốc, có theo được không?</summary><p>Được. Người mới bắt đầu từ phát âm và những câu dùng hằng ngày. Bạn cứ xem bài trong nhóm và chơi thử game, không hợp thì thôi, mình không nài.</p></details>
       <details class="reveal"><summary>Đi làm cả ngày thì học lúc nào?</summary><p>Bài trong nhóm Zalo ngắn, bạn tranh thủ 10–15 phút là xong một bài. Game 3D chơi lúc nào cũng được, mỗi lượt vài phút.</p></details>
-      <details class="reveal"><summary>Học phí bao nhiêu?</summary><p>Giá thẻ tự học ghi rõ ở trang <a href="membership.html" style="text-decoration:underline">Thẻ tự học</a>. Học phí lớp nhóm và kèm riêng mình báo rõ trong nhóm trước khi mở đăng ký.</p></details>
+      <details class="reveal"><summary>Học phí bao nhiêu?</summary><p>Bốn gói: Tự học 99.000đ/3 tháng hoặc 299.000đ/năm; Đồng hành 1.500.000đ/năm (Bảo nghe và sửa phát âm, ôn nhóm 2 buổi/tháng); Chuyên sâu 3.550.000đ/năm (nhóm tối đa 6 người theo nghề, kèm riêng mỗi tháng). Chi tiết ở trang <a href="membership.html" style="text-decoration:underline">Gói học</a>.</p></details>
+      <details class="reveal"><summary>Thầy cô dùng Lớp đua top thế nào?</summary><p>Mở <a href="lop/" style="text-decoration:underline">phần mềm</a>, soạn giáo trình (hoặc dán danh sách từ), bấm “Thi đua”. Máy chiếu hiện mã QR, học sinh quét bằng điện thoại, không cần tài khoản. Hết giờ có báo cáo từng câu, từng học sinh, xuất CSV. Phần mềm đang dùng thử với lớp của Bảo và thầy cô quen.</p></details>
       <details class="reveal"><summary>Mình không làm du lịch thì học có hợp không?</summary><p>Hợp. Lớp mở đầu là du lịch, khách sạn vì đó là nghề mình làm lâu nhất. Nhóm cho người làm nhà máy, buôn bán và luyện HSK mình mở khi đủ người đăng ký.</p></details>
       <details class="reveal"><summary>Ai là người dạy?</summary><p>Mình trực tiếp soạn bài giảng, game và dạy kèm riêng. Video ngắn trên TikTok chỉ là phần giới thiệu.</p></details>
     </div>
@@ -1240,7 +1385,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <a class="foot__logo" href="#top"><span class="foot__seal" aria-hidden="true">宝</span><span>Bảo Khựa <span class="han">阿宝</span><small>China-ready</small></span></a>
       <p>Tiếng Trung để đi làm, dạy từ Hạ Long. Bài mới mỗi tuần trong nhóm Zalo, game 3D luyện mỗi ngày.</p>
     </div>
-    <nav class="foot__col" aria-label="Học cùng Bảo"><b>Học cùng Bảo</b><a data-link="zaloGroup" href="#lien-he">Nhóm Zalo</a><a href="#cau">Học thử 4 câu</a><a href="#hsk">Lộ trình HSK0 → HSK4</a><a href="membership.html">Thẻ tự học</a></nav>
+    <nav class="foot__col" aria-label="Học cùng Bảo"><b>Học cùng Bảo</b><a data-link="zaloGroup" href="#lien-he">Nhóm Zalo</a><a href="#cau">Học thử 4 câu</a><a href="#hsk">Lộ trình HSK0 → HSK4</a><a href="membership.html">Gói học</a><a href="lop/">Lớp đua top · giáo trình 3D</a></nav>
     <nav class="foot__col" aria-label="Game"><b>Game</b><a href="hotel/">Khách sạn Vịnh Ā Bǎo 3D</a><a href="hotel/#market">Chợ đêm Bãi Cháy</a><a href="hotel/#bridge">Cầu Bãi Cháy</a><a href="hotel/arcade.html">Khu trò chơi Suối nóng <span lang="zh-CN">温泉电玩城</span></a><a href="hotel/xiao.html">Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ</a><a href="hotel/#the">Nhập mã thẻ</a><a href="game.html">Game Đánh Boss</a></nav>
     <nav class="foot__col" aria-label="Kết nối"><b>Kết nối</b><a data-link="zaloGroup" href="#lien-he">Zalo</a><a data-link="tiktok" href="#lien-he">TikTok @baokhua</a><a href="#doanh-nghiep">Cho doanh nghiệp</a><span>Hạ Long, Quảng Ninh</span></nav>
   </div>

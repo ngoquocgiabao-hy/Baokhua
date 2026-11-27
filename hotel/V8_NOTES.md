@@ -63,3 +63,9 @@ Bản này làm thành phố sống động hơn, sửa cầu, nâng mặt tiề
 - **Thẻ "Bạn vừa bay tới"** khi mở đường dẫn sâu `hotel/#market`, `#bridge`…: chữ Hán + pinyin + tên khu, hiện 4 giây.
 - **Nút 🏠** về trang chủ đầu cột nút bên phải; tự ẩn khi game chạy trong khung điện thoại ở trang chủ.
 - `sw.js`: đổi bộ nhớ đệm sang `bk-hotel-v8-2`.
+
+## v8.6 (27/11/2026) – sửa "phải bấm 2 lần mới mua được" (góp ý người chơi)
+- Nguyên nhân: khách trả phòng, nhân viên thu xu… gọi `renderBuild()` nhiều lần mỗi phút; mỗi lần vẽ lại cả tab Xây dựng (`innerHTML`). Chạm đúng lúc vẽ lại thì nút dưới ngón tay bị thay → trình duyệt không phát `click` → phải chạm lại.
+- Sửa: `BuildGuard()` hoãn vẽ lại khi đang chạm trong tab (vẽ lại 0,4 giây sau khi nhấc tay), và bỏ qua khi HTML không đổi.
+- `sw.js`: bộ nhớ đệm `bk-hotel-v8-6`.
+- Hộp nhập mã thẻ: thay câu "Bảo gửi mã qua Zalo" bằng "mua ở trang Gói học, mã hiện ngay trên trang" (đi cùng membership.html v4). Dấu băm thêm 300 `BK1Y` + 150 `BK3M` (kho bán tự động trên máy chủ, mã gốc chỉ ở D1).

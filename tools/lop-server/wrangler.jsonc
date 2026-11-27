@@ -11,7 +11,7 @@
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   // Gói 0đ chỉ cho Durable Object dùng SQLite: bắt buộc "new_sqlite_classes".
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
-  "d1_databases": [{ "binding": "DB", "database_name": "baokhua-lop", "database_id": "THAY_BANG_ID_SAU_KHI_TAO_D1" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "baokhua-lop", "database_id": "7bcbd42e-028f-4ba3-96fd-d2f220f17858" }],
   "vars": { "ALLOWED_ORIGINS": "https://baokhua.com,https://www.baokhua.com,http://127.0.0.1:8765,http://localhost:8765" },
   "observability": { "enabled": false }
 }

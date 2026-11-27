@@ -74,6 +74,35 @@ function countGt(d) {
 }
 const cleanText = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, n);
 
+/* Gói bán (giá do máy chủ quyết). the: loại mã game cấp kèm. lop: gói có lớp/kèm người thật. */
+const GOI = {
+  the3m:     {ten: 'Thẻ tự học 3 tháng', gia: 99000, the: 'BK3M', lop: false},
+  the1y:     {ten: 'Thẻ tự học 1 năm', gia: 299000, the: 'BK1Y', lop: false},
+  donghanh:  {ten: 'Gói Đồng hành 1 năm', gia: 1500000, the: 'BK1Y', lop: true},
+  chuyensau: {ten: 'Gói Chuyên sâu 1 năm', gia: 3550000, the: 'BK1Y', lop: true}
+};
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // không có O, I, 0, 1 (dễ nhầm)
+function randCode(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); let s = ''; for (const x of a) s += CODE_CHARS[x % CODE_CHARS.length]; return s; }
+async function admin(req, env) {
+  const key = req.headers.get('x-admin-key') || '';
+  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 24 || (await sha256(key)) !== (await sha256(env.ADMIN_KEY))) throw new HttpError(403, 'Sai khoá quản trị');
+}
+/* Ghi nhận đã trả tiền và cấp 1 mã từ kho. Chạy được nhiều lần cho cùng đơn mà không cấp trùng. */
+async function payOrder(env, ma, amount, nguon, maGd) {
+  const d = await env.DB.prepare('SELECT ma, goi, so_tien, trang_thai FROM don_hang WHERE ma = ?1').bind(ma).first();
+  if (!d) return 'khong_thay_don';
+  if (d.trang_thai === 'da_tra') return 'da_tra_truoc';
+  if (amount < d.so_tien) return 'thieu_tien';
+  if (maGd) { const dup = await env.DB.prepare('SELECT ma FROM don_hang WHERE ma_gd = ?1').bind(maGd).first(); if (dup) return 'giao_dich_da_dung'; }
+  const lock = await env.DB.prepare("UPDATE don_hang SET trang_thai = 'dang_cap' WHERE ma = ?1 AND trang_thai IN ('cho', 'huy')").bind(ma).run();
+  if (!lock.meta || lock.meta.changes !== 1) return 'dang_xu_ly';
+  const now = Date.now(), loai = (GOI[d.goi] || GOI.the1y).the;
+  const got = await env.DB.prepare('UPDATE kho_ma SET don = ?1, cap_luc = ?2 WHERE ma = (SELECT ma FROM kho_ma WHERE loai = ?3 AND don IS NULL LIMIT 1) RETURNING ma').bind(ma, now, loai).first();
+  await env.DB.prepare("UPDATE don_hang SET trang_thai = 'da_tra', ma_the = ?1, nguon = ?2, ma_gd = ?3, tra_luc = ?4 WHERE ma = ?5")
+    .bind(got ? got.ma : null, nguon, maGd || null, now, ma).run();
+  return got ? 'da_cap_ma' : 'het_kho_ma';
+}
+
 async function api(req, env, url) {
   const p = url.pathname.replace(/\/+$/, '');
   const M = req.method;
@@ -168,10 +197,60 @@ async function api(req, env, url) {
     const out = {}; for (const x of r.results || []) out[x.k] = [x.luot, x.dung];
     return json({tk: out});
   }
+  /* ----- Đơn mua thẻ / gói học: trả tiền là nhận mã -----
+     Giá lấy ở máy chủ (không tin giá trình duyệt gửi lên). Nội dung chuyển khoản = mã đơn BKxxxxxx. */
+  if (p === '/api/goi' && M === 'GET') return json({goi: GOI, tu_dong: !!env.SEPAY_API_KEY});
+  if (p === '/api/don' && M === 'POST') {
+    const b = await readJson(req);
+    const g = GOI[b.goi]; if (!g) throw new HttpError(400, 'Gói không hợp lệ');
+    const lien_he = g.lop ? cleanText(b.lien_he, 80) : '';
+    if (g.lop && lien_he.length < 3) throw new HttpError(400, 'Gói có lớp cần tên Zalo hoặc số điện thoại để Bảo xếp lớp');
+    const now = Date.now();
+    await env.DB.prepare("UPDATE don_hang SET trang_thai = 'huy' WHERE trang_thai = 'cho' AND tao_luc < ?1").bind(now - 3 * 864e5).run();
+    const cho = await env.DB.prepare("SELECT COUNT(*) AS n FROM don_hang WHERE trang_thai = 'cho'").first();
+    if (cho && cho.n > 800) throw new HttpError(429, 'Đang có quá nhiều đơn chờ, thử lại sau');
+    let ma = '';
+    for (let i = 0; i < 5 && !ma; i++) { const m = 'BK' + randCode(6); const ex = await env.DB.prepare('SELECT 1 AS x FROM don_hang WHERE ma = ?1').bind(m).first(); if (!ex) ma = m; }
+    if (!ma) throw new HttpError(500, 'Chưa tạo được mã đơn, thử lại');
+    const khoa = hex(16);
+    await env.DB.prepare("INSERT INTO don_hang (ma, khoa, goi, so_tien, lien_he, trang_thai, tao_luc) VALUES (?1, ?2, ?3, ?4, ?5, 'cho', ?6)")
+      .bind(ma, khoa, b.goi, g.gia, lien_he || null, now).run();
+    return json({ma, khoa, goi: b.goi, ten: g.ten, so_tien: g.gia, noi_dung: ma, tu_dong: !!env.SEPAY_API_KEY}, 201);
+  }
+  m = p.match(/^\/api\/don\/(BK[A-Z0-9]{6})$/);
+  if (m && M === 'GET') {
+    const row = await env.DB.prepare('SELECT ma, goi, so_tien, trang_thai, ma_the, tao_luc, tra_luc FROM don_hang WHERE ma = ?1 AND khoa = ?2')
+      .bind(m[1], String(url.searchParams.get('k') || '')).first();
+    if (!row) throw new HttpError(404, 'Không thấy đơn');
+    return json(Object.assign(row, {ten: (GOI[row.goi] || {}).ten || row.goi, tu_dong: !!env.SEPAY_API_KEY}));
+  }
+  // Webhook SePay: ngân hàng báo tiền vào → khớp mã đơn trong nội dung → cấp mã ngay.
+  if (p === '/api/sepay' && M === 'POST') {
+    if (!env.SEPAY_API_KEY || (req.headers.get('Authorization') || '') !== 'Apikey ' + env.SEPAY_API_KEY) throw new HttpError(401, 'Sai khoá webhook');
+    const b = await readJson(req);
+    if (b.transferType !== 'in') return json({success: true, bo_qua: 'không phải tiền vào'});
+    const noi = String(b.content || b.description || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const mm = noi.match(/BK[A-HJ-NP-Z2-9]{6}/);
+    if (!mm) return json({success: true, bo_qua: 'không có mã đơn'});
+    const r = await payOrder(env, mm[0], Number(b.transferAmount) || 0, 'sepay', String(b.id || b.referenceCode || ''));
+    return json({success: true, ket_qua: r});
+  }
+  // Quản trị: xem đơn, xác nhận đã nhận tiền (khi chưa nối SePay), xem kho mã.
+  if (p.startsWith('/api/quan-tri/')) await admin(req, env);
+  if (p === '/api/quan-tri/don' && M === 'GET') {
+    const r = await env.DB.prepare('SELECT ma, goi, so_tien, lien_he, trang_thai, ma_the, nguon, tao_luc, tra_luc FROM don_hang ORDER BY tao_luc DESC LIMIT 200').all();
+    const k = await env.DB.prepare('SELECT loai, COUNT(*) AS con FROM kho_ma WHERE don IS NULL GROUP BY loai').all();
+    const con = {}; for (const x of k.results || []) con[x.loai] = x.con;
+    return json({don: r.results || [], kho_con: con, tu_dong: !!env.SEPAY_API_KEY});
+  }
+  m = p.match(/^\/api\/quan-tri\/don\/(BK[A-Z0-9]{6})\/xac-nhan$/);
+  if (m && M === 'POST') {
+    const row = await env.DB.prepare('SELECT so_tien FROM don_hang WHERE ma = ?1').bind(m[1]).first();
+    if (!row) throw new HttpError(404, 'Không thấy đơn');
+    return json({ket_qua: await payOrder(env, m[1], row.so_tien, 'quan_tri', 'qt-' + m[1])});
+  }
   // Quản trị: xuất toàn bộ kho giáo trình. Khoá đặt bằng `wrangler secret put ADMIN_KEY`.
   if (p === '/api/quan-tri/xuat' && M === 'GET') {
-    const key = req.headers.get('x-admin-key') || '';
-    if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 24 || (await sha256(key)) !== (await sha256(env.ADMIN_KEY))) throw new HttpError(403, 'Sai khoá quản trị');
     const gv = await env.DB.prepare('SELECT id, ten, dong_y_luc, dong_y_ban, tao_luc FROM giao_vien ORDER BY tao_luc').all();
     const gt = await env.DB.prepare('SELECT id, gv_id, ten, ngon_ngu, so_bai, so_tu, so_cau, du_lieu, tao_luc, sua_luc FROM giao_trinh ORDER BY sua_luc DESC').all();
     const tk = await env.DB.prepare('SELECT k, gt_id, luot, dung FROM thong_ke_cau').all();

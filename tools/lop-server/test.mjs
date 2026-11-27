@@ -42,4 +42,26 @@ const gv4=await open(`${W}/ws/${pin}?vai=gv&khoa=${key2}`); await wait(200); ok(
 // dọn dữ liệu thử
 [s,b]=await j('/api/gv',{method:'DELETE',headers:A}); ok(s===200,'giáo viên tự xoá dữ liệu'); await j('/api/gv',{method:'DELETE',headers:A2});
 [s,b]=await j('/api/giao-trinh',{headers:A}); ok(s===401,'sau khi xoá không còn tài khoản');
+// Đơn hàng: trả tiền là nhận mã (cần --var SEPAY_API_KEY:sepay-thu-cuc-bo và kho mã đã nạp)
+const ADM={'x-admin-key':'thu-nghiem-cuc-bo-khong-dung-that-1234'};
+[s,b]=await j('/api/goi'); ok(s===200&&b.goi.chuyensau.gia===3550000&&b.goi.donghanh.gia===1500000,'bảng giá ở máy chủ');
+[s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'vip'})}); ok(s===400,'gói lạ bị từ chối');
+[s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'donghanh'})}); ok(s===400,'gói có lớp phải có liên hệ');
+[s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'the1y',so_tien:1})}); ok(s===201&&/^BK[A-HJ-NP-Z2-9]{6}$/.test(b.ma)&&b.so_tien===299000,'tạo đơn thẻ năm (giá máy chủ, không theo trình duyệt)');
+const d1=b;
+[s,b]=await j('/api/don/'+d1.ma+'?k=sai'); ok(s===404,'sai khoá xem đơn thì không thấy');
+[s,b]=await j('/api/don/'+d1.ma+'?k='+d1.khoa); ok(s===200&&b.trang_thai==='cho'&&!b.ma_the,'đơn đang chờ');
+const RUN=Date.now(); const hook=(body,key)=>j('/api/sepay',{method:'POST',headers:key?{Authorization:'Apikey '+key}:{},body:JSON.stringify(body)});
+[s,b]=await hook({transferType:'in',transferAmount:299000,content:d1.ma,id:1}); ok(s===401,'webhook không khoá bị chặn');
+[s,b]=await hook({transferType:'in',transferAmount:200000,content:'CK '+d1.ma,id:RUN+1},'sepay-thu-cuc-bo'); ok(s===200&&b.ket_qua==='thieu_tien','chuyển thiếu tiền thì chưa cấp');
+[s,b]=await hook({transferType:'in',transferAmount:299000,content:'NGUYEN VAN A chuyen tien '+d1.ma.slice(0,4)+' '+d1.ma.slice(4)+' FT123',id:RUN+2},'sepay-thu-cuc-bo'); ok(s===200&&b.ket_qua==='da_cap_ma','đủ tiền + mã đơn lẫn trong nội dung → cấp mã');
+[s,b]=await j('/api/don/'+d1.ma+'?k='+d1.khoa); ok(b.trang_thai==='da_tra'&&/^BK1Y-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(b.ma_the),'người mua thấy mã thẻ ngay');
+const ma1=b.ma_the;
+[s,b]=await hook({transferType:'in',transferAmount:299000,content:d1.ma,id:RUN+2},'sepay-thu-cuc-bo'); ok(b.ket_qua==='da_tra_truoc','webhook gửi lại không cấp trùng');
+[s,b]=await j('/api/don/'+d1.ma+'?k='+d1.khoa); ok(b.ma_the===ma1,'mã giữ nguyên');
+[s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'chuyensau',lien_he:'Zalo Lan Thu'})}); const d2=b; ok(s===201&&d2.so_tien===3550000,'tạo đơn Chuyên sâu');
+[s,b]=await j('/api/quan-tri/don/'+d2.ma+'/xac-nhan',{method:'POST'}); ok(s===403,'xác nhận đơn cần khoá quản trị');
+[s,b]=await j('/api/quan-tri/don/'+d2.ma+'/xac-nhan',{method:'POST',headers:ADM}); ok(s===200&&b.ket_qua==='da_cap_ma','Bảo bấm xác nhận → cấp mã');
+[s,b]=await j('/api/quan-tri/don',{headers:ADM}); ok(s===200&&b.don.some(x=>x.ma===d2.ma&&x.lien_he==='Zalo Lan Thu'&&x.ma_the),'trang quản trị thấy đơn và liên hệ');
+[s,b]=await hook({transferType:'out',transferAmount:299000,content:d1.ma,id:RUN+3},'sepay-thu-cuc-bo'); ok(b.bo_qua,'tiền ra bị bỏ qua');
 console.log(bad?('LỖI '+bad):'MÁY CHỦ OK'); process.exit(bad?1:0);

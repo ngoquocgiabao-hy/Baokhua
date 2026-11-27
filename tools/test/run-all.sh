@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 OUT=tools/test/out; mkdir -p "$OUT"
 if ! curl -s -o /dev/null http://127.0.0.1:8765/game.html; then (python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &); sleep 1; fi
 ok=1
+echo "== Cú pháp JS trong các trang (bắt lỗi làm cả trang không chạy)"; node tools/test/js-syntax.mjs || ok=0
 for sz in "360 640" "390 844"; do
   set -- $sz
   echo "== Bản đồ $1×$2";   node tools/test/city.js "$OUT" $1 $2 | tail -c 400; echo

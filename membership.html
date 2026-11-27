@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thẻ tự học · Bảo Khựa 阿宝</title>
+<title>Gói học · Bảo Khựa 阿宝</title>
 <meta name="theme-color" content="#FFD91F">
-<meta name="description" content="Thẻ tự học Bảo Khựa 阿宝: game 3D Khách sạn Vịnh Ā Bǎo, tài liệu và nhóm Zalo bài giảng theo lộ trình HSK0 → HSK4. Thẻ 3 tháng 99.000đ, thẻ 1 năm 299.000đ.">
-<meta property="og:title" content="Thẻ tự học · Bảo Khựa 阿宝">
-<meta property="og:description" content="Game 3D + tài liệu + nhóm Zalo bài giảng, lộ trình HSK0 → HSK4. Không gồm lớp Zoom.">
+<meta name="description" content="Gói học Bảo Khựa 阿宝: Tự học 99.000đ/3 tháng, 299.000đ/năm; Đồng hành 1.500.000đ/năm có người sửa phát âm; Chuyên sâu 3.550.000đ/năm nhóm theo nghề. Mã thẻ hiện ngay trên trang khi tiền về.">
+<meta property="og:title" content="Gói học · Bảo Khựa 阿宝">
+<meta property="og:description" content="Game 3D + nhóm Zalo bài giảng HSK0 → HSK4. Nâng lên Đồng hành hoặc Chuyên sâu để có người thật sửa phát âm và nhóm học theo nghề.">
 <meta property="og:image" content="https://baokhua.com/v4/og-home.jpg?v=2">
 <meta property="og:url" content="https://baokhua.com/membership.html">
 <link rel="icon" href="favicon.ico">
@@ -62,7 +62,7 @@ h2 em{font-style:italic;font-weight:800;color:var(--acc)}
 </head>
 <body>
 <header class="topbar"><div class="wrap">
-  <a class="brand" href="./" aria-label="Về trang chủ Bảo Khựa"><span class="brand__seal" aria-hidden="true">宝</span><span>Bảo Khựa <span class="han">阿宝</span><small>Thẻ tự học</small></span></a>
+  <a class="brand" href="./" aria-label="Về trang chủ Bảo Khựa"><span class="brand__seal" aria-hidden="true">宝</span><span>Bảo Khựa <span class="han">阿宝</span><small>Gói học</small></span></a>
   <nav aria-label="Đi tới"><a class="hide-sm" href="./">Trang chủ</a><a href="hotel/">🎮 Game</a><a class="hot" href="hotel/#the">🎫 Nhập mã</a></nav>
 </div></header>
 
@@ -78,181 +78,258 @@ const BANK_ACCOUNT = "8888 1005 01";
 const BANK_HOLDER = "NGO QUOC BAO";
 </script>
 <style>
-/* --- Thẻ thành viên (khối riêng, dán kèm vào index_1.html) --- */
-#the-thanh-vien.s-cream{background:var(--bg);color:var(--fg);padding:92px 0;position:relative;overflow-x:clip}
+/* --- Gói học v2 (27/11): 4 gói, trả tiền là nhận mã --- */
+#the-thanh-vien.s-cream{background:var(--bg);color:var(--fg);padding:80px 0 92px;position:relative;overflow-x:clip}
 .mem__han{position:absolute;right:-10px;top:-20px;font-family:var(--han);font-weight:900;font-size:clamp(120px,22vw,220px);line-height:1;opacity:.08;pointer-events:none;color:var(--ink)}
-.mem__grid{display:grid;gap:22px;margin-top:36px}
-@media(min-width:860px){.mem__grid{grid-template-columns:1.05fr 1fr;align-items:start}}
-.mem__plans{display:grid;gap:16px}
-@media(min-width:520px){.mem__plans{grid-template-columns:1fr 1fr}}
-.plan{position:relative;padding:26px 22px 24px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:0 8px 0 rgba(22,23,27,.9);display:flex;flex-direction:column;gap:10px;min-height:100%}
-.plan--best{border:2.5px solid var(--ink);background:linear-gradient(180deg,var(--sun-2),var(--sun));box-shadow:0 10px 0 var(--ink)}
-.plan__tag{position:absolute;top:-12px;left:18px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--sun);padding:6px 12px;border-radius:999px}
-.plan__name{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.2;margin-top:6px}
-.plan__price{font-family:var(--disp);font-size:clamp(34px,6vw,44px);font-weight:800;line-height:1;letter-spacing:-.02em}
-.plan__price small{font-family:var(--body);font-size:15px;font-weight:600;opacity:.75;margin-left:4px}
-.plan__note{font-size:14px;color:var(--mut);font-weight:500}
-.plan--best .plan__note{color:#3a3410}
-.plan ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;flex:1}
-.plan li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
-.plan li::before{content:"";flex:none;width:9px;height:9px;margin-top:8px;border-radius:2px;background:var(--denim);transform:rotate(45deg)}
-.plan--best li::before{background:var(--ink)}
-.mem__side{display:grid;gap:16px}
-.mem__card{padding:24px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:0 8px 0 rgba(22,23,27,.9)}
-.mem__card h3{font-family:var(--disp);font-size:22px;margin:0 0 10px;line-height:1.25}
-.benefits{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.benefits li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
-.benefits .ico{width:44px;height:44px;border-radius:14px;background:var(--sun);display:grid;place-items:center;font-size:20px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-4deg)}
-.benefits b{display:block;font-weight:700;font-size:16px;line-height:1.3}
-.benefits span{display:block;color:var(--mut);font-size:14.5px;margin-top:2px}
-.steps{display:grid;gap:12px;counter-reset:ms}
-.step-m{position:relative;padding:16px 16px 16px 68px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
-.step-m::before{counter-increment:ms;content:counter(ms);position:absolute;left:14px;top:14px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:20px;background:var(--ink);color:var(--sun);transform:rotate(-6deg)}
-.step-m b{display:block;font-size:16px;margin-bottom:2px}
-.step-m p{margin:0;color:var(--mut);font-size:14.5px}
-.pay{display:grid;gap:14px;justify-items:center;text-align:center}
-.pay__qr{width:min(220px,70vw);aspect-ratio:1;border-radius:18px;border:2px dashed rgba(22,23,27,.25);background:var(--paper);object-fit:contain;padding:8px}
-.pay__qr--empty{display:grid;place-items:center;color:var(--mut);font-size:13px;font-weight:600;padding:16px}
-.pay__qr[hidden],.pay__qr--empty[hidden]{display:none !important}
-.pay__bank{font-size:14.5px;line-height:1.55}
-.pay__bank strong{font-weight:700}
-.pay__hint{font-size:14px;font-weight:600;background:var(--sun);padding:10px 14px;border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
-.mem__offers{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(255,217,31,.35);border:2px solid var(--ink);font-size:14.5px;line-height:1.45}
-.mem__offers p{margin:0 0 8px}.mem__offers p:last-child{margin:0}
-.mem__draft{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:#fff8e6;border:2px dashed #c45c26;font-size:13.5px;line-height:1.45;color:#3a2a12}
-.mem__draft strong{display:block;margin-bottom:6px;color:#c45c26;font-size:13px;letter-spacing:.02em}
-.mem__draft ul{margin:0;padding-left:18px}.mem__draft li{margin:4px 0}
-.mem__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
-.mem__cta .btn{flex:1;min-width:min(100%,200px)}
-.mem__foot{margin-top:28px;font-size:13.5px;color:var(--mut);text-align:center}
+.tiers{display:grid;gap:18px;margin-top:34px;align-items:stretch}
+@media(min-width:640px){.tiers{grid-template-columns:1fr 1fr}}
+@media(min-width:1080px){.tiers{grid-template-columns:repeat(4,1fr)}}
+.tier{position:relative;padding:26px 20px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:0 8px 0 rgba(22,23,27,.9);display:flex;flex-direction:column;gap:8px;transition:transform .35s var(--ease-spring),box-shadow .35s;opacity:0;transform:translateY(24px);animation:tierIn .7s var(--ease-out) forwards;animation-delay:calc(var(--i,0) * 90ms)}
+@keyframes tierIn{to{opacity:1;transform:none}}
+@media(hover:hover){.tier:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 14px 0 rgba(22,23,27,.9)}}
+.tier--hot{border:2.5px solid var(--ink);background:linear-gradient(180deg,var(--sun-2),var(--sun));box-shadow:0 10px 0 var(--ink)}
+.tier--deep{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:0 10px 0 var(--amber)}
+.tier--deep .tier__per,.tier--deep .tier__note{color:#d9d2b2}
+.tier__tag{position:absolute;top:-13px;left:16px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--sun);padding:6px 11px;border-radius:999px}
+.tier--deep .tier__tag{background:var(--sun);color:var(--ink)}
+.tier__name{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1.2;margin-top:4px}
+.tier__price{font-family:var(--disp);font-size:clamp(32px,5vw,40px);font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:4px}
+.tier__price small{font-family:var(--body);font-size:14px;font-weight:600;opacity:.75;margin-left:3px}
+.tier__per{font-size:13.5px;font-weight:600;color:var(--mut)}
+.tier__note{font-size:14px;color:var(--mut)}
+.tier ul{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px;flex:1}
+.tier li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.tier li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:2px;background:var(--denim);transform:rotate(45deg)}
+.tier--hot li::before{background:var(--ink)}.tier--deep li::before{background:var(--sun)}
+.tier li.plus{font-weight:700}
+.tier .btn{width:100%;margin-top:8px;min-height:50px}
+.tier--deep .btn--main{background:var(--sun);color:var(--ink)}
+.mem__terms{margin-top:28px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:14.5px;line-height:1.55;color:var(--mut)}
+.mem__terms b{color:var(--ink)}
+.mem__terms ul{margin:6px 0 0;padding-left:18px}.mem__terms li{margin:3px 0}
+.cmp{margin-top:26px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid var(--line);background:#fff}
+.cmp table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center}
+.cmp th:first-child,.cmp td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+.cmp thead th{font-family:var(--disp);font-size:15px;background:var(--paper)}
+.cmp .y{color:#1a8a50;font-weight:800}.cmp .n{color:#b9b295}
+/* Thanh toán */
+.co{margin-top:26px;padding:22px 20px;border-radius:var(--r);background:#fff;border:2.5px solid var(--ink);box-shadow:0 10px 0 var(--ink);scroll-margin-top:90px;animation:tierIn .5s var(--ease-out) forwards}
+.co h3{font-family:var(--disp);font-size:24px;margin:0 0 6px;line-height:1.2}
+.co__grid{display:grid;gap:18px;margin-top:12px}
+@media(min-width:760px){.co__grid{grid-template-columns:1fr 1fr;align-items:start}}
+.co__big{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(26px,6vw,34px);font-weight:800;letter-spacing:.06em;background:var(--sun);padding:6px 14px;border-radius:12px;display:inline-block;box-shadow:3px 3px 0 var(--ink)}
+.co__row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.co__lab{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:100%}
+.copy{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);font-weight:700;font-size:14px;background:#fff}
+.copy:active{transform:scale(.96)}
+.co__qr{width:min(230px,72vw);aspect-ratio:1;border-radius:18px;border:2px dashed rgba(22,23,27,.25);background:var(--paper);object-fit:contain;padding:8px}
+.co__status{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-weight:600}
+.co__status .dot{width:12px;height:12px;border-radius:50%;background:var(--amber);flex:none;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,178,0,.6)}70%{box-shadow:0 0 0 10px rgba(242,178,0,0)}100%{box-shadow:0 0 0 0 rgba(242,178,0,0)}}
+.co__done{padding:18px;border-radius:16px;background:linear-gradient(180deg,#e9fbef,#d2f5df);border:2px solid #1a8a50;animation:tierIn .5s var(--ease-out) forwards}
+.co__done .co__big{background:#fff;font-size:clamp(19px,6vw,30px);white-space:nowrap}
+.co .btn{white-space:normal;max-width:100%;text-align:center;line-height:1.3;padding:10px 22px}
+.co input{width:100%;min-height:50px;padding:10px 14px;border-radius:14px;border:2px solid var(--ink);font:inherit;font-size:16px;background:#fff}
+.co small{color:var(--mut)}
+.co__err{color:#b3261e;font-weight:600}
+.myorders{margin-top:18px}
+.myorders .o{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);margin-top:8px;font-size:14.5px}
+.mem__faq{margin-top:30px;display:grid;gap:10px}
+.mem__faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.mem__faq summary{font-weight:700;cursor:pointer}
+.mem__faq p{margin:8px 0 2px;color:var(--mut);font-size:15px}
+.pay__bank{font-size:14.5px;line-height:1.55;margin:10px 0}
+.mem__fall{margin-top:16px;font-size:14px;color:var(--mut)}
+.mem__fall a{text-decoration:underline;font-weight:700;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.tier,.co,.co__done{animation:none;opacity:1;transform:none}}
 </style>
-
 <section class="s-cream" id="the-thanh-vien" aria-labelledby="memTitle">
   <div class="wrap" style="position:relative">
     <div class="mem__han han" aria-hidden="true">会</div>
-    <span class="eyebrow">Thẻ tự học</span>
-    <h2 id="memTitle">Tự học theo việc của bạn, <em>không gồm lớp Zoom.</em></h2>
-    <p class="lead">Thẻ đã gồm game tự học, tài liệu học và nhóm Zalo bài giảng, theo lộ trình gợi ý HSK0 → HSK4. Room theo ngành có giá riêng, không bán kèm thẻ 3 tháng hay thẻ năm.</p>
-    <p class="lead sample-job" style="margin-top:8px"><span class="zh" style="font-weight:800;font-size:1.15em">请出示您的护照。</span><br><em style="opacity:.85">Qǐng chūshì nín de hùzhào.</em><br><span style="opacity:.9">Xin xuất trình hộ chiếu của anh/chị. — mẫu câu lễ tân khách sạn.</span></p>
+    <span class="eyebrow">Gói học Bảo Khựa</span>
+    <h2 id="memTitle">Học theo nhịp đi làm, <em>có người thật sửa cho bạn.</em></h2>
+    <p class="lead">Ai cũng bắt đầu bằng game 3D và nhóm Zalo bài giảng. Khi cần người nghe và sửa phát âm, hoặc nhóm học theo đúng nghề, bạn nâng lên Đồng hành hay Chuyên sâu. Người dạy là Bảo: HSK6, 5 năm làm việc tại Trung Quốc.</p>
+    <p class="lead sample-job" style="margin-top:8px"><span class="han" lang="zh-CN" style="font-weight:800;font-size:1.15em">请出示您的护照。</span><br><em style="opacity:.85">Qǐng chūshì nín de hùzhào.</em><br><span style="opacity:.9">Xin xuất trình hộ chiếu của anh/chị. — mẫu câu lễ tân khách sạn.</span></p>
 
-    <div class="mem__grid">
-      <div>
-        <div class="mem__plans">
-          <article class="plan" aria-label="Thẻ 3 tháng">
-            <div class="plan__name">Thẻ 3 tháng</div>
-            <div class="plan__price">99.000<small>đ</small></div>
-            <p class="plan__note">3 tháng tự học. Không gồm Zoom.</p>
-            <ul>
-              <li>Game tự học</li>
-              <li>Tài liệu học</li>
-              <li>Nhóm Zalo bài giảng</li>
-            </ul>
-          </article>
-          <article class="plan plan--best" aria-label="Thẻ 1 năm — đáng mua nhất">
-            <span class="plan__tag">Đáng mua nhất</span>
-            <div class="plan__name">Thẻ 1 năm</div>
-            <div class="plan__price">299.000<small>đ</small></div>
-            <p class="plan__note">Cả năm tự học · tài liệu theo lộ trình gợi ý HSK0 → HSK4. Không gồm Zoom.</p>
-            <ul>
-              <li>Game tự học</li>
-              <li>Tài liệu học</li>
-              <li>Nhóm Zalo bài giảng</li>
-            </ul>
-          </article>
-        </div>
-
-        <div class="mem__card" style="margin-top:16px">
-          <h3>Đã gồm trong thẻ</h3>
-          <ul class="benefits">
-            <li>
-              <span class="ico" aria-hidden="true">🎮</span>
-              <div>
-                <b>Game tự học</b>
-                <span>Game 3D <a href="hotel/" style="text-decoration:underline">Khách sạn Vịnh Ā Bǎo</a> ngay trên web: mở khách sạn 3★ → 5★, Hành trình chặng 3–4 (HSK2–HSK3) và Thử thách Boss.</span>
-              </div>
-            </li>
-            <li>
-              <span class="ico" aria-hidden="true">📄</span>
-              <div>
-                <b>Tài liệu học</b>
-                <span>Đã gồm trong thẻ, theo lộ trình gợi ý HSK0 → HSK4.</span>
-              </div>
-            </li>
-            <li>
-              <span class="ico" aria-hidden="true">💬</span>
-              <div>
-                <b>Nhóm Zalo bài giảng</b>
-                <span>Nhận bài giảng và tài liệu trong nhóm. Không có link lớp Zoom.</span>
-              </div>
-            </li>
-            <li>
-              <span class="ico" aria-hidden="true">✕</span>
-              <div>
-                <b>Không gồm Zoom</b>
-                <span>Room theo ngành tính giá riêng, không nằm trong thẻ 99.000đ hay thẻ năm 299.000đ.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="mem__side">
-        <div class="mem__card">
-          <h3>Cách đăng ký (4 bước)</h3>
-          <div class="steps">
-            <div class="step-m"><b>Chọn gói thẻ</b><p>3 tháng 99.000đ hoặc 1 năm 299.000đ (gói năm đáng mua hơn).</p></div>
-            <div class="step-m"><b>Điền form + chuyển khoản</b><p>Điền Google Form, chuyển khoản theo QR. Nội dung: <strong>Họ tên + SĐT</strong>.</p></div>
-            <div class="step-m"><b>Vào nhóm Zalo · nhận mã</b><p>Bảo xác nhận, gửi tài liệu, cho vào nhóm bài giảng và gửi <strong>mã thẻ riêng của bạn</strong> qua Zalo (dạng BK3M-XXXX-XXXX hoặc BK1Y-XXXX-XXXX).</p></div>
-            <div class="step-m"><b>Nhập mã trong game</b><p>Mở game <a href="hotel/#the" style="text-decoration:underline;font-weight:700">Khách sạn Vịnh Ā Bǎo</a> → ô nhập mã (hoặc tab <em>Của tôi</em>). Mở ngay khách sạn 3★ → 5★, Hành trình chặng 3–4 (HSK2–HSK3) và Thử thách Boss.</p></div>
-          </div>
-          <p class="mem__foot" style="margin-top:14px;text-align:left">Form chỉ lấy họ tên và số điện thoại để liên lạc về thẻ.</p>
-          <div class="mem__cta">
-            <a class="btn btn--main" id="memFormBtn" href="#" target="_blank" rel="noopener">Đăng ký thẻ (Google Form)</a>
-            <a class="btn btn--zalo" id="memZaloBtn" href="#" target="_blank" rel="noopener">Vào nhóm Zalo</a>
-          </div>
-        </div>
-
-        <div class="mem__card">
-          <h3>Chuyển khoản</h3>
-          <div class="pay">
-            <img class="pay__qr" id="memQr" alt="Mã QR chuyển khoản Thẻ thành viên Bảo Khựa" width="220" height="220" hidden>
-            <div class="pay__qr pay__qr--empty" id="memQrEmpty">Chỗ đặt ảnh QR<br><small>Đặt file tại đường dẫn QR_IMAGE</small></div>
-            <p class="pay__hint">Nội dung chuyển khoản: Họ tên + SĐT</p>
-            <p class="pay__bank" id="memBank">
-              <strong id="memBankName">—</strong><br>
-              STK: <strong id="memBankAcc">—</strong><br>
-              Chủ TK: <strong id="memBankHolder">—</strong>
-            </p>
-          </div>
-        </div>
-      </div>
+    <div class="tiers" id="tiers">
+      <article class="tier" style="--i:0" aria-label="Tự học 3 tháng">
+        <div class="tier__name">Tự học 3 tháng</div>
+        <div class="tier__price">99.000<small>đ</small></div>
+        <div class="tier__per">Thử nghiêm túc trong 3 tháng</div>
+        <ul><li>Game 3D Khách sạn Vịnh Ā Bǎo: mở 3★ → 5★, chặng 3–4, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</li></ul>
+        <button class="btn btn--ghost" type="button" data-goi="the3m">Chọn 3 tháng</button>
+      </article>
+      <article class="tier" style="--i:1" aria-label="Tự học 1 năm">
+        <div class="tier__name">Tự học 1 năm</div>
+        <div class="tier__price">299.000<small>đ</small></div>
+        <div class="tier__per">≈ 820đ mỗi ngày</div>
+        <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện, không có người sửa riêng</li></ul>
+        <button class="btn btn--ghost" type="button" data-goi="the1y">Chọn tự học 1 năm</button>
+      </article>
+      <article class="tier tier--hot" style="--i:2" aria-label="Đồng hành 1 năm">
+        <span class="tier__tag">Có người sửa phát âm</span>
+        <div class="tier__name">Đồng hành 1 năm</div>
+        <div class="tier__price">1.500.000<small>đ</small></div>
+        <div class="tier__per">≈ 4.100đ mỗi ngày, khoảng 3 cốc trà sữa mỗi tháng</div>
+        <ul>
+          <li>Mọi thứ của Tự học 1 năm</li>
+          <li class="plus">Gửi Bảo 3 đoạn ghi âm mỗi tuần qua Zalo, Bảo nghe và sửa bằng giọng</li>
+          <li class="plus">2 buổi ôn nhóm trực tuyến mỗi tháng (Google Meet, 60 phút)</li>
+          <li>Lộ trình riêng, kiểm tra tiến độ mỗi tháng bằng Lớp đua top</li>
+        </ul>
+        <button class="btn btn--main" type="button" data-goi="donghanh">Chọn Đồng hành</button>
+      </article>
+      <article class="tier tier--deep" style="--i:3" aria-label="Chuyên sâu 1 năm">
+        <span class="tier__tag">Nhóm tối đa 6 người</span>
+        <div class="tier__name">Chuyên sâu 1 năm</div>
+        <div class="tier__price">3.550.000<small>đ</small></div>
+        <div class="tier__per">≈ 9.700đ mỗi ngày, khoảng 7 cốc trà sữa mỗi tháng</div>
+        <ul>
+          <li>Mọi thứ của Đồng hành</li>
+          <li class="plus">Nhóm chuyên sâu theo nghề, mỗi tháng 4 buổi (60–90 phút)</li>
+          <li class="plus">Mỗi tháng 1 buổi kèm riêng 30 phút: phỏng vấn, đón đoàn, sửa phát âm</li>
+          <li>Chọn nhóm: Lễ tân khách sạn – du lịch · Nhà máy – kỹ thuật – QC · Luyện HSK3–HSK4 + HSKK · Tiếng Anh lễ tân</li>
+        </ul>
+        <button class="btn btn--main" type="button" data-goi="chuyensau">Chọn Chuyên sâu</button>
+      </article>
     </div>
 
+    <div class="mem__terms">
+      <b>Nói rõ trước khi bạn chọn</b>
+      <ul>
+        <li>Mọi gói đều kèm mã thẻ game. Mã hiện ngay trên trang này khi tiền về, không cần chờ tin nhắn.</li>
+        <li>Đồng hành và Chuyên sâu: 12 tháng tính từ buổi học nhóm đầu tiên của bạn, không tính từ ngày chuyển khoản.</li>
+        <li>Nhóm mở khi đủ 3 người. Lịch học chốt cùng cả nhóm qua Zalo. Mỗi nhóm chuyên sâu tối đa 6 người vì Bảo trực tiếp dạy từng buổi.</li>
+        <li>Câu hỏi trong game là luyện tập theo khung HSK, không phải đề thi chính thức.</li>
+      </ul>
+    </div>
+
+    <div class="cmp" role="region" aria-label="So sánh 4 gói" tabindex="0">
+      <table>
+        <thead><tr><th>Có gì trong gói</th><th>3 tháng</th><th>Tự học 1 năm</th><th>Đồng hành</th><th>Chuyên sâu</th></tr></thead>
+        <tbody>
+          <tr><td>Game 3D mở 3★ → 5★, Thử thách Boss</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Bảo nghe và sửa ghi âm (3 đoạn/tuần)</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Ôn nhóm trực tuyến (2 buổi/tháng)</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Nhóm chuyên sâu theo nghề (4 buổi/tháng, ≤ 6 người)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Kèm riêng 30 phút mỗi tháng</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Thời hạn</td><td>3 tháng</td><td>12 tháng</td><td>12 tháng từ buổi đầu</td><td>12 tháng từ buổi đầu</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="co" class="co" hidden aria-live="polite"></div>
+    <div id="myOrders" class="myorders" hidden></div>
+
+    <div class="mem__faq">
+      <details><summary>Chuyển khoản xong bao lâu thì có mã?</summary><p id="faqTime">Mã hiện ngay trên trang này khi Bảo xác nhận tiền về, thường trong ngày. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.</p></details>
+      <details><summary>Ghi sai nội dung chuyển khoản thì sao?</summary><p>Nhắn Bảo qua nhóm Zalo, gửi ảnh giao dịch kèm mã đơn. Bảo kiểm và cấp mã cho bạn.</p></details>
+      <details><summary>Mua cho con em dưới 16 tuổi được không?</summary><p>Được, phụ huynh đứng tên mua. Trong lớp các em chỉ dùng tên gọi, không cần cung cấp thông tin cá nhân.</p></details>
+      <details><summary>Đang học Tự học, muốn nâng lên Đồng hành?</summary><p>Nhắn Bảo qua Zalo. Bảo tính phần chênh lệch theo số tháng thẻ còn lại.</p></details>
+    </div>
+    <p class="mem__fall">Trang thanh toán gặp trục trặc? Đăng ký theo cách cũ: <a id="memFormBtn" href="#" target="_blank" rel="noopener">Google Form</a> hoặc <a id="memZaloBtn" href="#" target="_blank" rel="noopener">nhắn Bảo trong nhóm Zalo</a>.</p>
   </div>
 </section>
 <script>
-(function(){
-  var form=document.getElementById("memFormBtn");
-  var zalo=document.getElementById("memZaloBtn");
-  var qr=document.getElementById("memQr");
-  var empty=document.getElementById("memQrEmpty");
-  if(form){
-    var u=GOOGLE_FORM_LINK;
-    if(u && u.indexOf("THAY_")===-1){
-      u += (u.indexOf("?")>=0 ? "&" : "?") + "utm_source=web";
+/* Máy chủ đơn hàng (Cloudflare). Đổi địa chỉ ở đây và ở lop/index.html nếu đổi tên miền phụ workers.dev. */
+const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).get('may_chu')) || 'https://baokhua-lop.lop-server.workers.dev';   // ?may_chu= chỉ dùng khi thử trên máy
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const GOI = {the3m: {ten: 'Tự học 3 tháng', gia: 99000, lop: false}, the1y: {ten: 'Tự học 1 năm', gia: 299000, lop: false}, donghanh: {ten: 'Đồng hành 1 năm', gia: 1500000, lop: true}, chuyensau: {ten: 'Chuyên sâu 1 năm', gia: 3550000, lop: true}};
+  const money = n => Number(n).toLocaleString('vi-VN') + 'đ';
+  const LS = 'bk_don_v1';
+  const loadOrders = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]').filter(o => o && /^BK[A-Z0-9]{6}$/.test(o.ma)); } catch (e) { return []; } };
+  const saveOrders = a => { try { localStorage.setItem(LS, JSON.stringify(a.slice(0, 10))); } catch (e) {} };
+  function el(tag, attrs, ...kids) { const e = document.createElement(tag); if (attrs) for (const k in attrs) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } kids.forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c))); return e; }
+  async function api(path, opt) {
+    const r = await fetch(SERVER_CF + path, Object.assign({headers: {'content-type': 'application/json'}}, opt || {}));
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.loi || 'Lỗi ' + r.status); return j;
+  }
+  function copyBtn(text, label) {
+    return el('button', {type: 'button', class: 'copy', onclick: async e => { try { await navigator.clipboard.writeText(text); e.currentTarget.textContent = 'Đã chép ✓'; } catch (_) { e.currentTarget.textContent = text; } }}, label || 'Chép');
+  }
+  // Liên kết dự phòng (cách cũ)
+  (function () { const f = $('memFormBtn'), z = $('memZaloBtn'); if (f) { let u = GOOGLE_FORM_LINK; if (u && u.indexOf('THAY_') < 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=web'; f.href = u; } if (z) z.href = ZALO_LINK; })();
+
+  let poll = 0, auto = false;
+  fetch(SERVER_CF + '/api/goi').then(r => r.json()).then(j => { auto = !!j.tu_dong; if (auto) $('faqTime').textContent = 'Thường 10–60 giây sau khi tiền vào tài khoản, mã tự hiện trên trang này. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.'; }).catch(() => {});
+
+  function payBox(o) {
+    const co = $('co'); co.hidden = false; co.replaceChildren();
+    const g = GOI[o.goi] || {ten: o.ten || o.goi};
+    const qr = el('img', {class: 'co__qr', alt: 'Mã QR chuyển khoản Bảo Khựa', width: '230', height: '230'}); qr.src = QR_IMAGE;
+    const status = el('div', {class: 'co__status', role: 'status'}, el('span', {class: 'dot', 'aria-hidden': 'true'}), el('span', {id: 'coStatusTxt', text: auto ? 'Đang chờ tiền về… mã tự hiện ở đây.' : 'Đang chờ Bảo xác nhận tiền về… mã tự hiện ở đây, không cần chờ tin nhắn.'}));
+    co.append(
+      el('h3', {text: 'Chuyển khoản cho đơn ' + o.ma}),
+      el('p', {class: 'tier__note', text: g.ten + ' · ' + money(o.so_tien)}),
+      el('div', {class: 'co__grid'},
+        el('div', null,
+          el('div', {class: 'co__row'}, el('span', {class: 'co__lab', text: 'Nội dung chuyển khoản (chỉ ghi mã này)'}), el('span', {class: 'co__big', text: o.ma}), copyBtn(o.ma)),
+          el('div', {class: 'co__row'}, el('span', {class: 'co__lab', text: 'Số tiền'}), el('b', {style: 'font-size:22px', text: money(o.so_tien)}), copyBtn(String(o.so_tien), 'Chép số')),
+          el('p', {class: 'pay__bank'}, el('strong', {text: BANK_NAME}), el('br'), 'STK: ', el('strong', {text: BANK_ACCOUNT}), el('br'), 'Chủ TK: ', el('strong', {text: BANK_HOLDER})),
+          status),
+        el('div', {style: 'text-align:center'}, qr, el('p', null, el('small', {text: 'Quét QR, nhập đúng số tiền và nội dung ' + o.ma + '.'})))));
+    co.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+    watch(o);
+  }
+  function doneBox(o, r) {
+    const co = $('co'); co.hidden = false; co.replaceChildren();
+    const g = GOI[o.goi] || {ten: r.ten}, lop = g.lop;
+    co.append(el('div', {class: 'co__done'},
+      el('h3', {text: '🎉 Đã nhận tiền · ' + (g.ten || '')}),
+      r.ma_the ? el('div', null, el('div', {class: 'co__row'}, el('span', {class: 'co__lab', text: 'Mã thẻ game của bạn'}), el('span', {class: 'co__big', text: r.ma_the}), copyBtn(r.ma_the)),
+        el('a', {class: 'btn btn--main', href: 'hotel/#the', style: 'margin-top:10px'}, 'Mở game, dán mã vào ô nhập mã'))
+        : el('p', {text: 'Kho mã đang được bổ sung. Bảo sẽ gửi mã cho bạn qua Zalo trong ngày.'}),
+      el('p', {style: 'margin-top:12px'}, lop ? 'Bảo sẽ nhắn Zalo để xếp nhóm và chốt lịch học. ' : '', 'Vào nhóm Zalo bài giảng: ', el('a', {href: ZALO_LINK, target: '_blank', rel: 'noopener', style: 'text-decoration:underline;font-weight:700'}, 'mở nhóm'))));
+  }
+  function watch(o) {
+    clearTimeout(poll); const t0 = Date.now();
+    const tick = async () => {
+      try {
+        const r = await api('/api/don/' + o.ma + '?k=' + encodeURIComponent(o.khoa));
+        if (r.trang_thai === 'da_tra') { const a = loadOrders(); const x = a.find(y => y.ma === o.ma); if (x) { x.ma_the = r.ma_the || ''; x.xong = 1; saveOrders(a); } doneBox(o, r); drawMine(); return; }
+      } catch (e) {}
+      poll = setTimeout(tick, Date.now() - t0 < 30 * 60e3 ? 4000 : 30000);
+    };
+    tick();
+  }
+  function contactBox(goi) {
+    const co = $('co'); co.hidden = false; co.replaceChildren();
+    const g = GOI[goi], inp = el('input', {type: 'text', maxlength: '80', autocomplete: 'tel', placeholder: 'Tên Zalo hoặc số điện thoại'}), err = el('p', {class: 'co__err', role: 'alert'});
+    const go = el('button', {class: 'btn btn--main', type: 'button'}, 'Tạo đơn và xem cách chuyển khoản');
+    go.addEventListener('click', () => { const v = inp.value.trim(); if (v.length < 3) { err.textContent = 'Nhập tên Zalo hoặc số điện thoại để Bảo xếp nhóm.'; inp.focus(); return; } create(goi, v, go, err); });
+    co.append(el('h3', {text: g.ten + ' · ' + money(g.gia)}),
+      el('p', {class: 'tier__note', text: 'Gói có lớp nên Bảo cần một cách liên lạc để xếp nhóm. Chỉ dùng cho việc học, không chia sẻ cho ai.'}),
+      inp, err, go);
+    co.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => inp.focus(), 300);
+  }
+  async function create(goi, lien, btn, err) {
+    const old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo đơn…'; }
+    try {
+      const o = await api('/api/don', {method: 'POST', body: JSON.stringify({goi, lien_he: lien || ''})});
+      const a = loadOrders(); a.unshift({ma: o.ma, khoa: o.khoa, goi: o.goi, so_tien: o.so_tien, luc: Date.now()}); saveOrders(a);
+      auto = !!o.tu_dong; if (btn) { btn.disabled = false; btn.textContent = old; } payBox(o); drawMine();
+    } catch (e) {
+      const co = $('co'); co.hidden = false;
+      const m = el('p', {class: 'co__err', text: 'Chưa tạo được đơn (' + (e.message || 'mạng yếu') + '). Thử lại sau ít phút, hoặc đăng ký bằng Google Form / nhắn Zalo ở cuối trang.'});
+      if (err) err.textContent = m.textContent; else co.replaceChildren(m);
+      if (btn) { btn.disabled = false; btn.textContent = 'Thử lại'; }
     }
-    form.href=u;
   }
-  if(zalo) zalo.href=ZALO_LINK;
-  document.getElementById("memBankName").textContent=BANK_NAME;
-  document.getElementById("memBankAcc").textContent=BANK_ACCOUNT;
-  document.getElementById("memBankHolder").textContent=BANK_HOLDER;
-  /* Load QR thật; lỗi thì giữ ô trống */
-  if(qr && QR_IMAGE && QR_IMAGE.indexOf("THAY_")===-1){
-    qr.onload=function(){qr.hidden=false; if(empty) empty.hidden=true};
-    qr.onerror=function(){qr.hidden=true; if(empty) empty.hidden=false};
-    qr.src=QR_IMAGE;
+  function drawMine() {
+    const box = $('myOrders'), a = loadOrders().filter(o => Date.now() - o.luc < 30 * 864e5);
+    box.hidden = !a.length; box.replaceChildren(a.length ? el('h3', {style: 'font-family:var(--disp);margin:0', text: 'Đơn của bạn trên máy này'}) : '');
+    a.forEach(o => box.append(el('div', {class: 'o'}, el('b', {text: o.ma}), (GOI[o.goi] || {}).ten || o.goi, ' · ', money(o.so_tien), ' · ',
+      o.xong ? el('span', null, o.ma_the ? el('span', {class: 'co__big', style: 'font-size:16px;padding:2px 8px', text: o.ma_the}) : 'đã trả') : 'đang chờ',
+      el('button', {type: 'button', class: 'copy', onclick: () => o.xong ? doneBox(o, {ma_the: o.ma_the}) : payBox(o)}, o.xong ? 'Xem' : 'Tiếp tục'))));
   }
+  document.querySelectorAll('[data-goi]').forEach(b => b.addEventListener('click', () => { const goi = b.dataset.goi; if (GOI[goi].lop) contactBox(goi); else create(goi, '', b, null); }));
+  drawMine();
+  const pending = loadOrders().find(o => !o.xong && Date.now() - o.luc < 3 * 864e5); if (pending) watch(pending);
 })();
 </script>
 <!-- MEMBERSHIP END -->

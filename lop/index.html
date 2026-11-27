@@ -304,7 +304,7 @@ body.light .brow .rk{color:#B07A00}
 /* ---------- 0. MÁY CHỦ ----------
    Trang chạy ngay trên máy chủ Cloudflare (workers.dev) hoặc wrangler dev (cổng 8787) thì tự nối.
    Khi đặt trang ở nơi khác (vd baokhua.com/lop/), điền địa chỉ máy chủ vào SERVER_CF. */
-const SERVER_CF = '';
+const SERVER_CF = 'https://baokhua-lop.lop-server.workers.dev';   // đổi cùng lúc ở membership.html nếu đổi tên miền phụ workers.dev
 const SERVER = (/\.workers\.dev$/.test(location.hostname) || location.port === '8787') ? location.origin : SERVER_CF;
 
 /* ---------- 1. DỮ LIỆU MẪU ----------
@@ -2089,7 +2089,31 @@ const Admin = {
       } catch (e) { out.replaceChildren(h('div', {class: 'warn'}, e.message || 'Không tải được')); }
     };
     box.append(h('div', {class: 'card'}, h('p', {class: 'mut small', style: 'margin-top:0'}, 'Chỉ chủ dự án có khoá. Khoá chỉ giữ trong tab này. Dữ liệu chỉ gồm giáo trình của thầy cô đã bấm đồng ý, không có dữ liệu học sinh.'),
-      h('div', {class: 'row', style: 'flex-wrap:nowrap'}, key, h('button', {class: 'btn pri', onclick: load}, ic('db'), 'Tải kho'))), h('div', {style: 'margin-top:14px'}, out));
+      h('div', {class: 'row', style: 'flex-wrap:nowrap'}, key, h('button', {class: 'btn pri', onclick: load}, ic('db'), 'Tải kho')),
+      h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn', onclick: orders}, ic('key'), 'Đơn hàng & mã thẻ'))), h('div', {style: 'margin-top:14px'}, out));
+    // Đơn mua gói: xem đơn chờ, bấm "Đã nhận tiền" để cấp mã ngay (khi chưa nối SePay tự động).
+    async function orders() {
+      out.textContent = 'Đang tải đơn…';
+      try {
+        const r = await fetch(SERVER + '/api/quan-tri/don', {headers: {'x-admin-key': key.value}}); const j = await r.json(); if (!r.ok) throw new Error(j.loi || 'Lỗi');
+        ssSet('bk_lop_admin', key.value);
+        const TT = {cho: ['chip warn', 'Chờ tiền'], dang_cap: ['chip warn', 'Đang cấp'], da_tra: ['chip ok', 'Đã trả'], huy: ['chip', 'Hết hạn']};
+        const confirmPay = async (ma, btn) => {
+          if (!confirm('Xác nhận ĐÃ NHẬN đủ tiền cho đơn ' + ma + '? Mã thẻ sẽ hiện ngay cho người mua.')) return;
+          btn.disabled = true;
+          try { const x = await fetch(SERVER + '/api/quan-tri/don/' + ma + '/xac-nhan', {method: 'POST', headers: {'x-admin-key': key.value}}); const y = await x.json(); if (!x.ok) throw new Error(y.loi); toast(y.ket_qua === 'da_cap_ma' ? 'Đã cấp mã cho ' + ma : 'Kết quả: ' + y.ket_qua); orders(); }
+          catch (e) { toast(e.message || 'Lỗi'); btn.disabled = false; }
+        };
+        out.replaceChildren(
+          h('div', {class: 'row', style: 'gap:6px;margin-bottom:10px'}, h('span', {class: 'chip ' + (j.tu_dong ? 'ok' : 'warn')}, j.tu_dong ? 'SePay tự động: bật' : 'SePay tự động: chưa nối (Bảo xác nhận tay)'),
+            ...Object.keys(j.kho_con).map(k => h('span', {class: 'chip' + (j.kho_con[k] < 20 ? ' bad' : '')}, 'Kho ' + k + ': còn ' + j.kho_con[k]))),
+          h('div', {class: 'tblwrap'}, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Mã đơn'), h('th', null, 'Gói'), h('th', {class: 'n'}, 'Số tiền'), h('th', null, 'Liên hệ'), h('th', null, 'Trạng thái'), h('th', null, ''))),
+            h('tbody', null, j.don.map(d => h('tr', null, h('td', null, h('b', {text: d.ma}), h('div', {class: 'mut small', text: fmtTime(d.tao_luc)})), h('td', {text: d.goi}), h('td', {class: 'n', text: num(d.so_tien)}),
+              h('td', {text: d.lien_he || '—'}), h('td', null, h('span', {class: (TT[d.trang_thai] || TT.cho)[0]}, (TT[d.trang_thai] || TT.cho)[1]), d.ma_the ? h('div', {class: 'small', text: d.ma_the}) : null),
+              h('td', null, d.trang_thai === 'cho' || d.trang_thai === 'huy' ? h('button', {class: 'btn sm pri', onclick: e => confirmPay(d.ma, e.currentTarget)}, 'Đã nhận tiền') : null)))))),
+          h('p', {class: 'mut small'}, 'Chỉ bấm “Đã nhận tiền” sau khi đã thấy tiền vào tài khoản với đúng nội dung mã đơn và đủ số tiền.'));
+      } catch (e) { out.replaceChildren(h('div', {class: 'warn'}, e.message || 'Không tải được')); }
+    }
   }
 };
 
