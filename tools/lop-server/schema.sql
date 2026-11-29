@@ -33,7 +33,7 @@ CREATE INDEX IF NOT EXISTS thong_ke_gt ON thong_ke_cau(gt_id);
 CREATE TABLE IF NOT EXISTS don_hang (
   ma        TEXT PRIMARY KEY,          -- BK + 6 ký tự, ghi vào nội dung chuyển khoản
   khoa      TEXT NOT NULL,             -- khoá xem đơn, chỉ máy người mua giữ (không đoán được mã thẻ của người khác)
-  goi       TEXT NOT NULL,             -- the3m | the1y | donghanh | chuyensau
+  goi       TEXT NOT NULL,             -- the3m | the1y | lop8 (donghanh, chuyensau: gói đã bỏ 29/11)
   so_tien   INTEGER NOT NULL,
   lien_he   TEXT,                      -- tên Zalo / số điện thoại người mua tự nhập (chỉ gói có lớp)
   trang_thai TEXT NOT NULL,            -- cho | dang_cap | da_tra | huy

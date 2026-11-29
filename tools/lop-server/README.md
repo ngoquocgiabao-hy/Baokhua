@@ -59,7 +59,7 @@ Bước 1–2 và bước 5 là **việc chủ tự làm**: tạo tài khoản, 
 - Điều khoản hiện là **bản nháp, chờ luật sư**. Máy chủ Cloudflare có thể đặt ngoài Việt Nam: xem mục rủi ro trong `docs/lop/BAO_CAO_LOP_DUA_TOP_25-11.md`.
 
 ## F. Bán gói: trả tiền là nhận mã (thay Google Form)
-Bảng giá nằm ở máy chủ (`GOI` trong `src/index.js`), trang chỉ hiển thị: Thẻ tự học 3 tháng 99.000đ (mã `BK3M`), 1 năm 299.000đ (`BK1Y`), Đồng hành 1.500.000đ và Chuyên sâu 3.550.000đ (cấp `BK1Y` + có lớp, bắt buộc để lại Zalo/SĐT để xếp nhóm). Đổi giá thì sửa cả `GOI` lẫn chữ trên `membership.html`.
+Bảng giá nằm ở máy chủ (`GOI` trong `src/index.js`), trang chỉ hiển thị. Theo Hiến chương V7 (29/11): Thẻ tự học 3 tháng 99.000đ (mã `BK3M`), 1 năm 299.000đ (`BK1Y`), Lớp 8 buổi cùng Bảo 1.200.000đ (`lop8`: kèm `BK3M`, có lớp nên bắt buộc để lại Zalo/SĐT; lớp mở khi đủ 3 người đã trả tiền). Gói Đồng hành và Chuyên sâu đã bỏ ngày 29/11. Đổi giá thì sửa cùng lúc `GOI`, chữ trên `membership.html` và mục Gói học ở `index.html`, rồi deploy máy chủ **trước** khi đăng trang.
 
 1. **Kho mã thẻ** (`kho_ma`): mã gốc chỉ nằm ở D1 và ở người mua, **không nằm trong repo**. Game kiểm mã bằng dấu băm (`CARD_HASHES` trong `hotel/index.html`). Tạo thêm mã:
    ```bash

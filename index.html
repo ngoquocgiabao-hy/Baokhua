@@ -186,6 +186,7 @@ h1 .line>span{display:block}
 /* ---------- đếm ngược ---------- */
 .launch{text-align:center}
 .launch h2{max-width:24ch;margin-inline:auto} .launch h2 em{white-space:nowrap}
+@media (max-width:520px){.launch h2 em{white-space:normal}}   /* 360px: "Cần người kèm thì vào lớp." không bị cắt mép */
 .count{display:flex;justify-content:center;gap:clamp(8px,2.4vw,22px);margin:34px 0 28px;perspective:900px}
 .count__box{min-width:clamp(68px,19vw,132px)}
 .count__num{display:block;font-family:var(--disp);font-size:clamp(42px,11vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums lining-nums;padding:20px 6px;border-radius:18px;color:var(--ink);background:linear-gradient(180deg,var(--sun-2) 0 50%,var(--sun) 50% 100%);box-shadow:0 8px 0 var(--amber),0 26px 40px -18px rgba(255,217,31,.5)}
@@ -808,8 +809,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 .qd__pin b{color:#B07A00}
 @media(max-width:520px){.qd__phone{width:128px;height:250px;right:0}.qd__board{width:160px}.qd__opts i{font-size:10.5px}.qd__opts i u{font-size:12px}}
 .price__grid{display:grid;gap:18px;margin-top:36px;text-align:left}
-@media(min-width:640px){.price__grid{grid-template-columns:1fr 1fr}}
-@media(min-width:1080px){.price__grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:760px){.price__grid{grid-template-columns:repeat(3,1fr)}}
 .price{position:relative;padding:26px 20px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:transform .4s var(--ease-spring)}
 @media(hover:hover){.price:hover{transform:translateY(-5px)}}
 .price--hot{background:linear-gradient(180deg,var(--sun-2),var(--sun));color:var(--ink);border:2.5px solid var(--sun);box-shadow:0 10px 0 rgba(0,0,0,.35)}
@@ -892,7 +892,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
         <picture><source srcset="v4/home/bao-portrait.webp" type="image/webp"><img class="trust__av" src="v4/home/bao-portrait.jpg" alt="Bảo cầm cúp Á quân 2025" width="540" height="720" fetchpriority="high" decoding="async"></picture>
         <p><b>Bảo · <span class="han" lang="zh-CN">阿宝</span> Ā Bǎo</b><span>Á quân Đại sứ Du lịch Biên giới Trung – Việt 2025 · Hướng dẫn viên quốc tế</span></p>
       </div>
-      <a class="sale-pill fade" style="--dl:1.35s" href="#goi-hoc"><span class="sale-pill__tag">Gói học</span><span>Tự học từ <b>99k</b> · có người kèm từ <b>1,5tr/năm</b></span></a>
+      <a class="sale-pill fade" style="--dl:1.35s" href="#goi-hoc"><span class="sale-pill__tag">Gói học</span><span>Tự học từ <b>99k</b> · lớp 8 buổi cùng Bảo <b>1,2tr</b></span></a>
     </div>
     <aside class="hero__side fade" style="--dl:1.5s" aria-label="Game Khách sạn Vịnh Ā Bǎo">
       <a class="gcard" id="gcard" href="hotel/" data-warm>
@@ -967,7 +967,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       </article>
     </div>
     <div class="prod__strip reveal" style="--i:4">
-      <p>Muốn có người thật nghe và sửa phát âm, hay học nhóm theo đúng nghề? Xem 4 gói học, từ tự học 99.000đ đến nhóm chuyên sâu.</p>
+      <p>Muốn có người thật nghe và sửa phát âm? Xem gói học: thẻ tự học từ 99.000đ, lớp 8 buổi cùng Bảo 1.200.000đ.</p>
       <a class="btn btn--main btn--sm" href="#goi-hoc">Xem gói học</a>
     </div>
   </div>
@@ -1248,29 +1248,27 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <div class="step scrub"><h3>Xem video ngắn</h3><p>Mỗi video một tình huống thật: ở quầy lễ tân, trên xe đoàn, trong nhà máy.</p></div>
       <div class="step scrub"><h3>Nhận bài trong nhóm Zalo</h3><p>Mỗi tuần 2–3 bài đầy đủ, có phiên âm và file nghe. Học trước, thấy hợp rồi hẵng tính.</p></div>
       <div class="step scrub"><h3>Chơi game 3D, luyện mỗi ngày</h3><p>Khách Trung hỏi, bạn trả lời. Sai câu nào thì game cho ôn lại câu đó.</p></div>
-      <div class="step scrub"><h3>Thấy hợp thì chọn gói</h3><p>Tự học (game, tài liệu, nhóm Zalo), Đồng hành (có Bảo sửa phát âm) hoặc Chuyên sâu (nhóm nhỏ theo nghề). Mã thẻ hiện ngay khi tiền về.</p></div>
+      <div class="step scrub"><h3>Thấy hợp thì chọn gói</h3><p>Thẻ tự học (game, tài liệu, nhóm Zalo) hoặc lớp 8 buổi cùng Bảo (sửa phát âm ngay trong buổi). Mã thẻ hiện ngay khi tiền về.</p></div>
     </div>
   </div>
 </section>
 
-<!-- GÓI HỌC (27/11): 4 gói, chi tiết + đăng ký ở membership.html -->
+<!-- GÓI HỌC (29/11): bảng giá Hiến chương V7 – 99k · 299k · lớp 8 buổi 1,2tr; chi tiết + đăng ký ở membership.html -->
 <section class="launch s-ink" id="goi-hoc" aria-labelledby="goiTitle">
   <span id="khai-giang" aria-hidden="true"></span><span id="lop" aria-hidden="true"></span>
   <div class="wrap">
     <span class="eyebrow reveal">Gói học</span>
-    <h2 class="reveal" style="--i:1" id="goiTitle">Bắt đầu tự học. <em>Cần người kèm thì nâng gói.</em></h2>
-    <p class="lead reveal" style="--i:2">Gói nào cũng có game 3D và nhóm Zalo bài giảng HSK0 → HSK4. Đồng hành thêm người nghe và sửa phát âm. Chuyên sâu thêm nhóm nhỏ theo nghề và giờ kèm riêng với Bảo.</p>
+    <h2 class="reveal" style="--i:1" id="goiTitle">Bắt đầu tự học. <em>Cần người kèm thì vào lớp.</em></h2>
+    <p class="lead reveal" style="--i:2">Gói nào cũng có game 3D và nhóm Zalo bài giảng HSK0 → HSK4. Lớp 8 buổi thêm giờ học trực tuyến với Bảo, sửa phát âm ngay trong buổi.</p>
     <div class="price__grid">
       <article class="price reveal"><div class="price__name">Tự học 3 tháng</div><div class="price__num">99.000<small>đ</small></div><div class="price__per">Thử nghiêm túc trong 3 tháng</div>
         <ul><li>Game 3D mở 3★ → 5★, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng</li></ul></article>
       <article class="price reveal" style="--i:1"><div class="price__name">Tự học 1 năm</div><div class="price__num">299.000<small>đ</small></div><div class="price__per">≈ 820đ mỗi ngày</div>
         <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện</li></ul></article>
-      <article class="price price--hot reveal" style="--i:2"><span class="price__tag">Có người sửa phát âm</span><div class="price__name">Đồng hành 1 năm</div><div class="price__num">1.500.000<small>đ</small></div><div class="price__per">≈ 4.100đ mỗi ngày · khoảng 3 cốc trà sữa mỗi tháng</div>
-        <ul><li>Mọi thứ của Tự học 1 năm</li><li>Bảo nghe và sửa 3 đoạn ghi âm mỗi tuần</li><li>2 buổi ôn nhóm trực tuyến mỗi tháng</li></ul></article>
-      <article class="price reveal" style="--i:3"><span class="price__tag">Nhóm tối đa 6 người</span><div class="price__name">Chuyên sâu 1 năm</div><div class="price__num">3.550.000<small>đ</small></div><div class="price__per">≈ 9.700đ mỗi ngày · khoảng 7 cốc trà sữa mỗi tháng</div>
-        <ul><li>Mọi thứ của Đồng hành</li><li>Nhóm theo nghề, 4 buổi mỗi tháng</li><li>Kèm riêng 30 phút mỗi tháng</li></ul></article>
+      <article class="price price--hot reveal" style="--i:2"><span class="price__tag">Bảo dạy trực tiếp</span><div class="price__name">Lớp 8 buổi cùng Bảo</div><div class="price__num">1.200.000<small>đ</small></div><div class="price__per">≈ 150.000đ mỗi buổi · khoảng 3 cốc trà sữa</div>
+        <ul><li>8 buổi học trực tuyến, sửa phát âm ngay trong buổi</li><li>Luyện nói câu dùng khi đi làm</li><li>Kèm thẻ game Tự học 3 tháng</li></ul></article>
     </div>
-    <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Đồng hành và Chuyên sâu tính 12 tháng từ buổi học nhóm đầu tiên; nhóm mở khi đủ 3 người, lịch chốt cùng nhóm qua Zalo.</p>
+    <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Lớp 8 buổi mở khi đủ 3 người đã đóng học phí; lịch chốt cùng cả lớp qua Zalo.</p>
     <a class="btn btn--main magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem chi tiết và đăng ký</a>
     <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" data-link="zaloGroup" href="#lien-he">Hỏi Bảo qua Zalo</a>
     <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" href="hotel/#the" data-warm>🎫 Đã có mã? Nhập trong game</a>
@@ -1353,10 +1351,10 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <div class="faq">
       <details class="reveal"><summary>Mình mất gốc, có theo được không?</summary><p>Được. Người mới bắt đầu từ phát âm và những câu dùng hằng ngày. Bạn cứ xem bài trong nhóm và chơi thử game, không hợp thì thôi, mình không nài.</p></details>
       <details class="reveal"><summary>Đi làm cả ngày thì học lúc nào?</summary><p>Bài trong nhóm Zalo ngắn, bạn tranh thủ 10–15 phút là xong một bài. Game 3D chơi lúc nào cũng được, mỗi lượt vài phút.</p></details>
-      <details class="reveal"><summary>Học phí bao nhiêu?</summary><p>Bốn gói: Tự học 99.000đ/3 tháng hoặc 299.000đ/năm; Đồng hành 1.500.000đ/năm (Bảo nghe và sửa phát âm, ôn nhóm 2 buổi/tháng); Chuyên sâu 3.550.000đ/năm (nhóm tối đa 6 người theo nghề, kèm riêng mỗi tháng). Chi tiết ở trang <a href="membership.html" style="text-decoration:underline">Gói học</a>.</p></details>
+      <details class="reveal"><summary>Học phí bao nhiêu?</summary><p>Thẻ tự học 99.000đ/3 tháng hoặc 299.000đ/năm. Lớp 8 buổi cùng Bảo 1.200.000đ (kèm thẻ 3 tháng, mở khi đủ 3 người đã đóng học phí). Chi tiết ở trang <a href="membership.html" style="text-decoration:underline">Gói học</a>.</p></details>
       <details class="reveal"><summary>Thầy cô dùng Lớp đua top thế nào?</summary><p>Mở <a href="lop/" style="text-decoration:underline">phần mềm</a>, soạn giáo trình (hoặc dán danh sách từ), bấm “Thi đua”. Máy chiếu hiện mã QR, học sinh quét bằng điện thoại, không cần tài khoản. Hết giờ có báo cáo từng câu, từng học sinh, xuất CSV. Phần mềm đang dùng thử với lớp của Bảo và thầy cô quen.</p></details>
       <details class="reveal"><summary>Mình không làm du lịch thì học có hợp không?</summary><p>Hợp. Lớp mở đầu là du lịch, khách sạn vì đó là nghề mình làm lâu nhất. Nhóm cho người làm nhà máy, buôn bán và luyện HSK mình mở khi đủ người đăng ký.</p></details>
-      <details class="reveal"><summary>Ai là người dạy?</summary><p>Mình trực tiếp soạn bài giảng, game và dạy kèm riêng. Video ngắn trên TikTok chỉ là phần giới thiệu.</p></details>
+      <details class="reveal"><summary>Ai là người dạy?</summary><p>Mình trực tiếp soạn bài giảng, game và dạy lớp. Video ngắn trên TikTok chỉ là phần giới thiệu.</p></details>
     </div>
   </div>
 </section>

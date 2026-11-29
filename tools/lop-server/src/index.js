@@ -74,12 +74,13 @@ function countGt(d) {
 }
 const cleanText = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, n);
 
-/* Gói bán (giá do máy chủ quyết). the: loại mã game cấp kèm. lop: gói có lớp/kèm người thật. */
+/* Gói bán (giá do máy chủ quyết), theo bảng giá Hiến chương V7 (29/11/2026).
+   the: loại mã game cấp kèm. lop: gói có lớp với người thật (bắt buộc để lại liên hệ để xếp lớp).
+   Đơn cũ mang gói đã bỏ (donghanh, chuyensau) vẫn đọc được: payOrder cấp mã theo GOI.the1y. */
 const GOI = {
-  the3m:     {ten: 'Thẻ tự học 3 tháng', gia: 99000, the: 'BK3M', lop: false},
-  the1y:     {ten: 'Thẻ tự học 1 năm', gia: 299000, the: 'BK1Y', lop: false},
-  donghanh:  {ten: 'Gói Đồng hành 1 năm', gia: 1500000, the: 'BK1Y', lop: true},
-  chuyensau: {ten: 'Gói Chuyên sâu 1 năm', gia: 3550000, the: 'BK1Y', lop: true}
+  the3m: {ten: 'Thẻ tự học 3 tháng', gia: 99000, the: 'BK3M', lop: false},
+  the1y: {ten: 'Thẻ tự học 1 năm', gia: 299000, the: 'BK1Y', lop: false},
+  lop8:  {ten: 'Lớp 8 buổi cùng Bảo', gia: 1200000, the: 'BK3M', lop: true}
 };
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // không có O, I, 0, 1 (dễ nhầm)
 function randCode(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); let s = ''; for (const x of a) s += CODE_CHARS[x % CODE_CHARS.length]; return s; }

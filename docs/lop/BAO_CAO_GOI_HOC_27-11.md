@@ -1,5 +1,7 @@
 # Gói học mới, trả tiền là nhận mã, trang chủ v4 và sửa lỗi người chơi báo (27/11/2026)
 
+> **Cập nhật 29/11/2026:** anh Bảo chọn bảng giá theo **Hiến chương V7**: thẻ tự học 99.000đ/3 tháng, 299.000đ/năm, **lớp 8 buổi cùng Bảo 1.200.000đ** (mở khi đủ 3 người đã trả tiền). Gói Đồng hành 1.500.000đ và Chuyên sâu 3.550.000đ đã bỏ khỏi trang và máy chủ. Phần phân tích giá thị trường bên dưới giữ làm tư liệu; mục 2 không còn là bảng giá đang bán. Quy trình "trả tiền là nhận mã" và phần sửa lỗi "phải bấm 2 lần" giữ nguyên.
+
 Nhánh `claude/lop-dua-top`. **Chưa lên baokhua.com**: chờ Bảo gõ "duyệt đăng".
 Máy chủ Cloudflare (gói Workers Free, tài khoản của Bảo) **đã chạy**: https://baokhua-lop.lop-server.workers.dev
 

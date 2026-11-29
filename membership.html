@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gói học · Bảo Khựa 阿宝</title>
 <meta name="theme-color" content="#FFD91F">
-<meta name="description" content="Gói học Bảo Khựa 阿宝: Tự học 99.000đ/3 tháng, 299.000đ/năm; Đồng hành 1.500.000đ/năm có người sửa phát âm; Chuyên sâu 3.550.000đ/năm nhóm theo nghề. Mã thẻ hiện ngay trên trang khi tiền về.">
+<meta name="description" content="Gói học Bảo Khựa 阿宝: thẻ tự học 99.000đ/3 tháng hoặc 299.000đ/năm; lớp 8 buổi cùng Bảo 1.200.000đ. Mã thẻ hiện ngay trên trang khi tiền về.">
 <meta property="og:title" content="Gói học · Bảo Khựa 阿宝">
-<meta property="og:description" content="Game 3D + nhóm Zalo bài giảng HSK0 → HSK4. Nâng lên Đồng hành hoặc Chuyên sâu để có người thật sửa phát âm và nhóm học theo nghề.">
+<meta property="og:description" content="Game 3D + nhóm Zalo bài giảng HSK0 → HSK4. Cần người thật sửa phát âm thì vào lớp 8 buổi cùng Bảo.">
 <meta property="og:image" content="https://baokhua.com/v4/og-home.jpg?v=2">
 <meta property="og:url" content="https://baokhua.com/membership.html">
 <link rel="icon" href="favicon.ico">
@@ -78,12 +78,11 @@ const BANK_ACCOUNT = "8888 1005 01";
 const BANK_HOLDER = "NGO QUOC BAO";
 </script>
 <style>
-/* --- Gói học v2 (27/11): 4 gói, trả tiền là nhận mã --- */
+/* --- Gói học v3 (29/11): bảng giá Hiến chương V7 (99k · 299k · lớp 8 buổi 1,2tr), trả tiền là nhận mã --- */
 #the-thanh-vien.s-cream{background:var(--bg);color:var(--fg);padding:80px 0 92px;position:relative;overflow-x:clip}
 .mem__han{position:absolute;right:-10px;top:-20px;font-family:var(--han);font-weight:900;font-size:clamp(120px,22vw,220px);line-height:1;opacity:.08;pointer-events:none;color:var(--ink)}
 .tiers{display:grid;gap:18px;margin-top:34px;align-items:stretch}
-@media(min-width:640px){.tiers{grid-template-columns:1fr 1fr}}
-@media(min-width:1080px){.tiers{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:760px){.tiers{grid-template-columns:repeat(3,1fr)}}
 .tier{position:relative;padding:26px 20px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:0 8px 0 rgba(22,23,27,.9);display:flex;flex-direction:column;gap:8px;transition:transform .35s var(--ease-spring),box-shadow .35s;opacity:0;transform:translateY(24px);animation:tierIn .7s var(--ease-out) forwards;animation-delay:calc(var(--i,0) * 90ms)}
 @keyframes tierIn{to{opacity:1;transform:none}}
 @media(hover:hover){.tier:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 14px 0 rgba(22,23,27,.9)}}
@@ -108,7 +107,7 @@ const BANK_HOLDER = "NGO QUOC BAO";
 .mem__terms b{color:var(--ink)}
 .mem__terms ul{margin:6px 0 0;padding-left:18px}.mem__terms li{margin:3px 0}
 .cmp{margin-top:26px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid var(--line);background:#fff}
-.cmp table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+.cmp table{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
 .cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center}
 .cmp th:first-child,.cmp td:first-child{text-align:left;position:sticky;left:0;background:#fff}
 .cmp thead th{font-family:var(--disp);font-size:15px;background:var(--paper)}
@@ -149,7 +148,7 @@ const BANK_HOLDER = "NGO QUOC BAO";
     <div class="mem__han han" aria-hidden="true">会</div>
     <span class="eyebrow">Gói học Bảo Khựa</span>
     <h2 id="memTitle">Học theo nhịp đi làm, <em>có người thật sửa cho bạn.</em></h2>
-    <p class="lead">Ai cũng bắt đầu bằng game 3D và nhóm Zalo bài giảng. Khi cần người nghe và sửa phát âm, hoặc nhóm học theo đúng nghề, bạn nâng lên Đồng hành hay Chuyên sâu. Người dạy là Bảo: HSK6, 5 năm làm việc tại Trung Quốc.</p>
+    <p class="lead">Ai cũng bắt đầu bằng game 3D và nhóm Zalo bài giảng. Khi cần người nghe và sửa phát âm, bạn vào lớp 8 buổi cùng Bảo. Người dạy là Bảo: HSK6, 5 năm làm việc tại Trung Quốc.</p>
     <p class="lead sample-job" style="margin-top:8px"><span class="han" lang="zh-CN" style="font-weight:800;font-size:1.15em">请出示您的护照。</span><br><em style="opacity:.85">Qǐng chūshì nín de hùzhào.</em><br><span style="opacity:.9">Xin xuất trình hộ chiếu của anh/chị. — mẫu câu lễ tân khách sạn.</span></p>
 
     <div class="tiers" id="tiers">
@@ -167,55 +166,39 @@ const BANK_HOLDER = "NGO QUOC BAO";
         <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện, không có người sửa riêng</li></ul>
         <button class="btn btn--ghost" type="button" data-goi="the1y">Chọn tự học 1 năm</button>
       </article>
-      <article class="tier tier--hot" style="--i:2" aria-label="Đồng hành 1 năm">
-        <span class="tier__tag">Có người sửa phát âm</span>
-        <div class="tier__name">Đồng hành 1 năm</div>
-        <div class="tier__price">1.500.000<small>đ</small></div>
-        <div class="tier__per">≈ 4.100đ mỗi ngày, khoảng 3 cốc trà sữa mỗi tháng</div>
+      <article class="tier tier--hot" style="--i:2" aria-label="Lớp 8 buổi cùng Bảo">
+        <span class="tier__tag">Bảo dạy trực tiếp</span>
+        <div class="tier__name">Lớp 8 buổi cùng Bảo</div>
+        <div class="tier__price">1.200.000<small>đ</small></div>
+        <div class="tier__per">≈ 150.000đ mỗi buổi, khoảng 3 cốc trà sữa</div>
         <ul>
-          <li>Mọi thứ của Tự học 1 năm</li>
-          <li class="plus">Gửi Bảo 3 đoạn ghi âm mỗi tuần qua Zalo, Bảo nghe và sửa bằng giọng</li>
-          <li class="plus">2 buổi ôn nhóm trực tuyến mỗi tháng (Google Meet, 60 phút)</li>
-          <li>Lộ trình riêng, kiểm tra tiến độ mỗi tháng bằng Lớp đua top</li>
+          <li class="plus">8 buổi học trực tuyến, Bảo dạy và sửa phát âm ngay trong buổi</li>
+          <li class="plus">Luyện nói câu dùng khi đi làm, mỗi buổi ai cũng phải mở miệng</li>
+          <li>Kèm thẻ game Tự học 3 tháng, mã hiện ngay khi tiền về</li>
+          <li>Lớp mở khi đủ 3 người đã đóng học phí</li>
         </ul>
-        <button class="btn btn--main" type="button" data-goi="donghanh">Chọn Đồng hành</button>
-      </article>
-      <article class="tier tier--deep" style="--i:3" aria-label="Chuyên sâu 1 năm">
-        <span class="tier__tag">Nhóm tối đa 6 người</span>
-        <div class="tier__name">Chuyên sâu 1 năm</div>
-        <div class="tier__price">3.550.000<small>đ</small></div>
-        <div class="tier__per">≈ 9.700đ mỗi ngày, khoảng 7 cốc trà sữa mỗi tháng</div>
-        <ul>
-          <li>Mọi thứ của Đồng hành</li>
-          <li class="plus">Nhóm chuyên sâu theo nghề, mỗi tháng 4 buổi (60–90 phút)</li>
-          <li class="plus">Mỗi tháng 1 buổi kèm riêng 30 phút: phỏng vấn, đón đoàn, sửa phát âm</li>
-          <li>Chọn nhóm: Lễ tân khách sạn – du lịch · Nhà máy – kỹ thuật – QC · Luyện HSK3–HSK4 + HSKK · Tiếng Anh lễ tân</li>
-        </ul>
-        <button class="btn btn--main" type="button" data-goi="chuyensau">Chọn Chuyên sâu</button>
+        <button class="btn btn--main" type="button" data-goi="lop8">Đăng ký lớp 8 buổi</button>
       </article>
     </div>
 
     <div class="mem__terms">
       <b>Nói rõ trước khi bạn chọn</b>
       <ul>
-        <li>Mọi gói đều kèm mã thẻ game. Mã hiện ngay trên trang này khi tiền về, không cần chờ tin nhắn.</li>
-        <li>Đồng hành và Chuyên sâu: 12 tháng tính từ buổi học nhóm đầu tiên của bạn, không tính từ ngày chuyển khoản.</li>
-        <li>Nhóm mở khi đủ 3 người. Lịch học chốt cùng cả nhóm qua Zalo. Mỗi nhóm chuyên sâu tối đa 6 người vì Bảo trực tiếp dạy từng buổi.</li>
+        <li>Gói nào cũng kèm mã thẻ game. Mã hiện ngay trên trang này khi tiền về, không cần chờ tin nhắn.</li>
+        <li>Lớp 8 buổi mở khi đủ 3 người đã đóng học phí. Lịch học chốt cùng cả lớp qua Zalo.</li>
         <li>Câu hỏi trong game là luyện tập theo khung HSK, không phải đề thi chính thức.</li>
       </ul>
     </div>
 
-    <div class="cmp" role="region" aria-label="So sánh 4 gói" tabindex="0">
+    <div class="cmp" role="region" aria-label="So sánh 3 gói" tabindex="0">
       <table>
-        <thead><tr><th>Có gì trong gói</th><th>3 tháng</th><th>Tự học 1 năm</th><th>Đồng hành</th><th>Chuyên sâu</th></tr></thead>
+        <thead><tr><th>Có gì trong gói</th><th>3 tháng</th><th>Tự học 1 năm</th><th>Lớp 8 buổi</th></tr></thead>
         <tbody>
-          <tr><td>Game 3D mở 3★ → 5★, Thử thách Boss</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>Bảo nghe và sửa ghi âm (3 đoạn/tuần)</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>Ôn nhóm trực tuyến (2 buổi/tháng)</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>Nhóm chuyên sâu theo nghề (4 buổi/tháng, ≤ 6 người)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
-          <tr><td>Kèm riêng 30 phút mỗi tháng</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
-          <tr><td>Thời hạn</td><td>3 tháng</td><td>12 tháng</td><td>12 tháng từ buổi đầu</td><td>12 tháng từ buổi đầu</td></tr>
+          <tr><td>Game 3D mở 3★ → 5★, Thử thách Boss</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>8 buổi học trực tuyến cùng Bảo</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Bảo sửa phát âm ngay trong buổi học</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Thời hạn thẻ game</td><td>3 tháng</td><td>12 tháng</td><td>3 tháng</td></tr>
         </tbody>
       </table>
     </div>
@@ -227,7 +210,7 @@ const BANK_HOLDER = "NGO QUOC BAO";
       <details><summary>Chuyển khoản xong bao lâu thì có mã?</summary><p id="faqTime">Mã hiện ngay trên trang này khi Bảo xác nhận tiền về, thường trong ngày. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.</p></details>
       <details><summary>Ghi sai nội dung chuyển khoản thì sao?</summary><p>Nhắn Bảo qua nhóm Zalo, gửi ảnh giao dịch kèm mã đơn. Bảo kiểm và cấp mã cho bạn.</p></details>
       <details><summary>Mua cho con em dưới 16 tuổi được không?</summary><p>Được, phụ huynh đứng tên mua. Trong lớp các em chỉ dùng tên gọi, không cần cung cấp thông tin cá nhân.</p></details>
-      <details><summary>Đang học Tự học, muốn nâng lên Đồng hành?</summary><p>Nhắn Bảo qua Zalo. Bảo tính phần chênh lệch theo số tháng thẻ còn lại.</p></details>
+      <details><summary>Đang dùng thẻ tự học, muốn vào lớp 8 buổi?</summary><p>Được. Bấm “Đăng ký lớp 8 buổi” ở trên. Thẻ bạn đang dùng vẫn giữ nguyên.</p></details>
     </div>
     <p class="mem__fall">Trang thanh toán gặp trục trặc? Đăng ký theo cách cũ: <a id="memFormBtn" href="#" target="_blank" rel="noopener">Google Form</a> hoặc <a id="memZaloBtn" href="#" target="_blank" rel="noopener">nhắn Bảo trong nhóm Zalo</a>.</p>
   </div>
@@ -238,7 +221,8 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const GOI = {the3m: {ten: 'Tự học 3 tháng', gia: 99000, lop: false}, the1y: {ten: 'Tự học 1 năm', gia: 299000, lop: false}, donghanh: {ten: 'Đồng hành 1 năm', gia: 1500000, lop: true}, chuyensau: {ten: 'Chuyên sâu 1 năm', gia: 3550000, lop: true}};
+  // Chỉ để hiển thị: giá thật do máy chủ quyết (GOI trong tools/lop-server/src/index.js). Bảng giá theo Hiến chương V7.
+  const GOI = {the3m: {ten: 'Tự học 3 tháng', gia: 99000, lop: false}, the1y: {ten: 'Tự học 1 năm', gia: 299000, lop: false}, lop8: {ten: 'Lớp 8 buổi cùng Bảo', gia: 1200000, lop: true}};
   const money = n => Number(n).toLocaleString('vi-VN') + 'đ';
   const LS = 'bk_don_v1';
   const loadOrders = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]').filter(o => o && /^BK[A-Z0-9]{6}$/.test(o.ma)); } catch (e) { return []; } };
@@ -283,7 +267,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
       r.ma_the ? el('div', null, el('div', {class: 'co__row'}, el('span', {class: 'co__lab', text: 'Mã thẻ game của bạn'}), el('span', {class: 'co__big', text: r.ma_the}), copyBtn(r.ma_the)),
         el('a', {class: 'btn btn--main', href: 'hotel/#the', style: 'margin-top:10px'}, 'Mở game, dán mã vào ô nhập mã'))
         : el('p', {text: 'Kho mã đang được bổ sung. Bảo sẽ gửi mã cho bạn qua Zalo trong ngày.'}),
-      el('p', {style: 'margin-top:12px'}, lop ? 'Bảo sẽ nhắn Zalo để xếp nhóm và chốt lịch học. ' : '', 'Vào nhóm Zalo bài giảng: ', el('a', {href: ZALO_LINK, target: '_blank', rel: 'noopener', style: 'text-decoration:underline;font-weight:700'}, 'mở nhóm'))));
+      el('p', {style: 'margin-top:12px'}, lop ? 'Bảo sẽ nhắn Zalo để xếp lớp và chốt lịch học. Lớp mở khi đủ 3 người đã đóng học phí. ' : '', 'Vào nhóm Zalo bài giảng: ', el('a', {href: ZALO_LINK, target: '_blank', rel: 'noopener', style: 'text-decoration:underline;font-weight:700'}, 'mở nhóm'))));
   }
   function watch(o) {
     clearTimeout(poll); const t0 = Date.now();
@@ -300,9 +284,9 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
     const co = $('co'); co.hidden = false; co.replaceChildren();
     const g = GOI[goi], inp = el('input', {type: 'text', maxlength: '80', autocomplete: 'tel', placeholder: 'Tên Zalo hoặc số điện thoại'}), err = el('p', {class: 'co__err', role: 'alert'});
     const go = el('button', {class: 'btn btn--main', type: 'button'}, 'Tạo đơn và xem cách chuyển khoản');
-    go.addEventListener('click', () => { const v = inp.value.trim(); if (v.length < 3) { err.textContent = 'Nhập tên Zalo hoặc số điện thoại để Bảo xếp nhóm.'; inp.focus(); return; } create(goi, v, go, err); });
+    go.addEventListener('click', () => { const v = inp.value.trim(); if (v.length < 3) { err.textContent = 'Nhập tên Zalo hoặc số điện thoại để Bảo xếp lớp.'; inp.focus(); return; } create(goi, v, go, err); });
     co.append(el('h3', {text: g.ten + ' · ' + money(g.gia)}),
-      el('p', {class: 'tier__note', text: 'Gói có lớp nên Bảo cần một cách liên lạc để xếp nhóm. Chỉ dùng cho việc học, không chia sẻ cho ai.'}),
+      el('p', {class: 'tier__note', text: 'Bảo cần một cách liên lạc để xếp lớp và báo lịch học. Chỉ dùng cho việc học, không chia sẻ cho ai.'}),
       inp, err, go);
     co.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => inp.focus(), 300);
   }
