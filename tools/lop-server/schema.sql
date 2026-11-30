@@ -52,3 +52,14 @@ CREATE TABLE IF NOT EXISTS kho_ma (
   cap_luc INTEGER
 );
 CREATE INDEX IF NOT EXISTS kho_ma_loai ON kho_ma(loai, don);
+
+-- Số liệu phòng chơi (Hiến chương V7 mục 2: giáo viên mở phòng mỗi tuần, lượt học sinh vào phòng).
+-- Chỉ có con số: không PIN, không biệt danh, không mã học sinh. "gv" là dấu băm của mã ngẫu nhiên
+-- trên máy giáo viên (không gắn với tên hay tài khoản), chỉ để đếm số giáo viên khác nhau.
+CREATE TABLE IF NOT EXISTS phien_phong (
+  id      TEXT PRIMARY KEY,            -- ngẫu nhiên mỗi lần mở phòng (không phải PIN)
+  gv      TEXT NOT NULL,               -- SHA-256 của mã máy giáo viên
+  mo_luc  INTEGER NOT NULL,
+  so_hs   INTEGER NOT NULL DEFAULT 0   -- số học sinh khác nhau đã vào phòng
+);
+CREATE INDEX IF NOT EXISTS phien_phong_luc ON phien_phong(mo_luc);

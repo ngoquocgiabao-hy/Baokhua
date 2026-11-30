@@ -353,6 +353,7 @@ const GT_MAU = [
   ]}
 ];
 const MAX_PLAYERS = 200, MAX_PHIEN = 40, KEY = 'bk_lop_v1';
+const DY_PHONG = '2026-11-30';   // phiên bản lời đồng ý trước khi mở phòng (luật 9 Hiến chương V7)
 const LOAI = {chon:'Trắc nghiệm', nghe:'Nghe rồi chọn', thanh_dieu:'Chọn thanh điệu'};
 const NN = {zh:'Tiếng Trung', en:'Tiếng Anh', vi:'Tiếng Việt'};
 const KEYS = ['A', 'B', 'C', 'D'];
@@ -887,6 +888,9 @@ function gtCount(g) { let tu = 0, cau = 0; g.bai.forEach(b => { tu += b.tu.lengt
    Có máy chủ: WebSocket tới Durable Object của phòng (tự nối lại, ping 25 giây).
    Không có máy chủ: BroadcastChannel giữa các tab cùng trình duyệt.
    Tin dùng chung: hello/room, join/joined, q, ans/got, kq, bang, het, kick, dong, roi, gv_mat, gv_lai. */
+/* Mã ngẫu nhiên của máy giáo viên: máy chủ chỉ lưu dấu băm để đếm "bao nhiêu giáo viên mở phòng mỗi tuần"
+   (Hiến chương V7 mục 2). Không gắn với tên, tài khoản hay học sinh. */
+function mayGv() { let m = lsGet('bk_lop_may', ''); if (!/^[a-f0-9]{32}$/.test(m)) { m = hexId(16); lsSet('bk_lop_may', m); } return m; }
 function openNet(pin, onMsg, o) {
   o = o || {}; const onState = o.onState || (() => {});
   if (!SERVER) {
@@ -898,7 +902,7 @@ function openNet(pin, onMsg, o) {
     return {mode: 'mot_may', send: m => lsSet(k, JSON.stringify({m, r: Math.random()})), close: () => removeEventListener('storage', fn)};
   }
   let ws = null, closed = false, tries = 0, pingT = 0; const queue = [];
-  const url = SERVER.replace(/^http/, 'ws') + '/ws/' + pin + '?vai=' + (o.vai === 'gv' ? 'gv&khoa=' + o.khoa : 'hs');
+  const url = SERVER.replace(/^http/, 'ws') + '/ws/' + pin + '?vai=' + (o.vai === 'gv' ? 'gv&khoa=' + o.khoa + '&may=' + mayGv() : 'hs');
   function open() {
     try { ws = new WebSocket(url); } catch (e) { return later(); }
     ws.onopen = () => { tries = 0; onState('mo'); queue.splice(0).forEach(m => { try { ws.send(m); } catch (e) {} }); clearInterval(pingT); pingT = setInterval(() => { try { if (ws.readyState === 1) ws.send('{"t":"ping"}'); } catch (e) {} }, 25000); };
@@ -1421,9 +1425,26 @@ const Host = {
     this.st = null;
   },
   close() { const st = this.st; if (!st) return; try { st.net.send({t: 'dong'}); } catch (e) {} ssSet(HOST_KEY, null); },
+  /* Hiến chương V7 luật 9: giáo viên bấm đồng ý trước khi mở phòng (1 lần trên mỗi máy, đổi DY_PHONG thì hỏi lại). */
+  consent(app, setId) {
+    const agree = h('input', {type: 'checkbox', id: 'dyp', style: 'width:22px;height:22px;flex:none;margin-top:2px'});
+    const go = h('button', {class: 'btn pri lg', disabled: true, onclick: () => { if (!agree.checked) return; lsSet('bk_lop_dy_phong', DY_PHONG); app.textContent = ''; this.view(app, setId); }}, ic('play'), 'Đồng ý và mở phòng');
+    agree.onchange = () => { go.disabled = !agree.checked; };
+    app.append(h('div', {class: 'wrap page'}, topbar('#', 'Trước khi mở phòng'),
+      h('div', {class: 'card rise'},
+        h('p', {style: 'margin-top:0'}, 'Thầy cô xác nhận giúp mình 4 điều:'),
+        h('ul', {style: 'margin:0 0 6px;padding-left:20px;display:grid;gap:6px'},
+          h('li', null, 'Học sinh vào phòng chỉ bằng tên gọi hoặc biệt danh. Thầy cô không yêu cầu các em ghi họ tên đầy đủ, số điện thoại, ngày sinh hay tên trường.'),
+          h('li', null, 'Lớp của thầy cô gồm học viên từ 16 tuổi trở lên.'),
+          h('li', null, 'Điểm và bảng xếp hạng chỉ dùng trong lớp học, không đổi ra tiền hay quà.'),
+          h('li', null, 'Máy chủ chỉ chuyển tin trong lúc chơi và đếm số phòng, số lượt vào phòng; không lưu tên học sinh.')),
+        h('label', {class: 'row', style: 'align-items:flex-start;gap:10px;cursor:pointer;margin:12px 0 14px', for: 'dyp'}, agree, h('span', null, 'Tôi đồng ý các điều trên.')),
+        go)));
+  },
   view(app, setId) {
     let snap = null; try { snap = JSON.parse(ssGet(HOST_KEY) || 'null'); } catch (e) {}
     if (snap && (snap.setId !== setId || Date.now() - snap.saved > 3 * 3600e3 || snap.phase === 'end')) snap = null;
+    if (!snap && lsGet('bk_lop_dy_phong') !== DY_PHONG) return this.consent(app, setId);
     const set = snap ? snap.set : Store.set(setId);
     const qs = snap ? snap.qs : (set ? prepQuestions(set) : []);
     if (!qs.length) { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Bộ câu hỏi chưa có câu nào chơi được.'), h('a', {class: 'btn', href: '#'}, 'Về thư viện'))); return; }
@@ -2090,7 +2111,22 @@ const Admin = {
     };
     box.append(h('div', {class: 'card'}, h('p', {class: 'mut small', style: 'margin-top:0'}, 'Chỉ chủ dự án có khoá. Khoá chỉ giữ trong tab này. Dữ liệu chỉ gồm giáo trình của thầy cô đã bấm đồng ý, không có dữ liệu học sinh.'),
       h('div', {class: 'row', style: 'flex-wrap:nowrap'}, key, h('button', {class: 'btn pri', onclick: load}, ic('db'), 'Tải kho')),
-      h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn', onclick: orders}, ic('key'), 'Đơn hàng & mã thẻ'))), h('div', {style: 'margin-top:14px'}, out));
+      h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn', onclick: orders}, ic('key'), 'Đơn hàng & mã thẻ'), h('button', {class: 'btn', onclick: soLieu}, ic('chart'), 'Số liệu phòng chơi'))), h('div', {style: 'margin-top:14px'}, out));
+    // Số liệu phòng chơi (Hiến chương V7 mục 2): chỉ con số, không PIN, không biệt danh.
+    async function soLieu() {
+      out.textContent = 'Đang tải số liệu…';
+      try {
+        const r = await fetch(SERVER + '/api/quan-tri/so-lieu?ngay=7', {headers: {'x-admin-key': key.value}}); const j = await r.json(); if (!r.ok) throw new Error(j.loi || 'Lỗi');
+        ssSet('bk_lop_admin', key.value);
+        const g = j.gan_day, dm = s => s.slice(8, 10) + '/' + s.slice(5, 7);
+        out.replaceChildren(
+          h('p', {class: 'mut small', style: 'margin-top:0'}, '7 ngày gần nhất (' + dm(g.tu) + '–' + dm(g.den) + '). Mốc tháng 12: 5 giáo viên mở phòng mỗi tuần, từ 50 lượt học sinh mỗi tuần.'),
+          h('div', {class: 'stats rise'}, ...stag([[g.so_gv, 'giáo viên mở ít nhất 1 phòng'], [g.so_gv_co_hs, 'giáo viên có học sinh vào'], [g.so_phong, 'phòng đã mở'], [g.luot_hs, 'lượt học sinh vào phòng']].map(([v, l]) => h('div', {class: 'card stat'}, h('b', {text: num(v)}), h('span', null, l))))),
+          h('div', {class: 'tblwrap'}, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Tuần (thứ Hai–Chủ nhật)'), h('th', {class: 'n'}, 'Giáo viên'), h('th', {class: 'n'}, 'GV có HS'), h('th', {class: 'n'}, 'Phòng'), h('th', {class: 'n'}, 'Lượt HS'))),
+            h('tbody', null, j.tuan.slice().reverse().map(t => h('tr', null, h('td', {text: dm(t.tu) + '–' + dm(t.den)}), h('td', {class: 'n', text: num(t.so_gv)}), h('td', {class: 'n', text: num(t.so_gv_co_hs)}), h('td', {class: 'n', text: num(t.so_phong)}), h('td', {class: 'n', text: num(t.luot_hs)})))))),
+          h('p', {class: 'mut small'}, 'Giáo viên đếm theo máy mở phòng (1 thầy cô dùng 2 máy tính là 2). Lượt học sinh = số em khác nhau vào mỗi phòng, cộng các phòng.'));
+      } catch (e) { out.replaceChildren(h('div', {class: 'warn'}, e.message || 'Không tải được')); }
+    }
     // Đơn mua gói: xem đơn chờ, bấm "Đã nhận tiền" để cấp mã ngay (khi chưa nối SePay tự động).
     async function orders() {
       out.textContent = 'Đang tải đơn…';

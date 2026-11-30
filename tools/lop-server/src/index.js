@@ -8,6 +8,8 @@
      học sinh chỉ gửi được hello/join/ans tới giáo viên, mã học sinh bị khoá
      theo kết nối (không giả danh người khác); giáo viên gửi cho cả lớp hoặc 1 em.
      Dùng WebSocket Hibernation: phòng ngủ giữa các tin, ping/pong trả tự động.
+   - Số liệu phòng chơi (bảng phien_phong): mỗi lần mở phòng 1 dòng + số học sinh khác nhau đã vào.
+     Chỉ con số, không PIN, không biệt danh. Quản trị xem ở /api/quan-tri/so-lieu.
    - /api/*  : kho giáo trình của giáo viên (D1), thống kê câu (không có dữ liệu học sinh),
                xuất dữ liệu cho quản trị (cần ADMIN_KEY đặt bằng `wrangler secret put`).
    Không lưu tên học sinh trên máy chủ.
@@ -18,6 +20,7 @@ const MAX_BODY = 300000;          // 300 KB mỗi giáo trình
 const MAX_GT_PER_GV = 100;
 const MAX_HS_PER_ROOM = 250;
 const PIN_GIU_MS = 6 * 3600e3;    // PIN thuộc 1 giáo viên tối đa 6 giờ nếu không đóng phòng
+const TZ_MS = 7 * 3600e3;          // giờ Việt Nam (UTC+7), tuần tính từ thứ Hai
 const DIEU_KHOAN = '2026-11-25-nhap'; // phiên bản điều khoản giáo viên đã đồng ý
 
 const enc = new TextEncoder();
@@ -250,6 +253,28 @@ async function api(req, env, url) {
     if (!row) throw new HttpError(404, 'Không thấy đơn');
     return json({ket_qua: await payOrder(env, m[1], row.so_tien, 'quan_tri', 'qt-' + m[1])});
   }
+  // Quản trị: số liệu phòng chơi (V7 mục 2). ?ngay=7 → khoảng N ngày gần nhất + 6 tuần (thứ Hai–Chủ nhật, giờ VN).
+  if (p === '/api/quan-tri/so-lieu' && M === 'GET') {
+    const now = Date.now(), ngay = Math.max(1, Math.min(90, +url.searchParams.get('ngay') || 7));
+    const d0 = new Date(now + TZ_MS); d0.setUTCHours(0, 0, 0, 0);
+    const tuan0 = d0.getTime() - ((d0.getUTCDay() + 6) % 7) * 864e5 - TZ_MS;   // 00:00 thứ Hai tuần này (giờ VN)
+    const tu = Math.min(now - ngay * 864e5, tuan0 - 5 * 7 * 864e5);
+    const r = await env.DB.prepare('SELECT gv, mo_luc, so_hs FROM phien_phong WHERE mo_luc >= ?1').bind(tu).all();
+    const rows = r.results || [];
+    const gom = list => {
+      const gv = new Set(), gvHs = new Set(); let hs = 0, coHs = 0;
+      for (const x of list) { gv.add(x.gv); hs += x.so_hs; if (x.so_hs > 0) { coHs++; gvHs.add(x.gv); } }
+      return {so_gv: gv.size, so_gv_co_hs: gvHs.size, so_phong: list.length, so_phong_co_hs: coHs, luot_hs: hs};
+    };
+    const vn = t => new Date(t + TZ_MS).toISOString().slice(0, 10);
+    const tuan = [];
+    for (let i = 5; i >= 0; i--) {
+      const a = tuan0 - i * 7 * 864e5, b = a + 7 * 864e5;
+      tuan.push(Object.assign({tu: vn(a), den: vn(b - 1)}, gom(rows.filter(x => x.mo_luc >= a && x.mo_luc < b))));
+    }
+    const kc = now - ngay * 864e5;
+    return json({luc: now, ngay, gan_day: Object.assign({tu: vn(kc), den: vn(now)}, gom(rows.filter(x => x.mo_luc >= kc))), tuan});
+  }
   // Quản trị: xuất toàn bộ kho giáo trình. Khoá đặt bằng `wrangler secret put ADMIN_KEY`.
   if (p === '/api/quan-tri/xuat' && M === 'GET') {
     const gv = await env.DB.prepare('SELECT id, ten, dong_y_luc, dong_y_ban, tao_luc FROM giao_vien ORDER BY tao_luc').all();
@@ -295,6 +320,7 @@ export class Room extends DurableObject {
     if (vai === 'gv') {
       const khoa = url.searchParams.get('khoa') || '';
       if (!/^[a-f0-9]{32}$/.test(khoa)) return json({loi: 'Khoá phòng không hợp lệ'}, 400);
+      const may = url.searchParams.get('may') || '';
       const saved = await this.ctx.storage.get('khoa');
       const luc = (await this.ctx.storage.get('luc')) || 0;
       this.ctx.acceptWebSocket(server, ['gv']);
@@ -305,6 +331,7 @@ export class Room extends DurableObject {
         return new Response(null, {status: 101, webSocket: client});
       }
       for (const s of this.ctx.getWebSockets('gv')) if (s !== server) { try { s.close(4002, 'thay'); } catch (e) {} }
+      if (saved !== khoa || !(await this.ctx.storage.get('phien'))) await this.newPhien(/^[a-f0-9]{32}$/.test(may) ? may : khoa);
       await this.ctx.storage.put({khoa, luc: Date.now()});
       server.send('{"t":"san_sang"}');
       this.toHs('{"t":"gv_lai"}');
@@ -314,6 +341,22 @@ export class Room extends DurableObject {
     server.serializeAttachment({vai: 'hs', pid: null, w: 0, w0: 0});
     if (this.ctx.getWebSockets('hs').length > MAX_HS_PER_ROOM) { server.send('{"t":"day"}'); server.close(4003, 'day'); }
     return new Response(null, {status: 101, webSocket: client});
+  }
+  /* Số liệu: mỗi lần mở phòng mới (khoá mới) là 1 phiên. Lỗi D1 không làm hỏng phòng chơi. */
+  async newPhien(may) {
+    const id = hex(12);
+    const cu = [...(await this.ctx.storage.list({prefix: 'hs:'})).keys()];
+    for (let i = 0; i < cu.length; i += 128) await this.ctx.storage.delete(cu.slice(i, i + 128));
+    await this.ctx.storage.put('phien', id);
+    if (!this.env.DB) return;
+    try { await this.env.DB.prepare('INSERT INTO phien_phong (id, gv, mo_luc, so_hs) VALUES (?1, ?2, ?3, 0)').bind(id, await sha256('bk-lop-gv:' + may), Date.now()).run(); } catch (e) {}
+  }
+  async countHs(pid) {
+    const id = await this.ctx.storage.get('phien');
+    if (!id || await this.ctx.storage.get('hs:' + pid)) return;
+    await this.ctx.storage.put('hs:' + pid, 1);
+    if (!this.env.DB) return;
+    try { await this.env.DB.prepare('UPDATE phien_phong SET so_hs = so_hs + 1 WHERE id = ?1 AND so_hs < ?2').bind(id, MAX_HS_PER_ROOM).run(); } catch (e) {}
   }
   toHs(msg, pid) {
     for (const s of this.ctx.getWebSockets('hs')) {
@@ -346,6 +389,7 @@ export class Room extends DurableObject {
       : m.t === 'join' ? {t: 'join', pid, ten: String(m.ten == null ? '' : m.ten).slice(0, 40)}
       : {t: 'ans', pid, qi: m.qi | 0, chon: m.chon | 0};
     this.toGv(JSON.stringify(out));
+    if (m.t === 'join') await this.countHs(pid);
   }
   async webSocketClose(ws, code) {
     const a = ws.deserializeAttachment() || {};

@@ -21,7 +21,10 @@ let [s2,b2]=await j('/api/gv',{method:'POST',body:JSON.stringify({ten:'Thầy B'
 const open=(u)=>new Promise((res,rej)=>{const w=new WebSocket(u); const q=[]; w.q=q; w.onmessage=e=>q.push(JSON.parse(e.data)); w.onopen=()=>res(w); w.onerror=rej;});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pin='4'+String(Math.floor(Math.random()*1e5)).padStart(5,'0'), key='a'.repeat(32), key2='b'.repeat(32);
-const gv=await open(`${W}/ws/${pin}?vai=gv&khoa=${key}`); await wait(150); ok(gv.q.some(m=>m.t==='san_sang'),'giáo viên mở phòng');
+const ADM0={'x-admin-key':'thu-nghiem-cuc-bo-khong-dung-that-1234'};
+let [, sl0]=await j('/api/quan-tri/so-lieu?ngay=7',{headers:ADM0});
+const may='c'.repeat(32);
+const gv=await open(`${W}/ws/${pin}?vai=gv&khoa=${key}&may=${may}`); await wait(150); ok(gv.q.some(m=>m.t==='san_sang'),'giáo viên mở phòng');
 const gv2=await open(`${W}/ws/${pin}?vai=gv&khoa=${key2}`); await wait(150); ok(gv2.q.some(m=>m.t==='pin_trung'),'PIN đang dùng thì báo trùng');
 const h1=await open(`${W}/ws/${pin}?vai=hs`), h2=await open(`${W}/ws/${pin}?vai=hs`);
 h1.send(JSON.stringify({t:'hello',from:'hs-aaaa1'})); h2.send(JSON.stringify({t:'hello',from:'hs-bbbb2'})); await wait(150);
@@ -31,13 +34,20 @@ ok(h1.q.some(m=>m.t==='room')&&!h2.q.some(m=>m.t==='room'),'tin riêng chỉ t�
 gv.send(JSON.stringify({t:'q',qi:0})); await wait(150); ok(h1.q.some(m=>m.t==='q')&&h2.q.some(m=>m.t==='q'),'tin chung tới cả lớp');
 h2.send(JSON.stringify({t:'ans',pid:'hs-aaaa1',qi:0,chon:1})); await wait(150); ok(!gv.q.some(m=>m.t==='ans'&&m.pid==='hs-aaaa1'),'chặn học sinh giả danh bạn khác');
 h2.send(JSON.stringify({t:'q',qi:9})); await wait(150); ok(!h1.q.some(m=>m.qi===9),'học sinh không gửi được tin của giáo viên');
+h1.send(JSON.stringify({t:'join',pid:'hs-aaaa1',ten:'An'})); h1.send(JSON.stringify({t:'join',pid:'hs-aaaa1',ten:'An'})); h2.send(JSON.stringify({t:'join',pid:'hs-bbbb2',ten:'Bình'})); await wait(250);
+let [, sl1]=await j('/api/quan-tri/so-lieu?ngay=7',{headers:ADM0});
+ok(sl1.gan_day.so_phong===sl0.gan_day.so_phong+1&&sl1.gan_day.luot_hs===sl0.gan_day.luot_hs+2,'số liệu: +1 phòng, +2 lượt học sinh (vào lại không đếm trùng)');
+ok(!JSON.stringify(sl1).includes(pin)&&!JSON.stringify(sl1).includes('An')&&sl1.tuan.length===6,'số liệu không chứa PIN hay biệt danh, có 6 tuần');
+[s,b]=await j('/api/quan-tri/so-lieu',{headers:{'x-admin-key':'sai'}}); ok(s===403,'số liệu cần khoá quản trị');
 h1.send(JSON.stringify({t:'ans',pid:'hs-aaaa1',qi:0,chon:2})); await wait(150); ok(gv.q.some(m=>m.t==='ans'&&m.pid==='hs-aaaa1'&&m.chon===2),'đáp án tới giáo viên');
 h1.send('{"t":"ping"}'); await wait(150); ok(h1.q.some(m=>m.t==='pong'),'ping/pong tự động');
 gv.close(); await wait(300); ok(h1.q.some(m=>m.t==='gv_mat'),'học sinh biết giáo viên mất kết nối');
-const gv3=await open(`${W}/ws/${pin}?vai=gv&khoa=${key}`); await wait(200); ok(gv3.q.some(m=>m.t==='san_sang')&&h1.q.some(m=>m.t==='gv_lai'),'giáo viên nối lại cùng khoá');
+const gv3=await open(`${W}/ws/${pin}?vai=gv&khoa=${key}&may=${may}`); await wait(200); ok(gv3.q.some(m=>m.t==='san_sang')&&h1.q.some(m=>m.t==='gv_lai'),'giáo viên nối lại cùng khoá');
 h2.close(); await wait(200); ok(gv3.q.some(m=>m.t==='roi'&&m.pid==='hs-bbbb2'),'giáo viên biết học sinh rời');
 gv3.send(JSON.stringify({t:'dong'})); await wait(200);
 const gv4=await open(`${W}/ws/${pin}?vai=gv&khoa=${key2}`); await wait(200); ok(gv4.q.some(m=>m.t==='san_sang'),'đóng phòng thì PIN dùng lại được');
+let [, sl2]=await j('/api/quan-tri/so-lieu?ngay=7',{headers:ADM0});
+ok(sl2.gan_day.so_phong===sl0.gan_day.so_phong+2&&sl2.gan_day.so_gv===sl0.gan_day.so_gv+2,'nối lại cùng khoá không tính phòng mới; phòng mới của máy khác thì tính');
 [gv4,h1,gv2].forEach(w=>{try{w.close()}catch(e){}});
 // dọn dữ liệu thử
 [s,b]=await j('/api/gv',{method:'DELETE',headers:A}); ok(s===200,'giáo viên tự xoá dữ liệu'); await j('/api/gv',{method:'DELETE',headers:A2});

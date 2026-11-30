@@ -58,6 +58,13 @@ Bước 1–2 và bước 5 là **việc chủ tự làm**: tạo tài khoản, 
 - Mã giáo viên chỉ lưu dạng băm SHA-256. Mã gốc chỉ nằm trên máy giáo viên.
 - Điều khoản hiện là **bản nháp, chờ luật sư**. Máy chủ Cloudflare có thể đặt ngoài Việt Nam: xem mục rủi ro trong `docs/lop/BAO_CAO_LOP_DUA_TOP_25-11.md`.
 
+## G. Số liệu phòng chơi (Hiến chương V7 mục 2, thêm 30/11)
+Đếm **giáo viên mở ít nhất 1 phòng** và **lượt học sinh vào phòng** mỗi tuần (thứ Hai–Chủ nhật, giờ VN). Bảng `phien_phong`: mỗi lần mở phòng 1 dòng (mã ngẫu nhiên, không phải PIN), dấu băm của mã ngẫu nhiên trên máy giáo viên (`bk_lop_may`, không gắn tên hay tài khoản), giờ mở, số học sinh khác nhau đã vào. Không lưu PIN, biệt danh, mã học sinh. Giáo viên nối lại cùng phòng không tính phòng mới; học sinh vào lại không tính trùng. 1 thầy cô dùng 2 máy tính thì đếm là 2.
+
+1. **Lần đầu (Bảo làm trên máy Mac):** `npx wrangler@4.168.0 d1 execute baokhua-lop --remote --file schema.sql` (chỉ tạo bảng mới, bảng cũ giữ nguyên) rồi `npx wrangler@4.168.0 deploy`. Số đếm bắt đầu từ lúc deploy; trước đó không có số.
+2. **Xem:** trang `#kho` → "Số liệu phòng chơi" (7 ngày gần nhất + 6 tuần), hoặc `ADMIN_KEY=... node tools/lop-server/so-lieu.mjs 7` (chỉ in con số).
+3. Trước khi mở phòng, giáo viên phải tích đồng ý 4 điều (luật 9 V7: biệt danh, không SĐT/ngày sinh, lớp từ 16 tuổi, điểm không đổi ra tiền/quà) – lưu trên máy (`bk_lop_dy_phong`), đổi `DY_PHONG` thì hỏi lại.
+
 ## F. Bán gói: trả tiền là nhận mã (thay Google Form)
 Bảng giá nằm ở máy chủ (`GOI` trong `src/index.js`), trang chỉ hiển thị. Theo Hiến chương V7 (29/11): Thẻ tự học 3 tháng 99.000đ (mã `BK3M`), 1 năm 299.000đ (`BK1Y`), Lớp 8 buổi cùng Bảo 1.200.000đ (`lop8`: kèm `BK3M`, có lớp nên bắt buộc để lại Zalo/SĐT; lớp mở khi đủ 3 người đã trả tiền). Gói Đồng hành và Chuyên sâu đã bỏ ngày 29/11. Đổi giá thì sửa cùng lúc `GOI`, chữ trên `membership.html` và mục Gói học ở `index.html`, rồi deploy máy chủ **trước** khi đăng trang.
 
