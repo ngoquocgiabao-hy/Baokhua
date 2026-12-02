@@ -23,7 +23,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pin='4'+String(Math.floor(Math.random()*1e5)).padStart(5,'0'), key='a'.repeat(32), key2='b'.repeat(32);
 const ADM0={'x-admin-key':'thu-nghiem-cuc-bo-khong-dung-that-1234'};
 let [, sl0]=await j('/api/quan-tri/so-lieu?ngay=7',{headers:ADM0});
-const may='c'.repeat(32);
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const may=rnd(), may2=rnd();   // mã máy ngẫu nhiên mỗi lần chạy: kiểm lại trên cùng D1 cục bộ vẫn đúng
 const gv=await open(`${W}/ws/${pin}?vai=gv&khoa=${key}&may=${may}`); await wait(150); ok(gv.q.some(m=>m.t==='san_sang'),'giáo viên mở phòng');
 const gv2=await open(`${W}/ws/${pin}?vai=gv&khoa=${key2}`); await wait(150); ok(gv2.q.some(m=>m.t==='pin_trung'),'PIN đang dùng thì báo trùng');
 const h1=await open(`${W}/ws/${pin}?vai=hs`), h2=await open(`${W}/ws/${pin}?vai=hs`);
@@ -45,7 +46,7 @@ gv.close(); await wait(300); ok(h1.q.some(m=>m.t==='gv_mat'),'học sinh biết 
 const gv3=await open(`${W}/ws/${pin}?vai=gv&khoa=${key}&may=${may}`); await wait(200); ok(gv3.q.some(m=>m.t==='san_sang')&&h1.q.some(m=>m.t==='gv_lai'),'giáo viên nối lại cùng khoá');
 h2.close(); await wait(200); ok(gv3.q.some(m=>m.t==='roi'&&m.pid==='hs-bbbb2'),'giáo viên biết học sinh rời');
 gv3.send(JSON.stringify({t:'dong'})); await wait(200);
-const gv4=await open(`${W}/ws/${pin}?vai=gv&khoa=${key2}`); await wait(200); ok(gv4.q.some(m=>m.t==='san_sang'),'đóng phòng thì PIN dùng lại được');
+const gv4=await open(`${W}/ws/${pin}?vai=gv&khoa=${key2}&may=${may2}`); await wait(200); ok(gv4.q.some(m=>m.t==='san_sang'),'đóng phòng thì PIN dùng lại được');
 let [, sl2]=await j('/api/quan-tri/so-lieu?ngay=7',{headers:ADM0});
 ok(sl2.gan_day.so_phong===sl0.gan_day.so_phong+2&&sl2.gan_day.so_gv===sl0.gan_day.so_gv+2,'nối lại cùng khoá không tính phòng mới; phòng mới của máy khác thì tính');
 [gv4,h1,gv2].forEach(w=>{try{w.close()}catch(e){}});
