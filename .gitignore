@@ -10,3 +10,4 @@ tools/test/out/
 tools/lop-server/node_modules/
 tools/lop-server/.wrangler/
 tools/lop-server/.dev.vars
+*.bo-cau.json
