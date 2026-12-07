@@ -942,6 +942,7 @@ function route() {
     if (p === 'gt-sua') return GtEdit.view(app, a);
     if (p === 'tai-khoan') return Account.view(app);
     if (p === 'kho') return Admin.view(app);
+    if (p === 'giao-vien') return Teach.view(app);
     return Home.view(app, p === 'bo' ? 'bo' : p === 'lich-su' ? 'ls' : 'gt');
   };
   if (document.startViewTransition && !RM && !document.hidden && routed && !location.hash.startsWith('#phong/')) {
@@ -976,6 +977,50 @@ function sheet(title, body, foot) {
   return close;
 }
 
+/* ---------- 14b. DÀNH CHO GIÁO VIÊN (#giao-vien) ----------
+   Trang đọc trong 1 phút cho thầy cô trung tâm, gia sư tự do (LENH_TUAN_07-12 Việc 3, bản nháp, chưa duyệt đăng).
+   Không ghi giá cho giáo viên (chốt sau khi 5 giáo viên dùng 3 tuần liền). Không mời trường công, nhóm phụ huynh.
+   BO_DAT: chỉ thêm tên bộ giáo trình đã được Gem Biên tập giáo trình chấm ĐẠT và đã nạp bằng tools/lop-gt/nap.mjs. */
+const BO_DAT = [];
+const LIEN_HE_GV = {tiktok: 'https://www.tiktok.com/@baokhua', zalo: 'https://zalo.me/g/16yx8ptwane8ggwrnyxl'};
+const Teach = {
+  view(app) {
+    const step = (n, title, body) => h('li', {class: 'card', style: 'list-style:none;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start'},
+      h('div', {style: 'width:40px;height:40px;border-radius:50%;background:var(--sun);color:#1a1a1a;display:grid;place-items:center;font-weight:800;font-size:19px', text: String(n)}),
+      h('div', null, h('div', {style: 'font-weight:800;margin-bottom:4px', text: title}), h('div', {style: 'color:var(--mut);font-size:14.5px;line-height:1.5', text: body})));
+    const feat = (title, body) => h('li', null, h('b', null, title), ' – ', body);
+    const bo = BO_DAT.length
+      ? h('ul', {style: 'margin:0;padding-left:20px;display:grid;gap:4px'}, ...BO_DAT.map(x => h('li', {text: x})))
+      : h('p', {style: 'margin:0;color:var(--mut)'}, 'Các bộ mẫu (HSK1–3, câu nghề khách sạn, câu nghề điều hành tour, thanh điệu, tiếng Anh nghề) đang được soát từng câu. Bộ nào soát xong sẽ hiện ở đây. Trong lúc chờ, thầy cô tự soạn giáo trình của lớp mình được ngay.');
+    app.append(h('div', {class: 'wrap page'}, topbar('#', 'Dành cho giáo viên'),
+      h('div', {class: 'card rise', style: 'margin-bottom:14px'},
+        h('p', {style: 'margin:0 0 6px;font-size:17px;font-weight:800'}, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · Lớp đua top'),
+        h('p', {style: 'margin:0;color:var(--mut);line-height:1.5'}, h('i', null, 'qiǎngdá'), ' – thi giành trả lời. Trò thi đua trên điện thoại cho lớp tiếng Trung và tiếng Anh: thầy cô chiếu câu hỏi, học sinh bấm trả lời, bảng xếp hạng chạy ngay trên màn hình.')),
+      h('h2', {style: 'font-size:17px;margin:18px 0 10px'}, 'Dùng trong 3 bước'),
+      h('ol', {style: 'margin:0;padding:0;display:grid;gap:10px'},
+        step(1, 'Mở phòng', 'Chọn giáo trình hoặc bộ câu hỏi, bấm “Mở phòng”. Lần đầu thầy cô đọc và bấm đồng ý 4 điều về dữ liệu học sinh.'),
+        step(2, 'Đưa mã PIN', 'Màn hình hiện mã PIN 6 số và mã QR. Học sinh mở baokhua.com/lop trên điện thoại, nhập PIN và tên gọi là vào.'),
+        step(3, 'Xem câu sai', 'Chơi xong mở “Báo cáo & CSV”: xem câu nào cả lớp hay sai, tải tệp CSV mở bằng Excel. Lần chơi sau máy tự hỏi lại câu hay sai trước.')),
+      h('h2', {style: 'font-size:17px;margin:18px 0 10px'}, 'Có sẵn trong bản chạy thử'),
+      h('ul', {class: 'card', style: 'margin:0;padding:14px 14px 14px 32px;display:grid;gap:6px;line-height:1.5'},
+        feat('Gõ số ra dấu thanh', 'gõ ni3 hao3 thành nǐ hǎo khi soạn câu.'),
+        feat('Màu thanh điệu', 'mỗi thanh một màu trên pinyin để học sinh nhìn ra thanh.'),
+        feat('Đọc mẫu', 'máy đọc câu tiếng Trung cho cả lớp nghe, phím S.'),
+        feat('Bảng xếp hạng', 'điểm theo đúng và nhanh, chuỗi trả lời đúng liên tiếp.'),
+        feat('Giáo trình 3D', 'vòng thẻ từ lật để giảng trên máy chiếu, máy tự sinh câu hỏi từ giáo trình.')),
+      h('h2', {style: 'font-size:17px;margin:18px 0 10px'}, 'Lớp nào dùng được'),
+      h('div', {class: 'note'}, 'Dành cho lớp học viên từ 16 tuổi; học viên vào phòng chỉ bằng biệt danh. Không cần số điện thoại, ngày sinh hay tên trường. Điểm và bảng xếp hạng chỉ dùng trong lớp, không đổi ra tiền hay quà. Thầy cô bấm đồng ý trước khi mở phòng đầu tiên.'),
+      h('h2', {style: 'font-size:17px;margin:18px 0 10px'}, 'Bộ giáo trình mẫu đã soát'),
+      h('div', {class: 'card'}, bo),
+      h('h2', {style: 'font-size:17px;margin:18px 0 10px'}, 'Muốn dùng với lớp của mình'),
+      h('p', {style: 'margin:0 0 10px;color:var(--mut);line-height:1.5'}, 'Nhắn chữ GIÁO VIÊN cho Bảo trên TikTok @baokhua, Bảo trả lời trực tiếp.'),
+      h('div', {class: 'row', style: 'flex-wrap:wrap;gap:10px'},
+        h('a', {class: 'btn pri lg', href: LIEN_HE_GV.tiktok, target: '_blank', rel: 'noopener'}, 'Nhắn Bảo trên TikTok'),
+        h('a', {class: 'btn', href: LIEN_HE_GV.zalo, target: '_blank', rel: 'noopener'}, 'Nhóm Zalo của Bảo'),
+        h('a', {class: 'btn ghost', href: '#'}, ic('play'), 'Thử mở phòng'))));
+  }
+};
+
 /* ---------- 15. TRANG CHỦ GIÁO VIÊN ---------- */
 const Home = {
   view(app, tab) {
@@ -986,7 +1031,8 @@ const Home = {
       h('div', {class: 'row'}, cloudSlot(), h('span', {class: 'chip'}, 'Bản chạy thử')),
       h('div', {class: 'row'},
         h('a', {class: 'btn pri lg', href: '#vao'}, ic('users'), 'Học sinh vào phòng'),
-        h('a', {class: 'btn', href: '#tai-khoan'}, ic('user'), 'Tài khoản giáo viên')));
+        h('a', {class: 'btn', href: '#tai-khoan'}, ic('user'), 'Tài khoản giáo viên'),
+        h('a', {class: 'btn ghost', href: '#giao-vien'}, ic('chart'), 'Dành cho giáo viên')));
     const tabs = h('div', {class: 'tabs', role: 'tablist'},
       h('button', {class: tab === 'gt' ? 'on' : '', onclick: () => { location.hash = '#'; }}, ic('cube'), 'Giáo trình (' + Store.d.gts.length + ')'),
       h('button', {class: tab === 'bo' ? 'on' : '', onclick: () => { location.hash = '#bo'; }}, ic('list'), 'Bộ câu hỏi (' + Store.d.sets.length + ')'),
