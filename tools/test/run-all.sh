@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 OUT=tools/test/out; mkdir -p "$OUT"
 if ! curl -s -o /dev/null http://127.0.0.1:8765/game.html; then (python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &); sleep 1; fi
 ok=1
+echo "== Cú pháp JS trong các trang (bắt lỗi làm cả trang không chạy)"; node tools/test/js-syntax.mjs || ok=0
 for sz in "360 640" "390 844"; do
   set -- $sz
   echo "== Bản đồ $1×$2";   node tools/test/city.js "$OUT" $1 $2 | tail -c 400; echo
@@ -16,8 +17,10 @@ python3 -c "import json,sys; r=json.load(open('$OUT/fight0.json'))+json.load(ope
 echo "== Khung hình/giây + console"; node tools/test/perf.js
 echo "== Dáng nhân vật (không xé hình)"; node tools/test/gait.js || ok=0
 for sz in "360 640" "390 844"; do set -- $sz; echo "== Phông chữ Việt/Trung $1×$2"; node tools/test/fonts.js $1 $2 | tail -2 || ok=0; done
+echo "== Âm thanh chung bk-audio.js (không vỡ tiếng, không sóng gắt, nhạc bật ở 3 trò)"; node tools/test/audio.js "$OUT" > "$OUT/audio.json" || { ok=0; tail -c 600 "$OUT/audio.json"; }
 echo "== Mini-game 消消乐: lõi ghép 3 + bot 20 phòng"; node tools/test/xiao-core.js || ok=0
 for sz in "360 640" "390 844"; do set -- $sz; echo "== 消消乐 nối game Khách sạn $1×$2"; node tools/test/xiao.js "$OUT" $1 $2 > "$OUT/xiao-$1.json" || { ok=0; tail -c 600 "$OUT/xiao-$1.json"; }; done
+for sz in "360 640" "390 844"; do set -- $sz; echo "== Khu trò chơi Suối nóng 温泉电玩城 + Ngâm chill + 消消乐 sôi sục/VIP $1×$2"; node tools/test/arcade.js "$OUT" $1 $2 > "$OUT/arcade-$1.json" || { ok=0; tail -c 600 "$OUT/arcade-$1.json"; }; done
 for sz in "360 640" "390 844"; do set -- $sz; echo "== Game Khách sạn (phục vụ, tab, sảnh, menu, sự kiện) $1×$2"; node tools/test/hotel-smoke.js "$OUT" $1 $2 > "$OUT/hotel-$1.json" || { ok=0; tail -c 600 "$OUT/hotel-$1.json"; }; done
 for sz in "360 640" "390 844" "1440 900"; do set -- $sz; echo "== Trang chủ $1×$2"; node tools/test/home.js "$OUT" $1 $2 > "$OUT/home-$1.json" || { ok=0; tail -c 600 "$OUT/home-$1.json"; }; done
 [ $ok = 1 ] && echo "KẾT QUẢ: ĐẠT" || { echo "KẾT QUẢ: CÓ LỖI"; exit 1; }

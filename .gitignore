@@ -6,3 +6,7 @@ tools/motion/node_modules/
 tools/motion/out/
 tools/motion/public/
 tools/test/out/
+
+tools/lop-server/node_modules/
+tools/lop-server/.wrangler/
+tools/lop-server/.dev.vars
