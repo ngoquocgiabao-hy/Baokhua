@@ -184,9 +184,25 @@ export async function sauTran(env, id, xp, ref) {
   return {t: 'xp', xp: got, xp_tuan: h.xp, hang_tuan: h.hang};
 }
 
-/* ---------- Bảng đua top ---------- */
+/* ---------- Bảng đua top ----------
+   Phần công khai (không có "toi") giữ trong bộ nhớ của máy chủ 15 giây để gói 0đ không đọc D1 quá nhiều;
+   "Vua tuần trước" giữ 10 phút. Chạy thử trên máy (127.0.0.1) thì không giữ. */
+const DEM = new Map();
+async function nho(k, ms, fn) {
+  const c = DEM.get(k), now = Date.now();
+  if (ms && c && now - c.t < ms) return c.v;
+  const v = await fn();
+  if (ms) { DEM.set(k, {t: now, v}); if (DEM.size > 50) DEM.delete(DEM.keys().next().value); }
+  return v;
+}
 async function bangTop(env, url, me) {
   const pv = ['tuan', 'tat_ca', 'nhom', 'cac_nhom'].includes(url.searchParams.get('pham_vi')) ? url.searchParams.get('pham_vi') : 'tuan';
+  const may = /^(127\.0\.0\.1|localhost)$/.test(url.hostname), ttl = may ? 0 : 15000;
+  const out = pv === 'nhom' ? await bangTopCK(env, url, me, pv, 0) : Object.assign({}, await nho('top:' + pv, ttl, () => bangTopCK(env, url, null, pv, may ? 0 : 600e3)));
+  if (me) out.toi = Object.assign(congKhai(me), await hangTuan(env, me), {xp_tong: me.xp_tong, chuoi: chuoiSong(me)});
+  return json(out, 200, me ? 'no-store' : 'public, max-age=15');
+}
+async function bangTopCK(env, url, me, pv, ttlTruoc) {
   const tuan = tuanVN(), out = {pham_vi: pv, tuan, ngay: ngayVN(), lam_moi: dauTuanVN() + 7 * 864e5, xp_luat: XP};
   const xep = rows => { let h = 0, last = null; return rows.map((r, i) => { if (r.xp !== last) { h = i + 1; last = r.xp; } return Object.assign(congKhai(r), {hang: h, xp: r.xp, chuoi: chuoiSong(r)}); }); };
   if (pv === 'tuan') {
@@ -206,8 +222,10 @@ async function bangTop(env, url, me) {
     }
     // Vua tuần trước
     const tt = tuanVN(dauTuanVN() - 3 * 864e5);
-    const v = await env.DB.prepare(`SELECT t.handle, t.ten, t.avatar, t.vai, SUM(l.xp) AS xp FROM xp_log l JOIN tai_khoan t ON t.id = l.tk_id WHERE l.tuan = ?1 AND t.${HV.replace(/ AND /, ' AND t.')} GROUP BY l.tk_id ORDER BY xp DESC LIMIT 3`).bind(tt).all();
-    out.tuan_truoc = {tuan: tt, ds: xep(v.results || [])};
+    out.tuan_truoc = await nho('truoc:' + tt, ttlTruoc, async () => {
+      const v = await env.DB.prepare(`SELECT t.handle, t.ten, t.avatar, t.vai, SUM(l.xp) AS xp FROM xp_log l JOIN tai_khoan t ON t.id = l.tk_id WHERE l.tuan = ?1 AND t.${HV.replace(/ AND /, ' AND t.')} GROUP BY l.tk_id ORDER BY xp DESC LIMIT 3`).bind(tt).all();
+      return {tuan: tt, ds: xep(v.results || [])};
+    });
   } else if (pv === 'tat_ca') {
     const r = await env.DB.prepare(`SELECT handle, ten, avatar, vai, xp_tong AS xp, chuoi, ngay_cuoi FROM tai_khoan WHERE ${HV} AND xp_tong > 0 ORDER BY xp_tong DESC, tao_luc ASC LIMIT 50`).all();
     out.ds = xep(r.results || []);
@@ -236,8 +254,7 @@ async function bangTop(env, url, me) {
   const g = await env.DB.prepare(`SELECT t.handle, t.ten, t.avatar, t.vai, l.xp, l.nguon, l.luc FROM xp_log l JOIN tai_khoan t ON t.id = l.tk_id
     WHERE l.nguon != 'dd' AND t.${HV.replace(/ AND /, ' AND t.')} ORDER BY l.luc DESC LIMIT 12`).all();
   out.gan_day = (g.results || []).map(x => Object.assign(congKhai(x), {xp: x.xp, nguon: x.nguon, luc: x.luc}));
-  if (me) out.toi = Object.assign(congKhai(me), await hangTuan(env, me), {xp_tong: me.xp_tong, chuoi: chuoiSong(me)});
-  return json(out, 200, me ? 'no-store' : 'public, max-age=15');
+  return out;
 }
 
 /* ---------- Đường dẫn /api/tk/*, /api/top, /api/nhom/*, /api/quan-tri/tk* ---------- */

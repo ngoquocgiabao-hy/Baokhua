@@ -74,3 +74,21 @@ Bảng giá nằm ở máy chủ (`GOI` trong `src/index.js`), trang chỉ hiể
 3. **Chưa có SePay**: mở `<địa chỉ>/#kho` → nhập ADMIN_KEY → **Đơn hàng & mã thẻ** → thấy tiền vào đúng mã đơn, đủ số tiền thì bấm **Đã nhận tiền**; người mua đang mở trang thấy mã ngay (trang tự hỏi mỗi 4 giây trong 30 phút đầu, sau đó 30 giây). Đơn chờ quá 3 ngày tự hết hạn; tiền về muộn vẫn xác nhận được.
 4. **Dữ liệu người mua**: chỉ lưu mã đơn, gói, số tiền, liên hệ (gói có lớp), thời điểm. Liên hệ là dữ liệu cá nhân: chỉ Bảo xem qua khoá quản trị, không xuất ra repo.
 
+
+## G. Tài khoản + bảng đua top (09/12/2026, chờ "duyệt đăng")
+
+Đăng nhập bằng **@biệt danh + PIN 6 số** (không email, không số điện thoại), 3 vai: học viên · giáo viên · doanh nghiệp. XP tuần cộng từ điểm danh, trận Lớp đua top (phòng tự cộng khi hết trận) và tự học trong game; bảng tuần làm mới thứ Hai 00:00. Thiết kế và API: `docs/tai-khoan/THIET_KE.md`. Mã máy chủ: `src/tk.js`.
+
+Bảo làm trên máy tính, theo thứ tự (trong thư mục `tools/lop-server`):
+
+1. **Thêm bảng mới** (bảng cũ giữ nguyên): `npx wrangler@4.168.0 d1 execute baokhua-lop --remote --file schema.sql`
+2. **Đặt bí mật PIN** (1 lần, không đổi về sau – đổi là mọi PIN cũ hết dùng): `npx wrangler@4.168.0 secret put PIN_PEPPER` → dán chuỗi ngẫu nhiên dài ≥ 32 ký tự, cất riêng. Không dán vào chat, không commit.
+3. **Đưa lên**: `node ../../tools/test/js-syntax.mjs && npx wrangler@4.168.0 deploy`
+4. Kiểm: mở `https://baokhua-lop.lop-server.workers.dev/api/suc-khoe` thấy `"tk":1` là xong.
+5. Gõ "duyệt đăng" để đưa trang (`tai-khoan/`, `top/`, trang chủ, `lop/`) lên baokhua.com. Trang đăng trước bước 3 vẫn chạy, chỉ báo "máy chủ tài khoản đang cập nhật".
+
+Quản trị ở `lop/#kho` (khoá `ADMIN_KEY`): duyệt/từ chối/khoá tài khoản giáo viên, doanh nghiệp; tạo mã mời `GV…`/`DN…` (người có mã được duyệt ngay).
+
+Kiểm trên máy: `npx wrangler@4.168.0 d1 execute baokhua-lop --local --file schema.sql`, rồi `npx wrangler@4.168.0 dev --port 8787 --var ADMIN_KEY:thu-nghiem-cuc-bo-khong-dung-that-1234 --var DK_MOI_GIO:200`, rồi `node test-tk.mjs` (66 bài kiểm: đăng ký, khoá khi sai PIN, khôi phục, điểm danh, trần tự học, mã mời, nhóm, cộng XP sau trận và không cộng trùng, nửa XP ở phòng không chính thức, bảng tuần/tất cả/nhóm, tự xoá tài khoản).
+
+Giới hạn gói 0đ: bảng công khai giữ trong bộ nhớ máy chủ 15 giây, "Vua tuần trước" 10 phút. PIN băm PBKDF2 10.000 vòng (gói 0đ giới hạn CPU) + `PIN_PEPPER` + khoá 15 phút sau 5 lần sai + giới hạn theo IP.
