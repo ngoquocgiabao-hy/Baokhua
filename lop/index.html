@@ -2084,7 +2084,7 @@ const Player = {
       r && s && st.tkOk && !st.tkBad && !st.xp ? h('p', {class: 'mut small xpwait'}, 'Đang cộng XP đua top…') : null,
       st.hetBoard,
       h('a', {class: 'btn pri', href: '#vao', onclick: () => { this.meClear(); setTimeout(route, 0); }}, 'Vào phòng khác'),
-      h('a', {class: 'btn', href: SITE + 'hotel/xiao.html', style: 'margin-top:8px'}, 'Ôn tiếp trong Ā Bǎo ', h('span', {lang: 'zh-CN', text: '消消乐'}), ' · xiāoxiāolè · ghép 3 ôn từ'),
+      h('a', {class: 'btn', href: SITE + 'hotel/xiao.html', style: 'margin-top:8px'}, h('span', null, 'Ôn tiếp trong Ā Bǎo ', h('span', {lang: 'zh-CN', text: '消消乐'}), ' · xiāoxiāolè · ghép 3 ôn từ')),
       r && !s ? h('a', {class: 'accl out', href: SITE + 'tai-khoan/#dang-ky', style: 'margin-top:6px'}, h('span', null, h('b', null, 'Tạo tài khoản'), ' để trận sau được tính vào bảng đua top tuần')) : null));
     if (st.xp) this.drawXp(false);
     this.meClear(); st.joined = false;
