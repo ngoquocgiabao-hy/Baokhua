@@ -106,9 +106,13 @@ function encode(input, out, bg = '#0b3d5c') {
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', '30', '-i', input, '-an', (bg === 'edge' ? '-filter_complex' : '-vf'), vf,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-g', '30', '-movflags', '+faststart', out]);
 }
-function normalise(src, out, bg, extra = []) {
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, ...extra, '-an',
-    '-vf', `scale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=${bg},setsar=1,fps=30,format=yuv420p`,
+/** chép lại phim có sẵn về 1080×1920 30 khung/giây, không tiếng (giữ tỉ lệ; khung dọc hẹp hơn 9:16 thì đệm như encode) */
+function normalise(src, out, bg) {
+  const tail = 'setsar=1,fps=30,format=yuv420p';
+  const vf = bg === 'edge'
+    ? `scale=886:1920:flags=lanczos,split=3[m][a][b];[a]crop=3:ih:0:0,scale=97:1920[l];[b]crop=3:ih:iw-3:0,scale=97:1920[r];[l][m][r]hstack=3,${tail}`
+    : `scale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=${bg || 'black'},${tail}`;
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-an', (bg === 'edge' ? '-filter_complex' : '-vf'), vf,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-g', '30', '-movflags', '+faststart', out]);
 }
 
@@ -334,12 +338,37 @@ CLIPS['lop-race'] = async () => {
   return { pin, chip0: chip, st, log, bad, errs: R.errs, ext: R.ext };
 };
 
+/* ---- chép lại, không quay lại: 消消乐 (video/tools/xiao_film.cjs) và phim phố 3D của trang chủ ---- */
+function xiaoSrc(name) {
+  const src = path.join(ROOT, 'video/out/game_shots', name + '.mp4');
+  if (!fs.existsSync(src)) execFileSync('node', ['tools/xiao_film.cjs', 'out/game_shots'], { cwd: path.join(ROOT, 'video'), stdio: 'inherit' });
+  return src;
+}
+CLIPS['xiao-play'] = async () => { normalise(xiaoSrc('xiao-play'), path.join(OUT, 'xiao-play.mp4'), 'edge'); return { from: 'video/out/game_shots/xiao-play.mp4' }; };
+CLIPS['xiao-ask'] = async () => { normalise(xiaoSrc('xiao-ask'), path.join(OUT, 'xiao-ask.mp4'), 'edge'); return { from: 'video/out/game_shots/xiao-ask.mp4' }; };
+CLIPS['city-tour'] = async () => { normalise(path.join(ROOT, 'v4/home/city-tour-9x16.mp4'), path.join(OUT, 'city-tour.mp4')); return { from: 'v4/home/city-tour-9x16.mp4' }; };
+
+/* ---- bảng soát: khung giữa của từng clip ---- */
+CLIPS['_contact'] = async () => {
+  const tmp = path.join(OUT, '_contact_f'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
+  const files = Object.keys(CLIPS).filter(n => n[0] !== '_' && fs.existsSync(path.join(OUT, n + '.mp4'))), info = {};
+  files.forEach((n, k) => {
+    const f = path.join(OUT, n + '.mp4'), d = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim();
+    info[n] = +d.toFixed(2);
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', String(d / 2), '-i', f, '-frames:v', '1', '-vf', 'scale=270:480', path.join(tmp, `${String(k).padStart(2, '0')}.png`)]);
+    execFileSync('convert', [path.join(tmp, `${String(k).padStart(2, '0')}.png`), '-gravity', 'south', '-background', '#111', '-fill', 'white', '-font', 'DejaVu-Sans', '-pointsize', '18', '-splice', '0x30', '-annotate', '+0+5', `${n} · ${d.toFixed(1)}s`, path.join(tmp, `${String(k).padStart(2, '0')}.png`)]);
+  });
+  execFileSync('montage', [...files.map((_, k) => path.join(tmp, `${String(k).padStart(2, '0')}.png`)), '-tile', '6x', '-geometry', '+6+6', '-background', '#222', path.join(OUT, '_contact.png')]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  return info;
+};
+
 /* ===================== chạy ===================== */
 (async () => {
   try { execFileSync('curl', ['-sf', '-o', '/dev/null', BASE]); } catch (e) { console.error('Chưa có máy chủ tĩnh ở ' + BASE + ' (cd gốc repo && python3 -m http.server 8765 --bind 127.0.0.1)'); process.exit(1); }
   // baokhua.com → máy chủ tĩnh trên máy (127.0.0.1:8765): link vào phòng của Lớp đua top hiện đúng tên miền thật, không ra mạng
   BROWSER = await chromium.launch({ args: ['--host-resolver-rules=MAP baokhua.com 127.0.0.1:8765', '--no-proxy-server', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  const names = ONLY.length ? ONLY : Object.keys(CLIPS);
+  const names = ONLY.length ? ONLY : Object.keys(CLIPS);   // _contact chạy cuối
   const report = {};
   for (const n of names) {
     if (!CLIPS[n]) { report[n] = 'không có clip này'; continue; }
