@@ -2,8 +2,9 @@
 //   node video/tools/feature_film.cjs video/out/feature [tên clip...]      (chạy ở gốc repo; máy chủ tĩnh http://127.0.0.1:8765 ở gốc repo)
 //   Không ghi tên clip = quay hết. PREVIEW=10 → chỉ lưu ảnh mỗi 10 khung vào <ra>/_preview để soát nhanh, không xuất mp4.
 // Ra: <tên>.mp4 1080×1920 (h264, yuv420p, 30 khung/giây, không tiếng; khung trang thu về cao 1920, hai bên đệm màu nền trang) + _contact.png.
-// Clip: hotel-serve, hotel-review, chill, arcade, journey, zone-fly, boss-word, lop-race; chép lại: xiao-play, xiao-ask (tools/xiao_film.cjs), city-tour.
+// Clip: hotel-serve, hotel-review, journey, zone-fly, chill, arcade, boss-word, lop-race; chép lại: xiao-play, xiao-ask (tools/xiao_film.cjs), city-tour; _contact (bảng soát, chạy cuối).
 // Không gọi máy chủ ngoài (chặn hết, ghi lại); vòng chạm trắng là lớp chỉ báo của bộ quay, không thuộc trang.
+// lop-race: tên miền baokhua.com trỏ về máy chủ tĩnh trên máy (link vào phòng hiện đúng tên miền), SERVER_CF xoá khi tải trang → BroadcastChannel giữa các tab.
 'use strict';
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
