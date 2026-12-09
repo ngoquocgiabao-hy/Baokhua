@@ -13,6 +13,7 @@
    Không lưu tên học sinh trên máy chủ.
    ============================================================================ */
 import { DurableObject } from 'cloudflare:workers';
+import { tkApi, xacMinh, xpTran, sauTran } from './tk.js';
 
 const MAX_BODY = 300000;          // 300 KB mỗi giáo trình
 const MAX_GT_PER_GV = 100;
@@ -109,7 +110,13 @@ async function api(req, env, url) {
   const M = req.method;
   if (!env.DB) throw new HttpError(503, 'Chưa gắn cơ sở dữ liệu D1');
 
-  if (p === '/api/suc-khoe' && M === 'GET') return json({ok: true, luc: Date.now()});
+  if (p === '/api/suc-khoe' && M === 'GET') return json({ok: true, luc: Date.now(), tk: 1});
+
+  // Tài khoản @biệt danh + PIN, XP, bảng đua top, nhóm (src/tk.js).
+  if (p === '/api/top' || p.startsWith('/api/tk') || p.startsWith('/api/nhom') || p === '/api/quan-tri/tk' || p.startsWith('/api/quan-tri/tk/') || p === '/api/quan-tri/ma-moi') {
+    const r = await tkApi(req, env, url, p, M, admin);
+    if (r) return r;
+  }
 
   // Đăng ký giáo viên: bắt buộc đồng ý điều khoản (không mặc định đồng ý).
   if (p === '/api/gv' && M === 'POST') {
@@ -328,7 +335,19 @@ export class Room extends DurableObject {
     if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     const a = ws.deserializeAttachment() || {};
     if (a.vai === 'gv') {
+      // Tài khoản giáo viên/doanh nghiệp đã duyệt mở phòng → "phòng chính thức" (đủ XP). Không chuyển tin này cho học sinh.
+      if (m.t === 'tk') {
+        const t = await xacMinh(this.env, m.tk);
+        const ct = !!(t && (t.vai === 'gv' || t.vai === 'dn') && t.trang_thai === 'ok');
+        if (ct) await this.ctx.storage.put('gv_tk', t.id); else await this.ctx.storage.delete('gv_tk');
+        try { ws.send(JSON.stringify({t: 'tk_ok', chinh_thuc: ct, handle: t ? t.handle : null})); } catch (e) {}
+        return;
+      }
       if (typeof m.to === 'string') this.toHs(raw, m.to); else this.toHs(raw);
+      if (m.t === 'q' && !m.to && (m.qi | 0) === 0 && await this.ctx.storage.get('da_het')) {
+        await this.ctx.storage.put({tran: ((await this.ctx.storage.get('tran')) || 0) + 1, da_het: false});
+      }
+      if (m.t === 'het' && !m.to) await this.ketThuc(m);
       if (m.t === 'dong') await this.ctx.storage.deleteAll();
       return;
     }
@@ -341,11 +360,35 @@ export class Room extends DurableObject {
     if (!a.pid) a.pid = pid;
     ws.serializeAttachment(a);
     if (a.pid !== pid || a.w > 40) return;           // chặn giả danh, chặn gửi dồn
+    // Học viên đã đăng nhập baokhua.com: gắn tài khoản vào kết nối để máy chủ tự cộng XP khi hết trận.
+    if (m.t === 'hello' && typeof m.tk === 'string' && m.tk.length < 90 && a.tkf !== m.tk.slice(-16)) {
+      const t = await xacMinh(this.env, m.tk);
+      a.tk = t ? t.id : null; a.th = t ? t.handle : null; a.tkf = m.tk.slice(-16);
+      ws.serializeAttachment(a);
+      try { ws.send(JSON.stringify(t ? {t: 'tk_ok', handle: t.handle} : {t: 'tk_sai'})); } catch (e) {}
+    }
     if (!this.ctx.getWebSockets('gv').length) { if (m.t === 'hello') ws.send('{"t":"khong_gv"}'); return; }
     const out = m.t === 'hello' ? {t: 'hello', from: pid}
-      : m.t === 'join' ? {t: 'join', pid, ten: String(m.ten == null ? '' : m.ten).slice(0, 40)}
+      : m.t === 'join' ? Object.assign({t: 'join', pid, ten: String(m.ten == null ? '' : m.ten).slice(0, 40)}, a.th ? {th: a.th} : {})
       : {t: 'ans', pid, qi: m.qi | 0, chon: m.chon | 0};
     this.toGv(JSON.stringify(out));
+  }
+  /* Hết trận: cộng XP cho học viên đã đăng nhập (mỗi tài khoản 1 lần mỗi trận, có trần mỗi ngày). */
+  async ketThuc(m) {
+    if (!this.env.DB || !m.res || typeof m.res !== 'object') return;
+    const s = await this.ctx.storage.get(['khoa', 'tran', 'gv_tk']);
+    const khoa = s.get('khoa'); if (!khoa) return;
+    const ref = 'lop:' + String(khoa).slice(0, 16) + ':' + (s.get('tran') || 0);
+    await this.ctx.storage.put('da_het', true);
+    const n = Math.min(MAX_HS_PER_ROOM, Object.keys(m.res).length), nq = Math.max(1, Math.min(40, m.nq | 0)), ct = !!s.get('gv_tk');
+    const seen = new Set();
+    for (const ws of this.ctx.getWebSockets('hs')) {
+      let a; try { a = ws.deserializeAttachment() || {}; } catch (e) { continue; }
+      if (!a.tk || seen.has(a.tk)) continue;
+      const r = m.res[a.pid]; if (!Array.isArray(r)) continue;
+      seen.add(a.tk);
+      try { const out = await sauTran(this.env, a.tk, xpTran(r, n, nq, ct), ref); out.chinh_thuc = ct; ws.send(JSON.stringify(out)); } catch (e) {}
+    }
   }
   async webSocketClose(ws, code) {
     const a = ws.deserializeAttachment() || {};

@@ -52,3 +52,83 @@ CREATE TABLE IF NOT EXISTS kho_ma (
   cap_luc INTEGER
 );
 CREATE INDEX IF NOT EXISTS kho_ma_loai ON kho_ma(loai, don);
+
+-- ===== Tài khoản baokhua.com + bảng đua top (09/12/2026) =====
+-- Định danh: @biệt danh + PIN 6 số. Không email, không số điện thoại, không họ tên thật.
+-- Chạy lại cả tệp này trên D1 thật là đủ (mọi lệnh đều IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS tai_khoan (
+  id         TEXT PRIMARY KEY,           -- 16 hex
+  handle     TEXT NOT NULL UNIQUE,       -- @biệt danh: a-z 0-9 . _ (3–20)
+  ten        TEXT NOT NULL,              -- tên hiển thị (biệt danh có dấu)
+  vai        TEXT NOT NULL,              -- hv học viên | gv giáo viên | dn doanh nghiệp
+  trang_thai TEXT NOT NULL,              -- ok | cho (gv/dn chờ Bảo duyệt) | tu_choi | khoa
+  ten_dn     TEXT,                       -- tên doanh nghiệp/nhóm đào tạo (chỉ vai dn)
+  avatar     INTEGER NOT NULL DEFAULT 0, -- 0–11: 12 con giáp
+  pin_hash   TEXT NOT NULL,              -- PBKDF2-SHA256 (+ PIN_PEPPER nếu đặt)
+  pin_salt   TEXT NOT NULL,
+  kp_hash    TEXT NOT NULL,              -- dấu băm mã khôi phục (mã gốc chỉ hiện 1 lần cho người dùng)
+  sai        INTEGER NOT NULL DEFAULT 0, -- số lần sai PIN liên tiếp
+  khoa_den   INTEGER NOT NULL DEFAULT 0, -- tạm khoá tới (sai 5 lần → 15 phút)
+  xp_tong    INTEGER NOT NULL DEFAULT 0,
+  xp_tuan    INTEGER NOT NULL DEFAULT 0,
+  tuan       TEXT NOT NULL DEFAULT '',   -- tuần của xp_tuan, dạng 2026-W50 (giờ Việt Nam)
+  chuoi      INTEGER NOT NULL DEFAULT 0, -- số ngày điểm danh liền
+  ngay_cuoi  TEXT NOT NULL DEFAULT '',   -- ngày điểm danh gần nhất
+  du_16      INTEGER NOT NULL,           -- tự xác nhận từ 16 tuổi
+  dong_y_luc INTEGER NOT NULL,
+  dong_y_ban TEXT NOT NULL,
+  tao_luc    INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tai_khoan_tuan ON tai_khoan(tuan, xp_tuan);
+CREATE INDEX IF NOT EXISTS tai_khoan_tong ON tai_khoan(xp_tong);
+CREATE TABLE IF NOT EXISTS phien_tk (
+  token_hash TEXT PRIMARY KEY,
+  tk_id      TEXT NOT NULL,
+  tao_luc    INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS phien_tk_id ON phien_tk(tk_id);
+-- Sổ XP: mỗi dòng 1 lần cộng; (tk_id, ref) chống cộng trùng.
+CREATE TABLE IF NOT EXISTS xp_log (
+  tk_id TEXT NOT NULL,
+  ref   TEXT NOT NULL,                   -- chao | dd:<ngày> | lop:<phòng>:<trận> | th:<lúc>
+  nguon TEXT NOT NULL,                   -- chao | dd | lop | th
+  xp    INTEGER NOT NULL,
+  ngay  TEXT NOT NULL,
+  tuan  TEXT NOT NULL,
+  luc   INTEGER NOT NULL,
+  PRIMARY KEY (tk_id, ref)
+);
+CREATE INDEX IF NOT EXISTS xp_log_tuan ON xp_log(tuan, tk_id);
+CREATE INDEX IF NOT EXISTS xp_log_ngay ON xp_log(tk_id, ngay, nguon);
+CREATE INDEX IF NOT EXISTS xp_log_luc ON xp_log(luc);
+-- Nhóm: lớp của giáo viên hoặc nhóm nhân viên của doanh nghiệp, vào bằng mã 6 ký tự.
+CREATE TABLE IF NOT EXISTS nhom (
+  id      TEXT PRIMARY KEY,
+  ma      TEXT NOT NULL UNIQUE,
+  ten     TEXT NOT NULL,
+  loai    TEXT NOT NULL,                 -- lop | dn
+  chu_id  TEXT NOT NULL,
+  tao_luc INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS nhom_chu ON nhom(chu_id);
+CREATE TABLE IF NOT EXISTS thanh_vien (
+  nhom_id TEXT NOT NULL,
+  tk_id   TEXT NOT NULL,
+  vao_luc INTEGER NOT NULL,
+  PRIMARY KEY (nhom_id, tk_id)
+);
+CREATE INDEX IF NOT EXISTS thanh_vien_tk ON thanh_vien(tk_id);
+-- Mã mời giáo viên / doanh nghiệp (Bảo tạo ở lop/#kho, dùng 1 lần).
+CREATE TABLE IF NOT EXISTS ma_moi (
+  ma       TEXT PRIMARY KEY,
+  vai      TEXT NOT NULL,
+  tao_luc  INTEGER NOT NULL,
+  dung_boi TEXT,
+  dung_luc INTEGER
+);
+-- Giới hạn số lần thử theo IP (chỉ lưu dấu băm cắt ngắn, không lưu IP).
+CREATE TABLE IF NOT EXISTS gioi_han (
+  k       TEXT PRIMARY KEY,
+  n       INTEGER NOT NULL,
+  het_luc INTEGER NOT NULL
+);
