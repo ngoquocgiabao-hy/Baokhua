@@ -352,7 +352,9 @@ export class Room extends DurableObject {
     if (a.vai === 'gv') {
       if (!this.ctx.getWebSockets('gv').some(s => s !== ws)) this.toHs('{"t":"gv_mat"}');
     } else if (a.pid) {
-      this.toGv(JSON.stringify({t: 'roi', pid: a.pid}));
+      // Học viên đã nối lại bằng kết nối mới (đổi mạng) thì không báo rời phòng.
+      const con = this.ctx.getWebSockets('hs').some(s => { if (s === ws) return false; try { return (s.deserializeAttachment() || {}).pid === a.pid; } catch (e) { return false; } });
+      if (!con) this.toGv(JSON.stringify({t: 'roi', pid: a.pid}));
     }
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch (e) {}
   }
