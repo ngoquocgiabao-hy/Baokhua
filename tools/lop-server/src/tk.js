@@ -204,9 +204,9 @@ async function bangTop(env, url, me) {
 }
 async function bangTopCK(env, url, me, pv, ttlTruoc) {
   const tuan = tuanVN(), out = {pham_vi: pv, tuan, ngay: ngayVN(), lam_moi: dauTuanVN() + 7 * 864e5, xp_luat: XP};
-  const xep = rows => { let h = 0, last = null; return rows.map((r, i) => { if (r.xp !== last) { h = i + 1; last = r.xp; } return Object.assign(congKhai(r), {hang: h, xp: r.xp, chuoi: chuoiSong(r)}); }); };
+  const xep = rows => { let h = 0, last = null; return rows.map((r, i) => { if (r.xp !== last) { h = i + 1; last = r.xp; } return Object.assign(congKhai(r), {hang: h, xp: r.xp, chuoi: chuoiSong(r)}, r.xp_tong != null ? {xp_tong: r.xp_tong} : {}); }); };
   if (pv === 'tuan') {
-    const r = await env.DB.prepare(`SELECT handle, ten, avatar, vai, xp_tuan AS xp, chuoi, ngay_cuoi, id FROM tai_khoan WHERE tuan = ?1 AND ${HV} AND xp_tuan > 0 ORDER BY xp_tuan DESC, tao_luc ASC LIMIT 50`).bind(tuan).all();
+    const r = await env.DB.prepare(`SELECT handle, ten, avatar, vai, xp_tuan AS xp, xp_tong, chuoi, ngay_cuoi, id FROM tai_khoan WHERE tuan = ?1 AND ${HV} AND xp_tuan > 0 ORDER BY xp_tuan DESC, tao_luc ASC LIMIT 50`).bind(tuan).all();
     const rows = r.results || [];
     out.ds = xep(rows);
     const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM tai_khoan WHERE tuan = ?1 AND ${HV} AND xp_tuan > 0`).bind(tuan).first();
@@ -238,7 +238,7 @@ async function bangTopCK(env, url, me, pv, ttlTruoc) {
     if (!g) throw new TkError(404, 'Không thấy nhóm.');
     const tv = await env.DB.prepare('SELECT 1 AS x FROM thanh_vien WHERE nhom_id = ?1 AND tk_id = ?2').bind(g.id, me.id).first();
     if (!tv && g.chu_id !== me.id) throw new TkError(403, 'Bạn chưa vào nhóm này.');
-    const r = await env.DB.prepare(`SELECT t.handle, t.ten, t.avatar, t.vai, CASE WHEN t.tuan = ?2 THEN t.xp_tuan ELSE 0 END AS xp, t.chuoi, t.ngay_cuoi
+    const r = await env.DB.prepare(`SELECT t.handle, t.ten, t.avatar, t.vai, CASE WHEN t.tuan = ?2 THEN t.xp_tuan ELSE 0 END AS xp, t.xp_tong, t.chuoi, t.ngay_cuoi
       FROM thanh_vien v JOIN tai_khoan t ON t.id = v.tk_id WHERE v.nhom_id = ?1 AND t.trang_thai = 'ok' ORDER BY xp DESC, t.tao_luc ASC LIMIT 300`).bind(g.id, tuan).all();
     out.nhom = {ma: g.ma, ten: g.ten, loai: g.loai, la_chu: g.chu_id === me.id};
     out.ds = xep(r.results || []); out.tong_nguoi = out.ds.length;

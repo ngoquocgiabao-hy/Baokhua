@@ -166,7 +166,12 @@ Máy thử không có card đồ hoạ thì WebGL chạy bằng phần mềm. Kh
 | Hoạt hình từng khung (Veo) | Khung đầu nền xanh và câu lệnh ở `tools/art/veo/PROMPTS.md`. Bảo làm video trong Google Flow → bỏ vào Drive `04_GAME/VEO_KHUNG_DAU_05-11` → `tools/art/video2sheet.py` → nối vào sân đấu (chưa làm phần nối). |
 
 ## 8. Việc đang chờ / đề xuất làm tiếp (theo thứ tự ưu tiên)
-**Chờ Bảo:**
+**Chờ Bảo (cập nhật 09/12):**
+- Deploy máy chủ tài khoản + bảng đua top (`tools/lop-server/README.md` mục G: thêm bảng D1, đặt `PIN_PEPPER` 1 lần, `deploy`), rồi "duyệt đăng" `tai-khoan/`, `top/`, trang chủ, `lop/` (thiết kế `docs/tai-khoan/THIET_KE.md`).
+- "duyệt đăng" Lớp đua top bản sửa 16d0ee9.
+- Điều khoản tài khoản và giáo viên là bản nháp: gửi luật sư (kèm câu hỏi dữ liệu đặt trên Cloudflare ngoài Việt Nam).
+
+**Chờ Bảo (cũ, có thể đã xong):**
 1. "duyệt đăng" game Đánh Boss v16 và trang chủ 11.11 trước 23:59 ngày 11/11 (sau hạn thì bỏ hoặc đổi chữ ưu đãi trong `index.html` và `game.html`: `SALE_END`, `OFFER_*`).
 2. 4 câu hỏi về giá: 299k là giá gì; giá sau 11/11; thẻ có gồm Zoom không; có gia hạn hoa hồng giới thiệu không.
 3. Chỉnh Google Form theo góp ý cũ.

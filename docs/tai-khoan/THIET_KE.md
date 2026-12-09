@@ -66,7 +66,7 @@ Xác thực: `Authorization: Bearer tk_<16 hex>.<48 hex>`. Lỗi: `{loi: "…"}`
 
 `tk` (hồ sơ của tôi): `{id, handle, ten, vai, trang_thai, ten_dn, avatar, xp_tong, xp_tuan, tuan, chuoi, diem_danh_hom_nay, tao_luc}`.
 
-`/api/top` trả: `{pham_vi, tuan, ngay, lam_moi (ms), xp_luat, tong_nguoi, ds: [{hang, handle, ten, avatar, vai, xp, chuoi}], race?: {ngay: [7 ngày], ds: [{handle, ten, avatar, theo_ngay: [7 số]}]}, tuan_truoc?: {tuan, ds}, nhom?: {ma, ten, loai, la_chu}, gan_day: [{handle, ten, avatar, xp, nguon, luc}], toi?: {handle, ten, avatar, hang, xp, can, tren, xp_tong, chuoi}}`. Bảng `cac_nhom`: `ds: [{hang, ten, loai, so_nguoi, xp}]` (không lộ mã nhóm). Bảng công khai chỉ có học viên đã duyệt; không có mã tài khoản.
+`/api/top` trả: `{pham_vi, tuan, ngay, lam_moi (ms), xp_luat, tong_nguoi, ds: [{hang, handle, ten, avatar, vai, xp, chuoi, xp_tong?}], race?: {ngay: [7 ngày], ds: [{handle, ten, avatar, theo_ngay: [7 số]}]}, tuan_truoc?: {tuan, ds}, nhom?: {ma, ten, loai, la_chu}, gan_day: [{handle, ten, avatar, xp, nguon, luc}], toi?: {handle, ten, avatar, hang, xp, can, tren, xp_tong, chuoi}}`. Bảng `cac_nhom`: `ds: [{hang, ten, loai, so_nguoi, xp}]` (không lộ mã nhóm). Bảng công khai chỉ có học viên đã duyệt; không có mã tài khoản.
 
 ## 5. Lớp đua top (phòng chơi)
 
@@ -92,3 +92,4 @@ Kiểm thử trên máy: `window.BK_ACC_API = 'http://127.0.0.1:8787'` (chỉ nh
 - Điều khoản sử dụng là bản nháp (chờ luật sư cùng điều khoản giáo viên).
 - Đua giữa các doanh nghiệp mới là bảng xếp hạng nhóm theo tổng XP tuần.
 - Chưa có thông báo đẩy khi bị vượt hạng.
+- Dữ liệu tài khoản nằm trên Cloudflare D1 (có thể đặt ngoài Việt Nam): hỏi luật sư về chuyển dữ liệu ra nước ngoài, dù chỉ có biệt danh.
