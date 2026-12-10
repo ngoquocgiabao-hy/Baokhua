@@ -11,6 +11,11 @@ Bản nhạc (spec) – xem tools/song/vi-du.json và README.md:
   Mỗi dòng lời: zh (chữ Hán), py (pinyin đọc thật – đã biến điệu; gạch nối "-" nối âm tiết trong 1 từ,
   khi hiện thì bỏ gạch: "huān-yíng" → "huānyíng"), vi (nghĩa). Dòng hát tiếng Việt: bỏ zh/py, thêm "sing": "vi".
   Tuỳ chọn "t": [giây bắt đầu, giây kết thúc] tính từ đầu bài (ô nhịp 1) để ghi đè nhịp lưới khi anh hát tự do.
+  Nhiều bè (luân xướng, bè đáp): trong 1 đoạn thêm "voices": [{"voice": "vi", "melody": "A", "delay_bars": 2,
+      "lines": [...]}] – bè này vào sau giọng chính delay_bars ô nhịp, đoạn tự dài thêm cho hết bè;
+      "chords" phải đủ cho cả đoạn đã dài thêm. Giọng chính là bè "a" (đổi bằng "voice" của đoạn).
+  Tiếng chuông/tiếng gõ thật: "hits": [{"bar": 8, "beat": 4, "kind": "bell"}] (ô nhịp, phách tính trong đoạn, từ 1).
+  Kế hoạch thu nhiều lượt: "takes": [{"id": 1, "ten": "...", "lead": "a", "others": 0}, ...] (guide.py --take).
 """
 import json
 import re
@@ -136,50 +141,58 @@ def build(spec):
     tr = int(spec.get("transpose", 0))  # dịch giọng theo nửa cung (−5: giọng C → giọng G)
     spb = 60.0 / bpm
     melodies = {k: [parse_phrase(p) for p in v] for k, v in spec.get("melodies", {}).items()}
-    bars, notes, lines = [], [], []
+    bars, notes, lines, hits = [], [], [], []
     t_beat = 0.0  # tính từ ô nhịp 1 của bài (sau phần đếm)
+
+    def sing_phrases(name, key, lyr, pb, voice):
+        """Xếp 1 bè: trả về phách kết thúc; ghi nốt và dòng lời (kèm tên bè)."""
+        if key not in melodies:
+            errs.append("%s: không có giai điệu %r" % (name, key))
+            return pb
+        phrases = melodies[key]
+        if len(lyr) != len(phrases):
+            errs.append("%s%s: %d dòng lời nhưng giai điệu %s có %d câu" % (
+                name, "" if voice == "a" else " (bè %s)" % voice, len(lyr), key, len(phrases)))
+        for pi, ph in enumerate(phrases):
+            syl_t = []
+            for nt in ph:
+                if nt["kind"] != "r":
+                    syl_t.append((pb, nt["beats"]))
+                if nt["kind"] == "n":
+                    notes.append({"beat": pb, "beats": nt["beats"], "midi": nt["midi"] + tr, "voice": voice})
+                pb += nt["beats"]
+            if pi < len(lyr):
+                ln = lyr[pi]
+                sing = ln.get("sing", "zh")
+                if sing == "vi":
+                    units = ln.get("vi", "").split()
+                    disp = [(u, i > 0) for i, u in enumerate(units)]
+                else:
+                    units = zh_chars(ln.get("zh", ""))
+                    disp = py_display_groups(ln.get("py", ""))
+                    if len(units) != len(disp):
+                        errs.append("%s dòng %d: %d chữ Hán (%s) nhưng %d âm tiết pinyin (%s)" % (
+                            name, pi + 1, len(units), ln.get("zh"), len(disp), ln.get("py")))
+                if len(units) != len(syl_t):
+                    errs.append("%s dòng %d: %d chữ hát nhưng câu nhạc có %d nốt (%s)" % (
+                        name, pi + 1, len(units), len(syl_t), ln.get("zh") or ln.get("vi")))
+                lines.append({"part": name, "zh": ln.get("zh", ""), "py": ln.get("py", ""), "vi": ln.get("vi", ""),
+                              "sing": sing, "units": units, "py_units": disp, "voice": voice,
+                              "syl": [(b * spb, d * spb) for b, d in syl_t], "t": ln.get("t"),
+                              "note": ln.get("note", "")})
+        return pb
+
     for si, sec in enumerate(spec.get("form", [])):
         name = sec.get("part", "Đoạn %d" % (si + 1))
         chords = sec.get("chords", [])
         sec_start = t_beat
         if "melody" in sec:
-            key = sec["melody"]
-            if key not in melodies:
-                errs.append("%s: không có giai điệu %r" % (name, key))
-                continue
-            phrases = melodies[key]
-            lyr = sec.get("lines", [])
-            if len(lyr) != len(phrases):
-                errs.append("%s: %d dòng lời nhưng giai điệu %s có %d câu" % (name, len(lyr), key, len(phrases)))
-            pb = t_beat
-            for pi, ph in enumerate(phrases):
-                syl_t = []
-                for nt in ph:
-                    if nt["kind"] != "r":
-                        syl_t.append((pb, nt["beats"]))
-                    if nt["kind"] == "n":
-                        notes.append({"beat": pb, "beats": nt["beats"], "midi": nt["midi"] + tr})
-                    pb += nt["beats"]
-                if pi < len(lyr):
-                    ln = lyr[pi]
-                    sing = ln.get("sing", "zh")
-                    if sing == "vi":
-                        units = ln.get("vi", "").split()
-                        disp = [(u, i > 0) for i, u in enumerate(units)]
-                    else:
-                        units = zh_chars(ln.get("zh", ""))
-                        disp = py_display_groups(ln.get("py", ""))
-                        if len(units) != len(disp):
-                            errs.append("%s dòng %d: %d chữ Hán (%s) nhưng %d âm tiết pinyin (%s)" % (
-                                name, pi + 1, len(units), ln.get("zh"), len(disp), ln.get("py")))
-                    if len(units) != len(syl_t):
-                        errs.append("%s dòng %d: %d chữ hát nhưng câu nhạc có %d nốt (%s)" % (
-                            name, pi + 1, len(units), len(syl_t), ln.get("zh") or ln.get("vi")))
-                    lines.append({"part": name, "zh": ln.get("zh", ""), "py": ln.get("py", ""), "vi": ln.get("vi", ""),
-                                  "sing": sing, "units": units, "py_units": disp,
-                                  "syl": [(b * spb, d * spb) for b, d in syl_t], "t": ln.get("t"),
-                                  "note": ln.get("note", "")})
-            sec_beats = pb - t_beat
+            end = sing_phrases(name, sec["melody"], sec.get("lines", []), t_beat, sec.get("voice", "a"))
+            for v in sec.get("voices", []):
+                vs = t_beat + float(v.get("delay_bars", 0)) * beats
+                end = max(end, sing_phrases(name, v.get("melody", sec["melody"]), v.get("lines", []), vs,
+                                            v.get("voice", "b")))
+            sec_beats = end - t_beat
         else:
             sec_beats = float(sec.get("bars", len(chords) or 1)) * beats
         nbars = sec_beats / beats
@@ -195,7 +208,15 @@ def build(spec):
                     cs = [(transpose_chord(c, tr), b) for c, b in parse_bar_chords(chords[bi], beats)]
                 except SpecError as e:
                     errs.append("%s ô %d: %s" % (name, bi + 1, e))
-            bars.append({"part": name, "beat": sec_start + bi * beats, "chords": cs, "first": bi == 0})
+            bars.append({"part": name, "beat": sec_start + bi * beats, "chords": cs, "first": bi == 0,
+                         "voices": len(sec.get("voices", []))})
+        for h in sec.get("hits", []):
+            hb, hp = int(h.get("bar", 1)), float(h.get("beat", 1))
+            if not (1 <= hb <= nbars) or not (1 <= hp < beats + 1):
+                errs.append("%s: tiếng gõ ở ô %s phách %s nằm ngoài đoạn" % (name, hb, hp))
+                continue
+            hits.append({"t": (sec_start + (hb - 1) * beats + hp - 1) * spb, "kind": h.get("kind", "bell"),
+                         "part": name})
         t_beat = sec_start + nbars * beats
     # dòng hát tự do: ghi đè giờ bằng "t"
     for ln in lines:
@@ -208,7 +229,8 @@ def build(spec):
     return {"spec": spec, "bpm": bpm, "beats": beats, "count_in": count_in, "spb": spb,
             "bar_sec": spb * beats, "count_sec": count_in * beats * spb,
             "clap_sec": (count_in - 1) * beats * spb if count_in >= 1 else 0.0,
-            "song_sec": t_beat * spb, "bars": bars, "notes": notes, "lines": lines}
+            "song_sec": t_beat * spb, "bars": bars, "notes": notes, "lines": lines, "hits": hits,
+            "voices": sorted({ln["voice"] for ln in lines}), "takes": spec.get("takes", [])}
 
 
 def summary(tl):
@@ -219,9 +241,18 @@ def summary(tl):
     out = ["%s · %s · %s" % (ti.get("zh", ""), ti.get("py", "").replace("-", ""), ti.get("vi", "")),
            "%g BPM · %d/4 · giọng %s · đếm %d ô nhịp · bài dài %.1f giây (%d ô nhịp)" % (
                tl["bpm"], tl["beats"], key, tl["count_in"], tl["song_sec"], len(tl["bars"]))]
-    for ln in tl["lines"]:
+    multi = len(tl["voices"]) > 1
+    for ln in sorted(tl["lines"], key=lambda x: x["syl"][0][0] if x["syl"] else 0):
         a = ln["syl"][0][0] if ln["syl"] else 0
-        out.append("  %6.2fs  %-12s %s | %s" % (a, ln["zh"] or "—", ln["py"].replace("-", ""), ln["vi"]))
+        tag = ("[%s] " % ln["voice"]) if multi else ""
+        if ln["sing"] == "vi":
+            out.append("  %6.2fs  %s(hát Việt) %s" % (a, tag, ln["vi"]))
+        else:
+            out.append("  %6.2fs  %s%-12s %s | %s" % (a, tag, ln["zh"] or "—", ln["py"].replace("-", ""), ln["vi"]))
+    for h in tl["hits"]:
+        out.append("  %6.2fs  ♪ %s (%s)" % (h["t"], {"bell": "chuông"}.get(h["kind"], h["kind"]), h["part"]))
+    for tk in tl["takes"]:
+        out.append("  %s" % (tk.get("ten") or "Lượt %s" % tk.get("id", "?")))
     return "\n".join(out)
 
 

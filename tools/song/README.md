@@ -27,6 +27,35 @@ Anh Bảo **tự đàn và tự hát**. Xưởng chỉ lo phần còn lại: s�
 
 Nháp chưa có bản thu (để duyệt lời và hình): `python3 tools/song/mv.py bai-XX.json --audio nhac_dan.m4a --guide --out nhap.mp4`
 
+**Kiểm thanh điệu khớp giai điệu** (làm ở bước 1, trước khi gửi anh):
+`python3 tools/song/tones.py bai-XX.json` – mỗi âm tiết so dấu thanh với hướng đi của giai điệu (thanh 4 nằm đáy,
+thanh 2 bị kéo xuống, thanh 3 ở nốt cao nhất câu, thanh 1 ở nốt thấp nhất, thanh nhẹ ngân dài) → "Khớp thanh: x/y".
+Câu bị báo thì đổi nốt (giai điệu của anh) hoặc thêm 1 đoạn "anh đọc lại cho chuẩn" trong video (dân ca, không đổi nốt).
+Sáng tác giai điệu mới: `python3 tools/song/tones.py --text "请问您贵姓|qǐng-wèn nín guì-xìng"` in đường thanh
+(‾ ngang · ↗ lên · ↓ trũng · ↘ xuống · · nhẹ) để anh đặt nốt theo.
+
+**Giai điệu anh tự sáng tác** (khung có nốt `x`): Xưởng gửi nhạc dẫn chỉ có vòng hợp âm (`guide.py khung.json vong.m4a`,
+nốt `x` không kêu). Anh đeo tai nghe, vỗ tay như lúc thu, **chỉ hát** (không đàn), tải memo lên `LOI`. Xưởng chạy
+`python3 tools/song/memo.py khung.json memo.m4a --out bai-XX.json` – đo cao độ, tách nốt theo lưới nửa phách, điền vào
+từng câu (giữ tổng phách của câu, gộp/chia nốt khi lệch số chữ, có báo), Lượt bạn tự chép nốt câu chính, báo độ chênh phô.
+Rồi `tones.py` kiểm thanh điệu, sửa nốt lệch cùng anh, làm nhạc dẫn thật.
+
+## Nhiều lượt thu: bè, luân xướng, chuông, hát đáp
+Lượt chính **luôn thu liền 1 lần** (đàn + hát), không ghép câu. Bè và tiếng chuông thu thành **lượt riêng**, Xưởng xếp chồng.
+- `"takes"` trong JSON: `[{"ten": "Lượt 1 · đàn + hát tiếng Trung", "lead": "a", "others": 0},
+  {"ten": "Lượt 2 · bè tiếng Việt", "lead": "vi", "others": 0.6}, {"ten": "Lượt 3 · chuông", "bell": true}]`.
+  Nhạc dẫn từng lượt: `guide.py bai-XX.json luot2.m4a --take 2` (sáo = giọng mình hát, kèn nhỏ bên phải = giọng kia).
+- Bè trong 1 đoạn: `"voices": [{"voice": "vi", "melody": "A", "delay_bars": 2, "lines": [{"vi": "Xin chào xin chào", "sing": "vi"}, …]}]`
+  (`delay_bars` = luân xướng/canon đuổi sau N ô nhịp; 0 = hát bè cùng lúc). Hợp âm đoạn canon nên quanh chủ âm để hai giọng đều khớp.
+- Bè `"voice": "ban"` = **Lượt bạn**: chỗ trống cho người xem hát đáp (không thu, MV hiện chữ trắng "Lượt bạn:").
+- `"hits": [{"bar": 8, "beat": 4, "kind": "bell"}]` – tiếng chuông lễ tân 叮 dīng; MV hiện chữ 叮 nảy lên.
+- Mix: `python3 tools/song/mix.py bai-XX.json ra/ --take luot1.mov --take luot2.m4a --bell chuong.m4a`
+  (mỗi lượt tự tìm tiếng vỗ tay; lượt bè chỉ giữ đoạn có lời của bè, hạ dưới giọng chính 2 dB, lệch phải; chuông lấy cú gõ rõ nhất
+  đặt vào mọi `hits`) → `master.m4a`, `sync.json` (giờ bắt đầu từng lượt), `bao_cao.txt`.
+  Tuỳ chỉnh từng lượt: `--take luot2.m4a:gain=-3:pan=0.4`.
+- MV 2 khung mặt: `mv.py … --sync ra/sync.json --face luot1.mov --face2 luot2.mov` (khung nhỏ bên trái chỉ hiện trong đoạn có bè,
+  nhãn "Tiếng Trung" / "Tiếng Việt"). Dòng bè hiện dưới dòng chính, màu xanh nước biển, câu dài tự thu cỡ chữ.
+
 ## Cách thu (gửi anh)
 - Điện thoại **dọc**, thấy rõ **mặt và cây đàn**, máy cách miệng 20–30 cm, cao ngang ngực. Phòng yên: tắt quạt, điều hoà;
   rèm/chăn giúp bớt vang.
@@ -68,4 +97,6 @@ Bản đăng thật dựng không `--max-mb` (1080×1920, `--crf 22`, khoảng 3
 
 ## Kiểm
 `python3 tools/song/selftest.py` – giả một bản thu (lệch đầu, ồn phòng, vỗ tay) rồi chạy master + MV soát:
-đạt khi tìm vỗ tay lệch ≤ 20 ms, −14 ± 1 LUFS, đỉnh thật ≤ −0,9 dBTP, MV đủ dài. Ra ở `tools/test/out/song` (không commit).
+đạt khi tìm vỗ tay lệch ≤ 20 ms, −14 ± 1 LUFS, đỉnh thật ≤ −0,9 dBTP, MV đủ dài. Phần 2 giả 2 lượt thu lệch giờ khác nhau
++ 1 lượt chuông cho bản luân xướng `vi-du-be` (tạo từ `vi-du.json`), chạy `mix.py` và MV 2 khung mặt.
+Phần 3 giả voice memo (lệch phô 20 cent, rung giọng) → `memo.py` phải chép lại đúng ≥ 95% nốt. Ra ở `tools/test/out/song` (không commit).

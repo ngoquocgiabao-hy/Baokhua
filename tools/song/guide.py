@@ -7,8 +7,11 @@ mic sẽ thu được và master.py dùng để khớp giờ) → nền hợp â
 
 Dùng:
   python3 tools/song/guide.py <bản nhạc.json> <ra.m4a|.wav> [--no-melody] [--click all|count|none] [--bpm 80]
-          [--transpose -5]
+          [--transpose -5] [--take 2] [--lead vi --others 0.6]
   --bpm: tập chậm (KHÔNG dùng khi thu thật, vì chữ karaoke tính theo bpm trong bản nhạc).
+  Bài nhiều bè (luân xướng): --take N lấy cấu hình lượt thu N trong "takes" của bản nhạc; hoặc tự chọn
+  --lead <bè> (bè anh hát lượt này, sáo dẫn to) và --others 0..1 (bè còn lại nhỏ cỡ nào; 0 = tắt).
+  Chỗ có "hits" (chuông) có tiếng chuông mẫu nhỏ để anh biết chỗ chuông vào.
 Cần: Python 3 + numpy; ffmpeg nếu xuất m4a/mp3.
 """
 import argparse
@@ -90,6 +93,25 @@ def flute(freq, dur, amp=0.2):
     return amp * (s + breath) * env_adsr(n, 0.025, 0.07)
 
 
+def reed(freq, dur, amp=0.12):
+    """Tiếng kèn gỗ êm (bè phụ) – khác màu với sáo dẫn để anh phân biệt bè mình với bè kia."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    ph = 2 * np.pi * freq * t
+    s = np.sin(ph) + 0.35 * np.sin(3 * ph) + 0.15 * np.sin(5 * ph)
+    return amp * s * env_adsr(n, 0.04, 0.09)
+
+
+def bell(amp=0.3):
+    """Chuông mẫu (tiếng chuông lễ tân giả lập, chỉ trong nhạc dẫn)."""
+    n = int(1.4 * SR)
+    t = np.arange(n) / SR
+    f0 = 2093.0
+    s = sum(a * np.sin(2 * np.pi * f0 * r * t) * np.exp(-t * d)
+            for r, a, d in ((1.0, 1.0, 3.2), (2.76, 0.45, 6.0), (5.40, 0.22, 10.0), (0.5, 0.15, 4.0)))
+    return amp * s * env_adsr(n, 0.002, 0.2)
+
+
 def voicing(ch):
     """Đặt hợp âm quanh giọng giữa (midi 55–67) cho êm."""
     out = []
@@ -103,7 +125,7 @@ def voicing(ch):
     return sorted(set(out))
 
 
-def render(tl, melody=True, click="all"):
+def render(tl, melody=True, click="all", lead=None, others=0.35):
     spb, beats = tl["spb"], tl["beats"]
     c0 = tl["count_sec"]
     total = c0 + tl["song_sec"] + 2.5
@@ -138,11 +160,20 @@ def render(tl, melody=True, click="all"):
                                r=0.12, decay=2.2)
                 add(C, t + h * spb, bs)
             t += dur
-    # giai điệu dẫn
+    # giai điệu dẫn: bè anh hát lượt này = sáo to; bè khác = kèn gỗ nhỏ (others) lệch sang phải
     if melody and tl["notes"]:
         up = 12 if min(nt["midi"] for nt in tl["notes"]) < 60 else 0  # sáo dẫn cao 1 quãng 8 cho rõ, cả bài cùng dịch
+        lead = lead or (tl["voices"][0] if tl.get("voices") else "a")
         for nt in tl["notes"]:
-            add(C, c0 + nt["beat"] * spb, flute(mtof(nt["midi"] + up), nt["beats"] * spb * 0.93))
+            t, d = c0 + nt["beat"] * spb, nt["beats"] * spb * 0.93
+            if nt.get("voice", "a") == lead:
+                add(C, t, flute(mtof(nt["midi"] + up), d))
+            elif others > 0:
+                s = reed(mtof(nt["midi"] + up), d, 0.13 * others)
+                add(R, t, s)
+                add(C, t, 0.35 * s)
+    for h in tl.get("hits", []):
+        add(C, c0 + h["t"], bell())
     st = np.stack([L + C, R + C], axis=1)
     st = np.tanh(st * 1.1) / np.tanh(1.1)
     st *= 0.89 / (np.abs(st).max() + 1e-9)  # đỉnh −1 dBFS
@@ -174,6 +205,9 @@ def main():
     ap.add_argument("--click", default="all", choices=["all", "count", "none"])
     ap.add_argument("--bpm", type=float, help="tập chậm; không dùng khi thu thật")
     ap.add_argument("--transpose", type=int, help="dịch giọng theo nửa cung (vd −5: giọng C → giọng G cho giọng nam trầm)")
+    ap.add_argument("--take", help="lượt thu (id trong \"takes\" của bản nhạc) – tự chọn bè dẫn")
+    ap.add_argument("--lead", help="bè anh hát lượt này (vd a, vi)")
+    ap.add_argument("--others", type=float, help="độ to các bè khác 0..1 (0 = tắt)")
     a = ap.parse_args()
     with open(a.spec, encoding="utf-8") as f:
         import json
@@ -187,7 +221,19 @@ def main():
     except songlib.SpecError as e:
         print("KIỂM LỜI: LỖI\n" + str(e))
         sys.exit(1)
-    st = render(tl, melody=not a.no_melody and bool(tl["notes"]), click=a.click)
+    lead, others = a.lead, a.others
+    if a.take is not None:
+        tk = [t for t in tl["takes"] if str(t.get("id")) == str(a.take)]
+        if not tk:
+            sys.exit("Bản nhạc không có lượt thu %s" % a.take)
+        tk = tk[0]
+        if tk.get("bell"):
+            sys.exit("Lượt %s là thu chuông riêng – không cần nhạc dẫn" % a.take)
+        lead = lead or tk.get("lead")
+        others = others if others is not None else tk.get("others")
+        print("Nhạc dẫn cho " + tk.get("ten", "lượt %s" % a.take))
+    st = render(tl, melody=not a.no_melody and bool(tl["notes"]), click=a.click, lead=lead,
+                others=0.35 if others is None else others)
     write(st, a.out)
     print(songlib.summary(tl))
     print("Vỗ tay mẫu ở giây %.2f của nhạc dẫn · vào bài ở giây %.2f · nhạc dẫn dài %.1f giây → %s" % (

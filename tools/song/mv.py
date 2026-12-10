@@ -13,6 +13,10 @@ Lớp hình (dưới → trên):
 Dùng:
   python3 tools/song/mv.py <bản nhạc.json> --audio master.m4a --sync sync.json --face bản_thu.mov --out mv.mp4
   python3 tools/song/mv.py <bản nhạc.json> --audio guide.m4a --guide --out thu.mp4        (nháp: nhạc dẫn máy)
+  Bè tên "ban" = "lượt của bạn" (người xem hát lại câu vừa nghe; trong tiếng chỉ có đàn).
+  python3 tools/song/mv.py <bản nhạc.json> --audio mix/master.m4a --sync mix/sync.json --face lan1.mov --face2 lan2.mov
+          --out mv.mp4                                     (bài nhiều bè: ghép bằng mix.py; khung mặt thứ hai
+          hiện bên trái trong đoạn có bè, chữ bè thứ hai chạy riêng một dòng màu khác)
 Tuỳ chọn: --bg cảnh1.mp4 --bg cảnh2.mp4 (luân phiên theo đoạn; mặc định v4/home/city-tour-9x16.mp4)
           --pip tall|circle|none · --hook 3 · --crf 22 · --max-mb 7 (nén vừa Drive, tự hạ 720×1280 khi cần)
           --preview (540×960 nhanh để soát)
@@ -100,6 +104,10 @@ Style: SER,{FL},46,&H0036D7FF,&H00FFFFFF,&H00301810,&H96000000,-1,0,0,0,100,100,
 Style: T3,{FL},54,&H00FFFFFF,&H00FFFFFF,&H00301810,&H96000000,0,0,0,0,100,100,0,0,1,4,2,5,60,60,0,1
 Style: TAG,{FL},36,&H00FFFFFF,&H00FFFFFF,&H00301810,&H96000000,-1,0,0,0,100,100,1,0,1,2.5,1,7,48,48,0,1
 Style: BOX,{FL},20,&H8C140C08,&H8C140C08,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: ECHO,{FL},66,&H00F5E66E,&H00FFFFFF,&H00301810,&H96000000,-1,0,0,0,100,100,1,0,1,5,3,2,60,60,0,1
+Style: BELL,{FZ},120,&H0036D7FF,&H00FFFFFF,&H00301810,&H96000000,-1,0,0,0,100,100,0,0,1,6,3,5,40,40,0,1
+Style: BELLS,{FL},40,&H00FFFFFF,&H00FFFFFF,&H00301810,&H96000000,-1,0,0,0,100,100,0,0,1,3,2,5,40,40,0,1
+Style: LAB,{FL},34,&H00FFFFFF,&H00FFFFFF,&H00301810,&HB4000000,-1,0,0,0,100,100,0,0,3,10,0,5,20,20,0,1
 Style: CTA,{FL},52,&H00FFFFFF,&H00FFFFFF,&H00301810,&HB4000000,-1,0,0,0,100,100,0,0,3,18,0,5,90,90,0,1
 
 [Events]
@@ -126,39 +134,72 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     add(t0, t1, "T3", r"{\pos(540,1420)\fad(250,250)}" + esc(tv))
     # nhãn kênh
     add(0, dur, "TAG", r"{\pos(48,150)\alpha&H30&}Ā Bǎo 阿宝 · baokhua.com", layer=0)
-    # karaoke: dòng sau hiện sớm ~0,4 giây để kịp đọc (chữ cuối dòng trước đang ngân thì chuyển dòng)
-    L = tl["lines"]
-    starts = [ln["syl"][0][0] + LEAD for ln in L]
-    lastst = [ln["syl"][-1][0] + LEAD for ln in L]
-    nat_end = [ln["syl"][-1][0] + ln["syl"][-1][1] + LEAD for ln in L]
-    prev_b = None
-    for i, ln in enumerate(L):
-        s0 = starts[i]
-        a = s0 - 0.55 if prev_b is None else max(prev_b, s0 - 0.55)
-        if i + 1 < len(L) and starts[i + 1] - nat_end[i] < 2.0:
-            b = max(lastst[i] + 0.3, starts[i + 1] - 0.4)
-        else:
-            b = nat_end[i] + 0.9
-        prev_b = b
-        syl = [(t + LEAD, d) for t, d in ln["syl"]]
+    # karaoke: dòng sau hiện sớm ~0,4 giây để kịp đọc (chữ cuối dòng trước đang ngân thì chuyển dòng).
+    # Bài nhiều bè: mỗi bè xếp riêng; bè phụ chạy 1 dòng màu khác dưới giọng chính; đoạn có bè thì giọng chính
+    # bỏ dòng nghĩa (nghĩa do bè tiếng Việt hát đuổi theo).
+    main_v = "a" if "a" in tl["voices"] else (tl["voices"][0] if tl["voices"] else "a")
+    # đoạn có bè hát nghĩa tiếng Việt đuổi theo → giọng chính bỏ dòng nghĩa
+    multi_parts = {ln["part"] for ln in tl["lines"] if ln["voice"] not in (main_v, "ban") and ln["sing"] == "vi"}
+    for v in (tl["voices"] or ["a"]):
+        L = [ln for ln in tl["lines"] if ln["voice"] == v and ln["syl"]]
+        L.sort(key=lambda x: x["syl"][0][0])
+        starts = [ln["syl"][0][0] + LEAD for ln in L]
+        lastst = [ln["syl"][-1][0] + LEAD for ln in L]
+        nat_end = [ln["syl"][-1][0] + ln["syl"][-1][1] + LEAD for ln in L]
+        prev_b = None
+        for i, ln in enumerate(L):
+            s0 = starts[i]
+            a = s0 - 0.55 if prev_b is None else max(prev_b, s0 - 0.55)
+            if i + 1 < len(L) and starts[i + 1] - nat_end[i] < 2.0:
+                b = max(lastst[i] + 0.3, starts[i + 1] - 0.4)
+            else:
+                b = nat_end[i] + 0.9
+            prev_b = b
+            syl = [(t + LEAD, d) for t, d in ln["syl"]]
 
-        def kar(units):
-            parts = [r"{\k%d}" % cs(s0 - a)] if s0 - a > 0.005 else []
-            for k, (u, sp_) in enumerate(units):
-                if k + 1 < len(syl):
-                    d = syl[k + 1][0] - syl[k][0]
-                else:
-                    d = min(syl[k][1], max(0.12, b - syl[k][0] - 0.02))
-                parts.append(r"{\kf%d}%s%s" % (cs(d), " " if sp_ else "", esc(u)))
-            return "".join(parts)
-        fade = r"\fad(140,110)"
-        if ln["sing"] == "vi":
-            units = [(u, k > 0) for k, u in enumerate(ln["units"])]
-            add(a, b, "VISING", r"{\pos(540,%d)%s}" % (y["zh"], fade) + kar(units))
-        else:
-            add(a, b, "PY", r"{\pos(540,%d)%s}" % (y["py"], fade) + kar(ln["py_units"]))
-            add(a, b, "ZH", r"{\pos(540,%d)%s}" % (y["zh"], fade) + kar([(u, False) for u in ln["units"]]))
-            add(a, b, "VI", r"{\pos(540,%d)%s}" % (y["vi"], fade) + esc(ln["vi"]))
+            def kar(units):
+                parts = [r"{\k%d}" % cs(s0 - a)] if s0 - a > 0.005 else []
+                for k, (u, sp_) in enumerate(units):
+                    if k + 1 < len(syl):
+                        d = syl[k + 1][0] - syl[k][0]
+                    else:
+                        d = min(syl[k][1], max(0.12, b - syl[k][0] - 0.02))
+                    parts.append(r"{\kf%d}%s%s" % (cs(d), " " if sp_ else "", esc(u)))
+                return "".join(parts)
+            fade = r"\fad(140,110)"
+            if v == "ban":  # "lượt của bạn": người xem hát lại câu vừa nghe (bài hát đáp), tiếng chỉ có đàn
+                units = [(u, False) for u in ln["units"]] if ln["sing"] != "vi" else \
+                    [(u, k > 0) for k, u in enumerate(ln["units"])]
+                fn = r"\fn%s" % fz if ln["sing"] != "vi" else ""
+                add(a, b, "ECHO", r"{\pos(540,%d)%s\c&HFFFFFF&\2c&H808080&}{\fs40\fn%s}Lượt bạn: {\fs66%s}" % (
+                    y["echo"], fade, fl, fn) + kar(units))
+            elif v != main_v:
+                units = [(u, k > 0) for k, u in enumerate(ln["units"])] if ln["sing"] == "vi" else \
+                    [(u, False) for u in ln["units"]]
+                fn = "" if ln["sing"] == "vi" else r"\fn%s" % fz
+                # dòng bè dài thì thu cỡ chữ để chừa mép 80 px mỗi bên (TikTok che mép phải)
+                n = len(" ".join(ln["units"])) if ln["sing"] == "vi" else len(ln["units"]) * 1.8
+                fs = r"\fs%d" % max(44, min(66, int(66 * 24 / n))) if n > 24 else ""
+                add(a, b, "ECHO", r"{\pos(540,%d)%s%s%s}" % (y["echo"], fade, fn, fs) + kar(units))
+            elif ln["sing"] == "vi":
+                units = [(u, k > 0) for k, u in enumerate(ln["units"])]
+                add(a, b, "VISING", r"{\pos(540,%d)%s}" % (y["zh"], fade) + kar(units))
+            else:
+                add(a, b, "PY", r"{\pos(540,%d)%s}" % (y["py"], fade) + kar(ln["py_units"]))
+                add(a, b, "ZH", r"{\pos(540,%d)%s}" % (y["zh"], fade) + kar([(u, False) for u in ln["units"]]))
+                if ln["part"] not in multi_parts:
+                    add(a, b, "VI", r"{\pos(540,%d)%s}" % (y["vi"], fade) + esc(ln["vi"]))
+    # nhãn 2 khung mặt trong đoạn có bè
+    if layout.get("two_faces"):
+        ca, cb = layout["two_faces"]
+        add(ca, cb, "LAB", r"{\pos(%d,800)\fad(300,300)}Tiếng Trung" % (W - 48 - 150))
+        add(ca, cb, "LAB", r"{\pos(%d,800)\fad(300,300)}Tiếng Việt" % (48 + 150))
+    # tiếng chuông thật: chữ 叮 dīng bật lên
+    for h in tl.get("hits", []):
+        t = h["t"] + LEAD
+        add(t, t + 0.9, "BELL", r"{\pos(540,850)\fad(40,260)\fscx60\fscy60\t(0,140,\fscx112\fscy112)"
+            r"\t(140,320,\fscx100\fscy100)}叮", layer=2)
+        add(t, t + 0.9, "BELLS", r"{\pos(540,925)\fad(80,260)}dīng · tiếng chuông", layer=2)
     # kêu gọi cuối bài
     add(dur - TAIL, dur, "CTA", r"{\pos(540,1260)\fad(300,0)}" + esc(cta).replace("|", r"\N"))
     return head + "\n".join(ev) + "\n"
@@ -229,7 +270,9 @@ def main():
     ap.add_argument("--sync", help="sync.json từ master.py")
     ap.add_argument("--start", type=float, help="giây vào bài (ô nhịp 1) trong tệp âm thanh, ghi đè --sync")
     ap.add_argument("--guide", action="store_true", help="âm thanh là nhạc dẫn của guide.py (tự tính giây vào bài)")
-    ap.add_argument("--face", help="video anh tự đàn hát (cùng tệp đã đưa vào master.py)")
+    ap.add_argument("--face", help="video anh tự đàn hát (cùng tệp đã đưa vào master.py / lượt 1 của mix.py)")
+    ap.add_argument("--face2", help="video lượt 2 (bè) – khung mặt thứ hai bên trái, chỉ hiện ở đoạn có bè")
+    ap.add_argument("--start2", type=float, help="giây vào bài trong video lượt 2 (mặc định lấy từ sync.json)")
     ap.add_argument("--bg", action="append", help="cảnh nền (lặp lại để thêm cảnh)")
     ap.add_argument("--pip", default="tall", choices=["tall", "circle", "none"])
     ap.add_argument("--hook", type=float, default=3.0, help="số giây đầu phủ kín hình anh cầm đàn (cần --face)")
@@ -252,14 +295,26 @@ def main():
     elif a.guide:
         start = tl["count_sec"]
     elif a.sync:
-        with open(a.sync, encoding="utf-8") as f:
-            sy = json.load(f)
-        if sy.get("song_start_sec") is None:
-            sys.exit("sync.json chưa có giây vào bài – chạy master.py kèm --spec, hoặc dùng --start <giây>")
-        start = float(sy["song_start_sec"])
+        pass
     else:
         sys.exit("Cần --sync sync.json, --start <giây> hoặc --guide")
+    sy = {}
+    if a.sync:
+        with open(a.sync, encoding="utf-8") as f:
+            sy = json.load(f)
+        if a.start is None and not a.guide:
+            if sy.get("song_start_sec") is None:
+                sys.exit("sync.json chưa có giây vào bài – chạy master.py kèm --spec, hoặc dùng --start <giây>")
+            start = float(sy["song_start_sec"])
     a0 = start - LEAD
+    f0 = float(sy.get("face_start_sec", start)) - LEAD  # video lượt chính có thể lệch giờ với tệp master (mix.py)
+    f2 = None
+    if a.face2:
+        st2 = a.start2 if a.start2 is not None else (sy.get("faces", [{}, {}])[1].get("start_sec")
+                                                     if len(sy.get("faces", [])) > 1 else None)
+        if st2 is None:
+            sys.exit("--face2 cần --start2 <giây vào bài trong video lượt 2> hoặc sync.json của mix.py")
+        f2 = float(st2) - LEAD
     if a0 < 0:
         sys.exit("Giây vào bài %.2f quá sát đầu tệp" % start)
     dur = tl["song_sec"] + LEAD + TAIL
@@ -275,7 +330,12 @@ def main():
     tmp = tempfile.mkdtemp(prefix="mv_")
     pw, ph = (300, 300) if pip == "circle" else (300, 534)
     make_pngs(tmp, pip, pw, ph)
-    layout = {"py": 1150, "zh": 1300, "vi": 1395}
+    layout = {"py": 1150, "zh": 1300, "vi": 1395, "echo": 1500}
+    side = [ln for ln in tl["lines"] if len(tl["voices"]) > 1 and ln["voice"] != ("a" if "a" in tl["voices"]
+                                                                                  else tl["voices"][0])]
+    if f2 is not None and side and pip != "none":
+        layout["two_faces"] = (min(ln["syl"][0][0] for ln in side) + LEAD - 0.8,
+                               max(ln["syl"][-1][0] + ln["syl"][-1][1] for ln in side) + LEAD + 0.8)
     with open(os.path.join(tmp, "lyrics.ass"), "w", encoding="utf-8") as f:
         f.write(build_ass(tl, fz, fl, dur, hook, layout))
 
@@ -298,7 +358,7 @@ def main():
     k += 1
     last = "b1"
     if a.face:
-        inp += ["-ss", "%.3f" % a0, "-t", "%.3f" % dur, "-i", a.face]
+        inp += ["-ss", "%.3f" % f0, "-t", "%.3f" % dur, "-i", a.face]
         fi = k
         k += 1
         fc.append("[%d:v]fps=%d,setpts=PTS-STARTPTS,split[fA][fB]" % (fi, FPS))
@@ -313,6 +373,22 @@ def main():
             fc.append("[%s][pa]overlay=%d:%d:shortest=1[b2]" % (last, px, py))
             fc.append("[b2][%d:v]overlay=%d:%d:shortest=1[b3]" % (ri, px - 6, py - 6))
             last = "b3"
+            if layout.get("two_faces"):
+                ca, cb = layout["two_faces"]
+                inp += ["-ss", "%.3f" % f2, "-t", "%.3f" % dur, "-i", a.face2]
+                gi = k
+                k += 1
+                fc.append("[%d:v]fps=%d,setpts=PTS-STARTPTS,scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,"
+                          "format=rgba[gv]" % (gi, FPS, pw, ph, pw, ph))
+                fc.append("[%d:v]format=gray,scale=%d:%d[gm]" % (mi, pw, ph))
+                fc.append("[gv][gm]alphamerge,fade=t=in:st=%.3f:d=0.35:alpha=1,fade=t=out:st=%.3f:d=0.35:alpha=1[ga]"
+                          % (ca, cb - 0.35))
+                fc.append("[%d:v]format=rgba,fade=t=in:st=%.3f:d=0.35:alpha=1,fade=t=out:st=%.3f:d=0.35:alpha=1[gr]"
+                          % (ri, ca, cb - 0.35))
+                gx = 48
+                fc.append("[b3][ga]overlay=%d:%d:eof_action=pass:enable='between(t,%.3f,%.3f)'[b3a]" % (gx, py, ca, cb))
+                fc.append("[b3a][gr]overlay=%d:%d:shortest=1:enable='between(t,%.3f,%.3f)'[b3b]" % (gx - 6, py - 6, ca, cb))
+                last = "b3b"
         else:
             fc.append("[fA]nullsink")
         if hook > 0:
