@@ -1,0 +1,34 @@
+{
+  "id": "vi-du",
+  "title": { "zh": "欢迎光临", "py": "huān-yíng guāng-lín", "vi": "Kính chào quý khách" },
+  "ghi_chu": "Ví dụ 1 lời. Giai điệu dân ca Pháp 'Frère Jacques' (thế kỷ 18, phạm vi công cộng). Lời tiếng Trung tự viết. Bản đủ 2 lời để ở Drive 03_VIDEO/BAI_HAT/<tuần>/LOI.",
+  "bpm": 96, "beats": 4, "count_in": 2, "key": "C",
+  "melodies": {
+    "A": [
+      "C4:1 D4:1 E4:1 C4:1",
+      "C4:1 D4:1 E4:1 C4:1",
+      "E4:1 F4:1 G4:2",
+      "E4:1 F4:1 G4:2",
+      "G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1",
+      "G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1",
+      "C4:1 G3:1 C4:2",
+      "C4:1 G3:1 C4:2"
+    ]
+  },
+  "form": [
+    { "part": "Dạo đầu", "bars": 2, "chords": ["C", "Am"] },
+    { "part": "Lời 1", "melody": "A",
+      "chords": ["C", "Am", "Em", "C", "G7 C", "F C", "C:1 G:1 C:2", "C:1 G:1 C:2"],
+      "lines": [
+        { "zh": "你好你好", "py": "ní hǎo ní hǎo", "vi": "Xin chào, xin chào", "note": "你好 3-3 → ní hǎo" },
+        { "zh": "欢迎光临", "py": "huān-yíng guāng-lín", "vi": "Kính chào quý khách" },
+        { "zh": "请进来", "py": "qǐng jìn-lái", "vi": "Mời vào" },
+        { "zh": "请进来", "py": "qǐng jìn-lái", "vi": "Mời vào" },
+        { "zh": "您有没有预订", "py": "nín yǒu méi-yǒu yù-dìng", "vi": "Quý khách đã đặt phòng chưa ạ?" },
+        { "zh": "这是您的房卡", "py": "zhè shì nín de fáng-kǎ", "vi": "Đây là thẻ phòng của quý khách" },
+        { "zh": "请上楼", "py": "qǐng shàng lóu", "vi": "Mời quý khách lên lầu" },
+        { "zh": "请上楼", "py": "qǐng shàng lóu", "vi": "Mời quý khách lên lầu" }
+      ] },
+    { "part": "Kết", "bars": 2, "chords": ["F G", "C"] }
+  ]
+}
