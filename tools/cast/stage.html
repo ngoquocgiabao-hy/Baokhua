@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dàn nhân vật – bảng xoay</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff7e8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2c3f}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hd{position:fixed;left:40px;top:26px;right:40px;display:flex;align-items:baseline;gap:18px}
+#hd b{font-size:40px;font-weight:900}#hd span{font-size:22px;opacity:.75}
+.lab{position:fixed;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.lab .zh{font:900 30px "WenQuanYi Zen Hei","PingFang SC","Noto Sans SC",sans-serif;display:block}
+.lab .py{font-size:19px;font-weight:700;display:block;opacity:.85}
+.lab .vi{font-size:19px;display:block;opacity:.85}
+.lab.old{opacity:.55}
+#ft{position:fixed;left:40px;bottom:20px;font-size:17px;opacity:.6}
+</style></head><body>
+<canvas id="c"></canvas><div id="hd"></div><div id="ft"></div>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { abao, guide, tick, ripples, PAL } from '../../hotel/w-cast.js';
+
+const Q = new URLSearchParams(location.search), sheet = Q.get('sheet') || 'all';
+const cv = document.getElementById('c'), W = innerWidth, H = innerHeight;
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setScissorTest(true);
+
+const V = { front: 0, q: -.6, side: -Math.PI / 2, back: Math.PI };
+const set = (c, o) => { Object.assign(c, o); return c; };
+const POSES = {
+  stand: c => c, wave: c => set(c, { wave: .8 }), joy: c => set(c, { joy: .17 }), bow: c => set(c, { bow: 1 }),
+  skate: c => set(c, { skate: 1, skPh: Math.PI / 2 }), skate2: c => set(c, { skate: 1, skPh: -Math.PI / 2 }), still: c => set(c, { skate: 0, lead: 0 }),
+  swim: c => set(c, { swim: true }), swimwave: c => set(c, { swim: true, wave: .8 })
+};
+const MK = { somi: p => abao('somi', p), somibow: p => abao('somi', p, { bow: 1 }), phao: p => abao('phao', p), game: p => abao('game', p), guide: p => guide(p) };
+const SHEETS = {
+  all: { title: 'Dàn nhân vật Vịnh Ā Bǎo', sub: 'bản nháp 11/12 · dựng bằng chính bộ vẽ của game', cells: [
+    ['somi', 'q', 'wave', '阿宝 · 正装', 'Ā Bǎo · zhèngzhuāng', 'Sơ mi trắng · lúc sang chảnh'],
+    ['phao', 'q', 'joy', '阿宝 · 游泳', 'Ā Bǎo · yóuyǒng', 'Phao hồng · như video bơi'],
+    ['guide', 'q', 'skate', '导游 · 轮滑', 'dǎoyóu · lúnhuá', 'Cô hướng dẫn viên trượt patin'],
+    ['game', 'q', 'stand', '旧款', 'jiùkuǎn', 'Bộ cũ trong game · đề xuất thôi dùng', 1]] },
+  somi: { title: 'Ā Bǎo 阿宝 · 正装 zhèngzhuāng', sub: 'sơ mi trắng · quần tây đen · giày da đen bóng · ghim con dấu 宝', cells: [
+    ['somi', 'front', 'stand', '正面', 'zhèngmiàn', 'Trước'], ['somi', 'q', 'stand', '侧前', 'cèqián', 'Nghiêng 3/4'], ['somi', 'side', 'stand', '侧面', 'cèmiàn', 'Ngang'], ['somi', 'back', 'stand', '背面', 'bèimiàn', 'Sau'],
+    ['somi', 'q', 'bow', '欢迎光临', 'huānyíng guānglín', 'Cúi chào khách'], ['somibow', 'front', 'joy', '太好了', 'tài hǎo le', 'Thêm nơ khi dự tiệc']] },
+  phao: { title: 'Ā Bǎo 阿宝 · 游泳 yóuyǒng', sub: 'đồ bơi · kính bơi đẩy lên trán · phao hồng dây đỏ · dán con dấu 宝', cells: [
+    ['phao', 'front', 'stand', '正面', 'zhèngmiàn', 'Trước'], ['phao', 'q', 'stand', '侧前', 'cèqián', 'Nghiêng 3/4'], ['phao', 'side', 'stand', '侧面', 'cèmiàn', 'Ngang'], ['phao', 'back', 'stand', '背面', 'bèimiàn', 'Sau'],
+    ['phao', 'q', 'swim', '游泳', 'yóuyǒng', 'Bơi ôm phao'], ['phao', 'front', 'swimwave', '你好', 'nǐ hǎo', 'Vẫy chào giữa vịnh']] },
+  guide: { title: 'Cô hướng dẫn viên 导游 dǎoyóu', sub: 'trượt patin 轮滑 lúnhuá · mũ bảo hiểm · tai nghe mic · cờ 跟我来 · giày patin 4 bánh · bảo vệ gối', cells: [
+    ['guide', 'front', 'still', '正面', 'zhèngmiàn', 'Trước'], ['guide', 'q', 'still', '侧前', 'cèqián', 'Nghiêng 3/4'], ['guide', 'side', 'still', '侧面', 'cèmiàn', 'Ngang'], ['guide', 'back', 'still', '背面', 'bèimiàn', 'Sau'],
+    ['guide', 'q', 'skate', '跟我来', 'gēn wǒ lái', 'Đi theo mình nào'], ['guide', 'front', 'wave', '大家好', 'dàjiā hǎo', 'Chào cả nhà']] }
+};
+const S = SHEETS[sheet];
+document.getElementById('hd').innerHTML = `<b>${S.title}</b><span>${S.sub}</span>`;
+document.getElementById('ft').textContent = 'Nhân vật dựng bằng mã (khối 3D của game Khách sạn Vịnh Ā Bǎo), không phải ảnh AI · tools/cast';
+
+const n = S.cells.length, top = 110, bot = 150, cw = (W - 80) / n, ch = H - top - bot;
+const cells = S.cells.map(([who, view, ps, zh, py, vi, old], i) => {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight('#ffffff', '#ffd9b0', 1.25));
+  const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(3, 6, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); sun.shadow.bias = -.001; scene.add(sun);
+  const swim = ps.startsWith('swim');
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.1, 40), new THREE.MeshToonMaterial({ color: swim ? '#7fc4e6' : '#f3e2c4' })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const c = MK[who](scene); c.blink = 9; POSES[ps](c);
+  c.root.rotation.y = V[view]; c.face = V[view];
+  let rip = null;
+  if (swim) { floor.position.y = .5; floor.material.transparent = true; floor.material.opacity = .78; rip = ripples(scene, 0, 0, .51); }
+  for (let k = 0; k < 4; k++) { tick(c, k ? 1 / 60 : 0); if (rip) rip.step(.3); }
+  const aspect = cw / ch, hh = 1.18, hw = hh * aspect;
+  const cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, .1, 50);
+  cam.position.set(0, 2.4, 8); cam.lookAt(0, .78, 0);
+  const x = 40 + i * cw;
+  const lab = document.createElement('div'); lab.className = 'lab' + (old ? ' old' : ''); lab.style.left = (x + cw / 2) + 'px'; lab.style.top = (top + ch + 6) + 'px';
+  lab.innerHTML = `<span class="zh" lang="zh-CN">${zh}</span><span class="py">${py}</span><span class="vi">${vi}</span>`; document.body.appendChild(lab);
+  return { scene, cam, x, c };
+});
+R.setClearColor('#fff7e8'); R.setScissor(0, 0, W, H); R.setViewport(0, 0, W, H); R.clear();
+for (const k of cells) { R.setViewport(k.x, bot, cw, ch); R.setScissor(k.x, bot, cw, ch); R.setClearColor('#fff7e8'); R.render(k.scene, k.cam); }
+window.__ready = true;
+</script></body></html>

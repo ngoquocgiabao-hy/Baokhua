@@ -1,0 +1,11 @@
+out/
+node_modules/
+assets/*.mp4
+story/photos/
+story/build_story*.mjs
+story/CAPTIONS_*.md
+story/thumbs_story.cjs
+story/platforms_story*.cjs
+__pycache__/
+story/episodes/
+story/raw/

@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dàn nhân vật trong phố 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#w{position:fixed;inset:0}#c{width:100%;height:100%;display:block}.w-ov{display:none!important}
+#c2{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:5}
+#cap{position:fixed;left:0;right:0;bottom:7%;z-index:9;text-align:center;color:#fff;text-shadow:0 3px 0 #3a2c3f,0 0 18px rgba(0,0,0,.55);transition:none}
+#cap .zh{display:block;font:900 84px "WenQuanYi Zen Hei","PingFang SC","Noto Sans SC",sans-serif;letter-spacing:2px}
+#cap .py{display:block;font-weight:800;font-size:46px;color:#FFD91F}
+#cap .vi{display:block;font-weight:700;font-size:42px;margin-top:6px}
+#tag{position:fixed;left:40px;top:44px;z-index:9;background:rgba(58,44,63,.82);color:#fff;font-weight:800;font-size:30px;padding:12px 22px;border-radius:40px}
+#who{position:fixed;right:40px;top:44px;z-index:9;background:#FFD91F;color:#3a2c3f;font-weight:900;font-size:30px;padding:12px 22px;border-radius:40px}
+</style></head>
+<body><div id="w"><canvas id="c"></canvas></div><canvas id="c2"></canvas>
+<div id="tag">NHÁP · KHÔNG ĐĂNG</div><div id="who"></div><div id="cap"></div>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import '../../hotel/world.js';
+import { abao, guide, tick, ripples } from '../../hotel/w-cast.js';
+import { roadY } from '../../hotel/w-life.js';
+const W = window.BKWorld;
+W.init({ canvas: document.getElementById('c'), wrap: document.getElementById('w'), hooks: { hour: () => 17 } });
+W.queue = [{ here: true, wait: 0, pat: 60, bub: '', bagC: '#ff9a3d' }, { here: true, wait: 0, pat: 60, bub: '', bagC: '#3a86ff' }];
+W.setState({ star: 5, floors: 5, own: { floor: 5, palm: 1, umbrella: 1, sign: 1, lantern: 1, lights: 1, lift: 1, pool: 1, garden: 1, staff: 1, wheel: 1, restaurant: 1, boat: 1, fireworks: 1 }, furn: ['table','flower','chair','rug','sofa','desk','computer','bell'], staff: 1, open: true });
+W.setRooms([{ idx: 3, occ: true }, { idx: 4, occ: true }, { idx: 7, occ: true }, { idx: 9, occ: true }, { idx: 12, occ: true }]);
+W._film(true);
+const scene = W._scene;
+const c2 = document.getElementById('c2'), R = new THREE.WebGLRenderer({ canvas: c2, antialias: true });
+R.setPixelRatio(1); R.setSize(innerWidth, innerHeight, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping;
+const cam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .1, 900);
+
+// dàn nhân vật
+const na = guide(scene), bs = abao('somi', scene), bp = abao('phao', scene); bp.swim = true;
+const rip = ripples(scene, 0, 0);
+const BEACH_Z = 17.05, SEA_Y = -.32;
+const lerp = (a, b, t) => a + (b - a) * t, cl = t => Math.max(0, Math.min(1, t)), ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const capEl = document.getElementById('cap'), whoEl = document.getElementById('who');
+let lastCap = '';
+function cap(zh, py, vi, who) { const k = zh + who; if (k === lastCap) return; lastCap = k; capEl.innerHTML = zh ? `<span class="zh" lang="zh-CN">${zh}</span><span class="py">${py}</span><span class="vi">${vi}</span>` : ''; whoEl.textContent = who || ''; whoEl.style.display = who ? '' : 'none'; }
+const place = (c, x, y, z, face) => { c.root.position.set(x, y, z); if (face != null) { c.face = face; c.root.rotation.y = face; } };
+
+/* Mỗi cảnh: thời lượng, đặt người + máy quay theo t (0–1 trong cảnh), giờ trong ngày, phụ đề */
+const SHOTS = [
+  { d: 5, hour: 16.6, run(t, st) {
+      const x = lerp(-13, 1, t); place(na, x, 0, BEACH_Z, Math.PI / 2); cam.fov = 26; na.skate = 1; na.lead = 1;
+      if (st.first) na.wave = 0;
+      place(bs, 200, 0, 0); place(bp, 200, -5, 0);
+      cam.position.set(x + 9.5, 1.45, BEACH_Z - .1); cam.lookAt(x - .3, .95, BEACH_Z + .05);
+      cap('跟我来！', 'gēn wǒ lái!', 'Đi theo mình nào!', 'Cô hướng dẫn viên');
+      return [x, BEACH_Z]; } },
+  { d: 5, hour: 16.9, run(t, st) {
+      place(bp, 5.6, SEA_Y - .53, 30.4, .42); cam.fov = 34; rip.at(5.6, 30.4);
+      if (st.first) bp.wave = 0; if (t > .25 && t < .3 && !bp.wave) bp.wave = 1.6;
+      const x = lerp(-2, 13, t); place(na, x, 0, BEACH_Z, Math.PI / 2); na.skate = 1; na.lead = 0;
+      if (t > .45 && t < .5 && !na.wave) na.wave = 1.6;
+      place(bs, 200, 0, 0);
+      const k = ease(t); cam.position.set(lerp(7.6, 8.4, k), lerp(.6, .8, k), lerp(35.6, 34.6, k)); cam.lookAt(5.3, .3 + k * .1, 29.4);
+      cap('你好！', 'nǐ hǎo!', 'Xin chào!', 'Ā Bǎo · phao hồng');
+      return [5.6, 26]; } },
+  { d: 5, hour: 17.2, run(t, st) {
+      place(bp, 200, -5, 0);
+      place(bs, 8.9, .06, 10.7, .9); cam.fov = 34;
+      const x = lerp(16.5, 11.1, ease(cl(t * 1.6))); place(na, x, 0, 11.6, -Math.PI / 2 + .6); na.skate = t < .55 ? 1 - t / .55 : 0; na.lead = 0;
+      bs.bow = t > .4 && t < .75 ? Math.min(1, (t - .4) * 8, (.75 - t) * 8) : 0;
+      if (t > .78 && t < .82 && !bs.joy) { bs.joy = 1.1; na.joy = 1.1; }
+      cam.position.set(13.6, 2.0, 18.6); cam.lookAt(9.9, 1.35, 10.6);
+      cap('欢迎光临', 'huānyíng guānglín', 'Kính chào quý khách', 'Ā Bǎo · sơ mi trắng');
+      return [11, 11]; } },
+  { d: 5, hour: 17.6, run(t, st) {
+      place(bs, 200, 0, 0); place(bp, 200, -5, 0);
+      const x = lerp(84, 104, t), y = roadY(x); cam.fov = 34; place(na, x, y, 11.17, Math.PI / 2); na.skate = 1; na.lead = 1;
+      cam.position.set(x + 4.6, y + 3.4, 6.2); cam.lookAt(x - .4, y + .7, 11.6);
+      cap('这是拜寨大桥', 'zhè shì Bàizhài Dàqiáo', 'Đây là cầu Bãi Cháy', 'Cô hướng dẫn viên');
+      return [x, 12]; } }
+];
+const DUR = SHOTS.reduce((a, s) => a + s.d, 0);
+let curShot = -1;
+/** khung ở giây t (gọi tuần tự) */
+window.frameAt = (t, dt = 1 / 30) => {
+  let a = 0, i = 0; while (i < SHOTS.length - 1 && t >= a + SHOTS[i].d) { a += SHOTS[i].d; i++; }
+  const sh = SHOTS[i], u = cl((t - a) / sh.d), st = { first: i !== curShot }; curShot = i;
+  const at = sh.run(u, st);
+  for (const c of [na, bs, bp]) tick(c, dt); rip.step(dt);
+  W._frame(dt, [at[0], 0, at[1]], 12, { hour: sh.hour, dn: true, skip: true, view: { at: [at[0], 0, at[1]], S: 12 } });
+  cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+  R.render(scene, cam);
+};
+window.DUR = DUR;
+// làm ấm: cho người, xe, thuyền ra phố
+for (let i = 0; i < 150; i++) W._frame(1 / 30, [8, 0, 10.5], 18, { hour: 16.6, dn: true, skip: true });
+window.frameAt(0);
+window.__ready = true;
+</script></body></html>

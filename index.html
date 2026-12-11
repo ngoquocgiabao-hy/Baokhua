@@ -25,6 +25,7 @@
 <link rel="preload" as="image" href="v4/home/bao-portrait.webp" type="image/webp">
 <script type="speculationrules">{"prefetch":[{"source":"list","urls":["membership.html","hotel/"]}]}</script>
 <script>document.documentElement.classList.add('js')</script>
+<script src="acc.js" defer></script>
 <style>
 /* ---------- chuyển trang mượt giữa trang chủ · game · trang thẻ (trình duyệt hỗ trợ View Transitions) ---------- */
 @view-transition{navigation:auto}
@@ -825,6 +826,147 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 .price--hot .price__tag{background:var(--ink);color:var(--sun)}
 .price__foot{margin:24px auto 0;color:var(--mut);font-size:15px;max-width:72ch}
 @media (prefers-reduced-motion:reduce){.qd__ring,.qd__phone,.qd__opts i,.qd__board i{animation:none}}
+
+/* ===== v5 (09/12): tài khoản baokhua.com · đua top tuần 排行榜 · thêm chuyển động =====
+   Chỉ animate transform/opacity. Tắt khi giảm chuyển động; máy tiết kiệm dữ liệu (html.calm) bỏ vòng sáng, ánh lấp lánh. */
+:root{--pink:#FF4D8D;--cyan:#2EE6D6}
+/* chip tài khoản (thanh trên + menu điện thoại) */
+.acc{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 4px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 38%,transparent);font-weight:600;font-size:14px;line-height:1.15;white-space:nowrap;transition:background .3s,border-color .3s}
+.acc:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 10%,transparent)}
+.acc__av{position:relative;isolation:isolate;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;background:color-mix(in srgb,var(--c,#FFD91F) 34%,#16171B);color:#FFF7D6}
+.acc__av::before{content:"";position:absolute;inset:-2.5px;border-radius:50%;z-index:-1;background:conic-gradient(var(--sun),var(--pink),var(--cyan),var(--sun))}
+.acc__av svg{width:17px;height:17px}
+.acc.is-out .acc__av{background:#16171B}
+.acc__txt{display:grid;gap:1px}
+.acc__txt small{font-size:11px;font-weight:700;opacity:.78}
+.acc.bump .acc__av{animation:accBump .8s var(--ease-spring)}
+@keyframes accBump{35%{transform:scale(1.22) rotate(-8deg)}}
+@media (max-width:899px){.nav .acc.is-in{width:42px;padding:0;justify-content:center;border-color:transparent}.nav .acc.is-in .acc__txt{display:none}}
+@media (min-width:480px) and (max-width:899px){.nav__zalo{display:none}}   /* chỗ cho chip tài khoản; Zalo vẫn ở hero, dock, menu */
+@media (min-width:1100px){.nav .acc{width:42px;padding:0;justify-content:center;border-color:transparent}.nav .acc .acc__txt{display:none}.nav .nav__links{gap:18px}}
+@media (max-width:479px){.nav .acc.is-out{gap:6px;padding:0 12px 0 4px}.nav .acc.is-out .acc__av{width:30px;height:30px}}
+@media (max-width:399px){.nav__act{gap:8px}.nav .acc.is-out{padding:0 12px;font-size:13.5px}.nav .acc.is-out .acc__av{display:none}}   /* 360px: chỉ chữ "Đăng nhập", tên thương hiệu không bị bẻ dòng */
+.macc{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#FFF7D6;height:auto}
+.macc .acc__av{width:46px;height:46px;font-size:25px}
+.macc .acc__txt b{font-size:17px}.macc .acc__txt small{font-size:12.5px;font-weight:600;color:#cfc8a8;opacity:1}
+.macc__go{margin-left:auto;font-size:20px;color:var(--sun)}
+.mnav__py{font-family:var(--body);font-style:normal;font-size:13px;font-weight:600;letter-spacing:.02em;color:#cfc8a8;white-space:nowrap}
+/* "+N XP" bay lên khi được cộng */
+.xpt{position:fixed;right:16px;top:80px;z-index:75;display:flex;align-items:center;gap:10px;padding:9px 18px 9px 10px;border-radius:999px;background:linear-gradient(135deg,#16171B,#2a1d4d);color:#fff;box-shadow:0 0 0 1.5px rgba(255,217,31,.75),0 18px 40px -14px rgba(0,0,0,.75),0 0 34px -8px rgba(255,217,31,.65);opacity:0;transform:translateY(-16px) scale(.6);pointer-events:none;max-width:calc(100vw - 32px)}
+.xpt.is-on{animation:xptIn 3.4s var(--ease-out) both}
+@keyframes xptIn{0%{opacity:0;transform:translateY(-16px) scale(.6)}10%{opacity:1;transform:translateY(0) scale(1.1)}18%{transform:scale(1)}84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px) scale(.94)}}
+.xpt__ic{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:radial-gradient(circle at 35% 30%,#4a3790,#16171B 75%);box-shadow:0 0 0 2px var(--sun),0 0 16px -2px var(--sun);flex:none}
+.xpt__ic i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--sun);opacity:0;animation:xptSp 1s var(--ease-out) .25s both}
+@keyframes xptSp{30%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-30px) scale(.4)}}
+.xpt__n{font-family:var(--disp);font-size:24px;line-height:1;font-variant-numeric:tabular-nums lining-nums;color:var(--sun)}
+.xpt__n small{font-family:var(--body);font-size:13px;font-weight:800;margin-left:3px;color:#fff}
+.xpt__w{display:grid;line-height:1.25;min-width:0}
+.xpt__w span{font-size:12.5px;color:#d9d3ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.xpt.is-on{opacity:1;transform:none}}
+/* nút chính có viền sáng chạy vòng (một khối vuông quay sau nút, chỉ transform) */
+.btn--ring{isolation:isolate;background:transparent}
+.btn--ring::before{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:max(220%,320px);aspect-ratio:1;background:conic-gradient(var(--sun),var(--pink),var(--cyan),#fff,var(--sun));transform:translate(-50%,-50%);animation:ringSpin 3.6s linear infinite paused}
+.btn--ring.on::before{animation-play-state:running}
+.btn--ring::after{inset:2.5px;z-index:-1;border-radius:inherit;background:var(--btn,var(--ink));transform:none;animation:none}
+@keyframes ringSpin{to{transform:translate(-50%,-50%) rotate(1turn)}}
+.calm .btn--ring::before{animation:none}
+/* tiêu đề hiện từng chữ */
+.js h2.wsplit.reveal{opacity:1;transform:none}
+.wsplit .w{display:inline-block;opacity:0;transform:translateY(.45em) rotate(3deg);transform-origin:0 100%}
+.wsplit.is-in .w{animation:wIn .8s var(--ease-out) both;animation-delay:calc(.04s + var(--wi)*55ms)}
+@keyframes wIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wsplit .w{opacity:1;transform:none}}
+
+/* ---------- mục Đua top tuần ---------- */
+.dua{background:radial-gradient(55% 45% at 90% 8%,rgba(255,77,141,.2),transparent 70%),radial-gradient(55% 50% at 0% 92%,rgba(46,230,214,.14),transparent 70%),linear-gradient(180deg,#121320,#16171B 60%,#101118);overflow:hidden}
+.dua__grid{display:grid;gap:38px;align-items:center}
+.dua .eyebrow{color:var(--sun);flex-wrap:wrap;row-gap:6px}
+.dua__pulse{position:relative;width:9px;height:9px;border-radius:50%;background:var(--pink);flex:none}
+.dua__pulse::after,.lb__live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:live 1.8s var(--ease-out) infinite}
+.dua h2 em{color:var(--sun)}
+.dua__xp{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.dua__xp li{font-size:14px;color:#d8d1b3;padding:7px 13px;border-radius:14px;border:1px solid rgba(255,247,214,.16);background:rgba(255,255,255,.04)}
+.dua__xp b{font-family:var(--disp);color:var(--sun);font-size:16px;margin-right:4px;font-variant-numeric:lining-nums}
+.dua__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.dua__note{margin-top:16px;font-size:13.5px;color:#a7a084;max-width:56ch}
+/* bảng top 5 */
+.lb{--rh:60px;position:relative;padding:18px 16px 16px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 80px -40px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08)}
+.lb::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,217,31,.7),rgba(255,77,141,.35) 40%,transparent 60%,rgba(46,230,214,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.lb__head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.lb__head>b{font-family:var(--disp);font-size:19px;color:#FFF7D6}
+.lb__head>b .han{color:var(--sun);margin-right:4px}
+.lb__live{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:rgba(255,77,141,.14);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ff8fb6}
+.lb__live i{position:relative;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+.lb__day{margin-left:auto;font-size:12.5px;font-weight:700;color:#cfc8a8;font-variant-numeric:tabular-nums}
+.lb__stage{position:relative;margin-top:14px;height:calc(5 * var(--rh))}
+.lb__rows{list-style:none;margin:0;padding:0;position:absolute;inset:0}
+.lb__row{position:absolute;left:0;right:0;top:0;height:calc(var(--rh) - 8px);display:flex;align-items:center;gap:10px;padding:0 12px 0 8px;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.045);transform:translateY(calc(var(--y,0) * var(--rh)));transition:transform .8s cubic-bezier(.34,1.38,.5,1),opacity .5s;color:#FFF7D6}
+.lb__bar{position:absolute;inset:0;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,rgba(46,230,214,.26),rgba(255,77,141,.3));transition:transform .8s cubic-bezier(.34,1.56,.64,1);overflow:hidden}
+.lb__row.is-1 .lb__bar{background:linear-gradient(90deg,rgba(255,217,31,.5),rgba(242,178,0,.32))}
+.lb__bar::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-100%);animation:lbShine 3.2s var(--ease-io) infinite}
+@keyframes lbShine{0%,45%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.lb__row>:not(.lb__bar){position:relative}
+.lb__rk{width:24px;text-align:center;font-family:var(--disp);font-weight:800;font-size:18px;color:var(--sun);font-variant-numeric:lining-nums;flex:none}
+.lb__av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:21px;line-height:1;flex:none;background:color-mix(in srgb,var(--c,#FFD91F) 36%,#16171B);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.lb__row.is-1 .lb__av{box-shadow:0 0 0 2.5px var(--sun),0 0 18px -2px var(--sun)}
+.lb__crown{position:absolute;right:-9px;top:-8px;font-size:15px;line-height:1;font-style:normal;transform:rotate(22deg);animation:crown 2.4s var(--ease-io) infinite;display:none}
+.lb__row.is-1 .lb__crown{display:block}
+@keyframes crown{50%{transform:rotate(6deg) scale(1.14)}}
+.lb__who{display:grid;flex:1;min-width:0;line-height:1.2}
+.lb__who b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb__who small{font-size:12px;color:#c9c1a0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb__xp{flex:none;text-align:right;font-family:var(--disp);font-weight:800;font-size:18px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
+.lb__xp small{display:block;font-family:var(--body);font-size:10.5px;font-weight:700;letter-spacing:.1em;color:#c9c1a0;margin-top:2px}
+.lb__row.is-me{box-shadow:inset 0 0 0 2px var(--sun)}
+.lb__row.is-out{opacity:0}
+.lb__sk .lb__bar{transform:scaleX(var(--k,.5));background:rgba(255,255,255,.06)}
+.lb__sk .lb__av{background:rgba(255,255,255,.08);box-shadow:none}
+.lb__sk .lb__who i{display:block;height:9px;border-radius:9px;background:rgba(255,255,255,.1);width:70%}
+.lb__sk .lb__who i+i{width:44%;margin-top:6px}
+.lb__empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:0 10px;border-radius:18px;background:radial-gradient(70% 60% at 50% 40%,rgba(22,23,27,.92),rgba(22,23,27,.55))}
+.lb__empty[hidden]{display:none}
+.lb__throne{position:relative;width:74px;height:74px;border-radius:24px;display:grid;place-items:center;font-size:36px;background:linear-gradient(145deg,var(--sun-2),var(--amber));box-shadow:0 0 0 3px rgba(255,217,31,.25),0 0 40px -6px rgba(255,217,31,.8);transform:rotate(-6deg);animation:throne 3.2s var(--ease-io) infinite}
+@keyframes throne{50%{transform:rotate(4deg) translateY(-5px)}}
+.lb__empty b{font-family:var(--disp);font-size:clamp(20px,2.4vw,24px);line-height:1.2;color:#FFF7D6;max-width:20ch}
+.lb__empty p{font-size:14px;color:#c9c1a0;max-width:34ch;line-height:1.5}
+.lb__empty .btn{margin-top:6px}
+.lb__me{display:flex;align-items:center;gap:12px;margin-top:6px;padding:10px 12px;border-radius:16px;background:rgba(255,217,31,.1);border:1px dashed rgba(255,217,31,.5);font-size:14px;line-height:1.45;color:#FFF7D6}
+.lb__me[hidden]{display:none}
+.lb__me .lb__av{width:34px;height:34px;font-size:18px}
+.lb__me b{color:var(--sun)}
+.lb__me a{color:var(--sun);text-decoration:underline;text-underline-offset:3px}
+.lb__foot{margin-top:12px;font-size:12.5px;color:#9d977d}
+/* Bạn là ai? – 3 thẻ vai */
+.roles{margin-top:64px}
+.roles__t{font-family:var(--disp);font-size:clamp(26px,3.6vw,38px);line-height:1.15;color:#FFF7D6}
+.roles__t .han{color:var(--sun);font-size:.85em;margin-left:6px}.roles__t i{font-family:var(--body);font-size:.5em;font-style:normal;font-weight:600;color:#c9c1a0}
+.roles__s{margin-top:8px;color:#b9b295;font-size:15.5px}
+.rcards{display:grid;gap:16px;margin-top:26px;perspective:1300px}
+.rc{--g:var(--sun);position:relative;display:grid;gap:4px;align-content:start;padding:24px 22px 22px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);color:#FFF7D6;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease-out),border-color .4s,box-shadow .5s;box-shadow:0 30px 60px -36px rgba(0,0,0,.9)}
+.rc--gv{--g:var(--cyan)}.rc--dn{--g:var(--pink)}
+.rc::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--g) 30%,transparent),transparent 65%);opacity:.55;transition:opacity .4s;pointer-events:none}
+.rc::after{content:"";position:absolute;left:-30%;right:-30%;top:-60%;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 40%,transparent),transparent);opacity:.25;animation:rcGlow 5s var(--ease-io) infinite;pointer-events:none}
+@keyframes rcGlow{50%{opacity:.55;transform:scale(1.12)}}
+.rc:hover{border-color:color-mix(in srgb,var(--g) 70%,transparent);box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 40px -12px var(--g)}
+.rc:hover::before{opacity:1}
+.rc>*{position:relative;z-index:1}
+.rc__han{font-family:var(--han);font-weight:900;font-size:54px;line-height:1.05;color:var(--g);text-shadow:0 0 28px color-mix(in srgb,var(--g) 55%,transparent)}
+.rc__py{font-size:14px;font-weight:700;color:#e6dfc0;letter-spacing:.02em}
+.rc__vi{font-family:var(--disp);font-size:24px;line-height:1.2;margin-top:10px}
+.rc__d{font-size:15px;line-height:1.5;color:#cfc8a8}
+.rc__tag{justify-self:start;margin-top:8px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--g) 55%,transparent);color:var(--g)}
+.rc__go{margin-top:14px;font-weight:700;font-size:15px;color:var(--g);display:inline-flex;align-items:center;gap:8px}
+.rc__go svg{width:16px;height:16px;transition:transform .35s var(--ease-out)}
+.rc:hover .rc__go svg{transform:translateX(5px)}
+@media (prefers-reduced-motion:no-preference){
+  .js .rc{opacity:0;rotate:y -62deg;translate:0 46px;transition:opacity .8s var(--ease-out),rotate 1.15s var(--ease-spring),translate .9s var(--ease-out),transform .5s var(--ease-out),border-color .4s,box-shadow .5s;transition-delay:calc(var(--i,0)*130ms)}
+  .js .rc.is-in{opacity:1;rotate:y 0deg;translate:0 0}
+  .js .rc.is-done{transition-delay:0s}
+}
+.calm .lb__bar::after,.calm .rc::after,.calm .lb__crown,.calm .lb__throne{animation:none}
+@media (min-width:700px){.rcards{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:980px){.dua__grid{grid-template-columns:1fr minmax(0,500px);gap:56px}.lb{--rh:64px;padding:22px 20px 18px}}
+@media (max-width:420px){.lb{padding:16px 12px 14px}.lb__row{gap:8px;padding:0 10px 0 6px}.lb__av{width:34px;height:34px;font-size:19px}.lb__xp{font-size:16px}.rc__han{font-size:48px}}
 </style>
 </head>
 <body>
@@ -842,6 +984,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <div class="nav__act">
       <a class="nav__play" id="navPlay" href="hotel/" data-warm><span class="nav__dot" aria-hidden="true"></span><span id="navPlayTxt">Chơi game 3D</span></a>
       <a class="btn btn--main btn--sm nav__zalo" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo</a>
+      <a class="acc is-out" id="accChip" href="tai-khoan/" data-acc aria-label="Đăng nhập hoặc tạo tài khoản đua top" title="Đăng nhập · tạo tài khoản đua top"><span class="acc__av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span><span class="acc__txt"><b>Đăng nhập</b></span></a>
       <button class="nav__menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Mở menu"><i></i><i></i></button>
     </div>
   </div>
@@ -853,13 +996,15 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <a href="#cau" style="--i:0"><small>01</small>Học thử 4 câu</a>
     <a href="#game" style="--i:1"><small>02</small>Game 3D Khách sạn</a>
     <a href="#lop-dua-top" style="--i:2"><small>03</small>Lớp đua top · giáo trình 3D</a>
-    <a href="#pho-3d" style="--i:3"><small>04</small>Phố Bãi Cháy 3D</a>
-    <a href="#hsk" style="--i:4"><small>05</small>Lộ trình HSK0 → HSK4</a>
-    <a href="#goi-hoc" style="--i:5"><small>06</small>Gói học</a>
-    <a href="#doanh-nghiep" style="--i:6"><small>07</small>Cho doanh nghiệp</a>
-    <a href="#ve-minh" style="--i:7"><small>08</small>Về Bảo</a>
+    <a href="#dua-top" style="--i:3"><small>04</small><span>Đua top tuần <span class="han" lang="zh-CN">排行榜</span> <i class="mnav__py">páihángbǎng</i></span></a>
+    <a href="#pho-3d" style="--i:4"><small>05</small>Phố Bãi Cháy 3D</a>
+    <a href="#hsk" style="--i:5"><small>06</small>Lộ trình HSK0 → HSK4</a>
+    <a href="#goi-hoc" style="--i:6"><small>07</small>Gói học</a>
+    <a href="#doanh-nghiep" style="--i:7"><small>08</small>Cho doanh nghiệp</a>
+    <a href="#ve-minh" style="--i:8"><small>09</small>Về Bảo</a>
   </nav>
   <div class="mnav__foot">
+    <a class="acc macc is-out" id="mAcc" href="tai-khoan/" data-acc aria-label="Đăng nhập hoặc tạo tài khoản đua top"><span class="acc__av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span><span class="acc__txt"><b>Đăng nhập</b><small>Tạo tài khoản đua top tuần</small></span><span class="macc__go" aria-hidden="true">→</span></a>
     <a class="btn btn--main" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo học cùng Bảo</a>
     <a class="btn btn--glass" href="hotel/" data-warm>▶ Vào game 3D</a>
   </div>
@@ -882,7 +1027,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       </h1>
       <p class="sub fade" style="--dl:.85s">Mình là Bảo. 5 năm sống và làm việc ở Trung Quốc, từng làm quản lý tiếp đón ở resort 5 sao và kỹ sư chất lượng ở tập đoàn TCL. Giờ mình về Hạ Long, dạy thứ tiếng Trung bạn mang đi làm được ngay.</p>
       <div class="hero__cta fade" style="--dl:1.05s">
-        <a class="btn btn--main magnet" data-link="zaloGroup" href="#lien-he">
+        <a class="btn btn--main btn--ring magnet" data-link="zaloGroup" href="#lien-he">
           Vào nhóm Zalo, học cùng Bảo
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -954,13 +1099,13 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       </article>
       <article class="prod prod--b reveal" style="--i:3">
         <span class="prod__art han" aria-hidden="true">答</span>
-        <span class="prod__kick">Cho thầy cô và lớp học · Trung + Anh</span>
+        <span class="prod__kick">Cho thầy cô, trung tâm và lớp doanh nghiệp · Trung + Anh</span>
         <h3>Ā Bǎo <span class="han" lang="zh-CN">抢答</span> · Lớp đua top</h3>
         <p><span lang="zh-CN" class="han">抢答</span> qiǎngdá · thi giành trả lời. Phần mềm soạn giáo trình, giảng bằng thẻ 3D và cho cả lớp đua top.</p>
         <ul>
           <li><i aria-hidden="true">📚</i>Tự xây giáo trình: bài, từ vựng, mẫu câu; dán thẳng từ Excel</li>
           <li><i aria-hidden="true">⚡</i>Máy tự sinh câu hỏi theo giáo trình, câu lớp hay sai được hỏi lại</li>
-          <li><i aria-hidden="true">📱</i>Học sinh quét QR vào phòng, không cần tài khoản; báo cáo và CSV cho giáo viên</li>
+          <li><i aria-hidden="true">📱</i>Học viên quét QR vào phòng, không cần tài khoản; báo cáo và CSV cho giáo viên</li>
         </ul>
         <span class="prod__tag">Đang dùng thử với lớp của Bảo và thầy cô quen</span>
         <div class="prod__act"><a class="btn btn--main" href="lop/">Mở phần mềm</a><a class="btn btn--ghost" href="#lop-dua-top">Xem cách dùng</a></div>
@@ -1185,18 +1330,20 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   <span class="bg-han" data-speed=".12" data-rot="6" aria-hidden="true">答</span>
   <div class="wrap qd">
     <div>
-      <span class="eyebrow reveal">Ā Bǎo <span class="han" lang="zh-CN">抢答</span> · qiǎngdá · thi giành trả lời</span>
+      <span class="eyebrow reveal"><span>Ā Bǎo <span class="han" lang="zh-CN">抢答</span> · qiǎngdá · thi giành trả lời</span></span>
       <h2 class="reveal" style="--i:1" id="qdTitle">Soạn một lần. <em>Giảng 3D, cả lớp đua top.</em></h2>
-      <p class="lead reveal" style="--i:2">Thầy cô gõ hoặc dán danh sách từ, mẫu câu. Phần mềm dựng giáo trình thành thẻ 3D để giảng trên máy chiếu, tự soạn câu hỏi, mở phòng bằng mã QR. Học sinh trả lời trên điện thoại, bảng xếp hạng nhảy sau từng câu.</p>
+      <p class="lead reveal" style="--i:2">Thầy cô gõ hoặc dán danh sách từ, mẫu câu. Phần mềm dựng giáo trình thành thẻ 3D để giảng trên máy chiếu, tự soạn câu hỏi, mở phòng bằng mã QR. Học viên trả lời trên điện thoại, bảng xếp hạng nhảy sau từng câu.</p>
       <div class="qd__feats">
         <div class="qd__f reveal"><b>📚 Giáo trình tự xây</b><span>Nhiều bài, mỗi bài có mục tiêu, từ vựng, mẫu câu, ghi chú. Gõ <i>ni3 hao3</i> ra <i>nǐ hǎo</i>.</span></div>
         <div class="qd__f reveal" style="--i:1"><b>🧊 Giảng bằng thẻ 3D</b><span>Vuốt vòng thẻ, chạm để lật nghĩa và nghe đọc mẫu. Chữ Hán tô màu theo thanh điệu.</span></div>
         <div class="qd__f reveal" style="--i:2"><b>⚡ Câu hỏi tự cập nhật</b><span>6 kiểu câu: nghĩa, viết, thanh điệu, nghe, câu mẫu. Câu lớp hay sai tự được hỏi lại lần sau.</span></div>
-        <div class="qd__f reveal" style="--i:3"><b>📊 Báo cáo cho giáo viên</b><span>Ai đúng câu nào, câu nào cần dạy lại, xuất CSV. Lớp không có điện thoại thì chơi theo tổ.</span></div>
+        <div class="qd__f reveal" style="--i:3"><b>📊 Báo cáo cho giáo viên</b><span>Ai đúng câu nào, câu nào cần dạy lại, xuất CSV. Ai không có điện thoại thì chơi theo tổ.</span></div>
       </div>
       <div class="qd__act reveal" style="--i:4">
         <a class="btn btn--main magnet" href="lop/">Mở phần mềm (giáo viên)</a>
-        <a class="btn btn--ghost" href="lop/#vao">🙋 Học sinh vào phòng</a>
+        <a class="btn btn--ghost" href="lop/#vao">🙋 Học viên vào phòng</a>
+        <a class="btn btn--ghost" href="top/">🏆 Bảng đua top tuần</a>
+        <a class="btn btn--ghost" href="#goi-hoc">Học cùng Bảo</a>
       </div>
     </div>
     <div class="qd__stage reveal" style="--i:2" aria-hidden="true">
@@ -1212,6 +1359,76 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <div class="qd__board"><p>BẢNG XẾP HẠNG</p><div><span>👑 Lan</span><span>2.340</span></div><div><span>2 Minh</span><span>2.180</span></div><div><span>3 Hà</span><span>1.960</span></div><i></i></div>
       <div class="qd__phone"><div class="q">Câu 3/10<span class="han" lang="zh-CN">退房</span>tuìfáng nghĩa là gì?</div>
         <div class="qd__opts"><i><u>A</u>Nhận phòng</i><i><u>B</u>Trả phòng</i><i><u>C</u>Bữa sáng</i><i><u>D</u>Hộ chiếu</i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ĐUA TOP TUẦN 排行榜 (09/12): top 5 học viên tuần này lấy thật từ máy chủ tài khoản (acc.js → BKAcc.top), chỉ tải khi mục sắp hiện.
+     Chưa có dữ liệu / máy chủ chưa có tài khoản → bảng trống mời lên bảng đầu tiên, KHÔNG có tên mẫu. Thẻ vai: chọn khi tạo tài khoản. -->
+<section class="s-ink dua" id="dua-top" aria-labelledby="duaTitle">
+  <span class="bg-han" data-speed=".12" data-rot="-6" aria-hidden="true">榜</span>
+  <div class="wrap">
+    <div class="dua__grid">
+      <div>
+        <span class="eyebrow reveal"><span class="dua__pulse" aria-hidden="true"></span>Đua top tuần · <span class="han" lang="zh-CN">排行榜</span> <span style="text-transform:none;letter-spacing:.04em">páihángbǎng</span> · bảng xếp hạng</span>
+        <h2 class="reveal" style="--i:1" id="duaTitle">Học mỗi ngày, <em>lên bảng mỗi tuần.</em></h2>
+        <p class="lead reveal" style="--i:2">Câu đúng trong Lớp đua top, ngày nào cũng mở web học, ván ôn từ trong game: tất cả thành XP. Bảng làm mới sáng thứ Hai, tuần nào cũng có người mới lên đỉnh.</p>
+        <ul class="dua__xp reveal" style="--i:3">
+          <li><b>+10</b>XP mỗi câu đúng ở Lớp đua top</li>
+          <li><b>+30</b>XP về nhất trận từ 3 người</li>
+          <li><b>+10</b>XP điểm danh mỗi ngày</li>
+        </ul>
+        <div class="dua__cta reveal" style="--i:4">
+          <a class="btn btn--main btn--ring magnet" id="duaJoin" href="tai-khoan/#dang-ky" data-burst><span aria-hidden="true">🏆</span><span>Tạo tài khoản đua top</span></a>
+          <a class="btn btn--ghost" href="top/">Xem bảng đầy đủ</a>
+        </div>
+        <p class="dua__note reveal" style="--i:5">Chỉ cần @biệt danh và PIN 6 số, không cần email hay số điện thoại. XP chỉ để xếp hạng, không đổi ra tiền hay quà.</p>
+      </div>
+      <div class="lb reveal" style="--i:2" id="lb" role="group" aria-labelledby="lbTitle">
+        <div class="lb__head">
+          <span class="lb__live"><i aria-hidden="true"></i>Tuần này</span>
+          <b id="lbTitle"><span class="han" lang="zh-CN">排行榜</span> páihángbǎng</b>
+          <span class="lb__day" id="lbDay"></span>
+        </div>
+        <div class="lb__stage">
+          <ol class="lb__rows" id="lbRows" aria-busy="true" aria-label="Top 5 học viên tuần này"><li class="lb__row lb__sk" style="--y:0;--k:.86"><span class="lb__bar"></span><span class="lb__rk">1</span><span class="lb__av"></span><span class="lb__who"><i></i><i></i></span></li><li class="lb__row lb__sk" style="--y:1;--k:.7"><span class="lb__bar"></span><span class="lb__rk">2</span><span class="lb__av"></span><span class="lb__who"><i></i><i></i></span></li><li class="lb__row lb__sk" style="--y:2;--k:.55"><span class="lb__bar"></span><span class="lb__rk">3</span><span class="lb__av"></span><span class="lb__who"><i></i><i></i></span></li><li class="lb__row lb__sk" style="--y:3;--k:.42"><span class="lb__bar"></span><span class="lb__rk">4</span><span class="lb__av"></span><span class="lb__who"><i></i><i></i></span></li><li class="lb__row lb__sk" style="--y:4;--k:.3"><span class="lb__bar"></span><span class="lb__rk">5</span><span class="lb__av"></span><span class="lb__who"><i></i><i></i></span></li></ol>
+          <div class="lb__empty" id="lbEmpty" hidden>
+            <span class="lb__throne" aria-hidden="true">👑</span>
+            <b>Bảng tuần này còn trống – lên bảng đầu tiên</b>
+            <p id="lbEmptyP">Tạo tài khoản, điểm danh hôm nay là có XP đầu tiên. Ngôi đầu tuần này đang chờ bạn.</p>
+            <a class="btn btn--main btn--sm" id="lbEmptyGo" href="tai-khoan/#dang-ky" data-burst>Lên bảng ngay</a>
+          </div>
+        </div>
+        <div class="lb__me" id="lbMe" hidden></div>
+        <p class="lb__foot">Top 5 học viên tuần này · bảng làm mới thứ Hai, 0 giờ (giờ Việt Nam)</p>
+      </div>
+    </div>
+    <div class="roles">
+      <h3 class="roles__t reveal">Bạn là ai? <span class="han" lang="zh-CN">你是谁？</span> <i>nǐ shì shéi?</i></h3>
+      <p class="roles__s reveal" style="--i:1">Chọn đúng vai khi tạo tài khoản để mở đúng công cụ của mình.</p>
+      <div class="rcards">
+        <a class="rc rc--hv" href="tai-khoan/#dang-ky/hv" style="--i:0">
+          <span class="rc__han" lang="zh-CN">学员</span><span class="rc__py">xuéyuán · học viên</span>
+          <b class="rc__vi">Học viên</b>
+          <span class="rc__d">Đua top tuần, vào lớp hoặc nhóm của thầy cô bằng mã 6 ký tự. Trận Lớp đua top tự cộng XP.</span>
+          <span class="rc__tag">Dùng ngay</span>
+          <span class="rc__go">Tạo tài khoản học viên <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="rc rc--gv" href="tai-khoan/#dang-ky/gv" style="--i:1">
+          <span class="rc__han" lang="zh-CN">老师</span><span class="rc__py">lǎoshī · thầy cô</span>
+          <b class="rc__vi">Giáo viên</b>
+          <span class="rc__d">Tạo lớp có bảng đua top riêng. Mở Lớp đua top thành phòng chính thức: học viên nhận đủ XP.</span>
+          <span class="rc__tag">Mã mời của Bảo hoặc chờ duyệt</span>
+          <span class="rc__go">Tạo tài khoản giáo viên <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="rc rc--dn" href="tai-khoan/#dang-ky/dn" style="--i:2">
+          <span class="rc__han" lang="zh-CN">企业</span><span class="rc__py">qǐyè · doanh nghiệp</span>
+          <b class="rc__vi">Doanh nghiệp</b>
+          <span class="rc__d">Tạo nhóm nhân viên có bảng đua top nội bộ, đua giữa các nhóm trong khách sạn, công ty.</span>
+          <span class="rc__tag">Mã mời của Bảo hoặc chờ duyệt</span>
+          <span class="rc__go">Tạo tài khoản doanh nghiệp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -1269,7 +1486,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
         <ul><li>8 buổi học trực tuyến, sửa phát âm ngay trong buổi</li><li>Luyện nói câu dùng khi đi làm</li><li>Kèm thẻ game Tự học 3 tháng</li></ul></article>
     </div>
     <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Lớp 8 buổi mở khi đủ 3 người đã đóng học phí; lịch chốt cùng cả lớp qua Zalo.</p>
-    <a class="btn btn--main magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem chi tiết và đăng ký</a>
+    <a class="btn btn--main btn--ring magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem chi tiết và đăng ký</a>
     <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" data-link="zaloGroup" href="#lien-he">Hỏi Bảo qua Zalo</a>
     <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" href="hotel/#the" data-warm>🎫 Đã có mã? Nhập trong game</a>
   </div>
@@ -1352,7 +1569,8 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <details class="reveal"><summary>Mình mất gốc, có theo được không?</summary><p>Được. Người mới bắt đầu từ phát âm và những câu dùng hằng ngày. Bạn cứ xem bài trong nhóm và chơi thử game, không hợp thì thôi, mình không nài.</p></details>
       <details class="reveal"><summary>Đi làm cả ngày thì học lúc nào?</summary><p>Bài trong nhóm Zalo ngắn, bạn tranh thủ 10–15 phút là xong một bài. Game 3D chơi lúc nào cũng được, mỗi lượt vài phút.</p></details>
       <details class="reveal"><summary>Học phí bao nhiêu?</summary><p>Thẻ tự học 99.000đ/3 tháng hoặc 299.000đ/năm. Lớp 8 buổi cùng Bảo 1.200.000đ (kèm thẻ 3 tháng, mở khi đủ 3 người đã đóng học phí). Chi tiết ở trang <a href="membership.html" style="text-decoration:underline">Gói học</a>.</p></details>
-      <details class="reveal"><summary>Thầy cô dùng Lớp đua top thế nào?</summary><p>Mở <a href="lop/" style="text-decoration:underline">phần mềm</a>, soạn giáo trình (hoặc dán danh sách từ), bấm “Thi đua”. Máy chiếu hiện mã QR, học sinh quét bằng điện thoại, không cần tài khoản. Hết giờ có báo cáo từng câu, từng học sinh, xuất CSV. Phần mềm đang dùng thử với lớp của Bảo và thầy cô quen.</p></details>
+      <details class="reveal"><summary>Thầy cô dùng Lớp đua top thế nào?</summary><p>Mở <a href="lop/" style="text-decoration:underline">phần mềm</a>, soạn giáo trình (hoặc dán danh sách từ), bấm “Thi đua”. Máy chiếu hiện mã QR, học viên quét bằng điện thoại, không cần tài khoản. Hết giờ có báo cáo từng câu, từng học viên, xuất CSV. Phần mềm đang dùng thử với lớp của Bảo và thầy cô quen, dành cho người học từ 16 tuổi.</p></details>
+      <details class="reveal"><summary>Đua top tuần tính thế nào?</summary><p>Tạo tài khoản bằng @biệt danh và PIN 6 số (không cần email, số điện thoại). XP đến từ trận Lớp đua top (câu đúng, lên bục), điểm danh mỗi ngày và ôn từ trong game. Bảng làm mới thứ Hai lúc 0 giờ (giờ Việt Nam). XP chỉ để xếp hạng, không đổi ra tiền hay quà. <a href="top/" style="text-decoration:underline">Xem bảng đua top</a>.</p></details>
       <details class="reveal"><summary>Mình không làm du lịch thì học có hợp không?</summary><p>Hợp. Lớp mở đầu là du lịch, khách sạn vì đó là nghề mình làm lâu nhất. Nhóm cho người làm nhà máy, buôn bán và luyện HSK mình mở khi đủ người đăng ký.</p></details>
       <details class="reveal"><summary>Ai là người dạy?</summary><p>Mình trực tiếp soạn bài giảng, game và dạy lớp. Video ngắn trên TikTok chỉ là phần giới thiệu.</p></details>
     </div>
@@ -1367,7 +1585,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <h2 class="reveal" style="--i:1">Vào nhóm, chơi thử, <em>rồi tự quyết.</em></h2>
     <p class="lead reveal" style="--i:2">Mỗi tuần có bài mới trong nhóm Zalo, và game 3D để luyện mỗi ngày. Bạn có người quen cũng đang cần tiếng Trung thì gửi trang này cho họ nhé.</p>
     <div class="final__cta reveal" style="--i:3">
-      <a class="btn btn--main magnet" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo học cùng Bảo</a>
+      <a class="btn btn--main btn--ring magnet" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo học cùng Bảo</a>
       <a class="btn btn--ghost" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo</a>
       <button class="btn btn--ghost" id="share" type="button">Gửi cho bạn bè</button>
       <a class="btn btn--ghost" data-link="tiktok" href="#lien-he">Xem TikTok</a>
@@ -1383,7 +1601,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <a class="foot__logo" href="#top"><span class="foot__seal" aria-hidden="true">宝</span><span>Bảo Khựa <span class="han">阿宝</span><small>China-ready</small></span></a>
       <p>Tiếng Trung để đi làm, dạy từ Hạ Long. Bài mới mỗi tuần trong nhóm Zalo, game 3D luyện mỗi ngày.</p>
     </div>
-    <nav class="foot__col" aria-label="Học cùng Bảo"><b>Học cùng Bảo</b><a data-link="zaloGroup" href="#lien-he">Nhóm Zalo</a><a href="#cau">Học thử 4 câu</a><a href="#hsk">Lộ trình HSK0 → HSK4</a><a href="membership.html">Gói học</a><a href="lop/">Lớp đua top · giáo trình 3D</a></nav>
+    <nav class="foot__col" aria-label="Học cùng Bảo"><b>Học cùng Bảo</b><a data-link="zaloGroup" href="#lien-he">Nhóm Zalo</a><a href="#cau">Học thử 4 câu</a><a href="#hsk">Lộ trình HSK0 → HSK4</a><a href="membership.html">Gói học</a><a href="lop/">Lớp đua top · giáo trình 3D</a><a href="top/">Bảng đua top</a><a href="tai-khoan/">Tài khoản</a></nav>
     <nav class="foot__col" aria-label="Game"><b>Game</b><a href="hotel/">Khách sạn Vịnh Ā Bǎo 3D</a><a href="hotel/#market">Chợ đêm Bãi Cháy</a><a href="hotel/#bridge">Cầu Bãi Cháy</a><a href="hotel/arcade.html">Khu trò chơi Suối nóng <span lang="zh-CN">温泉电玩城</span></a><a href="hotel/xiao.html">Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ</a><a href="hotel/#the">Nhập mã thẻ</a><a href="game.html">Game Đánh Boss</a></nav>
     <nav class="foot__col" aria-label="Kết nối"><b>Kết nối</b><a data-link="zaloGroup" href="#lien-he">Zalo</a><a data-link="tiktok" href="#lien-he">TikTok @baokhua</a><a href="#doanh-nghiep">Cho doanh nghiệp</a><span>Hạ Long, Quảng Ninh</span></nav>
   </div>
@@ -1845,6 +2063,245 @@ const CONFIG = {
     vtEl = a.querySelector('.gcard__pic') || a; vtEl.style.viewTransitionName = 'bk-game';
   });
   addEventListener('pageshow', () => { if (vtEl) { vtEl.style.viewTransitionName = ''; vtEl = null; } });
+})();
+</script>
+<script>
+/* ===== v5 (09/12): tài khoản baokhua.com (acc.js → window.BKAcc) =====
+   Chip tài khoản (thanh trên, menu điện thoại) · "+N XP" bay lên · bảng đua top tuần 排行榜 páihángbǎng (thanh đua theo ngày)
+   · thẻ "Bạn là ai?" · pháo giấy ở nút đua top · tiêu đề hiện từng chữ · viền sáng nút chính.
+   Bảng chỉ tải khi cách màn hình ~600 px, nhớ 60 giây trong sessionStorage (bk_home_top). Máy chủ chưa có tài khoản hoặc
+   bảng trống → hiện "Bảng tuần này còn trống", KHÔNG bịa tên. XP chỉ để xếp hạng. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const cn = navigator.connection, calm = reduce || !!(cn && cn.saveData);
+  if (calm) document.documentElement.classList.add('calm');
+  // 12 con giáp (emoji, màu) – trùng BKAcc.CON_GIAP; để ở đây vì chip vẽ ngay, trước khi acc.js (defer) chạy
+  const G = [['🐭','#9AA7B8'],['🐮','#8C6A4F'],['🐯','#F29C1F'],['🐱','#E8A87C'],['🐲','#22C993'],['🐍','#6BAF4F'],['🐴','#B5651D'],['🐐','#C9B79C'],['🐵','#D08A4E'],['🐔','#FF6B5B'],['🐶','#C68E5A'],['🐷','#F49AC2']];
+  const av = i => G[Math.max(0, Math.min(11, i | 0))];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+  const fmt = n => (n | 0).toLocaleString('vi-VN');
+  const me = () => {
+    if (window.BKAcc) return BKAcc.me();
+    try { const s = JSON.parse(localStorage.getItem('bk_acc_v1') || 'null'); return s && typeof s.token === 'string' && s.tk && s.tk.handle ? s.tk : null; } catch (e) { return null; }
+  };
+  const week = () => {                               // tuần ISO theo giờ Việt Nam, như máy chủ (tuanVN)
+    const d = new Date(Date.now() + 252e5); d.setUTCHours(0, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7 + 3);
+    const y = d.getUTCFullYear(), t1 = new Date(Date.UTC(y, 0, 4));
+    return y + '-W' + String(1 + Math.round(((d - t1) / 864e5 - 3 + (t1.getUTCDay() + 6) % 7) / 7)).padStart(2, '0');
+  };
+  const xpW = tk => !tk.tuan || tk.tuan === week() ? tk.xp_tuan | 0 : 0;
+  const count = (el, to, ms, from) => {
+    from = from | 0;
+    if (calm || from === to) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / ms); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  };
+
+  /* ---- tiêu đề hiện từng chữ (mỗi từ một khối nhỏ trượt lên; chữ Hán giữ nguyên khối) ---- */
+  if (!reduce) $$('h2.reveal').forEach(h => {
+    let wi = 0;
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(p => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) { f.appendChild(document.createTextNode(p)); return; }
+          const w = document.createElement('span'); w.className = 'w'; w.style.setProperty('--wi', wi++); w.textContent = p; f.appendChild(w);
+        });
+        c.replaceWith(f);
+      } else if (c.nodeType === 1) {
+        if (c.matches('[lang^="zh"],.han')) { c.classList.add('w'); c.style.setProperty('--wi', wi++); } else walk(c);
+      }
+    });
+    walk(h); h.classList.add('wsplit');
+  });
+
+  /* ---- chip tài khoản ---- */
+  const PERSON = $('#accChip .acc__av').innerHTML;
+  const join = $('#duaJoin'), emptyGo = $('#lbEmptyGo'), emptyP = $('#lbEmptyP');
+  const paint = () => {
+    const tk = me();
+    $$('[data-acc]').forEach(a => {
+      const big = a.classList.contains('macc'), avEl = $('.acc__av', a), tx = $('.acc__txt', a);
+      a.classList.toggle('is-in', !!tk); a.classList.toggle('is-out', !tk);
+      if (tk) {
+        const [e, c] = av(tk.avatar), x = fmt(xpW(tk));
+        avEl.textContent = e; avEl.style.setProperty('--c', c);
+        tx.innerHTML = `<b>@${esc(tk.handle)}</b><small>${x} XP${big ? ' tuần này · xem hồ sơ' : ''}</small>`;
+        a.setAttribute('aria-label', `Tài khoản @${tk.handle}, ${x} XP tuần này`); a.title = `@${tk.handle} · ${x} XP tuần này`;
+      } else {
+        avEl.innerHTML = PERSON; avEl.style.removeProperty('--c');
+        tx.innerHTML = big ? '<b>Đăng nhập</b><small>Tạo tài khoản đua top tuần</small>' : '<b>Đăng nhập</b>';
+        a.setAttribute('aria-label', 'Đăng nhập hoặc tạo tài khoản đua top'); a.title = 'Đăng nhập · tạo tài khoản đua top';
+      }
+    });
+    join.href = tk ? 'tai-khoan/' : 'tai-khoan/#dang-ky';
+    join.lastElementChild.textContent = tk ? 'Hồ sơ đua top của bạn' : 'Tạo tài khoản đua top';
+    emptyGo.href = tk ? 'lop/' : 'tai-khoan/#dang-ky'; emptyGo.textContent = tk ? 'Vào Lớp đua top' : 'Lên bảng ngay';
+    emptyP.textContent = tk ? 'Vào một trận Lớp đua top hoặc ôn từ trong game là có XP. Ngôi đầu tuần này đang chờ bạn.'
+                            : 'Tạo tài khoản, điểm danh hôm nay là có XP đầu tiên. Ngôi đầu tuần này đang chờ bạn.';
+  };
+  paint();
+
+  /* ---- "+N XP" bay lên (xếp hàng nếu tới nhiều lần) ---- */
+  const tq = []; let tOn = false, tEl = null;
+  const nextT = () => {
+    const d = tq.shift();
+    if (!d) { tOn = false; if (tEl) tEl.classList.remove('is-on'); return; }
+    tOn = true;
+    if (!tEl) { tEl = document.createElement('div'); tEl.className = 'xpt'; tEl.setAttribute('role', 'status'); document.body.appendChild(tEl); }
+    tEl.innerHTML = `<span class="xpt__ic" aria-hidden="true">⭐${'<i></i>'.repeat(8)}</span><span class="xpt__w"><span class="xpt__n">+<span>0</span><small>XP</small></span><span>${esc(d.ly_do || 'Vừa được cộng')}</span></span>`;
+    $$('i', tEl).forEach((i, k) => i.style.setProperty('--a', k * 45 + 'deg'));
+    tEl.classList.remove('is-on'); void tEl.offsetWidth; tEl.classList.add('is-on');
+    count($('.xpt__n span', tEl), d.xp | 0, 900);
+    $$('[data-acc]').forEach(a => { a.classList.remove('bump'); void a.offsetWidth; a.classList.add('bump'); });
+    setTimeout(nextT, reduce ? 2600 : 3500);
+  };
+  const toastXp = d => { tq.push(d); if (!tOn) nextT(); };
+
+  /* ---- bảng đua top tuần ---- */
+  const lb = $('#lb'), rows = $('#lbRows'), dayEl = $('#lbDay'), emptyEl = $('#lbEmpty'), meEl = $('#lbMe'), SK = rows.innerHTML;
+  const DAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'], CK = 'bk_home_top';
+  let state = 0, again = false, seen = false, pend = null, timer = 0;   // state: 0 chưa tải · 1 đang tải · 2 đã vẽ
+  const cacheGet = k => { try { const c = JSON.parse(sessionStorage.getItem(CK) || 'null'); return c && c.k === k && Date.now() - c.t < 60e3 ? c.d : null; } catch (e) { return null; } };
+  const cacheSet = (k, d) => { try { sessionStorage.setItem(CK, JSON.stringify({t: Date.now(), k, d})); } catch (e) {} };
+  const cacheDrop = () => { try { sessionStorage.removeItem(CK); } catch (e) {} };
+  const pub = p => ({handle: p.handle, ten: p.ten, avatar: p.avatar | 0, hang: p.hang | 0, xp: p.xp | 0});
+  const slim = j => ({
+    ngay: j.ngay, n: j.tong_nguoi | 0, ds: (j.ds || []).slice(0, 5).map(pub),
+    race: j.race && j.race.ds ? {ngay: j.race.ngay || [], ds: j.race.ds.map(p => Object.assign(pub(p), {d: (p.theo_ngay || []).map(x => x | 0)}))} : null,
+    toi: j.toi ? {hang: j.toi.hang | 0, xp: j.toi.xp | 0, can: j.toi.can | 0, tren: j.toi.tren ? pub(j.toi.tren) : null} : null
+  });
+  async function load(quiet) {
+    if (state === 1) { again = true; return; }
+    state = 1;
+    const tk = me(), k = tk ? tk.handle : '';
+    let d = cacheGet(k);
+    if (!d) {
+      try { if (window.BKAcc && await BKAcc.avail()) { d = slim(await BKAcc.top({pham_vi: 'tuan'})); cacheSet(k, d); } } catch (e) { d = null; }
+    }
+    state = 2; draw(d, quiet);
+    if (again) { again = false; cacheDrop(); state = 0; load(true); }
+  }
+  function meLine(d) {
+    const tk = me();
+    if (!tk || !d) { meEl.hidden = true; return; }
+    const t = d.toi, [e, c] = av(tk.avatar);
+    let s;
+    if (tk.vai && tk.vai !== 'hv') s = 'Bảng tuần chỉ xếp học viên. Bảng lớp, nhóm của bạn ở <a href="top/">bảng đầy đủ</a>.';
+    else if (t && t.hang > 0) s = `Bạn đang hạng <b>#${t.hang}</b> · ${fmt(t.xp)} XP tuần này` + (t.tren && t.can > 0 ? ` · còn <b>${fmt(t.can)} XP</b> để vượt @${esc(t.tren.handle)}` : t.hang === 1 ? ' · đang giữ ngôi đầu' : '');
+    else s = `<b>@${esc(tk.handle)}</b>, bạn chưa có XP tuần này. Một trận Lớp đua top hoặc một ván ôn từ là lên bảng.`;
+    meEl.innerHTML = `<span class="lb__av" style="--c:${c}" aria-hidden="true">${e}</span><span>${s}</span>`;
+    meEl.hidden = false;
+  }
+  function empty(d) {
+    clearTimeout(timer); pend = null;
+    if (!rows.querySelector('.lb__sk')) rows.innerHTML = SK;
+    rows.removeAttribute('aria-busy'); emptyEl.hidden = false; dayEl.textContent = ''; meLine(d);
+  }
+  function draw(d, quiet) {
+    if (!d || !d.ds.length) return empty(d);
+    clearTimeout(timer); pend = null;
+    const mine = (me() || {}).handle, cast = new Map();
+    (d.race ? d.race.ds : []).forEach(p => cast.set(p.handle, {p, days: p.d, o: 99}));
+    d.ds.forEach((p, i) => { const c = cast.get(p.handle) || {p, days: null}; c.fin = p; c.o = i; cast.set(p.handle, c); });
+    const list = [...cast.values()];
+    rows.innerHTML = '';
+    list.forEach((c, i) => {
+      const [e, col] = av(c.p.avatar), li = document.createElement('li');
+      li.className = 'lb__row' + (c.p.handle === mine ? ' is-me' : ''); li.style.setProperty('--y', Math.min(i, 5));
+      li.innerHTML = `<span class="lb__bar"></span><span class="lb__rk"></span><span class="lb__av" style="--c:${col}" aria-hidden="true">${e}<i class="lb__crown">👑</i></span><span class="lb__who"><b>${esc(c.p.ten || c.p.handle)}</b><small>@${esc(c.p.handle)}</small></span><span class="lb__xp"><span>0</span><small>XP</small></span>`;
+      Object.assign(c, {li, bar: li.firstChild, rk: li.children[1], xp: li.lastChild.firstChild, v: 0});
+      rows.appendChild(li);
+    });
+    rows.removeAttribute('aria-busy'); emptyEl.hidden = true; meLine(d);
+    const fin = () => { frame(list, c => c.fin ? c.fin.xp : 0, (c, i) => c.fin ? c.fin.hang : i + 1); dayEl.textContent = d.n > 1 ? fmt(d.n) + ' người đang đua' : 'Hôm nay'; };
+    const ti = d.race ? d.race.ngay.indexOf(d.ngay) : -1;
+    if (quiet || calm || ti < 0) { fin(); return; }
+    frame(list, () => 0);
+    let k = 0;
+    const step = () => {
+      if (k > ti) { timer = setTimeout(fin, 120); return; }
+      const n = k; frame(list, c => c.days ? c.days.slice(0, n + 1).reduce((a, b) => a + b, 0) : 0); dayEl.textContent = DAYS[n];
+      k++; timer = setTimeout(step, 760);
+    };
+    const go = () => requestAnimationFrame(() => requestAnimationFrame(step));
+    if (seen) go(); else pend = go;
+  }
+  function frame(list, val, hangOf) {
+    const ord = list.slice().sort((a, b) => val(b) - val(a) || a.o - b.o), max = Math.max(1, val(ord[0]));
+    ord.forEach((c, i) => {
+      const v = val(c), top = i < 5, h = hangOf ? hangOf(c, i) : i + 1;
+      c.li.style.setProperty('--y', top ? i : 5);
+      c.li.classList.toggle('is-out', !top); c.li.setAttribute('aria-hidden', top ? 'false' : 'true');
+      c.li.classList.toggle('is-1', h === 1 && v > 0);
+      c.rk.textContent = h;
+      c.bar.style.transform = `scaleX(${v > 0 ? Math.max(.08, v / max).toFixed(3) : 0})`;
+      if (v !== c.v) { count(c.xp, v, 620, c.v); c.v = v; }
+    });
+  }
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && pend) { const f = pend; pend = null; f(); } }, {threshold: .3}).observe(lb);
+  const whenAcc = f => window.BKAcc || document.readyState !== 'loading' ? f() : document.addEventListener('DOMContentLoaded', f, {once: true});
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); whenAcc(() => load()); } }, {rootMargin: '600px 0px'});
+  near.observe(lb);
+  const refreshBoard = () => { cacheDrop(); if (state === 2) { state = 0; load(true); } else if (state === 1) again = true; };
+
+  /* ---- thẻ "Bạn là ai?": lật vào khi cuộn tới, nghiêng theo chuột ---- */
+  const rcs = $$('.rc');
+  if (!reduce) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target; el.classList.add('is-in'); io.unobserve(el); setTimeout(() => el.classList.add('is-done'), 1700);
+    }), {threshold: .15});
+    rcs.forEach(r => io.observe(r));
+  }
+  if (fine && !reduce) rcs.forEach(c => {
+    let raf = 0, ev = null;
+    c.addEventListener('pointermove', e => {
+      ev = e; if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0; const r = c.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height;
+        c.style.setProperty('--ry', ((px - .5) * 16).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((.5 - py) * 12).toFixed(2) + 'deg');
+        c.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); c.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      });
+    });
+    c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+  });
+
+  /* ---- pháo giấy khi bấm nút đua top (rồi mới chuyển trang) ---- */
+  const CF = ['#FFD91F', '#FF4D8D', '#2EE6D6', '#FFF7D6', '#F2B200'];
+  $$('[data-burst]').forEach(a => a.addEventListener('click', e => {
+    if (calm || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !document.body.animate) return;
+    e.preventDefault();
+    const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('i'), ang = Math.random() * 6.283, v = 60 + Math.random() * 120;
+      p.className = 'cf'; p.style.cssText = `left:${x - 4}px;top:${y - 6}px;background:${CF[i % 5]}`;
+      document.body.appendChild(p);
+      p.animate([{transform: 'none', opacity: 1}, {transform: `translate(${(Math.cos(ang) * v).toFixed(0)}px,${(Math.sin(ang) * v - 50).toFixed(0)}px) rotate(${(Math.random() * 720 - 360).toFixed(0)}deg)`, opacity: 0}],
+        {duration: 650 + Math.random() * 350, easing: 'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove();
+    }
+    setTimeout(() => { location.href = a.href; }, 320);
+  }));
+
+  /* ---- viền sáng chạy vòng: chỉ quay khi nút đang trên màn hình ---- */
+  if (!calm) { const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting))); $$('.btn--ring').forEach(b => io.observe(b)); }
+
+  /* ---- nối BKAcc: đăng nhập/xuất (kể cả ở tab khác), +XP; mở trang khi đã đăng nhập thì điểm danh + báo tự học ---- */
+  whenAcc(() => {
+    if (!window.BKAcc) return;                         // acc.js không tải được: trang vẫn chạy, bảng hiện trống
+    let last = (me() || {}).handle || '';
+    BKAcc.on(ev => {
+      paint();
+      if (ev.type === 'xp' && ev.xp > 0) toastXp(ev);
+      const h = (me() || {}).handle || '';
+      if (ev.type === 'xp' || h !== last) { last = h; refreshBoard(); }
+    });
+    if (me()) { const go = () => setTimeout(() => BKAcc.auto(), 800); document.readyState === 'complete' ? go() : addEventListener('load', go, {once: true}); }
+  });
 })();
 </script>
 </body>

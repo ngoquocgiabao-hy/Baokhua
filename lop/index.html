@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#08132A">
-<title>Ā Bǎo 抢答 · Lớp đua top (bản chạy thử)</title>
+<title>Ā Bǎo 抢答 qiǎngdá · Lớp đua top (bản chạy thử)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFD91F'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%237a1d10' font-family='sans-serif' font-weight='700'%3E%E5%AE%9D%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -33,6 +33,7 @@ body.light #bgfx{background:radial-gradient(120% 80% at 50% -10%,#FFF1B8 0%,var(
 .blob.b2{background:#FFB800;right:-22vmax;top:18vh;opacity:.16;animation:drift2 32s ease-in-out infinite alternate}
 .blob.b3{background:#9B7BFF;left:20vw;bottom:-30vmax;opacity:.18;animation:drift3 38s ease-in-out infinite alternate}
 body.light .blob{opacity:.14}
+body:has(.stage) .blob{animation-play-state:paused}
 @keyframes drift1{to{transform:translate(14vmax,10vmax) scale(1.15)}}
 @keyframes drift2{to{transform:translate(-12vmax,8vmax) scale(.9)}}
 @keyframes drift3{to{transform:translate(10vmax,-12vmax) scale(1.1)}}
@@ -279,6 +280,26 @@ body.light .brow .rk{color:#B07A00}
   .r3{height:300px}
 }
 @media (hover:none){.blob{filter:blur(40px)}}
+/* Tài khoản baokhua.com · đua top tuần 排行榜 (09/12) */
+.accl{display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.35;color:var(--fg);text-decoration:none;text-align:center}
+a.accl:hover{border-color:var(--sun)}
+.accl b{color:var(--sun)}
+.accl .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--card2);box-shadow:0 0 0 2px var(--sun);flex:none}
+.accl.out{border-style:dashed;color:var(--mut)}
+.accl.out b{text-decoration:underline;text-underline-offset:3px}
+.accl.bad{border-color:rgba(255,92,108,.45);color:var(--mut)}
+.xpb{position:relative;overflow:hidden;display:grid;gap:8px;justify-items:center;width:100%;max-width:420px;padding:14px 18px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,217,31,.17),rgba(155,123,255,.17));border:1.5px solid rgba(255,217,31,.6);box-shadow:0 0 34px -10px rgba(255,217,31,.7);animation:xpbIn .75s var(--spring) both}
+.xpb::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-100%);animation:xpbSh 1.5s var(--ease) .6s 2;pointer-events:none}
+.xpb__top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;font-weight:800;font-size:17px}
+.xpb__ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle at 35% 30%,#4a3790,#16171B 75%);box-shadow:0 0 0 2px var(--sun);animation:pop .6s var(--spring) .25s both}
+.xpb__n{font-size:34px;line-height:1;color:var(--sun);font-variant-numeric:tabular-nums}
+.xpb__rk b{color:var(--sun);font-size:1.15em}
+.xpb p{margin:0;font-size:13.5px;color:var(--mut);animation:none}
+.xpb .up{color:var(--ok);font-weight:800}
+@keyframes xpbIn{from{opacity:0;transform:translateY(18px) scale(.86)}}
+@keyframes xpbSh{to{transform:translateX(100%)}}
+.pchip small{font-size:.62em;font-weight:800;color:var(--ok);margin-left:6px;vertical-align:.1em}
+.ctnote{max-width:640px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -293,12 +314,12 @@ body.light .brow .rk{color:#B07A00}
 /* ==========================================================================
    Ā Bǎo 抢答 (qiǎngdá – thi giành trả lời) · Lớp đua top · BẢN CHẠY THỬ v2 (25/11/2026)
    Giáo viên tự xây giáo trình (bài, từ vựng, mẫu câu) → xem giáo trình 3D → máy tự sinh
-   câu hỏi theo giáo trình → mở phòng (PIN + QR) → học sinh vào bằng điện thoại → đua top →
+   câu hỏi theo giáo trình → mở phòng (PIN + QR) → học viên vào bằng điện thoại → đua top →
    bảng xếp hạng → báo cáo + CSV. Thống kê câu sai nhiều tự đẩy câu đó lên ở lần chơi sau.
    Một tệp HTML + CSS + JS, không thư viện ngoài.
-   - Có máy chủ (Cloudflare Workers, thư mục tools/lop-server): học sinh vào từ mọi máy,
+   - Có máy chủ (Cloudflare Workers, thư mục tools/lop-server): học viên vào từ mọi máy,
      giáo trình của giáo viên đã đồng ý được lưu lên máy chủ.
-   - Không có máy chủ: chạy kiểu "một máy" (các tab cùng trình duyệt, học sinh ảo, chơi theo tổ).
+   - Không có máy chủ: chạy kiểu "một máy" (các tab cùng trình duyệt, học viên ảo, chơi theo tổ).
    ========================================================================== */
 
 /* ---------- 0. MÁY CHỦ ----------
@@ -306,6 +327,8 @@ body.light .brow .rk{color:#B07A00}
    Khi đặt trang ở nơi khác (vd baokhua.com/lop/), điền địa chỉ máy chủ vào SERVER_CF. */
 const SERVER_CF = 'https://baokhua-lop.lop-server.workers.dev';   // đổi cùng lúc ở membership.html nếu đổi tên miền phụ workers.dev
 const SERVER = (/\.workers\.dev$/.test(location.hostname) || location.port === '8787') ? location.origin : SERVER_CF;
+// Trang tài khoản, bảng đua top nằm ở baokhua.com; trang chạy trên workers.dev / wrangler dev thì link về baokhua.com.
+const SITE = (/\.workers\.dev$/.test(location.hostname) || location.port === '8787') ? 'https://baokhua.com/' : '../';
 
 /* ---------- 1. DỮ LIỆU MẪU ----------
    Bộ câu hỏi: ĐỊNH DẠNG CÂU HỎI CHUNG của đội (mục 3 hồ sơ đội) + trường phụ
@@ -407,11 +430,32 @@ function download(name, text, mime) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+function canBuzz() { return !!navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive); }
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
 function lsSet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
 function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
 function ssSet(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
 const stag = (els) => { els.forEach((e, i) => e && e.style && e.style.setProperty('--i', i)); return els; };
+
+/* Tài khoản baokhua.com (đăng nhập ở trang tai-khoan/): trang này CHỈ ĐỌC phiên bk_acc_v1 {token, tk, luc}, không tải acc.js.
+   Mã phiên chỉ gửi tới máy chủ phòng chơi (SERVER) trong tin hello của học viên / tin tk của giáo viên, không gửi đi đâu khác.
+   XP chỉ để xếp hạng đua top, không đổi ra tiền hay quà. */
+const Acc = {
+  E: ['🐭', '🐮', '🐯', '🐱', '🐲', '🐍', '🐴', '🐐', '🐵', '🐔', '🐶', '🐷'],
+  get() {
+    try { const s = JSON.parse(lsGet('bk_acc_v1', 'null')); return s && /^tk_[a-f0-9]{16}\.[a-f0-9]{48}$/.test(s.token) && s.tk && /^[a-z0-9._]{3,20}$/.test(s.tk.handle) ? s : null; } catch (e) { return null; }
+  },
+  patch(o) { const s = this.get(); if (!s) return; Object.assign(s.tk, o); lsSet('bk_acc_v1', JSON.stringify(s)); },
+  emoji(tk) { return this.E[clamp((tk && tk.avatar) | 0, 0, 11)]; },
+  week() {                                           // tuần ISO theo giờ Việt Nam, như máy chủ
+    const d = new Date(Date.now() + 252e5); d.setUTCHours(0, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7 + 3);
+    const y = d.getUTCFullYear(), t1 = new Date(Date.UTC(y, 0, 4));
+    return y + '-W' + String(1 + Math.round(((d - t1) / 864e5 - 3 + (t1.getUTCDay() + 6) % 7) / 7)).padStart(2, '0');
+  },
+  xpW(tk) { return !tk.tuan || tk.tuan === this.week() ? Math.max(0, tk.xp_tuan | 0) : 0; },
+  staff(s) { return !!(s && (s.tk.vai === 'gv' || s.tk.vai === 'dn')); }
+};
 
 /* Biểu tượng: chuỗi SVG cố định trong mã (không có dữ liệu người dùng). */
 const ICONS = {
@@ -723,9 +767,9 @@ const Store = {
 
 /* ---------- 9. MÁY CHỦ: tài khoản giáo viên, đồng bộ giáo trình, thống kê ---------- */
 const DIEU_KHOAN = [
-  'Giáo trình, bộ câu hỏi và thống kê câu đúng/sai (không có tên học sinh) tôi lưu sẽ được gửi lên máy chủ của Bảo Khựa (Cloudflare, có thể đặt ngoài Việt Nam) để lưu trữ và đồng bộ.',
+  'Giáo trình, bộ câu hỏi và thống kê câu đúng/sai (không có tên học viên) tôi lưu sẽ được gửi lên máy chủ của Bảo Khựa (Cloudflare, có thể đặt ngoài Việt Nam) để lưu trữ và đồng bộ.',
   'Bảo Khựa được dùng nội dung này, không kèm tên tôi, để xây dựng và cải thiện ngân hàng câu hỏi chung.',
-  'Tôi không đưa thông tin cá nhân của học sinh vào giáo trình.',
+  'Tôi không đưa thông tin cá nhân của học viên vào giáo trình.',
   'Tôi có thể xoá toàn bộ dữ liệu của mình trên máy chủ bất kỳ lúc nào trong mục Tài khoản.'
 ];
 const Cloud = {
@@ -735,7 +779,7 @@ const Cloud = {
   ok() { return !!(SERVER && this.me()); },
   status(s, msg) { this.st = {s, msg: msg || ''}; document.dispatchEvent(new CustomEvent('cloud')); },
   async api(path, o) {
-    o = o || {}; const me = this.me(), headers = {'content-type': 'application/json'};
+    o = o || {}; const me = this.me(), headers = o.body ? {'content-type': 'application/json'} : {};
     if (me) headers.Authorization = 'Bearer ' + me.id + '.' + me.token;
     const r = await fetch(SERVER + path, {method: o.method || 'GET', headers, body: o.body ? JSON.stringify(o.body) : undefined});
     const j = await r.json().catch(() => ({}));
@@ -924,7 +968,7 @@ const ranking = ps => [...ps].sort((a, b) => b.diem - a.diem || a.tg - b.tg || a
 let curHash = location.hash;
 function route() {
   if (Host.st && location.hash !== curHash) {
-    if (Host.busy() && !confirm('Đang chạy phòng chơi. Thoát thì học sinh mất kết nối. Thoát?')) { history.replaceState(null, '', curHash); return; }
+    if (Host.busy() && !confirm('Đang chạy phòng chơi. Thoát thì học viên mất kết nối. Thoát?')) { history.replaceState(null, '', curHash); return; }
     Host.close();
   }
   curHash = location.hash;
@@ -1028,9 +1072,13 @@ const Home = {
       h('div', {class: 'brand'}, h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}),
         h('div', null, h('h1', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · Lớp đua top'),
           h('p', null, 'qiǎngdá – thi giành trả lời · giáo trình 3D · đua top · báo cáo cho thầy cô'))),
-      h('div', {class: 'row'}, cloudSlot(), h('span', {class: 'chip'}, 'Bản chạy thử')),
+      h('div', {class: 'row'}, cloudSlot(), h('span', {class: 'chip'}, 'Bản chạy thử'), (() => {
+        const s = Acc.get(); if (!s) return null;           // tài khoản baokhua.com đang đăng nhập trên máy này
+        const st = Acc.staff(s) ? (s.tk.trang_thai === 'ok' ? ' · mở phòng chính thức ✓' : ' · chờ Bảo duyệt') : '';
+        return h('a', {class: 'chip' + (st.includes('✓') ? ' ok' : ''), href: SITE + 'tai-khoan/', title: 'Tài khoản baokhua.com', style: 'text-decoration:none'}, Acc.emoji(s.tk) + ' @' + s.tk.handle + st);
+      })()),
       h('div', {class: 'row'},
-        h('a', {class: 'btn pri lg', href: '#vao'}, ic('users'), 'Học sinh vào phòng'),
+        h('a', {class: 'btn pri lg', href: '#vao'}, ic('users'), 'Học viên vào phòng'),
         h('a', {class: 'btn', href: '#tai-khoan'}, ic('user'), 'Tài khoản giáo viên'),
         h('a', {class: 'btn ghost', href: '#giao-vien'}, ic('chart'), 'Dành cho giáo viên')));
     const tabs = h('div', {class: 'tabs', role: 'tablist'},
@@ -1059,7 +1107,7 @@ const Home = {
       h('div', {class: 'stack s2'}), h('div', {class: 'stack'}),
       h('div', {class: 'face'},
         h('div', {class: 'cover cv' + g.mau}, h('div', {class: 'deco', lang: g.ngon_ngu === 'zh' ? 'zh-CN' : null, text: g.ngon_ngu === 'zh' ? '书' : 'A'}),
-          h('div', {class: 'zh', lang: g.ngon_ngu === 'zh' ? 'zh-CN' : null, text: g.ngon_ngu === 'zh' ? (preview.join(' ') || '课本') : (preview[0] || 'Lesson')})),
+          h('div', {class: 'zh', lang: g.ngon_ngu === 'zh' ? 'zh-CN' : null, text: g.ngon_ngu === 'zh' ? (preview.join(' ') || '课本 kèběn') : (preview[0] || 'Lesson')})),
         h('div', {class: 'meta'},
           h('h3', null, zhSpan(g.ten)),
           h('div', {class: 'row', style: 'gap:6px'}, h('span', {class: 'chip'}, NN[g.ngon_ngu]), h('span', {class: 'chip'}, c.bai + ' bài'), h('span', {class: 'chip'}, c.tu + ' từ'), h('span', {class: 'chip'}, c.cau + ' câu mẫu'),
@@ -1113,9 +1161,10 @@ const Home = {
   },
   help() {
     return h('div', {class: 'note', style: 'margin-top:22px'},
-      h('b', null, 'Cách dùng: '), 'soạn giáo trình (bài, từ, mẫu câu) → “Mở 3D” để giảng trên máy chiếu → “Thi đua”: máy tự sinh câu hỏi từ giáo trình, ưu tiên câu lớp hay sai → học sinh quét QR hoặc nhập PIN. ',
-      SERVER ? 'Máy chủ đang bật: học sinh vào từ điện thoại của mình. ' : h('span', null, h('b', null, 'Chế độ một máy: '), 'chưa có máy chủ, học sinh chỉ vào được qua tab của cùng trình duyệt; dùng “Học sinh ảo” hoặc “Tổ” để thử. '),
-      'Lớp không có điện thoại: dùng “Tổ” – học sinh giơ thẻ A/B/C/D, giáo viên bấm thay.');
+      h('b', null, 'Cách dùng: '), 'soạn giáo trình (bài, từ, mẫu câu) → “Mở 3D” để giảng trên máy chiếu → “Thi đua”: máy tự sinh câu hỏi từ giáo trình, ưu tiên câu lớp hay sai → học viên quét QR hoặc nhập PIN. ',
+      SERVER ? 'Máy chủ đang bật: học viên vào từ điện thoại của mình. ' : h('span', null, h('b', null, 'Chế độ một máy: '), 'chưa có máy chủ, học viên chỉ vào được qua tab của cùng trình duyệt; dùng “Học viên ảo” hoặc “Tổ” để thử. '),
+      'Ai không có điện thoại: dùng “Tổ” – học viên giơ thẻ A/B/C/D, giáo viên bấm thay. ',
+      h('br'), h('a', {href: '../', style: 'text-decoration:underline'}, 'baokhua.com'), ' · ', h('a', {href: '../membership.html', style: 'text-decoration:underline'}, 'Gói học'), ' · ', h('a', {href: '../#doanh-nghiep', style: 'text-decoration:underline'}, 'Cho doanh nghiệp'));
   }
 };
 function readFile(f, cb) { if (!f) return; if (f.size > 2e6) { toast('Tệp quá lớn (tối đa 2 MB).'); return; } const r = new FileReader(); r.onload = () => { try { cb(JSON.parse(r.result)); } catch (e) { toast('Tệp không phải JSON hợp lệ.'); } }; r.readAsText(f); }
@@ -1215,11 +1264,12 @@ const GtView = {
     if (!g) { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy giáo trình.'), h('a', {class: 'btn', href: '#'}, 'Về thư viện'))); return; }
     const c = gtCount(g);
     const ring = Ring.make(g.bai.length, i => {
-      const b = g.bai[i], hz = b.tu.slice(0, 3).map(w => w.han).join(g.ngon_ngu === 'zh' ? '' : ' · ');
+      const b = g.bai[i], hz = b.tu.slice(0, 3).map(w => w.han).join(g.ngon_ngu === 'zh' ? '' : ' · '), py3 = g.ngon_ngu === 'zh' ? b.tu.slice(0, 3).map(w => w.py).filter(Boolean).join(' ') : '';
       return h('div', {class: 'lesson cv' + ((g.mau + i) % 6)}, h('div', {class: 'shine'}),
         h('div', {class: 'no', text: 'BÀI ' + (i + 1)}), h('h3', null, zhSpan(b.ten)),
         b.muc_tieu ? h('div', {class: 'small', style: 'opacity:.9;margin-top:6px'}, zhSpan(b.muc_tieu)) : null,
         h('div', {class: 'zh', lang: g.ngon_ngu === 'zh' ? 'zh-CN' : null, style: g.ngon_ngu === 'zh' ? '' : 'font-size:26px', text: hz || '…'}),
+        py3 ? h('div', {class: 'small', style: 'opacity:.9', text: py3}) : null,
         h('div', {class: 'cnt', text: b.tu.length + ' từ · ' + b.cau.length + ' câu mẫu · chạm để mở'}));
     }, {label: 'Các bài của giáo trình', onOpen: i => { location.hash = '#gt/' + g.id + '/' + g.bai[i].id; }});
     const weak = Object.keys(Store.d.tk).filter(k => k.startsWith(g.id + ':')).map(k => ({k, e: errRate(k), n: Store.d.tk[k][0]})).filter(x => x.n >= 3 && x.e > .3).sort((a, b) => b.e - a.e).slice(0, 6);
@@ -1515,23 +1565,28 @@ const Host = {
   connect() {
     const st = this.st;
     try { st.net && st.net.close(); } catch (e) {}
-    st.ready = false;
+    st.ready = false; st.slow = false; clearTimeout(st.slowT);
+    if (SERVER) st.slowT = setTimeout(() => { if (this.st !== st || st.ready) return; st.slow = true; this.drawConn(); toast('Chưa nối được máy chủ phòng chơi. Thử 4G hoặc wifi khác; trong lúc chờ có thể chơi theo Tổ.'); }, 8000);
     st.net = openNet(st.pin, m => this.onMsg(m), {vai: 'gv', khoa: st.khoa, onState: s => { if (this.st !== st) return; st.conn = s === 'mo' ? 'mo' : 'mat'; if (s === 'mat') st.ready = false; this.drawConn(); }});
   },
   send(m) { this.st && this.st.net.send(m); },
   onMsg(m) {
     const st = this.st; if (!st || !m || typeof m !== 'object' || typeof m.t !== 'string') return;
-    if (m.t === 'san_sang') { st.ready = true; this.drawConn(); if (st.phase === 'reask') { st.phase = 'q'; this.question(true); } else this.syncAll(); }
+    if (m.t === 'san_sang') { st.ready = true; st.slow = false; clearTimeout(st.slowT); this.sendTk(); this.drawConn(); if (st.phase === 'reask') { st.phase = 'q'; this.question(true); } else this.syncAll(); }
+    else if (m.t === 'tk_ok') {
+      st.ct = !!m.chinh_thuc; st.ctH = typeof m.handle === 'string' ? m.handle : null; this.drawConn();
+      if (!st.ct && !st.ctWarned) { st.ctWarned = true; toast(st.ctH ? 'Tài khoản @' + st.ctH + ' đang chờ Bảo duyệt: phòng này tính nửa XP cho học viên.' : 'Phiên đăng nhập baokhua.com đã hết hạn: phòng này tính nửa XP.'); }
+    }
     else if (m.t === 'pin_trung') {
       if (st.phase === 'lobby' && !st.players.size) { st.pin = String(100000 + Math.floor(Math.random() * 900000)); st.khoa = hexId(16); this.connect(); this.render(); }
       else toast('Mã phòng đã bị phòng khác dùng. Mở phòng mới.');
     }
     else if (m.t === 'hello' && typeof m.from === 'string') this.send({t: 'room', to: m.from, ten: st.set.ten, phase: st.phase});
-    else if (m.t === 'join') this.join(m.pid, m.ten, 'hs');
+    else if (m.t === 'join') this.join(m.pid, m.ten, 'hs', m.th);
     else if (m.t === 'ans') this.answer(m.pid, m.qi, m.chon);
     else if (m.t === 'roi') { const p = st.players.get(m.pid); if (p) { p.off = true; this.onPlayers(); } }
   },
-  join(pid, ten, kind) {
+  join(pid, ten, kind, th) {
     const st = this.st;
     if (typeof pid !== 'string' || pid.length > 40) return;
     if (st.banned.has(pid)) { this.send({t: 'kick', to: pid}); return; }
@@ -1546,6 +1601,7 @@ const Host = {
       if (st.phase === 'lobby') Sfx.join();
     }
     p.off = false;
+    if (kind === 'hs') p.th = typeof th === 'string' && /^[a-z0-9._]{3,20}$/.test(th) ? th : null;   // học viên đã đăng nhập baokhua.com (máy chủ xác minh)
     this.onPlayers(); this.saveSoon();
     if (kind === 'hs') { this.send({t: 'joined', to: pid, ten: p.ten, pin: st.pin, bo: st.set.ten, diem: p.diem}); this.sync(p); }
   },
@@ -1623,6 +1679,7 @@ const Host = {
     const st = this.st; if (!st || st.phase !== 'q' || qi !== st.qi) return;
     const p = st.players.get(pid), q = st.qs[st.qi];
     if (!p || st.ans.has(pid)) return;
+    if (p.off) { p.off = false; this.onPlayers(); }
     chon = parseInt(chon, 10); if (!(chon >= 0 && chon < q.dap_an.length)) return;
     st.ans.set(pid, {chon, ms: clamp(Date.now() - st.qStart, 0, q.giay * 1000)});
     if (p.kind === 'hs') this.send({t: 'got', to: pid, qi, chon});
@@ -1665,7 +1722,7 @@ const Host = {
       qs: st.qs.map(q => ({id: q.id, k: q.k || null, loai: q.loai, nn: q.ngon_ngu, cau_hoi: q.cau_hoi, han: q.han, pinyin: q.pinyin, dap_an: q.dap_an, dung: q.dung, giay: q.giay})),
       hs: rk.map(p => ({ten: p.ten, kind: p.kind, diem: p.diem, kq: st.qs.map((_, i) => p.kq[i] || {c: null, ok: false, ms: null, d: 0})}))};
     Store.d.phien.unshift(ph); Store.d.phien = Store.d.phien.slice(0, MAX_PHIEN);
-    // Thống kê câu tự sinh: chỉ tính học sinh thật và tổ (bỏ học sinh ảo), không gửi tên học sinh.
+    // Thống kê câu tự sinh: chỉ tính học viên thật và tổ (bỏ học viên ảo), không gửi tên học viên.
     const items = [];
     st.qs.forEach((q, i) => {
       if (!q.k) return; let l = 0, d = 0;
@@ -1691,12 +1748,31 @@ const Host = {
   connChip() {
     const st = this.st;
     if (!SERVER) return h('span', {class: 'chip', title: 'Chưa có máy chủ: chỉ các tab cùng trình duyệt'}, 'Một máy');
-    return st.ready ? h('span', {class: 'chip ok'}, h('span', {class: 'dot'}), 'Trực tuyến') : h('span', {class: 'chip warn'}, h('span', {class: 'dot'}), st.conn === 'mat' ? 'Đang nối lại…' : 'Đang nối…');
+    return st.ready ? h('span', {class: 'chip ok'}, h('span', {class: 'dot'}), 'Trực tuyến') : h('span', {class: 'chip warn'}, h('span', {class: 'dot'}), st.slow ? 'Chưa nối được máy chủ' : st.conn === 'mat' ? 'Đang nối lại…' : 'Đang nối…');
   },
-  drawConn() { const st = this.st; if (st && st.connEl) st.connEl.replaceChildren(this.connChip()); },
+  // Giáo viên/doanh nghiệp đăng nhập baokhua.com mở phòng → máy chủ xác minh → "phòng chính thức" (học viên nhận đủ XP).
+  // Mã phiên chỉ gửi trong tin này, tới máy chủ phòng chơi.
+  sendTk() { const st = this.st, s = Acc.get(); if (st && st.net && st.net.mode === 'may_chu' && Acc.staff(s)) st.net.send({t: 'tk', tk: s.token}); },
+  ctChip() {
+    const st = this.st;
+    if (st.ct) return h('span', {class: 'chip ok', title: 'Phòng chính thức: học viên đã đăng nhập baokhua.com nhận đủ XP đua top tuần'}, 'Phòng chính thức ✓');
+    if (st.ct === false && st.ctH) return h('span', {class: 'chip warn', title: 'Tài khoản đang chờ Bảo duyệt: học viên nhận nửa XP'}, 'Chờ Bảo duyệt · ½ XP');
+    return null;
+  },
+  ctNote() {
+    const st = this.st, s = Acc.get();
+    if (st.ct) return '';
+    if (Acc.staff(s) && (st.ct === false || s.tk.trang_thai !== 'ok')) return h('span', null, 'Tài khoản ', h('b', {text: '@' + s.tk.handle}), ' đang chờ Bảo duyệt. Khi được duyệt, phòng bạn mở là phòng chính thức: học viên đã đăng nhập nhận đủ XP đua top.');
+    return h('span', null, 'Học viên đăng nhập baokhua.com được cộng XP đua top tuần (phòng thường: nửa XP). ', h('a', {href: SITE + 'tai-khoan/#dang-nhap'}, 'Đăng nhập baokhua.com bằng tài khoản giáo viên'), ' để mở phòng chính thức.');
+  },
+  drawConn() {
+    const st = this.st; if (!st) return;
+    if (st.connEl) st.connEl.replaceChildren(...[this.connChip(), this.ctChip()].filter(Boolean));
+    if (st.ctEl && st.ctEl.isConnected) st.ctEl.replaceChildren(this.ctNote());
+  },
   bar() {
     const st = this.st;
-    st.connEl = h('span', null, this.connChip());
+    st.connEl = h('span', {class: 'row', style: 'gap:6px'}, ...[this.connChip(), this.ctChip()].filter(Boolean));
     return h('div', {class: 'sbar'},
       h('a', {class: 'btn sm icon ghost', href: st.set.gt ? '#gt/' + st.set.gt : '#', title: 'Thoát phòng', 'aria-label': 'Thoát phòng'}, ic('back')),
       h('span', null, 'PIN ', h('span', {class: 'pin', text: st.pin})), st.connEl,
@@ -1728,24 +1804,25 @@ const Host = {
     body.append(h('div', {class: 'lobby'},
       h('div', {class: 'joinwrap'},
         qr ? h('div', {class: 'qrbox'}, qr) : null,
-        h('div', {class: 'joinbox'}, h('div', {class: 'mut'}, 'Quét QR hoặc vào trang học sinh, nhập PIN'), h('div', {class: 'pinbig', text: st.pin}), h('div', {class: 'mut small', style: 'word-break:break-all;max-width:420px'}, url.replace(/^https?:\/\//, '')))),
+        h('div', {class: 'joinbox'}, h('div', {class: 'mut'}, 'Quét QR hoặc vào trang học viên, nhập PIN'), h('div', {class: 'pinbig', text: st.pin}), h('div', {class: 'mut small', style: 'word-break:break-all;max-width:420px'}, url.replace(/^https?:\/\//, '')))),
       h('h2', {style: 'margin:0'}, zhSpan(st.set.ten)),
       h('div', {class: 'mut'}, st.qs.length + ' câu · ', st.count, ' người trong phòng'),
       st.chips,
       h('div', {class: 'row', style: 'justify-content:center'},
-        h('button', {class: 'btn', onclick: () => window.open(url, '_blank')}, ic('users'), 'Mở tab học sinh'),
-        h('button', {class: 'btn', onclick: () => this.addBots(5)}, '＋5 học sinh ảo'),
-        h('button', {class: 'btn', onclick: () => this.addBots(20)}, '＋20 học sinh ảo'),
+        h('button', {class: 'btn', onclick: () => window.open(url, '_blank')}, ic('users'), 'Mở tab học viên'),
+        h('button', {class: 'btn', onclick: () => this.addBots(5)}, '＋5 học viên ảo'),
+        h('button', {class: 'btn', onclick: () => this.addBots(20)}, '＋20 học viên ảo'),
         h('button', {class: 'btn', onclick: () => this.addTeam()}, '＋ Tổ (không cần điện thoại)')),
       h('button', {class: 'btn pri lg', style: 'min-width:240px', onclick: () => this.primary()}, ic('play'), 'Bắt đầu'),
+      SERVER ? (st.ctEl = h('div', {class: 'mut small ctnote'}, this.ctNote())) : null,
       h('div', {class: 'mut small'}, 'Bấm tên để mời ra khỏi phòng. Phím tắt: Space/Enter/→ = tiếp, F = toàn màn hình, P = pinyin, S = đọc mẫu.')));
     this.drawLobbyList();
   },
   drawLobbyList() {
     const st = this.st; if (!st.chips) return;
     st.chips.textContent = ''; st.count.textContent = this.active().length;
-    for (const p of st.players.values()) st.chips.append(h('button', {class: 'pchip ' + p.kind + (p.off ? ' off' : ''), title: 'Mời ra', onclick: () => this.kick(p.pid)}, p.ten));
-    if (!st.players.size) st.chips.append(h('span', {class: 'mut waitdots'}, 'Đang chờ học sinh ', h('i'), h('i'), h('i')));
+    for (const p of st.players.values()) st.chips.append(h('button', {class: 'pchip ' + p.kind + (p.off ? ' off' : ''), title: p.th ? 'Đã đăng nhập @' + p.th + ' (được cộng XP) · bấm để mời ra' : 'Mời ra', onclick: () => this.kick(p.pid)}, p.ten, p.th ? h('small', {text: '✓@' + p.th}) : null));
+    if (!st.players.size) st.chips.append(h('span', {class: 'mut waitdots'}, 'Đang chờ học viên ', h('i'), h('i'), h('i')));
   },
   qMedia(q, reveal) {
     const st = this.st, wrap = h('div', null), showHan = q.han && (q.loai !== 'nghe' || reveal);
@@ -1881,8 +1958,10 @@ const Player = {
     const st = this.st; st.phase = 'join';
     const body = this.shell();
     const pinI = h('input', {class: 'i', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 6, autocomplete: 'off', placeholder: 'Mã PIN 6 số', 'aria-label': 'Mã PIN', value: pin, style: 'font-size:30px;text-align:center;letter-spacing:.18em;font-weight:800;min-height:64px', oninput: e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); }});
-    const nameI = h('input', {class: 'i', maxlength: 20, autocomplete: 'nickname', placeholder: 'Tên gọi / biệt danh', 'aria-label': 'Tên gọi', value: lsGet('bk_lop_ten', ''), style: 'font-size:22px;text-align:center;min-height:56px'});
+    const acc = Acc.get(), nameI = h('input', {class: 'i', maxlength: 20, autocomplete: 'nickname', placeholder: 'Tên gọi / biệt danh', 'aria-label': 'Tên gọi', value: (acc && cleanName(acc.tk.ten)) || lsGet('bk_lop_ten', ''), style: 'font-size:22px;text-align:center;min-height:56px'});
     const go = h('button', {class: 'btn pri lg', style: 'width:100%', type: 'submit'}, 'Vào phòng', ic('next'));
+    const old = pin ? this.meLocal(pin) : null;
+    const back = old ? h('button', {class: 'btn lg', type: 'button', style: 'width:100%', onclick: () => { Sfx.wake(); st.pid = old.pid; st.pin = old.pin; st.ten = old.ten; this.connect(true); }}, 'Vào lại với tên “' + old.ten + '”') : null;
     body.append(h('form', {class: 'rise', style: 'max-width:420px;width:100%;margin:auto;display:grid;gap:14px', onsubmit: e => {
       e.preventDefault(); Sfx.wake();
       const p = pinI.value.trim(), n = cleanName(nameI.value);
@@ -1893,39 +1972,91 @@ const Player = {
     }}, ...stag([
       h('div', {class: 'brand', style: 'justify-content:center'}, h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}), h('div', null, h('h1', null, 'Vào lớp đua top'), h('p', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · qiǎngdá'))),
       err ? h('div', {class: 'warn', style: 'text-align:center;font-size:15px'}, err) : null,
-      pinI, nameI, go,
-      h('p', {class: 'mut small', style: 'text-align:center;margin:0'}, 'Chỉ ghi tên gọi hoặc biệt danh. Không ghi họ tên đầy đủ, số điện thoại, tên trường.')].filter(Boolean))));
+      this.accLine(), back, pinI, nameI, go,
+      h('p', {class: 'mut small', style: 'text-align:center;margin:0'}, 'Dành cho người học từ 16 tuổi. Chỉ ghi tên gọi hoặc biệt danh; không ghi họ tên đầy đủ, số điện thoại, nơi học hay nơi làm.')].filter(Boolean))));
     if (!pin) pinI.focus();
   },
   connect(rejoin) {
     const st = this.st;
     try { st.net && st.net.close(); } catch (e) {}
-    st.found = false;
+    st.found = false; st.everOpen = false; st.rejoin = rejoin; st.kg = 0;
+    st.give = () => { if (st.found || this.st !== st) return; if (SERVER && !st.everOpen) this.noServer(); else this.notFound(rejoin); };
     st.net = openNet(st.pin, m => this.onMsg(m), {vai: 'hs', onState: s => this.netState(s)});
-    st.net.send({t: 'hello', from: st.pid});
+    this.hello();
     clearTimeout(st.helloT);
-    st.helloT = setTimeout(() => { if (st.found || this.st !== st) return; this.notFound(rejoin); }, SERVER ? 5000 : 1500);
+    st.helloT = setTimeout(st.give, SERVER ? 12000 : 1500);
     if (rejoin) this.drawWait('Đang nối lại phòng…');
   },
-  notFound(rejoin) { const st = this.st; ssSet('bk_lop_me', null); try { st.net && st.net.close(); } catch (e) {} st.net = null; this.drawJoin(st.pin, rejoin ? 'Phòng cũ đã đóng. Nhập mã PIN mới.' : 'Không thấy phòng ' + st.pin + '. Kiểm tra mã PIN' + (SERVER ? '.' : ' (chế độ một máy: phòng phải mở trên cùng trình duyệt này).')); },
+  // Học viên đã đăng nhập baokhua.com: mọi tin hello kèm mã phiên → máy chủ phòng tự cộng XP khi giáo viên công bố kết quả.
+  hello() {
+    const st = this.st, s = !st.tkBad && st.net && st.net.mode === 'may_chu' ? Acc.get() : null;
+    st.net.send(s ? {t: 'hello', from: st.pid, tk: s.token} : {t: 'hello', from: st.pid});
+  },
+  accLine() {
+    const st = this.st, s = Acc.get();
+    if (st.tkBad) return h('a', {class: 'accl bad', href: SITE + 'tai-khoan/#dang-nhap'}, h('span', null, 'Phiên đăng nhập đã hết hạn, trận này chưa tính XP · ', h('b', null, 'Đăng nhập lại')));
+    if (!s) return h('a', {class: 'accl out', href: SITE + 'tai-khoan/#dang-nhap'}, h('span', null, h('b', null, 'Đăng nhập'), ' để trận này được tính vào bảng đua top tuần'));
+    return h('div', {class: 'accl'}, h('span', {class: 'av', 'aria-hidden': 'true', text: Acc.emoji(s.tk)}),
+      h('span', null, st.tkOk ? '✓ ' : '', 'Đua top với ', h('b', {text: '@' + s.tk.handle}), ' · ' + num(Acc.xpW(s.tk)) + ' XP tuần này'));
+  },
+  redrawAcc() { const st = this.st; if (st.accEl && st.accEl.isConnected) { const n = this.accLine(); st.accEl.replaceWith(n); st.accEl = n; } },
+  gotXp(m) {
+    const st = this.st, xp = Math.max(0, m.xp | 0);
+    if (st.xp && !xp) return;                          // giáo viên gửi lại kết quả cùng trận: không cộng thêm
+    const s = Acc.get(), hang = Math.max(0, m.hang_tuan | 0), wk = Acc.week();
+    let prev = 0;
+    try { const o = JSON.parse(lsGet('bk_lop_hang', 'null')); if (o && s && o.w === wk && o.h === s.tk.handle) prev = o.r | 0; } catch (e) {}
+    if (s) {
+      Acc.patch({xp_tuan: Math.max(0, m.xp_tuan | 0), tuan: wk, xp_tong: Math.max(0, s.tk.xp_tong | 0) + xp});
+      if (hang) lsSet('bk_lop_hang', JSON.stringify({w: wk, h: s.tk.handle, r: hang}));
+    }
+    st.xp = {xp, hang, prev, up: hang > 0 && (!prev || hang < prev), ct: m.chinh_thuc !== false};
+    this.drawXp(true);
+  },
+  drawXp(fresh) {
+    const st = this.st, x = st.xp; if (!x || !st.hetBox) return;
+    const n = h('b', {class: 'xpb__n', text: '+0'});
+    const box = h('div', {class: 'xpb', role: 'status'},
+      h('div', {class: 'xpb__top'}, h('span', {class: 'xpb__ic', 'aria-hidden': 'true', text: '⭐'}), h('span', null, n, ' XP'), x.hang ? h('span', {class: 'xpb__rk'}, '· hạng tuần ', h('b', {text: '#' + x.hang})) : null),
+      x.up ? h('p', {class: 'up', text: x.prev ? 'Lên hạng tuần: #' + x.prev + ' → #' + x.hang : 'Bạn đã có mặt trên bảng đua top tuần!'}) : null,
+      !x.xp ? h('p', null, 'Hôm nay đã đủ trần XP các trận, hạng tuần vẫn giữ nguyên.') : null,
+      !x.ct ? h('p', null, 'Phòng này không do giáo viên đã được duyệt mở nên được nửa XP.') : null,
+      h('a', {class: 'btn sm', href: SITE + 'top/'}, ic('trophy'), 'Xem bảng đua top'));
+    const old = st.hetBox.querySelector('.xpb,.xpwait');
+    if (old) old.replaceWith(box); else st.hetBox.insertBefore(box, st.hetBoard);
+    FX.count(n, 0, x.xp, 900, '', '+');
+    if (fresh && x.up && !RM) setTimeout(() => { Sfx.ok(); FX.confetti(110, innerWidth / 2, box.getBoundingClientRect().top + 30); }, 300);
+  },
+  meSave() { const st = this.st, v = JSON.stringify({pid: st.pid, pin: st.pin, ten: st.ten, t: Date.now()}); ssSet('bk_lop_me', v); lsSet('bk_lop_me', v); },
+  meClear() { ssSet('bk_lop_me', null); lsSet('bk_lop_me', null); },
+  meLocal(pin) { try { const v = JSON.parse(lsGet('bk_lop_me', 'null')); return v && v.pid && v.pin === pin && Date.now() - (v.t || 0) < 3 * 3600e3 ? v : null; } catch (e) { return null; } },
+  noServer() { const st = this.st; try { st.net && st.net.close(); } catch (e) {} st.net = null; this.drawJoin(st.pin, 'Chưa nối được máy chủ phòng chơi. Thử đổi sang 4G hoặc wifi khác rồi bấm “Vào phòng” lại.'); },
+  notFound(rejoin) { const st = this.st; this.meClear(); try { st.net && st.net.close(); } catch (e) {} st.net = null; this.drawJoin(st.pin, rejoin ? 'Phòng cũ đã đóng. Nhập mã PIN mới.' : 'Không thấy phòng ' + st.pin + '. Kiểm tra mã PIN' + (SERVER ? '.' : ' (chế độ một máy: phòng phải mở trên cùng trình duyệt này).')); },
   netState(s) {
     const st = this.st; if (!st) return;
     let c = $('.conn');
     if (s === 'mat' && st.joined) { if (!c) document.body.append(h('div', {class: 'conn', role: 'status'}, 'Mất kết nối, đang nối lại…')); }
-    else if (s === 'mo') { if (c) c.remove(); if (st.joined) { st.net.send({t: 'hello', from: st.pid}); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } }
+    else if (s === 'mo') { if (!st.everOpen) { st.everOpen = true; if (SERVER && !st.found) { clearTimeout(st.helloT); st.helloT = setTimeout(st.give, 5000); } } if (c) c.remove(); if (st.joined) { this.hello(); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } }
   },
   onMsg(m) {
     const st = this.st; if (!st || !m || typeof m !== 'object') return;
     if (m.to && m.to !== st.pid) return;
     switch (m.t) {
       case 'room': if (!st.found) { st.found = true; clearTimeout(st.helloT); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } break;
-      case 'khong_gv': if (!st.found) { clearTimeout(st.helloT); this.notFound(false); } break;
+      case 'khong_gv': if (!st.found) {
+        clearTimeout(st.helloT);
+        if (st.rejoin && ++st.kg <= 20) { if (st.kg === 1) this.drawWait('Giáo viên đang nối lại…'); st.helloT = setTimeout(() => { if (this.st !== st || st.found) return; this.hello(); st.helloT = setTimeout(st.give, 5000); }, 3000); }
+        else this.notFound(st.rejoin);
+      } break;
       case 'joined':
         st.ten = m.ten; st.joined = true; if (typeof m.diem === 'number') st.diem = m.diem;
-        ssSet('bk_lop_me', JSON.stringify({pid: st.pid, pin: st.pin, ten: st.ten}));
+        this.meSave();
         if (st.phase === 'join' || st.phase === 'wait') { st.phase = 'lobby'; Sfx.join(); this.drawWait('Đã vào phòng “' + (m.bo || '') + '”. Chờ giáo viên bắt đầu', true); }
         break;
-      case 'q': this.drawQ(m); break;
+      case 'q': if (st.phase === 'het') st.xp = null; this.drawQ(m); break;
+      case 'tk_ok': st.tkOk = true; st.tkBad = false; this.redrawAcc(); break;
+      case 'tk_sai': st.tkBad = true; st.tkOk = false; this.redrawAcc(); break;
+      case 'xp': this.gotXp(m); break;
       case 'got': if (st.phase === 'q' && st.q && m.qi === st.q.qi) this.markPick(m.chon); break;
       case 'kq': this.drawKq(m); break;
       case 'bang': this.drawBang(m); break;
@@ -1945,13 +2076,15 @@ const Player = {
       h('div', {class: 'ico wait', lang: 'zh-CN', text: '宝', style: lobby ? 'animation:pop .55s var(--spring) both, float 4s ease-in-out .6s infinite' : ''}),
       h('h2', {text: lobby ? 'Bạn đã vào!' : (leave ? 'Kết thúc' : 'Chờ chút…')}),
       lobby ? h('p', {style: 'font-size:22px;font-weight:800;color:var(--sun)', text: st.ten}) : null,
+      lobby && st.net && st.net.mode === 'may_chu' ? (st.accEl = this.accLine()) : null,
       h('p', {class: 'mut'}, msg, !leave ? h('span', {class: 'waitdots', style: 'margin-left:6px'}, h('i'), h('i'), h('i')) : null),
       lobby ? h('p', {class: 'mut small'}, 'Nhìn lên máy chiếu: tên bạn sẽ hiện ở đó.') : null,
       leave ? h('a', {class: 'btn pri', href: '#vao', onclick: () => setTimeout(route, 0)}, 'Vào phòng khác') : null));
   },
   drawQ(m) {
     const st = this.st;
-    st.phase = 'q'; st.q = m; st.chon = typeof m.chon === 'number' ? m.chon : null;
+    const same = st.phase === 'q' && st.q && st.q.qi === m.qi;
+    st.chon = typeof m.chon === 'number' ? m.chon : (same ? st.chon : null); st.phase = 'q'; st.q = m;
     const body = this.shell();
     const limit = m.giay * 1000, left = typeof m.left === 'number' ? m.left : limit, bar = h('i', {style: 'display:block;height:100%;background:var(--sun);transform-origin:left'});
     body.append(h('div', null,
@@ -1973,7 +2106,7 @@ const Player = {
     const st = this.st; if (st.phase !== 'q' || st.chon != null || !st.net) return;
     st.chon = i; this.markPick(i); Sfx.pick();
     st.net.send({t: 'ans', pid: st.pid, qi: st.q.qi, chon: i});
-    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+    try { canBuzz() && navigator.vibrate(30); } catch (e) {}
   },
   markPick(i) {
     const st = this.st; st.chon = i;
@@ -1995,7 +2128,7 @@ const Player = {
       m.py ? h('p', {class: 'pyl', style: 'font-size:18px'}, PY.colorize(m.py)) : null,
       m.gt ? h('p', {class: 'mut'}, zhSpan(m.gt)) : null,
       h('p', {class: 'mut'}, 'Hạng ' + rank + '/' + m.n + ' · tổng ' + num(tong) + ' điểm')));
-    if (ok) { Sfx.ok(); FX.flash('var(--ok)'); FX.count(ptsEl, 0, pts, 700, '', '+'); if (rank <= 3) FX.confetti(50); } else { Sfx.no(); FX.flash('var(--bad)'); try { navigator.vibrate && navigator.vibrate([40, 40, 40]); } catch (e) {} }
+    if (ok) { Sfx.ok(); FX.flash('var(--ok)'); FX.count(ptsEl, 0, pts, 700, '', '+'); if (rank <= 3) FX.confetti(50); } else { Sfx.no(); FX.flash('var(--bad)'); try { canBuzz() && navigator.vibrate([40, 40, 40]); } catch (e) {} }
     FX.count(st.scoreEl, before, tong, 900, ' điểm');
   },
   drawBang(m) {
@@ -2009,14 +2142,19 @@ const Player = {
   },
   drawHet(m) {
     const st = this.st; st.phase = 'het';
-    const r = m.res[st.pid], body = this.shell();
-    body.append(h('div', {class: 'res'},
+    const r = m.res[st.pid], body = this.shell(), s = st.net && st.net.mode === 'may_chu' ? Acc.get() : null;
+    st.hetBoard = h('div', {class: 'board', style: 'max-width:420px'}, m.top.map(([ten, d], i) => h('div', {class: 'brow' + (ten === st.ten ? ' me' : ''), style: 'font-size:18px'}, h('span', {class: 'rk', text: ['🥇', '🥈', '🥉'][i]}), h('span', {class: 'grow ell', text: ten}), h('span', {class: 'sc', text: num(d)}))));
+    body.append(st.hetBox = h('div', {class: 'res'},
       h('div', {class: 'ico ok', style: 'background:radial-gradient(circle at 35% 30%,#FFF07A,#FFB800);color:#1a1300', text: r ? (r[0] <= 3 ? ['🥇', '🥈', '🥉'][r[0] - 1] : r[0]) : '🏁'}),
       h('h2', {text: r ? (r[0] === 1 ? 'Vô địch lớp!' : r[0] <= 3 ? 'Lên bục rồi!' : 'Hoàn thành!') : 'Kết thúc'}),
       r ? h('p', {style: 'font-size:20px'}, 'Hạng ' + r[0] + '/' + m.n + ' · ' + num(r[1]) + ' điểm · đúng ' + r[2] + '/' + m.nq + ' câu') : null,
-      h('div', {class: 'board', style: 'max-width:420px'}, m.top.map(([ten, d], i) => h('div', {class: 'brow' + (ten === st.ten ? ' me' : ''), style: 'font-size:18px'}, h('span', {class: 'rk', text: ['🥇', '🥈', '🥉'][i]}), h('span', {class: 'grow ell', text: ten}), h('span', {class: 'sc', text: num(d)})))),
-      h('a', {class: 'btn pri', href: '#vao', onclick: () => { ssSet('bk_lop_me', null); setTimeout(route, 0); }}, 'Vào phòng khác')));
-    ssSet('bk_lop_me', null); st.joined = false;
+      r && s && st.tkOk && !st.tkBad && !st.xp ? h('p', {class: 'mut small xpwait'}, 'Đang cộng XP đua top…') : null,
+      st.hetBoard,
+      h('a', {class: 'btn pri', href: '#vao', onclick: () => { this.meClear(); setTimeout(route, 0); }}, 'Vào phòng khác'),
+      h('a', {class: 'btn', href: SITE + 'hotel/xiao.html', style: 'margin-top:8px'}, h('span', null, 'Ôn tiếp trong Ā Bǎo ', h('span', {lang: 'zh-CN', text: '消消乐'}), ' · xiāoxiāolè · ghép 3 ôn từ')),
+      r && !s ? h('a', {class: 'accl out', href: SITE + 'tai-khoan/#dang-ky', style: 'margin-top:6px'}, h('span', null, h('b', null, 'Tạo tài khoản'), ' để trận sau được tính vào bảng đua top tuần')) : null));
+    if (st.xp) this.drawXp(false);
+    this.meClear(); st.joined = false;
     if (r && r[0] <= 3) { Sfx.win(); FX.confetti(140); }
   }
 };
@@ -2036,7 +2174,7 @@ function sessionStats(p) {
 }
 function csvCell(v) { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 const toCsv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-const KIND = {hs: 'Học sinh', ao: 'Học sinh ảo (thử)', to: 'Tổ'};
+const KIND = {hs: 'Học viên', ao: 'Học viên ảo (thử)', to: 'Tổ'};
 function csvStudents(p) {
   const head = ['Hạng', 'Tên', 'Loại', 'Điểm', 'Số câu đúng', 'Số câu', 'Tỉ lệ đúng (%)', 'Thời gian TB (giây)']; p.qs.forEach((_, i) => head.push('Câu ' + (i + 1)));
   const rows = [head];
@@ -2058,11 +2196,11 @@ const Report = {
     const statEls = [[st.nHs, 'người chơi', ''], [st.pct, 'tỉ lệ đúng chung', '%'], [st.avg, 'điểm trung bình', ''], [hard.length, 'câu dưới 50% đúng', '']].map(([v, l, suf], i) => { const b = h('b', {class: i === 3 ? (v ? 'bad' : 'okc') : null, text: '0' + suf}); setTimeout(() => FX.count(b, 0, v, 800, suf), 150 + i * 80); return h('div', {class: 'card stat'}, b, h('span', null, l)); });
     app.append(h('div', {class: 'wrap page'},
       topbar('#lich-su', 'Báo cáo',
-        h('button', {class: 'btn sm pri', onclick: () => download('ket-qua_' + slug(p.ten) + '_' + stamp + '_hoc-sinh.csv', csvStudents(p), 'text/csv;charset=utf-8')}, ic('download'), 'CSV học sinh'),
+        h('button', {class: 'btn sm pri', onclick: () => download('ket-qua_' + slug(p.ten) + '_' + stamp + '_hoc-vien.csv', csvStudents(p), 'text/csv;charset=utf-8')}, ic('download'), 'CSV học viên'),
         h('button', {class: 'btn sm', onclick: () => download('ket-qua_' + slug(p.ten) + '_' + stamp + '_cau-hoi.csv', csvQuestions(p), 'text/csv;charset=utf-8')}, ic('download'), 'CSV câu hỏi')),
       h('h2', {style: 'margin:4px 0'}, zhSpan(p.ten)),
       h('div', {class: 'mut small'}, fmtTime(p.luc) + ' → ' + fmtTime(p.xong) + ' · PIN ' + p.pin),
-      hasBots ? h('div', {class: 'note', style: 'margin-top:8px'}, 'Phiên này có học sinh ảo (🤖) dùng để thử – không phải kết quả thật, và không được tính vào thống kê giáo trình.') : null,
+      hasBots ? h('div', {class: 'note', style: 'margin-top:8px'}, 'Phiên này có học viên ảo (🤖) dùng để thử – không phải kết quả thật, và không được tính vào thống kê giáo trình.') : null,
       h('div', {class: 'stats rise'}, ...stag(statEls)),
       hard.length ? h('div', {class: 'note'}, h('b', null, 'Nên dạy lại: '), hard.map(x => 'câu ' + (x.i + 1) + ' (' + x.pct + '%)').join(', ')) : null,
       skipped.length ? h('div', {class: 'note', style: 'margin-top:8px'}, h('b', null, 'Không ai kịp trả lời: '), skipped.map(x => 'câu ' + (x.i + 1)).join(', '), ' – thử tăng thời gian.') : null,
@@ -2072,7 +2210,7 @@ const Report = {
         h('tbody', null, [...st.perQ].sort((a, b) => a.pct - b.pct).map(x => h('tr', null, h('td', {text: x.i + 1}),
           h('td', null, zhSpan(x.q.cau_hoi), x.q.han ? h('div', {class: 'mut small'}, zhSpan(x.q.han)) : null, h('div', {class: 'small okc'}, '✓ ', zhSpan(x.q.dap_an[x.q.dung]))),
           h('td', {class: 'n ' + (x.pct < 50 ? 'bad' : ''), text: x.pct + '%'}), h('td', null, zhSpan(x.topWrong || '—')), h('td', {class: 'n', text: x.tAvg.toFixed(1)})))))),
-      h('h3', null, 'Từng học sinh'),
+      h('h3', null, 'Từng học viên'),
       h('div', {class: 'tblwrap'}, h('table', null,
         h('thead', null, h('tr', null, h('th', null, 'Hạng'), h('th', null, 'Tên'), h('th', {class: 'n'}, 'Điểm'), h('th', {class: 'n'}, 'Đúng'), h('th', null, 'Từng câu'))),
         h('tbody', null, p.hs.map((s, r) => h('tr', null, h('td', {text: r + 1}), h('td', {text: s.ten}), h('td', {class: 'n', text: num(s.diem)}), h('td', {class: 'n', text: s.kq.filter(k => k.ok).length + '/' + p.qs.length}),
@@ -2081,7 +2219,7 @@ const Report = {
         p.gt && Store.gt(p.gt) ? h('a', {class: 'btn', href: '#gt/' + p.gt}, ic('cube'), 'Về giáo trình') : (p.setId !== 'tam' ? h('a', {class: 'btn', href: '#phong/' + p.setId}, 'Chơi lại bộ này') : null),
         h('span', {class: 'grow'}),
         h('button', {class: 'btn sm dan', onclick: () => { if (confirm('Xoá báo cáo phiên này?')) { Store.d.phien = Store.d.phien.filter(x => x !== p); Store.save(); location.hash = '#lich-su'; } }}, ic('trash'), 'Xoá phiên')),
-      h('p', {class: 'mut small'}, 'Báo cáo nằm trong trình duyệt của máy này (máy chủ không lưu tên học sinh). CSV mở được bằng Excel / Google Trang tính (UTF-8).')));
+      h('p', {class: 'mut small'}, 'Báo cáo nằm trong trình duyệt của máy này (máy chủ không lưu tên học viên). CSV mở được bằng Excel / Google Trang tính (UTF-8).')));
   }
 };
 
@@ -2114,7 +2252,7 @@ const Account = {
     }
     const restore = h('input', {type: 'file', accept: '.json,application/json', class: 'hide', onchange: e => readFile(e.target.files[0], d => { if (d && /^[a-f0-9]{16}$/.test(d.id) && /^[a-f0-9]{48}$/.test(d.token)) { Cloud.setMe({id: d.id, token: d.token, ten: String(d.ten || '').slice(0, 60), luc: Date.now()}); toast('Đã nhập mã giáo viên.'); route(); } else toast('Tệp mã không đúng.'); })});
     box.append(h('div', {class: 'card rise'},
-      h('div', {class: 'row'}, h('div', {class: 'seal', style: 'width:46px;height:46px;font-size:24px', lang: 'zh-CN', text: '师'}), h('div', {class: 'grow'}, h('div', {style: 'font-weight:800;font-size:18px', text: me.ten}), h('div', {class: 'mut small', text: 'Mã giáo viên …' + me.id.slice(-6) + (me.luc ? ' · đăng ký ' + fmtTime(me.luc) : '')}))),
+      h('div', {class: 'row'}, h('div', {class: 'seal', style: 'width:46px;height:46px;font-size:24px', lang: 'zh-CN', text: '师', title: '师 shī · thầy cô'}), h('div', {class: 'grow'}, h('div', {style: 'font-weight:800;font-size:18px', text: me.ten}), h('div', {class: 'mut small', text: 'Mã giáo viên …' + me.id.slice(-6) + (me.luc ? ' · đăng ký ' + fmtTime(me.luc) : '')}))),
       h('div', {class: 'row', style: 'margin-top:14px'},
         h('button', {class: 'btn pri', onclick: async e => { e.currentTarget.disabled = true; await Cloud.pushAll(); toast('Đã lưu tất cả giáo trình lên máy chủ.'); route(); }}, ic('upload'), 'Lưu tất cả lên máy chủ'),
         h('button', {class: 'btn', onclick: async () => { try { const n = await Cloud.pull(); toast(n ? 'Đã tải ' + n + ' giáo trình mới hơn từ máy chủ.' : 'Máy này đã có bản mới nhất.'); route(); } catch (e) { toast(e.message); } }}, ic('download'), 'Tải từ máy chủ')),
@@ -2155,9 +2293,9 @@ const Admin = {
               h('td', null, h('button', {class: 'btn sm', onclick: () => { const n = normGt(g.du_lieu); n.ten = g.ten + ' (kho)'; n.dong_bo = 0; Store.d.gts.unshift(n); Store.save(); toast('Đã chép vào thư viện của máy này (không tự lưu lên máy chủ).'); }}, ic('copy'), 'Chép về'))))))));
       } catch (e) { out.replaceChildren(h('div', {class: 'warn'}, e.message || 'Không tải được')); }
     };
-    box.append(h('div', {class: 'card'}, h('p', {class: 'mut small', style: 'margin-top:0'}, 'Chỉ chủ dự án có khoá. Khoá chỉ giữ trong tab này. Dữ liệu chỉ gồm giáo trình của thầy cô đã bấm đồng ý, không có dữ liệu học sinh.'),
+    box.append(h('div', {class: 'card'}, h('p', {class: 'mut small', style: 'margin-top:0'}, 'Chỉ chủ dự án có khoá. Khoá chỉ giữ trong tab này. Dữ liệu chỉ gồm giáo trình của thầy cô đã bấm đồng ý, không có dữ liệu học viên.'),
       h('div', {class: 'row', style: 'flex-wrap:nowrap'}, key, h('button', {class: 'btn pri', onclick: load}, ic('db'), 'Tải kho')),
-      h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn', onclick: orders}, ic('key'), 'Đơn hàng & mã thẻ'), h('button', {class: 'btn', onclick: soLieu}, ic('chart'), 'Số liệu phòng chơi'))), h('div', {style: 'margin-top:14px'}, out));
+      h('div', {class: 'row', style: 'margin-top:10px'}, h('button', {class: 'btn', onclick: orders}, ic('key'), 'Đơn hàng & mã thẻ'), h('button', {class: 'btn', onclick: soLieu}, ic('chart'), 'Số liệu phòng chơi'), h('button', {class: 'btn', onclick: () => accounts()}, ic('user'), 'Tài khoản'))), h('div', {style: 'margin-top:14px'}, out));
     // Số liệu phòng chơi (Hiến chương V7 mục 2): chỉ con số, không PIN, không biệt danh.
     async function soLieu() {
       out.textContent = 'Đang tải số liệu…';
@@ -2171,6 +2309,63 @@ const Admin = {
           h('div', {class: 'tblwrap'}, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Tuần (thứ Hai–Chủ nhật)'), h('th', {class: 'n'}, 'Giáo viên'), h('th', {class: 'n'}, 'GV có HS'), h('th', {class: 'n'}, 'Phòng'), h('th', {class: 'n'}, 'Lượt HS'))),
             h('tbody', null, j.tuan.slice().reverse().map(t => h('tr', null, h('td', {text: dm(t.tu) + '–' + dm(t.den)}), h('td', {class: 'n', text: num(t.so_gv)}), h('td', {class: 'n', text: num(t.so_gv_co_hs)}), h('td', {class: 'n', text: num(t.so_phong)}), h('td', {class: 'n', text: num(t.luot_hs)})))))),
           h('p', {class: 'mut small'}, 'Giáo viên đếm theo máy mở phòng (1 thầy cô dùng 2 máy tính là 2). Lượt học sinh = số em khác nhau vào mỗi phòng, cộng các phòng.'));
+      } catch (e) { out.replaceChildren(h('div', {class: 'warn'}, e.message || 'Không tải được')); }
+    }
+    // Tài khoản baokhua.com: duyệt giáo viên/doanh nghiệp, khoá tài khoản, tạo mã mời. Không có họ tên thật, email, số điện thoại.
+    async function accounts(fresh) {
+      out.textContent = 'Đang tải tài khoản…';
+      const H = {'x-admin-key': key.value, 'content-type': 'application/json'};
+      const call = async (path, body) => {
+        const r = await fetch(SERVER + path, body ? {method: 'POST', headers: H, body: JSON.stringify(body)} : {headers: H});
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.loi || 'Lỗi ' + r.status); return j;
+      };
+      try {
+        const [cho, all] = await Promise.all([call('/api/quan-tri/tk?trang_thai=cho'), call('/api/quan-tri/tk')]);
+        ssSet('bk_lop_admin', key.value);
+        const VAI = {hv: 'Học viên', gv: 'Giáo viên', dn: 'Doanh nghiệp'}, TT = {cho: ['chip warn', 'Chờ duyệt'], ok: ['chip ok', 'Đã duyệt'], tu_choi: ['chip bad', 'Từ chối'], khoa: ['chip bad', 'Đã khoá']};
+        const dem = {hv: {}, gv: {}, dn: {}}; (all.dem || []).forEach(d => { if (dem[d.vai]) dem[d.vai][d.trang_thai] = d.n; });
+        const tong = v => Object.values(dem[v]).reduce((a, b) => a + b, 0);
+        const doi = async (t, tt, btn) => {
+          if (tt !== 'ok' && !confirm((tt === 'khoa' ? 'Khoá' : 'Từ chối') + ' tài khoản @' + t.handle + '?' + (tt === 'khoa' ? ' Mọi phiên đăng nhập của tài khoản sẽ bị đăng xuất.' : ''))) return;
+          btn.disabled = true;
+          try { await call('/api/quan-tri/tk/' + t.id, {trang_thai: tt}); toast((tt === 'ok' ? 'Đã duyệt @' : tt === 'khoa' ? 'Đã khoá @' : 'Đã từ chối @') + t.handle); accounts(); }
+          catch (e) { toast(e.message || 'Lỗi'); btn.disabled = false; }
+        };
+        const acts = t => h('div', {class: 'row', style: 'gap:6px;margin-top:6px'},
+          t.trang_thai !== 'ok' ? h('button', {class: 'btn sm pri', onclick: e => doi(t, 'ok', e.currentTarget)}, ic('check'), 'Duyệt') : null,
+          t.trang_thai === 'cho' ? h('button', {class: 'btn sm', onclick: e => doi(t, 'tu_choi', e.currentTarget)}, 'Từ chối') : null,
+          t.trang_thai !== 'khoa' ? h('button', {class: 'btn sm', onclick: e => doi(t, 'khoa', e.currentTarget)}, 'Khoá') : null);
+        const table = (ds, empty) => ds.length ? h('div', {class: 'tblwrap'}, h('table', null,
+          h('thead', null, h('tr', null, h('th', null, 'Tài khoản'), h('th', null, 'Vai · trạng thái'), h('th', {class: 'n'}, 'XP'))),
+          h('tbody', null, ds.map(t => h('tr', {'data-h': t.handle},
+            h('td', null, h('b', {text: Acc.E[clamp(t.avatar | 0, 0, 11)] + ' @' + t.handle}), h('div', {class: 'mut small', text: (t.ten || '') + (t.ten_dn ? ' · ' + t.ten_dn : '') + ' · ' + fmtTime(t.tao_luc)}), acts(t)),
+            h('td', null, h('div', {text: VAI[t.vai] || t.vai}), h('span', {class: (TT[t.trang_thai] || TT.cho)[0]}, (TT[t.trang_thai] || TT.cho)[1])),
+            h('td', {class: 'n', text: num(t.xp_tong)})))))) : h('p', {class: 'mut'}, empty);
+        const copy = async txt => { try { await navigator.clipboard.writeText(txt); toast('Đã chép'); } catch (e) { toast('Không chép được, bôi đen để chép tay'); } };
+        const codeRow = (ma, vai, luc) => h('div', {class: 'row', style: 'gap:8px'}, h('b', {text: ma, style: 'letter-spacing:.08em;font-family:ui-monospace,Menlo,monospace;user-select:all'}), h('span', {class: 'chip', text: VAI[vai] || vai}), luc ? h('span', {class: 'mut small', text: fmtTime(luc)}) : null, h('button', {class: 'btn sm', onclick: () => copy(ma)}, ic('copy'), 'Chép'));
+        const vaiSel = h('select', {class: 'i', 'aria-label': 'Vai của mã mời', style: 'width:auto'}, h('option', {value: 'gv'}, 'Giáo viên (GV…)'), h('option', {value: 'dn'}, 'Doanh nghiệp (DN…)'));
+        const soI = h('input', {class: 'i', type: 'number', min: 1, max: 20, value: 1, 'aria-label': 'Số mã', style: 'width:84px'});
+        const taoMa = async btn => {
+          btn.disabled = true;
+          try { const j = await call('/api/quan-tri/ma-moi', {vai: vaiSel.value, so: clamp(+soI.value || 1, 1, 20)}); toast('Đã tạo ' + j.ma.length + ' mã mời'); accounts(j); }
+          catch (e) { toast(e.message || 'Lỗi'); btn.disabled = false; }
+        };
+        out.replaceChildren(
+          h('h2', {style: 'margin:0 0 4px'}, 'Tài khoản baokhua.com'),
+          h('div', {class: 'stats rise'}, ...stag(['hv', 'gv', 'dn'].map(v => h('div', {class: 'card stat', 'data-vai': v}, h('b', {text: num(tong(v))}), h('span', null, VAI[v]),
+            h('span', {class: 'small', style: 'display:block;margin-top:4px'}, ['ok', 'cho', 'tu_choi', 'khoa'].filter(k => dem[v][k]).map(k => TT[k][1].toLowerCase() + ' ' + dem[v][k]).join(' · ') || '—'))))),
+          h('h3', {id: 'tkCho'}, 'Chờ duyệt (' + cho.ds.length + ')'),
+          table(cho.ds, 'Không có tài khoản nào chờ duyệt.'),
+          h('h3', null, 'Mã mời giáo viên / doanh nghiệp'),
+          h('p', {class: 'mut small', style: 'margin-top:0'}, 'Mỗi mã dùng 1 lần: người đăng ký bằng mã được duyệt ngay. Gửi riêng cho từng người, không đăng công khai.'),
+          h('div', {class: 'row'}, vaiSel, soI, h('button', {class: 'btn pri', onclick: e => taoMa(e.currentTarget)}, ic('plus'), 'Tạo mã mời')),
+          fresh && fresh.ma ? h('div', {class: 'card', style: 'display:grid;gap:8px;margin-top:10px', id: 'maMoi'}, h('b', null, 'Mã vừa tạo'), ...fresh.ma.map(ma => codeRow(ma, fresh.vai)),
+            fresh.ma.length > 1 ? h('button', {class: 'btn sm', style: 'justify-self:start', onclick: () => copy(fresh.ma.join('\n'))}, ic('copy'), 'Chép tất cả') : null) : null,
+          h('details', {style: 'margin-top:10px'}, h('summary', null, 'Mã chưa dùng (' + (all.ma_moi || []).length + ')'),
+            h('div', {style: 'display:grid;gap:6px;margin-top:8px'}, (all.ma_moi || []).length ? all.ma_moi.map(x => codeRow(x.ma, x.vai, x.tao_luc)) : h('p', {class: 'mut'}, 'Chưa có mã nào.'))),
+          h('h3', null, 'Giáo viên, doanh nghiệp và tài khoản đặc biệt (' + all.ds.length + ')'),
+          table(all.ds, 'Chưa có tài khoản nào.'),
+          h('p', {class: 'mut small'}, 'Học viên đã duyệt không hiện ở danh sách này. Máy chủ không lưu họ tên thật, email hay số điện thoại; XP chỉ để xếp hạng, không đổi ra tiền hay quà.'));
       } catch (e) { out.replaceChildren(h('div', {class: 'warn'}, e.message || 'Không tải được')); }
     }
     // Đơn mua gói: xem đơn chờ, bấm "Đã nhận tiền" để cấp mã ngay (khi chưa nối SePay tự động).
@@ -2201,7 +2396,7 @@ const Admin = {
 
 /* ---------- 26. KHỞI ĐỘNG ---------- */
 Store.load();
-if (SERVER) Cloud.ping();
+if (SERVER && !location.hash.startsWith('#vao')) Cloud.ping();
 route();
 </script>
 </body>

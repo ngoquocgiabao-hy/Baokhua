@@ -1,0 +1,14 @@
+{
+  "name": "baokhua-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "giaotrinh": "node series/giaotrinh3d.mjs",
+    "check": "python3 tools/gemini_check.py"
+  },
+  "devDependencies": {
+    "gsap": "3.15.0",
+    "hyperframes": "0.8.226",
+    "three": "^0.171.0"
+  }
+}
