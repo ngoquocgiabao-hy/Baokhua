@@ -45,11 +45,16 @@ const ok = (c, m) => { if (!c) fails.push(m); return c; };
     pages.push([label, p]);
     return p;
   };
+  /* Hiến chương V7 luật 9 (đã gộp từ game-dev 11/12): lần đầu mở phòng trên máy, giáo viên tích đồng ý 4 điều rồi mới vào phòng. */
+  const consent = async p => {
+    await p.waitForSelector('#dyp, .sbar', { timeout: 15000 });
+    if (await p.locator('#dyp').count()) { res.consent = true; await p.check('#dyp'); await p.getByRole('button', { name: 'Đồng ý và mở phòng' }).click(); }
+  };
   const hscroll = async () => { for (const [l, p] of pages) if (!p.isClosed() && await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) fails.push('tràn ngang: ' + l); };
 
   /* 2) giáo viên chờ duyệt mở phòng → chip "Chờ Bảo duyệt" */
   const pc = await ctxOf(gv2, 'gv chờ');
-  await pc.goto(B + '/#phong/mau-le-tan');
+  await pc.goto(B + '/#phong/mau-le-tan'); await consent(pc);
   res.host_cho = await pc.waitForFunction(() => { const t = document.querySelector('.sbar').textContent; return /Chờ Bảo duyệt/.test(t) && t; }, null, { timeout: 15000 }).then(x => x.jsonValue()).then(() => true).catch(() => false);
   ok(res.host_cho, 'phòng của giáo viên chờ duyệt hiện "Chờ Bảo duyệt · ½ XP"');
   await pc.waitForTimeout(1200); await pc.screenshot({ path: `${OUT}/lop-host-cho-${W}.png`, fullPage: true });
@@ -57,7 +62,7 @@ const ok = (c, m) => { if (!c) fails.push(m); return c; };
 
   /* 3) giáo viên đã duyệt mở phòng → "Phòng chính thức ✓" */
   const ph = await ctxOf(gv, 'gv');
-  await ph.goto(B + '/#phong/mau-le-tan');
+  await ph.goto(B + '/#phong/mau-le-tan'); await consent(ph);
   res.host_ct = await ph.waitForFunction(() => /Phòng chính thức ✓/.test(document.querySelector('.sbar').textContent), null, { timeout: 15000 }).then(() => true).catch(() => false);
   ok(res.host_ct, 'phòng giáo viên đã duyệt hiện "Phòng chính thức ✓"');
   const pin = await ph.evaluate(() => { Host.st.qs = Host.st.qs.slice(0, 3); Host.render(); return Host.st.pin; });
