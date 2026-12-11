@@ -71,9 +71,10 @@ const L2 = ['早餐几点', '七点开始', '在二楼', '在二楼', '电梯就
 const ACT = [['你好', 'wave'], ['欢迎', 'bow'], ['请进', 'invite'], ['预订', 'ask'], ['房卡', 'card'], ['上楼', 'up'], ['早餐', 'listen'],
   ['七点', 'clock'], ['二楼', 'up'], ['电梯', 'lift'], ['电话', 'phone'], ['谢谢', 'bow'], ['不客气', 'joy'], ['再见', 'wave']];
 const actOf = zh => (ACT.find(([k]) => zh && zh.includes(k)) || [0, 'idle'])[1];
-let lines = [], hits = [], LEAD = .25, DUR = 77.45, SEC = [];
+let lines = [], hits = [], LEAD = .25, DUR = 77.45, SEC = [], SHOW_DING = true;
 function setCues(c) {
   CUES = c || DEF; LEAD = CUES.lead ?? .25; DUR = CUES.dur; hits = CUES.hits.slice();
+  SHOW_DING = CUES.ding !== false;   // tools/song/mv.py tự hiện chữ 叮 giữa màn: mv_lobby.py tắt chữ trong cảnh cho khỏi trùng
   lines = CUES.lines.filter(l => l.voice === 'a' && l.zh).map(l => ({ ...l, act: actOf(l.zh) })).sort((a, b) => a.t0 - b.t0);
   // đoạn khách: mỗi đoạn lời có 1 khách (vào trước câu đầu ~2 giây, đi thang máy ở câu 上楼/电梯)
   SEC = []; let cur = null;
@@ -139,7 +140,7 @@ window.frameAt = (t, dt = 1 / 30) => {
   // gõ chuông: tay chạm chuông 0,25 giây quanh mỗi tiếng chuông, chữ 叮 bật lên
   let dk = 0; for (const h of hits) { const d = ts - h; if (d > -.3 && d < .35) gesture(bs, 'tap', Math.min(1, (d + .3) * 6, (.35 - d) * 6)); if (d >= 0 && d < 1.1) dk = Math.max(dk, 1 - d / 1.1); }
   stand.userData.dome.scale.y = 1 - (dk > .85 ? (dk - .85) * 2.5 : 0);
-  dingEl.style.opacity = dk > 0 ? Math.min(1, dk * 2.5) : 0; dingEl.style.transform = `scale(${.6 + .5 * Math.sin(Math.min(1, (1 - dk) * 3) * Math.PI / 2) - (1 - dk) * .1}) rotate(${(1 - dk) * -8}deg)`;
+  dingEl.style.opacity = SHOW_DING && dk > 0 ? Math.min(1, dk * 2.5) : 0; dingEl.style.transform = `scale(${.6 + .5 * Math.sin(Math.min(1, (1 - dk) * 3) * Math.PI / 2) - (1 - dk) * .1}) rotate(${(1 - dk) * -8}deg)`;
   // mặt Ā Bǎo: nhìn khách, cuối bài quay ra máy
   // mặt Ā Bǎo: quay về khách khi có khách (đưa thẻ thì quay hẳn), không có khách thì hướng ra máy; cuối bài nhìn máy
   const hasG = SEC.some(s => ts > s.start - .5 && ts < (s.leave ?? s.end) + .5), endK = cl((ts - (DUR - LEAD - 6)) / 1.2);

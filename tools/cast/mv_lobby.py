@@ -25,7 +25,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     tl = songlib.load(a.spec)
     dur = tl["song_sec"] + LEAD + TAIL
-    cues = {"lead": LEAD, "dur": round(dur, 3), "hits": [round(h["t"], 3) for h in tl["hits"]],
+    cues = {"lead": LEAD, "dur": round(dur, 3), "ding": False, "hits": [round(h["t"], 3) for h in tl["hits"]],
             "lines": [{"t0": round(ln["syl"][0][0], 3), "t1": round(ln["syl"][-1][0] + ln["syl"][-1][1], 3),
                        "zh": ln.get("zh", ""), "voice": ln["voice"]} for ln in tl["lines"] if ln["syl"]]}
     cp = os.path.join(a.out, "cues.json")
