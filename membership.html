@@ -71,11 +71,13 @@ h2 em{font-style:italic;font-weight:800;color:var(--acc)}
 /* ===== CẤU HÌNH – anh Bảo sửa 3 dòng này ===== */
 const GOOGLE_FORM_LINK = "https://docs.google.com/forms/d/e/1FAIpQLScj8_vHO1PIhhjjy1wsuISmVK2IGsK4h0FK6N1RAnBUr1A_Sw/viewform";
 const ZALO_LINK = "https://zalo.me/g/16yx8ptwane8ggwrnyxl";
+const ZALO_DN = ""; /* Zalo của Bảo cho khách doanh nghiệp (nút "Nhắn KHÁCH SẠN"); trống thì dùng ZALO_LINK. KHÔNG dán link có số điện thoại (zalo.me/09…) */
 const QR_IMAGE = "assets/qr-chuyen-khoan.jpg"; /* đường dẫn ảnh QR chuyển khoản */
 /* Ngân hàng (chữ hiển thị dưới QR) – sửa cho đúng */
 const BANK_NAME = "Techcombank";
 const BANK_ACCOUNT = "8888 1005 01";
 const BANK_HOLDER = "NGO QUOC BAO";
+const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR; đọc từ chính ảnh QR của Bảo (11/12). Đổi ngân hàng thì đổi cả số này */
 </script>
 <style>
 /* --- Gói học v3 (29/11): bảng giá Hiến chương V7 (99k · 299k · lớp 8 buổi 1,2tr), trả tiền là nhận mã --- */
@@ -103,6 +105,19 @@ const BANK_HOLDER = "NGO QUOC BAO";
 .tier li.plus{font-weight:700}
 .tier .btn{width:100%;margin-top:8px;min-height:50px}
 .tier--deep .btn--main{background:var(--sun);color:var(--ink)}
+.cmp__hint{margin:26px 0 -18px;font-size:13px;font-weight:600;color:var(--mut)}@media(min-width:760px){.cmp__hint{display:none}}
+/* Lớp tại doanh nghiệp (Hiến chương V8 mục 8: sản phẩm ưu tiên số 1, bán qua buổi trình diễn 30 phút) */
+.biz{position:relative;margin-top:30px;padding:30px 22px 24px;border-radius:var(--r);background:var(--ink);color:var(--cream);box-shadow:0 10px 0 var(--amber);display:grid;gap:18px;--btn:var(--sun);--btn-fg:var(--ink)}
+.biz .tier__tag{background:var(--sun);color:var(--ink)}
+.biz .tier__per{color:#d9d2b2;margin-top:6px}
+.biz ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.biz li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.biz li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:2px;background:var(--sun);transform:rotate(45deg)}
+.biz__go{display:grid;gap:8px;align-content:center;border-top:1px solid rgba(255,247,214,.18);padding-top:16px}
+.biz__go b{font-family:var(--disp);font-size:19px;line-height:1.3}
+.biz__go p{margin:0;color:#d9d2b2;font-size:14.5px}
+.biz__go .btn{min-height:50px;width:100%;margin-top:4px}
+@media(min-width:760px){.biz{grid-template-columns:1.55fr 1fr;padding:34px 30px 30px}.biz__go{border-top:0;border-left:1px solid rgba(255,247,214,.18);padding:0 0 0 26px}}
 .mem__terms{margin-top:28px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:14.5px;line-height:1.55;color:var(--mut)}
 .mem__terms b{color:var(--ink)}
 .mem__terms ul{margin:6px 0 0;padding-left:18px}.mem__terms li{margin:3px 0}
@@ -122,6 +137,7 @@ const BANK_HOLDER = "NGO QUOC BAO";
 .co__lab{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:100%}
 .copy{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);font-weight:700;font-size:14px;background:#fff}
 .copy:active{transform:scale(.96)}
+.co__qr--svg{display:block;margin:0 auto;background:#fff;border-style:solid}.co__qr--svg svg{display:block;width:100%;height:100%}
 .co__qr{width:min(230px,72vw);aspect-ratio:1;border-radius:18px;border:2px dashed rgba(22,23,27,.25);background:var(--paper);object-fit:contain;padding:8px}
 .co__status{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-weight:600}
 .co__status .dot{width:12px;height:12px;border-radius:50%;background:var(--amber);flex:none;animation:pulse 1.4s infinite}
@@ -181,6 +197,25 @@ const BANK_HOLDER = "NGO QUOC BAO";
       </article>
     </div>
 
+    <article class="biz" id="doanh-nghiep" aria-labelledby="bizTitle">
+      <span class="tier__tag">Cho khách sạn, nhà hàng</span>
+      <div>
+        <h3 class="tier__name" id="bizTitle" style="margin:0">Lớp tiếng Trung đi làm tại doanh nghiệp</h3>
+        <div class="tier__price">7.200.000<small>đ</small></div>
+        <div class="tier__per">Lớp 6 nhân viên (6 × 1.200.000đ) · 8 buổi · đặt cọc 50% là 3.600.000đ khi chốt lịch</div>
+        <ul>
+          <li>Học tại khách sạn, nhà hàng của anh chị hoặc trực tuyến; lịch chốt cùng quản lý</li>
+          <li>Câu theo đúng việc ở quầy lễ tân, buồng phòng, nhà hàng; buổi nào nhân viên cũng phải nói</li>
+          <li>Cả lớp thi trả lời trên Lớp đua top, xem ngay câu nào cả nhóm còn sai</li>
+        </ul>
+      </div>
+      <div class="biz__go">
+        <b>Bắt đầu bằng buổi trình diễn 30 phút tại chỗ</b>
+        <p>Nhắn chữ <b style="font:inherit;font-weight:800">KHÁCH SẠN</b> cho Bảo để hẹn giờ trình diễn.</p>
+        <a class="btn btn--main" id="bizZalo" href="#" target="_blank" rel="noopener">Nhắn KHÁCH SẠN qua Zalo</a>
+      </div>
+    </article>
+
     <div class="mem__terms">
       <b>Nói rõ trước khi bạn chọn</b>
       <ul>
@@ -190,9 +225,10 @@ const BANK_HOLDER = "NGO QUOC BAO";
       </ul>
     </div>
 
+    <p class="cmp__hint">Vuốt ngang bảng để xem đủ 3 gói →</p>
     <div class="cmp" role="region" aria-label="So sánh 3 gói" tabindex="0">
       <table>
-        <thead><tr><th>Có gì trong gói</th><th>3 tháng</th><th>Tự học 1 năm</th><th>Lớp 8 buổi</th></tr></thead>
+        <thead><tr><th>Có gì trong gói</th><th>Tự học 3 tháng</th><th>Tự học 1 năm</th><th>Lớp 8 buổi</th></tr></thead>
         <tbody>
           <tr><td>Game 3D mở 3★ → 5★, Thử thách Boss</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
           <tr><td>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
@@ -209,7 +245,7 @@ const BANK_HOLDER = "NGO QUOC BAO";
     <div class="mem__faq">
       <details><summary>Chuyển khoản xong bao lâu thì có mã?</summary><p id="faqTime">Mã hiện ngay trên trang này khi Bảo xác nhận tiền về, thường trong ngày. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.</p></details>
       <details><summary>Ghi sai nội dung chuyển khoản thì sao?</summary><p>Nhắn Bảo qua nhóm Zalo, gửi ảnh giao dịch kèm mã đơn. Bảo kiểm và cấp mã cho bạn.</p></details>
-      <details><summary>Mua cho con em dưới 16 tuổi được không?</summary><p>Được, phụ huynh đứng tên mua. Trong lớp các em chỉ dùng tên gọi, không cần cung cấp thông tin cá nhân.</p></details>
+      <details><summary>Mua cho con em dưới 16 tuổi được không?</summary><p>Thẻ tự học: được, phụ huynh đứng tên mua để con chơi game Khách sạn. Lớp 8 buổi và lớp tại doanh nghiệp hiện chỉ nhận học viên từ 16 tuổi.</p></details>
       <details><summary>Đang dùng thẻ tự học, muốn vào lớp 8 buổi?</summary><p>Được. Bấm “Đăng ký lớp 8 buổi” ở trên. Thẻ bạn đang dùng vẫn giữ nguyên.</p></details>
     </div>
     <p class="mem__fall">Trang thanh toán gặp trục trặc? Đăng ký theo cách cũ: <a id="memFormBtn" href="#" target="_blank" rel="noopener">Google Form</a> hoặc <a id="memZaloBtn" href="#" target="_blank" rel="noopener">nhắn Bảo trong nhóm Zalo</a>.</p>
@@ -229,22 +265,122 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
   const saveOrders = a => { try { localStorage.setItem(LS, JSON.stringify(a.slice(0, 10))); } catch (e) {} };
   function el(tag, attrs, ...kids) { const e = document.createElement(tag); if (attrs) for (const k in attrs) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'class') e.className = attrs[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } kids.forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c))); return e; }
   async function api(path, opt) {
-    const r = await fetch(SERVER_CF + path, Object.assign({headers: {'content-type': 'application/json'}}, opt || {}));
+    let r; try { r = await fetch(SERVER_CF + path, Object.assign({headers: {'content-type': 'application/json'}}, opt || {})); } catch (e) { throw new Error('mạng yếu hoặc máy chủ đang bận'); }
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.loi || 'Lỗi ' + r.status); return j;
   }
   function copyBtn(text, label) {
-    return el('button', {type: 'button', class: 'copy', onclick: async e => { try { await navigator.clipboard.writeText(text); e.currentTarget.textContent = 'Đã chép ✓'; } catch (_) { e.currentTarget.textContent = text; } }}, label || 'Chép');
+    return el('button', {type: 'button', class: 'copy', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = 'Đã chép ✓'; } catch (_) { b.textContent = text; b.style.userSelect = 'all'; } }}, label || 'Chép');
   }
   // Liên kết dự phòng (cách cũ)
+  (function () { const bz = $('bizZalo'); if (bz && (ZALO_DN || ZALO_LINK)) bz.href = ZALO_DN || ZALO_LINK; })();
   (function () { const f = $('memFormBtn'), z = $('memZaloBtn'); if (f) { let u = GOOGLE_FORM_LINK; if (u && u.indexOf('THAY_') < 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=web'; f.href = u; } if (z) z.href = ZALO_LINK; })();
 
   let poll = 0, auto = false;
   fetch(SERVER_CF + '/api/goi').then(r => r.json()).then(j => { auto = !!j.tu_dong; if (auto) $('faqTime').textContent = 'Thường 10–60 giây sau khi tiền vào tài khoản, mã tự hiện trên trang này. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.'; }).catch(() => {});
 
+  /* QR VietQR có sẵn số tiền và nội dung (mã đơn), theo chuẩn NAPAS – cùng tài khoản với ảnh QR của Bảo.
+     Ảnh QR tĩnh (QR_IMAGE) chỉ còn là dự phòng khi không tạo được mã. Bộ tạo QR chép từ lop/index.html. */
+  const QR = (() => {
+    const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+    const rawModules = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+    const dataCw = v => Math.floor(rawModules(v) / 8) - ECC[v] * BLK[v];
+    function mul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+    function divisor(d) { const r = new Array(d).fill(0); r[d - 1] = 1; let root = 1; for (let i = 0; i < d; i++) { for (let j = 0; j < d; j++) { r[j] = mul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; }
+    function rem(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; }
+    function make(text) {
+      const bytes = [...new TextEncoder().encode(text)];
+      let v = 1; while (v <= 10 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > dataCw(v) * 8) v++;
+      if (v > 10) return null;
+      const bits = []; const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+      const cap = dataCw(v) * 8; put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
+      for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+      const data = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+      const nb = BLK[v], el = ECC[v], raw = Math.floor(rawModules(v) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = divisor(el), blocks = [];
+      for (let i = 0, k = 0; i < nb; i++) { const dat = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length; const ecc = rem(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc)); }
+      const cw = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) cw.push(b[i]); });
+      const size = v * 4 + 17, mod = [], fn = [];
+      for (let y = 0; y < size; y++) { mod.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+      const setF = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+      for (let i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+      const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < size && y >= 0 && y < size) setF(x, y, d !== 2 && d !== 4); } };
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      if (v > 1) {
+        const n = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, pos = [6];
+        for (let p = size - 7; pos.length < n; p -= step) pos.splice(1, 0, p);
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+          if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(pos[i] + dx, pos[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        }
+      }
+      const fmt = mask => {
+        const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) !== 0;
+        for (let i = 0; i <= 5; i++) setF(8, i, g(i));
+        setF(8, 7, g(6)); setF(8, 8, g(7)); setF(7, 8, g(8));
+        for (let i = 9; i < 15; i++) setF(14 - i, 8, g(i));
+        for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, g(i));
+        for (let i = 8; i < 15; i++) setF(8, size - 15 + i, g(i));
+        setF(8, size - 8, true);
+      };
+      fmt(0);
+      if (v >= 7) {
+        let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+        const b = (v << 12) | r;
+        for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) !== 0, a = size - 11 + i % 3, c = Math.floor(i / 3); setF(a, c, bit); setF(c, a, bit); }
+      }
+      let i = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+          const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+          if (!fn[y][x] && i < cw.length * 8) { mod[y][x] = ((cw[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; i++; }
+        }
+      }
+      const maskFn = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+        (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+      const apply = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFn[m](x, y)) mod[y][x] = !mod[y][x]; };
+      const penalty = () => {
+        let p = 0, dark = 0;
+        for (let y = 0; y < size; y++) { let run = 1; for (let x = 1; x < size; x++) { if (mod[y][x] === mod[y][x - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+        for (let x = 0; x < size; x++) { let run = 1; for (let y = 1; y < size; y++) { if (mod[y][x] === mod[y - 1][x]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+        for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3; }
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (mod[y][x]) dark++;
+        return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      };
+      let best = 0, bestP = Infinity;
+      for (let m = 0; m < 8; m++) { apply(m); fmt(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } apply(m); }
+      apply(best); fmt(best);
+      return mod;
+    }
+    function svg(text) {
+      const m = make(text); if (!m) return null;
+      const n = m.length, q = 4, s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', `0 0 ${n + q * 2} ${n + q * 2}`); s.setAttribute('shape-rendering', 'crispEdges'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Mã QR vào phòng');
+      let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + q},${y + q}h1v1h-1z`;
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', '#fff');
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('fill', '#0A1730');
+      s.append(bg, p); return s;
+    }
+    return {make, svg};
+  })();
+  function vietQr(amount, memo) {
+    const t = (id, v) => id + String(v.length).padStart(2, '0') + v;
+    const acc = BANK_ACCOUNT.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(BANK_BIN) || !/^\d{6,19}$/.test(acc)) return '';
+    let p = t('00', '01') + t('01', '12') + t('38', t('00', 'A000000727') + t('01', t('00', BANK_BIN) + t('01', acc)) + t('02', 'QRIBFTTA'))
+      + t('53', '704') + t('54', String(Math.round(amount))) + t('58', 'VN') + t('62', t('08', memo)) + '6304';
+    let c = 0xFFFF;
+    for (const ch of new TextEncoder().encode(p)) { c ^= ch << 8; for (let i = 0; i < 8; i++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+    return p + c.toString(16).toUpperCase().padStart(4, '0');
+  }
+  window.__vietQr = vietQr;   // cho bài kiểm thử
   function payBox(o) {
     const co = $('co'); co.hidden = false; co.replaceChildren();
     const g = GOI[o.goi] || {ten: o.ten || o.goi};
-    const qr = el('img', {class: 'co__qr', alt: 'Mã QR chuyển khoản Bảo Khựa', width: '230', height: '230'}); qr.src = QR_IMAGE;
+    let qr = null, dyn = false;
+    try { const payload = vietQr(o.so_tien, o.ma), svg = payload && QR.svg(payload); if (svg) { qr = el('div', {class: 'co__qr co__qr--svg', role: 'img', 'aria-label': 'Mã QR chuyển khoản ' + money(o.so_tien) + ', nội dung ' + o.ma, 'data-vietqr': payload}); qr.append(svg); dyn = true; } } catch (e) {}
+    if (!qr) { qr = el('img', {class: 'co__qr', alt: 'Mã QR chuyển khoản Bảo Khựa', width: '230', height: '230'}); qr.src = QR_IMAGE; }
     const status = el('div', {class: 'co__status', role: 'status'}, el('span', {class: 'dot', 'aria-hidden': 'true'}), el('span', {id: 'coStatusTxt', text: auto ? 'Đang chờ tiền về… mã tự hiện ở đây.' : 'Đang chờ Bảo xác nhận tiền về… mã tự hiện ở đây, không cần chờ tin nhắn.'}));
     co.append(
       el('h3', {text: 'Chuyển khoản cho đơn ' + o.ma}),
@@ -255,7 +391,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
           el('div', {class: 'co__row'}, el('span', {class: 'co__lab', text: 'Số tiền'}), el('b', {style: 'font-size:22px', text: money(o.so_tien)}), copyBtn(String(o.so_tien), 'Chép số')),
           el('p', {class: 'pay__bank'}, el('strong', {text: BANK_NAME}), el('br'), 'STK: ', el('strong', {text: BANK_ACCOUNT}), el('br'), 'Chủ TK: ', el('strong', {text: BANK_HOLDER})),
           status),
-        el('div', {style: 'text-align:center'}, qr, el('p', null, el('small', {text: 'Quét QR, nhập đúng số tiền và nội dung ' + o.ma + '.'})))));
+        el('div', {style: 'text-align:center'}, qr, el('p', null, el('small', {text: dyn ? 'Quét bằng app ngân hàng: số tiền và nội dung ' + o.ma + ' đã điền sẵn, chỉ cần xác nhận.' : 'Quét QR, nhập đúng số tiền và nội dung ' + o.ma + '.'})))));
     co.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
     watch(o);
   }
@@ -291,6 +427,9 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
     co.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => inp.focus(), 300);
   }
   async function create(goi, lien, btn, err) {
+    // Đơn cùng gói đang chờ trên máy này (dưới 24 giờ): mở lại đơn đó thay vì tạo đơn mới, để đơn chờ không chồng chất.
+    const cho = loadOrders().find(o => o.goi === goi && !o.xong && Date.now() - o.luc < 864e5);
+    if (cho) { payBox(cho); drawMine(); return; }
     const old = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo đơn…'; }
     try {
