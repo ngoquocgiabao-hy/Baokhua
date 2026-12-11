@@ -1548,7 +1548,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <div class="offer__go">
         <b>Bắt đầu bằng buổi trình diễn 30 phút tại chỗ</b>
         <p>Nhắn chữ <b style="font:inherit;font-weight:800">KHÁCH SẠN</b> cho Bảo qua Zalo hoặc TikTok @baokhua để hẹn giờ.</p>
-        <a class="btn btn--main" data-link="zaloGroup" href="#lien-he">Nhắn KHÁCH SẠN qua Zalo</a>
+        <a class="btn btn--main" data-link="zaloDN" data-fallback="zaloGroup" href="#lien-he">Nhắn KHÁCH SẠN qua Zalo</a>
         <a class="btn btn--ghost" data-link="tiktok" href="#lien-he">TikTok @baokhua</a>
       </div>
     </div>
@@ -1648,6 +1648,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 const CONFIG = {
   zaloGroup:    "https://zalo.me/g/16yx8ptwane8ggwrnyxl",   // link nhóm Zalo, dạng "https://zalo.me/g/16yx8ptwane8ggwrnyxl"
   tiktok:       "https://www.tiktok.com/@baokhua",   // dạng "https://www.tiktok.com/@ten_kenh"
+  zaloDN:       "",   // Zalo của Bảo cho khách doanh nghiệp (nút "Nhắn KHÁCH SẠN"); trống thì dùng zaloGroup. KHÔNG dán link có số điện thoại (zalo.me/09…)
 };
 
 (() => {
@@ -1658,7 +1659,7 @@ const CONFIG = {
   /* ---- gắn link ---- */
   let missing = false;
   $$('[data-link]').forEach(a => {
-    const url = CONFIG[a.dataset.link];
+    const url = CONFIG[a.dataset.link] || CONFIG[a.dataset.fallback || ''];
     if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } else missing = true;
   });
   if (missing) $('#linkNote').hidden = false;

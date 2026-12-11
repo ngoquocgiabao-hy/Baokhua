@@ -86,7 +86,7 @@ Bảng giá nằm ở máy chủ (`GOI` trong `src/index.js`), trang chỉ hiể
 
 Đăng nhập bằng **@biệt danh + PIN 6 số** (không email, không số điện thoại), 3 vai: học viên · giáo viên · doanh nghiệp. XP tuần cộng từ điểm danh, trận Lớp đua top (phòng tự cộng khi hết trận) và tự học trong game; bảng tuần làm mới thứ Hai 00:00. Thiết kế và API: `docs/tai-khoan/THIET_KE.md`. Mã máy chủ: `src/tk.js`.
 
-Bảo làm trên máy tính, theo thứ tự (trong thư mục `tools/lop-server`):
+Bảo làm trên **máy Mac cá nhân** (không dùng máy công ty), theo thứ tự (trong thư mục `tools/lop-server`). Hướng dẫn từng bước cho người không lập trình (mở Terminal, cài Node, lỗi hay gặp, cách chạy bằng Codespaces khi không có Mac): `docs/lop/HUONG_DAN_DEPLOY_CHO_BAO.md`.
 
 1. **Thêm bảng mới** (bảng cũ giữ nguyên): `npx wrangler@4.168.0 d1 execute baokhua-lop --remote --file schema.sql`
 2. **Đặt bí mật PIN** (1 lần, không đổi về sau – đổi là mọi PIN cũ hết dùng): `npx wrangler@4.168.0 secret put PIN_PEPPER` → dán chuỗi ngẫu nhiên dài ≥ 32 ký tự, cất riêng. Không dán vào chat, không commit.

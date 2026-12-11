@@ -71,6 +71,7 @@ h2 em{font-style:italic;font-weight:800;color:var(--acc)}
 /* ===== CẤU HÌNH – anh Bảo sửa 3 dòng này ===== */
 const GOOGLE_FORM_LINK = "https://docs.google.com/forms/d/e/1FAIpQLScj8_vHO1PIhhjjy1wsuISmVK2IGsK4h0FK6N1RAnBUr1A_Sw/viewform";
 const ZALO_LINK = "https://zalo.me/g/16yx8ptwane8ggwrnyxl";
+const ZALO_DN = ""; /* Zalo của Bảo cho khách doanh nghiệp (nút "Nhắn KHÁCH SẠN"); trống thì dùng ZALO_LINK. KHÔNG dán link có số điện thoại (zalo.me/09…) */
 const QR_IMAGE = "assets/qr-chuyen-khoan.jpg"; /* đường dẫn ảnh QR chuyển khoản */
 /* Ngân hàng (chữ hiển thị dưới QR) – sửa cho đúng */
 const BANK_NAME = "Techcombank";
@@ -271,7 +272,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
     return el('button', {type: 'button', class: 'copy', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = 'Đã chép ✓'; } catch (_) { b.textContent = text; b.style.userSelect = 'all'; } }}, label || 'Chép');
   }
   // Liên kết dự phòng (cách cũ)
-  (function () { const bz = $('bizZalo'); if (bz && ZALO_LINK) bz.href = ZALO_LINK; })();
+  (function () { const bz = $('bizZalo'); if (bz && (ZALO_DN || ZALO_LINK)) bz.href = ZALO_DN || ZALO_LINK; })();
   (function () { const f = $('memFormBtn'), z = $('memZaloBtn'); if (f) { let u = GOOGLE_FORM_LINK; if (u && u.indexOf('THAY_') < 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=web'; f.href = u; } if (z) z.href = ZALO_LINK; })();
 
   let poll = 0, auto = false;
