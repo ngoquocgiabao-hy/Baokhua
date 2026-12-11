@@ -104,7 +104,7 @@ export function abao(look = 'somi', parent, o = {}) {
   if (look !== 'game') { brows(c, PAL.hairBao); quiff(c, PAL.hairBao); }
   // nơ đen cho lúc dạ tiệc / sự kiện (tuỳ chọn)
   if (look === 'somi' && o.bow) { for (const s of [-1, 1]) { const w = ol(M(new THREE.ConeGeometry(.06, .1, 4), PAL.belt, s * .05, .47, .2), .01); w.rotation.z = s * Math.PI / 2; c.torso.add(w); } c.torso.add(sph(.025, PAL.belt, 0, .47, .21, 8)); }
-  c.kind = 'abao'; c.look = look;
+  c.kind = 'abao'; c.look = look; c.root.name = 'abao-' + look;
   return c;
 }
 

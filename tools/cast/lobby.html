@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cảnh sảnh cho MV bài hát</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#w{position:fixed;inset:0}#c{width:100%;height:100%;display:block}.w-ov{display:none!important}
+#c2{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:5}
+/* "叮 dīng" bật lên đúng tiếng chuông – đặt ở trên trái, tránh khung mặt anh (trên phải) và chữ karaoke (dưới) */
+#ding{position:fixed;left:6%;top:5%;z-index:9;color:#FFD91F;text-align:center;opacity:0;transform-origin:50% 60%;
+  text-shadow:0 4px 0 #3a2c3f,0 0 22px rgba(255,217,31,.55)}
+#ding b{display:block;font:900 21vw/1 "WenQuanYi Zen Hei","PingFang SC","Noto Sans SC",sans-serif}
+#ding i{display:block;font-style:normal;font-weight:900;font-size:7vw;color:#fff}
+</style></head>
+<body><div id="w"><canvas id="c"></canvas></div><canvas id="c2"></canvas>
+<div id="ding"><b lang="zh-CN">叮</b><i>dīng</i></div>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+/* Cảnh sảnh khách sạn cho MV bài hát dạy từ (sổ tay nhân vật 11/12: bài về lễ tân → Ā Bǎo mặc sơ mi trắng).
+   Ā Bǎo đứng sau quầy, diễn đúng câu đang hát (không hát thay anh, không mấp máy môi theo giọng anh);
+   mỗi tiếng chuông 叮 dīng trong bài → gõ chuông trên quầy. Khách kéo vali vào, nhận thẻ, lên thang máy.
+   Mốc giờ: window.setCues(cues) với cues = {lead, dur, lines:[{t0,t1,zh,voice}], hits:[t]} (tools/cast/mv_lobby.py);
+   không nạp thì dùng mốc của bài 1 (欢迎光临, 96 BPM). Giờ trong cảnh = giờ MV = giờ bài + lead. */
+import * as THREE from 'three';
+import '../../hotel/world.js';
+import { chibi, pose } from '../../hotel/w-kit.js';
+import { abao, tick } from '../../hotel/w-cast.js';
+import { DOOR_IN, LIFT } from '../../hotel/w-lobby.js';
+const W = window.BKWorld;
+W.init({ canvas: document.getElementById('c'), wrap: document.getElementById('w'), hooks: { hour: () => 9.5 } });
+W.setState({ star: 5, floors: 5, own: { floor: 5, sign: 1, lantern: 1, lights: 1, lift: 1, palm: 1 },
+  furn: ['table', 'flower', 'chair', 'rug', 'sofa', 'desk', 'computer', 'bell', 'keys', 'clock', 'lamp', 'painting', 'plants', 'luckycat', 'carpet', 'tea'], staff: 0, open: true });
+W._film(true);
+const scene = W._scene;
+{ const sw = scene.getObjectByName('abao-swim'); if (sw) { sw.userData.off = true; sw.visible = false; } }
+const room = scene.getObjectByName('lobby');
+room.traverse(o => { if (o.name === 'abao-somi') o.visible = false; });   // Ā Bǎo tự đi lại của game: tắt, cảnh tự đặt Ā Bǎo
+const c2 = document.getElementById('c2'), R = new THREE.WebGLRenderer({ canvas: c2, antialias: true });
+R.setPixelRatio(1); R.setSize(innerWidth, innerHeight, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping;
+const cam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .05, 400);
+const V3 = THREE.Vector3;
+const lerp = (a, b, t) => a + (b - a) * t, cl = t => Math.max(0, Math.min(1, t)), ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+/* ---------- nhân vật ---------- */
+// Ā Bǎo đứng trước quầy (đứng sau quầy thì quầy che mất người), cạnh kệ chuông; khách đứng chéo trước mặt
+const AB = new V3(6.5, 0, 2.95), GS = new V3(8.15, 0, 3.85);
+const bs = abao('somi', room); bs.root.position.copy(AB); bs.face = .5; bs.root.rotation.y = .5;
+const stand = new THREE.Group(); stand.position.set(5.92, 0, 3.2); room.add(stand);
+stand.add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .6, 10), new THREE.MeshToonMaterial({ color: '#3a2c3f' }))).position.y = .3;
+{ const top = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .05, 24), new THREE.MeshToonMaterial({ color: '#1E5AA8' })); top.position.y = .62; stand.add(top);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .03, 20), new THREE.MeshToonMaterial({ color: '#d4a72c' })); base.position.y = .66; stand.add(base);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.085, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshToonMaterial({ color: '#f2c94c' })); dome.position.y = .675; stand.add(dome);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.02, 8, 6), new THREE.MeshToonMaterial({ color: '#d4a72c' })); knob.position.y = .77; stand.add(knob); stand.userData.dome = dome; }
+// thẻ phòng vàng có con dấu 宝, cầm ở bàn tay phải (đầu cánh tay)
+const card = new THREE.Group(); card.position.set(0, -.3, .06); bs.armR.add(card);
+card.add(new THREE.Mesh(new THREE.BoxGeometry(.2, .13, .02), new THREE.MeshToonMaterial({ color: '#FFD91F' })));
+card.add(new THREE.Mesh(new THREE.BoxGeometry(.2, .03, .021), new THREE.MeshToonMaterial({ color: '#1E5AA8' })));
+card.rotation.x = Math.PI / 2; card.visible = false;
+const LOOKS = [
+  { skin: '#ffe6cf', hair: '#5a3a28', shirt: '#ff7fa0', pants: '#4a4060', bun: true, hat: '#fff3c4', suitcase: '#3a86ff' },
+  { skin: '#f6cfab', hair: '#2b2233', shirt: '#7fd6c2', pants: '#3a3a52', glasses: true, suitcase: '#e8593c' },
+  { skin: '#ffe9d6', hair: '#8a5a34', shirt: '#c9a0ff', pants: '#2f3d5c', twin: true, suitcase: '#2a9d8f' }];
+const guests = LOOKS.map(o => { const g = chibi(o, room); g.root.visible = false; return g; });
+
+/* ---------- mốc giờ bài hát ---------- */
+let CUES = null;
+const DEF = { lead: .25, dur: 77.45, hits: [0, 24.375, 44.375, 64.375, 74.375], lines: [] };
+// bài 1 (欢迎光临): mỗi câu 2,5 giây từ giây 5 (Lời 1), 25 (Lời 2), 45 (Luân xướng)
+const L1 = ['你好你好', '欢迎光临', '请进来', '请进来', '您有没有预订', '这是您的房卡', '请上楼', '请上楼'];
+const L2 = ['早餐几点', '七点开始', '在二楼', '在二楼', '电梯就在那边', '有事请打电话', '谢谢您', '不客气'];
+[[5, L1], [25, L2], [45, L1]].forEach(([t, L]) => L.forEach((zh, i) => DEF.lines.push({ t0: t + i * 2.5, t1: t + i * 2.5 + 2.5, zh, voice: 'a' })));
+/* câu → động tác (khớp theo chữ Hán có trong câu) */
+const ACT = [['你好', 'wave'], ['欢迎', 'bow'], ['请进', 'invite'], ['预订', 'ask'], ['房卡', 'card'], ['上楼', 'up'], ['早餐', 'listen'],
+  ['七点', 'clock'], ['二楼', 'up'], ['电梯', 'lift'], ['电话', 'phone'], ['谢谢', 'bow'], ['不客气', 'joy'], ['再见', 'wave']];
+const actOf = zh => (ACT.find(([k]) => zh && zh.includes(k)) || [0, 'idle'])[1];
+let lines = [], hits = [], LEAD = .25, DUR = 77.45, SEC = [];
+function setCues(c) {
+  CUES = c || DEF; LEAD = CUES.lead ?? .25; DUR = CUES.dur; hits = CUES.hits.slice();
+  lines = CUES.lines.filter(l => l.voice === 'a' && l.zh).map(l => ({ ...l, act: actOf(l.zh) })).sort((a, b) => a.t0 - b.t0);
+  // đoạn khách: mỗi đoạn lời có 1 khách (vào trước câu đầu ~2 giây, đi thang máy ở câu 上楼/电梯)
+  SEC = []; let cur = null;
+  for (const l of lines) {
+    if (!cur || l.t0 - cur.end > 1) { cur = { start: l.t0, end: l.t1, leave: null }; SEC.push(cur); }
+    cur.end = l.t1;
+  }
+  // khách đi thang máy ở câu 电梯 nếu có, không thì ở câu 上楼 đầu tiên sau 4 giây
+  for (const s of SEC) { const ls = lines.filter(l => l.t0 >= s.start && l.t1 <= s.end + .01);
+    const lf = ls.find(l => l.act === 'lift') || ls.find(l => l.act === 'up' && l.t0 - s.start > 4); s.leave = lf ? lf.t0 : null; }
+  window.DUR = DUR;
+}
+window.setCues = setCues; setCues(DEF);
+
+/* ---------- động tác thêm (đè lên pose chung, có trộn vào/ra) ---------- */
+function gesture(c, act, k) {
+  if (k <= 0) return;
+  const mix = (o, key, v) => { o[key] = lerp(o[key], v, k); };
+  if (act === 'invite') { mix(c.armR.rotation, 'z', 1.25); mix(c.armR.rotation, 'x', -.7); mix(c.head.rotation, 'y', .35); }
+  else if (act === 'ask') { mix(c.armR.rotation, 'x', -1.0); mix(c.armR.rotation, 'z', .45); mix(c.head.rotation, 'z', .22); mix(c.torso.rotation, 'x', .12); }
+  else if (act === 'card') { mix(c.armR.rotation, 'x', -1.45); mix(c.armR.rotation, 'z', .15); mix(c.torso.rotation, 'x', .15); }
+  else if (act === 'up') { mix(c.armR.rotation, 'x', -2.75); mix(c.armR.rotation, 'z', .25); mix(c.head.rotation, 'x', -.18); }
+  else if (act === 'lift') { mix(c.armL.rotation, 'z', -1.45); mix(c.armL.rotation, 'x', -.25); mix(c.head.rotation, 'y', -.5); }
+  else if (act === 'clock') { mix(c.armL.rotation, 'z', -2.1); mix(c.armL.rotation, 'x', -.5); mix(c.head.rotation, 'y', -.3); mix(c.head.rotation, 'x', -.12); }
+  else if (act === 'listen') { mix(c.head.rotation, 'z', -.2); mix(c.armL.rotation, 'x', -.55); mix(c.armL.rotation, 'z', -.25); }
+  else if (act === 'phone') { mix(c.armR.rotation, 'x', -2.2); mix(c.armR.rotation, 'z', .5); mix(c.head.rotation, 'z', .15); }
+  else if (act === 'tap') { mix(c.armL.rotation, 'x', -1.05); mix(c.armL.rotation, 'z', -.25); mix(c.torso.rotation, 'x', .1); }
+}
+
+/* ---------- máy quay ---------- */
+const SH = {   // [vị trí, điểm nhìn, fov]
+  wide: [[10.6, 3.2, 9.6], [6.9, 1.0, 3.2], 40], wide2: [[10.0, 2.6, 8.8], [7.0, 1.0, 3.2], 36],
+  mid: [[9.4, 1.75, 7.6], [7.2, 1.0, 3.3], 32], left: [[4.3, 1.8, 7.2], [7.0, 1.0, 3.2], 34],
+  close: [[8.7, 1.5, 6.1], [6.6, 1.1, 3.0], 33], lift: [[9.8, 3.6, 9.2], [4.8, .9, 3.2], 48],
+  end: [[8.0, 1.5, 6.4], [6.5, 1.15, 3.0], 30]
+};
+function shotFor(ts) {
+  if (ts < 5) return ['wide', cl(ts / 5)];
+  const l = lines.find(x => ts >= x.t0 && ts < x.t1);
+  if (!l) return ts > DUR - LEAD - 6 ? ['end', cl((ts - (DUR - LEAD - 6)) / 6)] : ['wide2', .5];
+  const i = lines.indexOf(l), sec = SEC.findIndex(s => ts >= s.start - .01 && ts <= s.end), u = (ts - l.t0) / (l.t1 - l.t0);
+  if (SEC[sec] && SEC[sec].leave != null && l.t0 >= SEC[sec].leave - .01 && l.t0 < SEC[sec].leave + 2) return ['lift', u];
+  if (sec === 2) return [i % 2 ? 'close' : 'mid', u];
+  if (sec === 1) return [i % 2 ? 'left' : 'mid', u];
+  return [i % 3 === 2 ? 'close' : 'mid', u];
+}
+
+/* ---------- khung ở giây t (gọi tuần tự từ 0) ---------- */
+const dingEl = document.getElementById('ding');
+window.frameAt = (t, dt = 1 / 30) => {
+  const ts = t - LEAD;
+  const l = lines.find(x => ts >= x.t0 && ts < x.t1);
+  // Ā Bǎo: tư thế chung, cúi chào, vẫy, nhảy mừng theo câu
+  bs.bow = 0;
+  if (l) { const u = (ts - l.t0) / (l.t1 - l.t0);
+    if (l.act === 'bow') bs.bow = Math.sin(cl(u * 1.15) * Math.PI);
+    if (l.act === 'wave' && u < .1 && bs.wave <= 0) bs.wave = 1.6;
+    if (l.act === 'joy' && u < .1 && bs.joy <= 0) bs.joy = 1.2; }
+  if (ts > DUR - LEAD - 5.5 && bs.wave <= 0 && bs.joy <= 0) bs.wave = 1.6;   // kết: vẫy chào người xem
+  tick(bs, dt);
+  if (l) { const u = (ts - l.t0) / (l.t1 - l.t0), k = Math.min(1, u * 5, (1 - u) * 6); gesture(bs, l.act, k); card.visible = l.act === 'card' && u > .12 && u < .9; }
+  else card.visible = false;
+  // gõ chuông: tay chạm chuông 0,25 giây quanh mỗi tiếng chuông, chữ 叮 bật lên
+  let dk = 0; for (const h of hits) { const d = ts - h; if (d > -.3 && d < .35) gesture(bs, 'tap', Math.min(1, (d + .3) * 6, (.35 - d) * 6)); if (d >= 0 && d < 1.1) dk = Math.max(dk, 1 - d / 1.1); }
+  stand.userData.dome.scale.y = 1 - (dk > .85 ? (dk - .85) * 2.5 : 0);
+  dingEl.style.opacity = dk > 0 ? Math.min(1, dk * 2.5) : 0; dingEl.style.transform = `scale(${.6 + .5 * Math.sin(Math.min(1, (1 - dk) * 3) * Math.PI / 2) - (1 - dk) * .1}) rotate(${(1 - dk) * -8}deg)`;
+  // mặt Ā Bǎo: nhìn khách, cuối bài quay ra máy
+  // mặt Ā Bǎo: quay về khách khi có khách (đưa thẻ thì quay hẳn), không có khách thì hướng ra máy; cuối bài nhìn máy
+  const hasG = SEC.some(s => ts > s.start - .5 && ts < (s.leave ?? s.end) + .5), endK = cl((ts - (DUR - LEAD - 6)) / 1.2);
+  let want = hasG ? (l && l.act === 'card' ? 1.05 : .8) : .45; if (l && (l.act === 'lift' || l.act === 'clock')) want = .3; want = lerp(want, .4, endK);
+  bs.face += (want - bs.face) * Math.min(1, dt * 5); bs.root.rotation.y = bs.face;
+  // khách: mỗi đoạn lời 1 khách
+  guests.forEach(g => g.root.visible = false);
+  SEC.forEach((s, i) => {
+    const g = guests[i % guests.length], tIn = s.start - 2.6, tArr = s.start - .2, tGo = s.leave ?? (s.end - 3), tLift = tGo + 3.2;
+    if (ts < tIn || ts > tLift) return;
+    g.root.visible = true; const p = g.root.position;
+    if (ts < tArr) { const k = ease(cl((ts - tIn) / (tArr - tIn))); p.lerpVectors(DOOR_IN, GS, k); g.speed = 1.6; g.face = Math.atan2(GS.x - DOOR_IN.x, GS.z - DOOR_IN.z); }
+    else if (ts < tGo) { p.copy(GS); g.speed = 0; g.face = Math.atan2(AB.x - GS.x, AB.z - GS.z); }
+    else { const k = ease(cl((ts - tGo) / (tLift - tGo))); p.lerpVectors(GS, LIFT, k); g.speed = 1.6; g.face = Math.atan2(LIFT.x - GS.x, LIFT.z - GS.z); g.root.scale.setScalar(k > .9 ? Math.max(.01, 1 - (k - .9) * 9) : 1); }
+    if (ts < tGo) g.root.scale.setScalar(1);
+    g.root.rotation.y = g.face;
+    if (l && l.act === 'card' && ts < tGo) { g.joy = 0; } if (l && l.act === 'joy' && g.joy <= 0 && ts < tGo) g.joy = 1;
+    pose(g, dt);
+  });
+  // máy quay
+  const [k, u] = shotFor(ts), sh = SH[k], drift = (u - .5) * .25;
+  cam.fov = sh[2]; cam.position.set(sh[0][0] + drift * .6, sh[0][1] + drift * .15, sh[0][2] - drift * .4); cam.lookAt(new V3(...sh[1]));
+  W._frame(dt, [5.4, .8, 4.8], 5.4, { hour: 9.5, dn: true, skip: true, view: { at: [5.4, .8, 4.8], S: 5.4 } });
+  room.traverse(o => { if (o.name === 'abao-somi' && o !== bs.root) o.visible = false; });
+  cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+  R.render(scene, cam);
+};
+// làm ấm: dựng sảnh, khách ngồi chơi
+for (let i = 0; i < 90; i++) W._frame(1 / 30, [5.4, .8, 4.8], 5.4, { hour: 9.5, dn: true, skip: true, view: { at: [5.4, .8, 4.8], S: 5.4 } });
+window.frameAt(0);
+window.__ready = true;
+</script></body></html>
