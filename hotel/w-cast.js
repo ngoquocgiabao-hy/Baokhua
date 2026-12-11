@@ -1,12 +1,13 @@
 /* =====================================================================
-   DÀN NHÂN VẬT CHÍNH · Vũ trụ Vịnh Ā Bǎo (bản nháp 11/12/2026, CHƯA nối vào game)
+   DÀN NHÂN VẬT CHÍNH · Vũ trụ Vịnh Ā Bǎo (Bảo duyệt sổ tay nhân vật 11/12/2026)
    Một bộ nhân vật dùng chung cho game Khách sạn, MV bài hát và video hoạt hình:
      - abao('somi')  Ā Bǎo 正装 zhèngzhuāng: sơ mi trắng, quần tây, giày da đen bóng
      - abao('phao')  Ā Bǎo 游泳 yóuyǒng: đồ bơi + phao hồng (như video bơi thật)
-     - abao('game')  bộ cũ trong game (áo xanh, gi-lê vàng) – giữ để so, đề xuất thôi dùng
+     - abao('game')  bộ cũ (áo xanh, gi-lê vàng) – đã thôi dùng từ 11/12, giữ để so
      - guide()       cô hướng dẫn viên 导游 dǎoyóu đi giày trượt patin (tên nhân vật chờ chốt)
    Dựng trên chibi() của w-kit.js nên cùng nét vẽ với mọi người trong phố.
-   Chỉ tools/cast dùng tệp này. Game chỉ nạp khi Bảo duyệt.
+   Game Khách sạn nạp tệp này: sảnh (w-lobby.js) và bản đồ Hành trình (world.js) dùng abao('somi'),
+   ngoài vịnh Bãi Cháy có abao('phao') bơi ban ngày (world.js buildSwimmer). tools/cast dùng cho video.
    ===================================================================== */
 import * as THREE from 'three';
 import { chibi, pose, toon, rb, sph, cyl, M, ol, put, canvasTex, sphG, ZH, INK } from './w-kit.js';
