@@ -4,7 +4,8 @@
      - abao('somi')  Ā Bǎo 正装 zhèngzhuāng: sơ mi trắng, quần tây, giày da đen bóng
      - abao('phao')  Ā Bǎo 游泳 yóuyǒng: đồ bơi + phao hồng (như video bơi thật)
      - abao('game')  bộ cũ (áo xanh, gi-lê vàng) – đã thôi dùng từ 11/12, giữ để so
-     - guide()       cô hướng dẫn viên 导游 dǎoyóu đi giày trượt patin (tên nhân vật chờ chốt)
+     - guide()       Na 黑糖娜娜 Hēitáng Nàna ("Na đường đen", Bảo chốt 11/12): hướng dẫn viên 导游 dǎoyóu
+                     đi giày trượt patin, da rám nắng màu lúa mì, nhãn 娜 trên mũ – chuỗi hoạt hình kênh của chị
    Dựng trên chibi() của w-kit.js nên cùng nét vẽ với mọi người trong phố.
    Game Khách sạn nạp tệp này: sảnh (w-lobby.js) và bản đồ Hành trình (world.js) dùng abao('somi'),
    ngoài vịnh Bãi Cháy có abao('phao') bơi ban ngày (world.js buildSwimmer). tools/cast dùng cho video.
@@ -18,7 +19,7 @@ export const PAL = {
   shirt: '#f7f8fb', trousers: '#1b1d26', shoe: '#0b0b10', belt: '#16171b', buckle: '#d9dde3',
   float: '#ff4f9a', strap: '#e8343a', shorts: '#1E5AA8', stripe: '#FFD91F', lens: '#1c2b36',
   seal: '#FFD91F', sealInk: '#c8102e',
-  skinNa: '#f6d8c0', hairNa: '#2a1d17', jacket: '#2a9d8f', tee: '#ffffff', leggings: '#24324f',
+  skinNa: '#dba57c', hairNa: '#2a1d17', jacket: '#2a9d8f', tee: '#ffffff', leggings: '#24324f',
   helmet: '#ffffff', coral: '#ff6b6b', plate: '#c9ced8', flag: '#2a9d8f', flagInk: '#FFD91F'
 };
 
@@ -120,6 +121,12 @@ export function guide(parent, o = {}) {
   const hm = ol(M(new THREE.SphereGeometry(.45, 24, 12, 0, Math.PI * 2, 0, Math.PI * .46), PAL.helmet, 0, .4, -.02), .02); c.head.add(hm);
   for (const ph of [Math.PI / 2, Math.PI * 1.5]) c.head.add(M(new THREE.SphereGeometry(.455, 24, 12, ph - .2, .4, 0, Math.PI * .46), PAL.jacket, 0, .4, -.02));
   for (const s of [-1, 1]) { const q = rb(.02, .3, .02, '#3a3f4a', s * .34, .22, .04, .006); q.rotation.z = s * .12; c.head.add(q); }
+  // nhãn 娜 Nà bên trái mũ (dấu nhận ra Na, như con dấu 宝 của Ā Bǎo)
+  const tag = new THREE.Mesh(new THREE.CircleGeometry(.085, 24), new THREE.MeshToonMaterial({ map: canvasTex(128, 128, g => {
+    g.fillStyle = PAL.coral; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 7; g.stroke();
+    g.fillStyle = '#ffffff'; g.font = `900 76px ${ZH}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('娜', 64, 68);
+  }), transparent: true }));
+  tag.position.set(-.26, .63, .27); tag.lookAt(tag.position.clone().multiplyScalar(2).setY(.9)); c.head.add(tag);
   // hàng mi
   for (const [i, e] of c.eyes.entries()) { const s = i ? 1 : -1; const l = rb(.055, .018, .02, INK, .055 * s, .05, .012, .006); l.rotation.z = s * .7; e.add(l); }
   c.mouth.material = toon('#d9485f');
@@ -148,7 +155,7 @@ export function guide(parent, o = {}) {
   fg.add(cyl(.014, .014, .78, '#6b4a1e', 0, .3, 0, 6));
   const cloth = new THREE.Mesh(new THREE.PlaneGeometry(.36, .22), new THREE.MeshToonMaterial({ map: labelTex(o.flag || '跟我来', o.flagSub || 'gēn wǒ lái', PAL.flag, PAL.flagInk), side: THREE.DoubleSide }));
   cloth.position.set(.19, .58, 0); fg.add(cloth); c.flag = fg; c.cloth = cloth;
-  c.kind = 'guide'; c.skate = 0; c.skPh = 0;
+  c.kind = 'guide'; c.name = 'Na'; c.skate = 0; c.skPh = 0;
   return c;
 }
 

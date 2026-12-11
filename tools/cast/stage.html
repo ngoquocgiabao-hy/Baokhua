@@ -32,18 +32,18 @@ const POSES = {
 };
 const MK = { somi: p => abao('somi', p), somibow: p => abao('somi', p, { bow: 1 }), phao: p => abao('phao', p), game: p => abao('game', p), guide: p => guide(p) };
 const SHEETS = {
-  all: { title: 'Dàn nhân vật Vịnh Ā Bǎo', sub: 'bản nháp 11/12 · dựng bằng chính bộ vẽ của game', cells: [
+  all: { title: 'Dàn nhân vật Vịnh Ā Bǎo', sub: 'anh Bảo duyệt 11/12 · dựng bằng chính bộ vẽ của game', cells: [
     ['somi', 'q', 'wave', '阿宝 · 正装', 'Ā Bǎo · zhèngzhuāng', 'Sơ mi trắng · lúc sang chảnh'],
     ['phao', 'q', 'joy', '阿宝 · 游泳', 'Ā Bǎo · yóuyǒng', 'Phao hồng · như video bơi'],
-    ['guide', 'q', 'skate', '导游 · 轮滑', 'dǎoyóu · lúnhuá', 'Cô hướng dẫn viên trượt patin'],
-    ['game', 'q', 'stand', '旧款', 'jiùkuǎn', 'Bộ cũ trong game · đề xuất thôi dùng', 1]] },
+    ['guide', 'q', 'skate', '黑糖娜娜', 'Hēitáng Nàna', 'Na · hướng dẫn viên trượt patin'],
+    ['game', 'q', 'stand', '旧款', 'jiùkuǎn', 'Bộ cũ trong game · đã thôi dùng 11/12', 1]] },
   somi: { title: 'Ā Bǎo 阿宝 · 正装 zhèngzhuāng', sub: 'sơ mi trắng · quần tây đen · giày da đen bóng · ghim con dấu 宝', cells: [
     ['somi', 'front', 'stand', '正面', 'zhèngmiàn', 'Trước'], ['somi', 'q', 'stand', '侧前', 'cèqián', 'Nghiêng 3/4'], ['somi', 'side', 'stand', '侧面', 'cèmiàn', 'Ngang'], ['somi', 'back', 'stand', '背面', 'bèimiàn', 'Sau'],
     ['somi', 'q', 'bow', '欢迎光临', 'huānyíng guānglín', 'Cúi chào khách'], ['somibow', 'front', 'joy', '太好了', 'tài hǎo le', 'Thêm nơ khi dự tiệc']] },
   phao: { title: 'Ā Bǎo 阿宝 · 游泳 yóuyǒng', sub: 'đồ bơi · kính bơi đẩy lên trán · phao hồng dây đỏ · dán con dấu 宝', cells: [
     ['phao', 'front', 'stand', '正面', 'zhèngmiàn', 'Trước'], ['phao', 'q', 'stand', '侧前', 'cèqián', 'Nghiêng 3/4'], ['phao', 'side', 'stand', '侧面', 'cèmiàn', 'Ngang'], ['phao', 'back', 'stand', '背面', 'bèimiàn', 'Sau'],
     ['phao', 'q', 'swim', '游泳', 'yóuyǒng', 'Bơi ôm phao'], ['phao', 'front', 'swimwave', '你好', 'nǐ hǎo', 'Vẫy chào giữa vịnh']] },
-  guide: { title: 'Cô hướng dẫn viên 导游 dǎoyóu', sub: 'trượt patin 轮滑 lúnhuá · mũ bảo hiểm · tai nghe mic · cờ 跟我来 · giày patin 4 bánh · bảo vệ gối', cells: [
+  guide: { title: 'Na · 黑糖娜娜', sub: 'Hēitáng Nàna – “Na đường đen” · hướng dẫn viên 导游 dǎoyóu trượt patin 轮滑 lúnhuá · da rám nắng · nhãn 娜 trên mũ · cờ 跟我来', cells: [
     ['guide', 'front', 'still', '正面', 'zhèngmiàn', 'Trước'], ['guide', 'q', 'still', '侧前', 'cèqián', 'Nghiêng 3/4'], ['guide', 'side', 'still', '侧面', 'cèmiàn', 'Ngang'], ['guide', 'back', 'still', '背面', 'bèimiàn', 'Sau'],
     ['guide', 'q', 'skate', '跟我来', 'gēn wǒ lái', 'Đi theo mình nào'], ['guide', 'front', 'wave', '大家好', 'dàjiā hǎo', 'Chào cả nhà']] }
 };
