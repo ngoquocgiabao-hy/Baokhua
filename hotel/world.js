@@ -13,6 +13,7 @@ import { REDUCED, V3, clamp, lerp, sstep, easeIO, rng, ZH, UI, INK, toon, ownToo
 import { buildLobby, ROOM, DESK_SPOT, GUEST_SPOT, DOOR_IN, DOOR_OUT, LIFT } from './w-lobby.js';
 import { buildLife, roadY, roadSlope, BR, LANE, ROUTE, mini, lifePose, LOOK, vcMerge } from './w-life.js';
 import { buildSpa, SPA } from './w-spa.js';
+import { abao, tick as castTick, ripples } from './w-cast.js';
 
 const LOBBY_H = 3.8, FLOOR_H = 3.0, DOOR_X = 9.25;
 const SLOT = i => new V3(DOOR_X + .15 + i * 1.05, 0, 9.85 + (i % 2) * .32);
@@ -492,6 +493,23 @@ function buildExtras() {
   extras.boat = bg;
   for (const k in extras) if (k !== 'yacht') { extras[k].visible = false; dyn.add(extras[k]); }
 }
+/* Ā Bǎo 游泳 yóuyǒng ôm phao hồng bơi ngoài vịnh trước bãi Bãi Cháy (như video bơi thật của anh Bảo) – chỉ ban ngày, chỉ khi máy quay ở gần */
+let swim = null;
+function buildSwimmer() {
+  const g = new THREE.Group(); g.name = 'abao-swim'; g.position.set(-3, 0, 31); dyn.add(g);   // tools/cast tắt bằng userData.off khi tự dựng cảnh
+  const c = abao('phao', g); c.swim = true; c.root.position.y = -.85; c.face = .8; c.root.rotation.y = .8;
+  c.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  swim = { g, c, rip: ripples(g, 0, 0, -.28), ph: 0, waveT: 3 };
+}
+function swimTick(dt, S) {
+  if (!swim) return;
+  const vis = !swim.g.userData.off && S < 45 && dark < .45 && Math.hypot(view.at.x - swim.g.position.x, view.at.z - swim.g.position.z) < 60 + S;
+  swim.g.visible = vis; if (!vis) return;
+  swim.ph += dt * .12; const x = Math.sin(swim.ph) * 4.5, z = Math.cos(swim.ph * .7) * .8;
+  swim.c.root.position.x = x; swim.c.root.position.z = z; swim.rip.at(x, z);
+  swim.waveT -= dt; if (swim.waveT <= 0) { swim.waveT = 6 + Math.random() * 6; swim.c.wave = 1.6; }
+  castTick(swim.c, dt); swim.rip.step(dt);
+}
 let lastOp = -1;
 function shellOpacity(force) {
   const o = sstep(7.2, 11.5, view.S);
@@ -944,6 +962,7 @@ function update(dt, now) {
   glints(dt, S);
   if (!REDUCED && Math.random() < dt * 2) chimneys.forEach(p => sprite(TX.puff, p.x, p.y, p.z, 4, 5, new V3(1.2, 1.6, .4), { grow: 2 }));
   seaTex.offset.x = (seaTex.offset.x + dt * .003) % 1; seaTex.offset.y = (seaTex.offset.y + dt * .0015) % 1; foam.material.opacity = .45 + Math.sin(T * 1.3) * .25; foam.position.z = 28.7 + Math.sin(T * 1.3) * .25;
+  swimTick(dt, S);
   if (extras.yacht && extras.boat.visible) { extras.yacht.position.y = Math.sin(T * 1.2) * .08; extras.yacht.rotation.z = Math.sin(T * .9) * .03; }
   // pháo hoa trên vịnh 20:00–21:30
   if (ST.own.fireworks && inH(hour, 20, 21.5) && now > nextFw && S < 80) { nextFw = now + rnd(900, 1700); const col = pick(['#ff7fa0', '#FFD91F', '#7fd6ff', '#7fffb0', '#ff5a5a', '#ffffff']); burst(rnd(-25, 40), rnd(18, 28), rnd(38, 54), col, low ? 18 : 34, 6); if (hooks.onBoom && !sheetOn) hooks.onBoom(); }
@@ -978,7 +997,7 @@ const World = {
     life = buildLife({ world: dyn, tapBox, lamp: lampPost, winA, winB, glassMat, nightMats, owned: id => !!ST.own[id], hour: () => hour });
     tmp.add(life.static); setSeg(old);
     yield ['bake', .68]; bake(tmp, staticRoot, { vc: true }); buildLightPools();
-    buildExtras(); buildSkyBits();
+    buildExtras(); buildSwimmer(); buildSkyBits();
     yield ['lobby', .8]; lobby = buildLobby({ say, visible: () => view.S < 12 }); world.add(lobby.room);
     buildOverlay(); bindInput(); resize();
     for (let i = 0; i < 3; i++) spawnBoat(true);
@@ -1033,7 +1052,7 @@ const World = {
   setStory(nodes, cur, onPin) {
     story = { nodes, cur };
     ov.pins.innerHTML = ''; ov.pinEls = nodes.map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'w-pin ' + n.state; b.innerHTML = `<span class="n"><span>${n.state === 'done' ? '✓' : n.state === 'lock' ? '🔒' : n.n}</span></span><small>${esc(n.title)}<i lang="zh-CN">${esc(n.zh || '')}</i></small>`; b.onclick = e => { e.stopPropagation(); onPin && onPin(n.id); }; ov.pins.appendChild(b); return b; });
-    if (!mapHero) { mapHero = chibi({ skin: '#ffe0c7', hair: '#2b2233', shirt: '#1E5AA8', pants: INK, band: '#FFD91F', vest: '#FFD91F', ahoge: true }, dyn); mapHero.root.castShadow = false; }
+    if (!mapHero) { mapHero = abao('somi', dyn); mapHero.root.castShadow = false; }
     const at = nodes[Math.max(0, cur < 0 ? nodes.length - 1 : cur)]; if (at && !heroWalk) mapHero.root.position.set(at.x, 1, at.z + 2);
   },
   walkHero(i0, i1, cb) { const a = story.nodes[i0], b = story.nodes[i1]; if (!a || !b || !mapHero) { if (cb) cb(); return; } heroWalk = { a: new V3(a.x, 1, a.z + 2), b: new V3(b.x, 1, b.z + 2), t: 0, d: clamp(Math.hypot(b.x - a.x, b.z - a.z) / 90, 1.4, 3.2), cb }; },

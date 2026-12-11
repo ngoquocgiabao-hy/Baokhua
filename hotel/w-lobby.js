@@ -6,6 +6,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { REDUCED, V3, clamp, toon, ownToon, grad, rbox, M, rb, cyl, sph, cone, coneG, put, ol, canvasTex, TX, sprite, puff, hearts, sparkles, confetti, coins3d, chibi, pose, walk, faceTo, ZH, UI, INK, setSeg } from './w-kit.js';
+import { abao } from './w-cast.js';
 
 export const ROOM = { w: 10, d: 8 }, WALL_H = 3.2;
 export const DESK_SPOT = new V3(7.4, 0, 1.0), GUEST_SPOT = new V3(7.4, 0, 2.6), DOOR_IN = new V3(9.25, 0, 7.7), DOOR_OUT = new V3(9.25, 0, 9.6), LIFT = new V3(.8, 0, 3.4);
@@ -261,7 +262,7 @@ export function buildLobby(hooks) {
   }
 
   /* ---------- nhân vật ---------- */
-  const hero = chibi({ skin: '#ffe0c7', hair: '#2b2233', shirt: '#1E5AA8', pants: INK, band: '#FFD91F', vest: '#FFD91F', ahoge: true }, room);
+  const hero = abao('somi', room);   // Ā Bǎo 正装 zhèngzhuāng: sơ mi trắng, quần tây, giày da bóng (sổ tay nhân vật 11/12)
   hero.root.position.set(5.0, 0, 4.2); hero.face = .8; hero.root.rotation.y = .8;
   const behind = p => p.z < 1.4 && p.x > 5.6;
   function go(c, to, cb) {
