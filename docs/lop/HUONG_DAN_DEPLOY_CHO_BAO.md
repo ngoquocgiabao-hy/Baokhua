@@ -51,13 +51,25 @@ cd ~ && git clone https://github.com/ngoquocgiabao-hy/Baokhua.git
 cd ~/Baokhua && git checkout game-dev
 ```
 
-**Máy đã có thư mục Baokhua** (ví dụ anh từng chạy Claude Code trên Mac):
+**Máy đã có thư mục Baokhua** (ví dụ anh từng chạy Claude Code trên Mac). Thư mục cũ có thể chưa biết nhánh game-dev (lỗi `pathspec 'game-dev' did not match`), nên lấy nhánh về trước:
 
 ```
-cd ~/Baokhua && git checkout game-dev && git pull
+cd ~/Baokhua && git fetch origin +game-dev:refs/remotes/origin/game-dev
 ```
 
-Báo lỗi "local changes" thì dừng lại, chụp màn hình gửi Claude, chưa làm tiếp.
+```
+git checkout game-dev && git pull origin game-dev
+```
+
+Kiểm tra:
+
+```
+git log -1 --oneline
+```
+
+Hiện đúng mã commit mới nhất Claude báo (7 ký tự đầu) là được.
+
+Báo lỗi "local changes" hoặc "would be overwritten" thì dừng lại, chụp màn hình gửi Claude, chưa làm tiếp.
 
 Vào thư mục máy chủ:
 
