@@ -107,6 +107,7 @@ input.i:focus,select.i:focus,textarea.i:focus{outline:none;border-color:var(--su
 body.light .gtcard .face{box-shadow:0 14px 30px rgba(0,0,0,.1)}
 .gtcard .cover{position:relative;height:118px;padding:14px 16px;display:flex;align-items:flex-end;gap:10px;color:#fff;overflow:hidden}
 .gtcard .cover .zh{font:800 44px/1 var(--zh);letter-spacing:.02em;text-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
+.gtcard .cover .cvtxt{display:grid;gap:4px;min-width:0}.gtcard .cover .cvpy{font-size:13.5px;font-weight:600;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.3)}
 .gtcard .cover .deco{position:absolute;right:-10px;top:-24px;font:900 120px/1 var(--zh);opacity:.14}
 .gtcard .meta{padding:14px 16px 16px}
 .gtcard h3{margin:0 0 8px;font-size:18px;line-height:1.3}
@@ -301,6 +302,7 @@ a.accl:hover{border-color:var(--sun)}
 .pchip small{font-size:.62em;font-weight:800;color:var(--ok);margin-left:6px;vertical-align:.1em}
 .ctnote{max-width:640px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.trythis{max-width:520px;margin:0 auto;text-align:center}.trythis summary{cursor:pointer;color:var(--mut,#9aa3b5);font-size:14px;list-style:none;padding:6px 10px;border-radius:999px;display:inline-block}.trythis summary::-webkit-details-marker{display:none}.trythis summary::before{content:'▸ '}.trythis[open] summary::before{content:'▾ '}
 </style>
 </head>
 <body>
@@ -1039,16 +1041,16 @@ const Teach = {
     app.append(h('div', {class: 'wrap page'}, topbar('#', 'Dành cho giáo viên'),
       h('div', {class: 'card rise', style: 'margin-bottom:14px'},
         h('p', {style: 'margin:0 0 6px;font-size:17px;font-weight:800'}, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · Lớp đua top'),
-        h('p', {style: 'margin:0;color:var(--mut);line-height:1.5'}, h('i', null, 'qiǎngdá'), ' – thi giành trả lời. Trò thi đua trên điện thoại cho lớp tiếng Trung và tiếng Anh: thầy cô chiếu câu hỏi, học sinh bấm trả lời, bảng xếp hạng chạy ngay trên màn hình.')),
+        h('p', {style: 'margin:0;color:var(--mut);line-height:1.5'}, h('i', null, 'qiǎngdá'), ' – thi giành trả lời. Trò thi đua trên điện thoại cho lớp tiếng Trung và tiếng Anh: thầy cô chiếu câu hỏi, học viên bấm trả lời, bảng xếp hạng chạy ngay trên màn hình.')),
       h('h2', {style: 'font-size:17px;margin:18px 0 10px'}, 'Dùng trong 3 bước'),
       h('ol', {style: 'margin:0;padding:0;display:grid;gap:10px'},
-        step(1, 'Mở phòng', 'Chọn giáo trình hoặc bộ câu hỏi, bấm “Mở phòng”. Lần đầu thầy cô đọc và bấm đồng ý 4 điều về dữ liệu học sinh.'),
-        step(2, 'Đưa mã PIN', 'Màn hình hiện mã PIN 6 số và mã QR. Học sinh mở baokhua.com/lop trên điện thoại, nhập PIN và tên gọi là vào.'),
+        step(1, 'Mở phòng', 'Chọn giáo trình hoặc bộ câu hỏi, bấm “Mở phòng”. Lần đầu thầy cô đọc và bấm đồng ý 4 điều về dữ liệu học viên.'),
+        step(2, 'Đưa mã PIN', 'Màn hình hiện mã PIN 6 số và mã QR. Học viên mở baokhua.com/lop trên điện thoại, nhập PIN và tên gọi là vào.'),
         step(3, 'Xem câu sai', 'Chơi xong mở “Báo cáo & CSV”: xem câu nào cả lớp hay sai, tải tệp CSV mở bằng Excel. Lần chơi sau máy tự hỏi lại câu hay sai trước.')),
       h('h2', {style: 'font-size:17px;margin:18px 0 10px'}, 'Có sẵn trong bản chạy thử'),
       h('ul', {class: 'card', style: 'margin:0;padding:14px 14px 14px 32px;display:grid;gap:6px;line-height:1.5'},
         feat('Gõ số ra dấu thanh', 'gõ ni3 hao3 thành nǐ hǎo khi soạn câu.'),
-        feat('Màu thanh điệu', 'mỗi thanh một màu trên pinyin để học sinh nhìn ra thanh.'),
+        feat('Màu thanh điệu', 'mỗi thanh một màu trên pinyin để học viên nhìn ra thanh.'),
         feat('Đọc mẫu', 'máy đọc câu tiếng Trung cho cả lớp nghe, phím S.'),
         feat('Bảng xếp hạng', 'điểm theo đúng và nhanh, chuỗi trả lời đúng liên tiếp.'),
         feat('Giáo trình 3D', 'vòng thẻ từ lật để giảng trên máy chiếu, máy tự sinh câu hỏi từ giáo trình.')),
@@ -1102,12 +1104,16 @@ const Home = {
   },
   gtCard(g) {
     const c = gtCount(g), preview = [];
-    g.bai.forEach(b => b.tu.forEach(w => { if (w.han && preview.length < 3) preview.push(w.han); }));
+    g.bai.forEach(b => b.tu.forEach(w => { if (w.han && preview.length < 3) preview.push(w); }));
     const inner = h('div', {class: 'in'},
       h('div', {class: 'stack s2'}), h('div', {class: 'stack'}),
       h('div', {class: 'face'},
         h('div', {class: 'cover cv' + g.mau}, h('div', {class: 'deco', lang: g.ngon_ngu === 'zh' ? 'zh-CN' : null, text: g.ngon_ngu === 'zh' ? '书' : 'A'}),
-          h('div', {class: 'zh', lang: g.ngon_ngu === 'zh' ? 'zh-CN' : null, text: g.ngon_ngu === 'zh' ? (preview.join(' ') || '课本 kèběn') : (preview[0] || 'Lesson')})),
+          g.ngon_ngu === 'zh'
+            // Chữ Hán trên bìa luôn kèm pinyin (luật nội dung): dòng nhỏ dưới chữ lớn.
+            ? h('div', {class: 'cvtxt'}, h('div', {class: 'zh', lang: 'zh-CN', text: preview.map(w => w.han).join(' ') || '课本'}),
+                h('div', {class: 'cvpy', text: preview.length ? preview.map(w => w.py || '').filter(Boolean).join(' · ') : 'kèběn · sách học'}))
+            : h('div', {class: 'zh', text: (preview[0] && preview[0].han) || 'Lesson'})),
         h('div', {class: 'meta'},
           h('h3', null, zhSpan(g.ten)),
           h('div', {class: 'row', style: 'gap:6px'}, h('span', {class: 'chip'}, NN[g.ngon_ngu]), h('span', {class: 'chip'}, c.bai + ' bài'), h('span', {class: 'chip'}, c.tu + ' từ'), h('span', {class: 'chip'}, c.cau + ' câu mẫu'),
@@ -1160,11 +1166,14 @@ const Home = {
     return list;
   },
   help() {
+    // Rà 11/12: đoạn văn dài đổi thành 3 bước ngắn, đọc được trong 10 giây.
     return h('div', {class: 'note', style: 'margin-top:22px'},
-      h('b', null, 'Cách dùng: '), 'soạn giáo trình (bài, từ, mẫu câu) → “Mở 3D” để giảng trên máy chiếu → “Thi đua”: máy tự sinh câu hỏi từ giáo trình, ưu tiên câu lớp hay sai → học viên quét QR hoặc nhập PIN. ',
-      SERVER ? 'Máy chủ đang bật: học viên vào từ điện thoại của mình. ' : h('span', null, h('b', null, 'Chế độ một máy: '), 'chưa có máy chủ, học viên chỉ vào được qua tab của cùng trình duyệt; dùng “Học viên ảo” hoặc “Tổ” để thử. '),
-      'Ai không có điện thoại: dùng “Tổ” – học viên giơ thẻ A/B/C/D, giáo viên bấm thay. ',
-      h('br'), h('a', {href: '../', style: 'text-decoration:underline'}, 'baokhua.com'), ' · ', h('a', {href: '../membership.html', style: 'text-decoration:underline'}, 'Gói học'), ' · ', h('a', {href: '../#doanh-nghiep', style: 'text-decoration:underline'}, 'Cho doanh nghiệp'));
+      h('b', null, 'Dạy một buổi trong 3 bước'),
+      h('ol', {style: 'margin:6px 0 8px;padding-left:20px;display:grid;gap:4px'},
+        h('li', null, 'Soạn giáo trình (bài, từ, mẫu câu), bấm “Mở 3D” để giảng trên máy chiếu.'),
+        h('li', null, 'Bấm “Thi đua”: máy tự sinh câu hỏi từ giáo trình, câu lớp hay sai được hỏi lại trước.'),
+        h('li', null, 'Học viên quét QR hoặc nhập PIN trên điện thoại. Lớp thiếu điện thoại thì chơi theo “Tổ”: giơ thẻ A/B/C/D, thầy cô bấm thay.')),
+      SERVER ? null : h('p', {class: 'small', style: 'margin:0 0 6px'}, h('b', null, 'Chế độ một máy: '), 'chưa nối máy chủ, học viên chỉ vào được qua tab của cùng trình duyệt; mở “Thử trước giờ dạy” trong phòng để xem với học viên ảo.'), h('a', {href: '../', style: 'text-decoration:underline'}, 'baokhua.com'), ' · ', h('a', {href: '../membership.html', style: 'text-decoration:underline'}, 'Gói học'), ' · ', h('a', {href: '../#doanh-nghiep', style: 'text-decoration:underline'}, 'Cho doanh nghiệp'));
   }
 };
 function readFile(f, cb) { if (!f) return; if (f.size > 2e6) { toast('Tệp quá lớn (tối đa 2 MB).'); return; } const r = new FileReader(); r.onload = () => { try { cb(JSON.parse(r.result)); } catch (e) { toast('Tệp không phải JSON hợp lệ.'); } }; r.readAsText(f); }
@@ -1530,10 +1539,10 @@ const Host = {
       h('div', {class: 'card rise'},
         h('p', {style: 'margin-top:0'}, 'Thầy cô xác nhận giúp mình 4 điều:'),
         h('ul', {style: 'margin:0 0 6px;padding-left:20px;display:grid;gap:6px'},
-          h('li', null, 'Học sinh vào phòng chỉ bằng tên gọi hoặc biệt danh. Thầy cô không yêu cầu các em ghi họ tên đầy đủ, số điện thoại, ngày sinh hay tên trường.'),
+          h('li', null, 'Học viên vào phòng chỉ bằng tên gọi hoặc biệt danh. Thầy cô không yêu cầu các em ghi họ tên đầy đủ, số điện thoại, ngày sinh hay tên trường.'),
           h('li', null, 'Lớp của thầy cô gồm học viên từ 16 tuổi trở lên.'),
           h('li', null, 'Điểm và bảng xếp hạng chỉ dùng trong lớp học, không đổi ra tiền hay quà.'),
-          h('li', null, 'Máy chủ chỉ chuyển tin trong lúc chơi và đếm số phòng, số lượt vào phòng; không lưu tên học sinh.')),
+          h('li', null, 'Máy chủ chỉ chuyển tin trong lúc chơi và đếm số phòng, số lượt vào phòng; không lưu tên học viên.')),
         h('label', {class: 'row', style: 'align-items:flex-start;gap:10px;cursor:pointer;margin:12px 0 14px', for: 'dyp'}, agree, h('span', null, 'Tôi đồng ý các điều trên.')),
         go)));
   },
@@ -1809,10 +1818,14 @@ const Host = {
       h('div', {class: 'mut'}, st.qs.length + ' câu · ', st.count, ' người trong phòng'),
       st.chips,
       h('div', {class: 'row', style: 'justify-content:center'},
-        h('button', {class: 'btn', onclick: () => window.open(url, '_blank')}, ic('users'), 'Mở tab học viên'),
-        h('button', {class: 'btn', onclick: () => this.addBots(5)}, '＋5 học viên ảo'),
-        h('button', {class: 'btn', onclick: () => this.addBots(20)}, '＋20 học viên ảo'),
-        h('button', {class: 'btn', onclick: () => this.addTeam()}, '＋ Tổ (không cần điện thoại)')),
+        h('button', {class: 'btn', onclick: () => this.addTeam()}, '＋ Tổ (lớp không đủ điện thoại)')),
+      // Công cụ thử trước giờ dạy: gập lại để giáo viên thật không nhầm với nút dạy (rà 11/12).
+      h('details', {class: 'trythis'}, h('summary', null, 'Thử trước giờ dạy'),
+        h('div', {class: 'row', style: 'justify-content:center;margin-top:8px'},
+          h('button', {class: 'btn sm', onclick: () => window.open(url, '_blank')}, ic('users'), 'Mở tab học viên'),
+          h('button', {class: 'btn sm', onclick: () => this.addBots(5)}, '＋5 học viên ảo'),
+          h('button', {class: 'btn sm', onclick: () => this.addBots(20)}, '＋20 học viên ảo')),
+        h('p', {class: 'mut small', style: 'margin:8px 0 0'}, 'Học viên ảo chỉ để thầy cô xem trước màn chơi trên máy này.')),
       h('button', {class: 'btn pri lg', style: 'min-width:240px', onclick: () => this.primary()}, ic('play'), 'Bắt đầu'),
       SERVER ? (st.ctEl = h('div', {class: 'mut small ctnote'}, this.ctNote())) : null,
       h('div', {class: 'mut small'}, 'Bấm tên để mời ra khỏi phòng. Phím tắt: Space/Enter/→ = tiếp, F = toàn màn hình, P = pinyin, S = đọc mẫu.')));
@@ -2304,11 +2317,11 @@ const Admin = {
         ssSet('bk_lop_admin', key.value);
         const g = j.gan_day, dm = s => s.slice(8, 10) + '/' + s.slice(5, 7);
         out.replaceChildren(
-          h('p', {class: 'mut small', style: 'margin-top:0'}, '7 ngày gần nhất (' + dm(g.tu) + '–' + dm(g.den) + '). Mốc tháng 12: 5 giáo viên mở phòng mỗi tuần, từ 50 lượt học sinh mỗi tuần.'),
-          h('div', {class: 'stats rise'}, ...stag([[g.so_gv, 'giáo viên mở ít nhất 1 phòng'], [g.so_gv_co_hs, 'giáo viên có học sinh vào'], [g.so_phong, 'phòng đã mở'], [g.luot_hs, 'lượt học sinh vào phòng']].map(([v, l]) => h('div', {class: 'card stat'}, h('b', {text: num(v)}), h('span', null, l))))),
+          h('p', {class: 'mut small', style: 'margin-top:0'}, '7 ngày gần nhất (' + dm(g.tu) + '–' + dm(g.den) + '). Mốc tháng 12: 5 giáo viên mở phòng mỗi tuần, từ 50 lượt học viên mỗi tuần.'),
+          h('div', {class: 'stats rise'}, ...stag([[g.so_gv, 'giáo viên mở ít nhất 1 phòng'], [g.so_gv_co_hs, 'giáo viên có học viên vào'], [g.so_phong, 'phòng đã mở'], [g.luot_hs, 'lượt học viên vào phòng']].map(([v, l]) => h('div', {class: 'card stat'}, h('b', {text: num(v)}), h('span', null, l))))),
           h('div', {class: 'tblwrap'}, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Tuần (thứ Hai–Chủ nhật)'), h('th', {class: 'n'}, 'Giáo viên'), h('th', {class: 'n'}, 'GV có HS'), h('th', {class: 'n'}, 'Phòng'), h('th', {class: 'n'}, 'Lượt HS'))),
             h('tbody', null, j.tuan.slice().reverse().map(t => h('tr', null, h('td', {text: dm(t.tu) + '–' + dm(t.den)}), h('td', {class: 'n', text: num(t.so_gv)}), h('td', {class: 'n', text: num(t.so_gv_co_hs)}), h('td', {class: 'n', text: num(t.so_phong)}), h('td', {class: 'n', text: num(t.luot_hs)})))))),
-          h('p', {class: 'mut small'}, 'Giáo viên đếm theo máy mở phòng (1 thầy cô dùng 2 máy tính là 2). Lượt học sinh = số em khác nhau vào mỗi phòng, cộng các phòng.'));
+          h('p', {class: 'mut small'}, 'Giáo viên đếm theo máy mở phòng (1 thầy cô dùng 2 máy tính là 2). Lượt học viên = số người khác nhau vào mỗi phòng, cộng các phòng.'));
       } catch (e) { out.replaceChildren(h('div', {class: 'warn'}, e.message || 'Không tải được')); }
     }
     // Tài khoản baokhua.com: duyệt giáo viên/doanh nghiệp, khoá tài khoản, tạo mã mời. Không có họ tên thật, email, số điện thoại.

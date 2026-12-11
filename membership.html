@@ -103,6 +103,18 @@ const BANK_HOLDER = "NGO QUOC BAO";
 .tier li.plus{font-weight:700}
 .tier .btn{width:100%;margin-top:8px;min-height:50px}
 .tier--deep .btn--main{background:var(--sun);color:var(--ink)}
+/* Lớp tại doanh nghiệp (Hiến chương V8 mục 8: sản phẩm ưu tiên số 1, bán qua buổi trình diễn 30 phút) */
+.biz{position:relative;margin-top:30px;padding:30px 22px 24px;border-radius:var(--r);background:var(--ink);color:var(--cream);box-shadow:0 10px 0 var(--amber);display:grid;gap:18px;--btn:var(--sun);--btn-fg:var(--ink)}
+.biz .tier__tag{background:var(--sun);color:var(--ink)}
+.biz .tier__per{color:#d9d2b2;margin-top:6px}
+.biz ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.biz li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.biz li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:2px;background:var(--sun);transform:rotate(45deg)}
+.biz__go{display:grid;gap:8px;align-content:center;border-top:1px solid rgba(255,247,214,.18);padding-top:16px}
+.biz__go b{font-family:var(--disp);font-size:19px;line-height:1.3}
+.biz__go p{margin:0;color:#d9d2b2;font-size:14.5px}
+.biz__go .btn{min-height:50px;width:100%;margin-top:4px}
+@media(min-width:760px){.biz{grid-template-columns:1.55fr 1fr;padding:34px 30px 30px}.biz__go{border-top:0;border-left:1px solid rgba(255,247,214,.18);padding:0 0 0 26px}}
 .mem__terms{margin-top:28px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:14.5px;line-height:1.55;color:var(--mut)}
 .mem__terms b{color:var(--ink)}
 .mem__terms ul{margin:6px 0 0;padding-left:18px}.mem__terms li{margin:3px 0}
@@ -181,6 +193,25 @@ const BANK_HOLDER = "NGO QUOC BAO";
       </article>
     </div>
 
+    <article class="biz" id="doanh-nghiep" aria-labelledby="bizTitle">
+      <span class="tier__tag">Cho khách sạn, nhà hàng</span>
+      <div>
+        <h3 class="tier__name" id="bizTitle" style="margin:0">Lớp tiếng Trung đi làm tại doanh nghiệp</h3>
+        <div class="tier__price">7.200.000<small>đ</small></div>
+        <div class="tier__per">Lớp 6 nhân viên (6 × 1.200.000đ) · 8 buổi · đặt cọc 50% là 3.600.000đ khi chốt lịch</div>
+        <ul>
+          <li>Học tại khách sạn, nhà hàng của anh chị hoặc trực tuyến; lịch chốt cùng quản lý</li>
+          <li>Câu theo đúng việc ở quầy lễ tân, buồng phòng, nhà hàng; buổi nào nhân viên cũng phải nói</li>
+          <li>Cả lớp thi trả lời trên Lớp đua top, xem ngay câu nào cả nhóm còn sai</li>
+        </ul>
+      </div>
+      <div class="biz__go">
+        <b>Bắt đầu bằng buổi trình diễn 30 phút tại chỗ</b>
+        <p>Nhắn chữ <b style="font:inherit;font-weight:800">KHÁCH SẠN</b> cho Bảo để hẹn giờ trình diễn.</p>
+        <a class="btn btn--main" id="bizZalo" href="#" target="_blank" rel="noopener">Nhắn KHÁCH SẠN qua Zalo</a>
+      </div>
+    </article>
+
     <div class="mem__terms">
       <b>Nói rõ trước khi bạn chọn</b>
       <ul>
@@ -209,7 +240,7 @@ const BANK_HOLDER = "NGO QUOC BAO";
     <div class="mem__faq">
       <details><summary>Chuyển khoản xong bao lâu thì có mã?</summary><p id="faqTime">Mã hiện ngay trên trang này khi Bảo xác nhận tiền về, thường trong ngày. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.</p></details>
       <details><summary>Ghi sai nội dung chuyển khoản thì sao?</summary><p>Nhắn Bảo qua nhóm Zalo, gửi ảnh giao dịch kèm mã đơn. Bảo kiểm và cấp mã cho bạn.</p></details>
-      <details><summary>Mua cho con em dưới 16 tuổi được không?</summary><p>Được, phụ huynh đứng tên mua. Trong lớp các em chỉ dùng tên gọi, không cần cung cấp thông tin cá nhân.</p></details>
+      <details><summary>Mua cho con em dưới 16 tuổi được không?</summary><p>Thẻ tự học: được, phụ huynh đứng tên mua để con chơi game Khách sạn. Lớp 8 buổi và lớp tại doanh nghiệp hiện chỉ nhận học viên từ 16 tuổi.</p></details>
       <details><summary>Đang dùng thẻ tự học, muốn vào lớp 8 buổi?</summary><p>Được. Bấm “Đăng ký lớp 8 buổi” ở trên. Thẻ bạn đang dùng vẫn giữ nguyên.</p></details>
     </div>
     <p class="mem__fall">Trang thanh toán gặp trục trặc? Đăng ký theo cách cũ: <a id="memFormBtn" href="#" target="_blank" rel="noopener">Google Form</a> hoặc <a id="memZaloBtn" href="#" target="_blank" rel="noopener">nhắn Bảo trong nhóm Zalo</a>.</p>
@@ -236,6 +267,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
     return el('button', {type: 'button', class: 'copy', onclick: async e => { try { await navigator.clipboard.writeText(text); e.currentTarget.textContent = 'Đã chép ✓'; } catch (_) { e.currentTarget.textContent = text; } }}, label || 'Chép');
   }
   // Liên kết dự phòng (cách cũ)
+  (function () { const bz = $('bizZalo'); if (bz && ZALO_LINK) bz.href = ZALO_LINK; })();
   (function () { const f = $('memFormBtn'), z = $('memZaloBtn'); if (f) { let u = GOOGLE_FORM_LINK; if (u && u.indexOf('THAY_') < 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=web'; f.href = u; } if (z) z.href = ZALO_LINK; })();
 
   let poll = 0, auto = false;

@@ -239,6 +239,19 @@ h1 .line>span{display:block}
 .case small{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--denim-deep)}
 .case h3{font-family:var(--disp);font-size:clamp(24px,3vw,32px);margin-top:6px}
 .case p{color:#4d4514;margin-top:6px}
+/* Lớp tại doanh nghiệp (Hiến chương V8 mục 8: ưu tiên số 1, bán qua buổi trình diễn 30 phút) */
+.offer{margin-top:22px;border-radius:var(--r-lg);border:2px solid var(--sun);background:rgba(255,217,31,.07);padding:28px 24px;display:grid;gap:20px}
+.offer small{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
+.offer h3{font-family:var(--disp);font-size:clamp(24px,3vw,32px);margin-top:6px}
+.offer p{color:var(--mut);margin-top:8px}
+.offer__price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:14px}
+.offer__price b{font-family:var(--disp);font-size:clamp(28px,4vw,36px);line-height:1;color:var(--sun)}
+.offer__price span{color:var(--mut);font-size:14.5px}
+.offer__go{display:grid;gap:10px;align-content:center}
+.offer__go b{font-family:var(--disp);font-size:20px;line-height:1.3}
+.offer__go p{margin:0}
+.offer__go .btn{justify-content:center}
+@media(min-width:900px){.offer{grid-template-columns:1.5fr 1fr;align-items:center;padding:34px 32px}.offer__go{border-left:1px solid var(--line);padding-left:28px}}
 
 /* ---------- về mình ---------- */
 .about__grid{display:grid;gap:44px;margin-top:10px}
@@ -1485,7 +1498,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <article class="price price--hot reveal" style="--i:2"><span class="price__tag">Bảo dạy trực tiếp</span><div class="price__name">Lớp 8 buổi cùng Bảo</div><div class="price__num">1.200.000<small>đ</small></div><div class="price__per">8 buổi trực tuyến · mở khi đủ 3 người</div>
         <ul><li>8 buổi học trực tuyến, sửa phát âm ngay trong buổi</li><li>Luyện nói câu dùng khi đi làm</li><li>Kèm thẻ game Tự học 3 tháng</li></ul></article>
     </div>
-    <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Lớp 8 buổi mở khi đủ 3 người đã đóng học phí; lịch chốt cùng cả lớp qua Zalo.</p>
+    <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Lớp 8 buổi mở khi đủ 3 người đã đóng học phí; lịch chốt cùng cả lớp qua Zalo. Khách sạn, nhà hàng muốn mở lớp cho nhân viên: xem <a href="#lop-doanh-nghiep" style="color:inherit;font-weight:700">lớp tại doanh nghiệp</a>.</p>
     <a class="btn btn--main btn--ring magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem chi tiết và đăng ký</a>
     <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" data-link="zaloGroup" href="#lien-he">Hỏi Bảo qua Zalo</a>
     <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" href="hotel/#the" data-warm>🎫 Đã có mã? Nhập trong game</a>
@@ -1524,6 +1537,20 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <article class="svc scrub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><h3>Ảnh, video, flycam</h3><p>Bộ hình ảnh để bên lữ hành nhìn vào là muốn đưa đoàn về.</p></article>
       <article class="svc scrub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-7 8M13 21l4-10 4 10M14.5 17.5h5"/></svg><h3>Nội dung tiếng Trung</h3><p>Dịch và viết đúng thuật ngữ ngành, do người làm nghề viết, không dịch máy.</p></article>
       <article class="svc scrub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5M18 14.5c1.8.8 3 2.9 3 5.5"/></svg><h3>Đào tạo nhân viên</h3><p>Lớp tiếng Trung cho lễ tân, buồng phòng, nhà hàng. Học tại chỗ hoặc trực tuyến.</p></article>
+    </div>
+    <div class="offer reveal" id="lop-doanh-nghiep">
+      <div>
+        <small>Đang nhận lớp · khách sạn, nhà hàng</small>
+        <h3>Lớp tiếng Trung đi làm tại doanh nghiệp</h3>
+        <p>6 nhân viên, 8 buổi, câu dùng ngay ở quầy lễ tân, buồng phòng, nhà hàng. Buổi nào ai cũng phải nói; cả lớp thi trả lời trên Lớp đua top để thấy ngay câu nào còn sai.</p>
+        <div class="offer__price"><b>7.200.000đ</b><span>lớp 6 người (6 × 1.200.000đ) · đặt cọc 50% là 3.600.000đ khi chốt lịch</span></div>
+      </div>
+      <div class="offer__go">
+        <b>Bắt đầu bằng buổi trình diễn 30 phút tại chỗ</b>
+        <p>Nhắn chữ <b style="font:inherit;font-weight:800">KHÁCH SẠN</b> cho Bảo qua Zalo hoặc TikTok @baokhua để hẹn giờ.</p>
+        <a class="btn btn--main" data-link="zaloGroup" href="#lien-he">Nhắn KHÁCH SẠN qua Zalo</a>
+        <a class="btn btn--ghost" data-link="tiktok" href="#lien-he">TikTok @baokhua</a>
+      </div>
     </div>
     <div class="case reveal">
       <div><small>Dự án đã làm</small><h3>Jayden Hotel Hạ Long</h3><p>Website đa ngôn ngữ, bộ ảnh và video, nội dung tiếng Trung cho khách sạn.</p></div>
