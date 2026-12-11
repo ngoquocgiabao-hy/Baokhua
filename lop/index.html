@@ -114,6 +114,7 @@ body.light .gtcard .face{box-shadow:0 14px 30px rgba(0,0,0,.1)}
 .gtcard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .cv0{background:linear-gradient(135deg,#E5533F,#FF9A3C)}.cv1{background:linear-gradient(135deg,#2F74D6,#5AC8FA)}.cv2{background:linear-gradient(135deg,#1FA67A,#7BD88F)}
 .cv3{background:linear-gradient(135deg,#7B5CFF,#D07BFF)}.cv4{background:linear-gradient(135deg,#C2185B,#FF7AA8)}.cv5{background:linear-gradient(135deg,#0F3468,#2F74D6)}
+.seg button.cv0{background:linear-gradient(135deg,#E5533F,#FF9A3C)}.seg button.cv1{background:linear-gradient(135deg,#2F74D6,#5AC8FA)}.seg button.cv2{background:linear-gradient(135deg,#1FA67A,#7BD88F)}.seg button.cv3{background:linear-gradient(135deg,#7B5CFF,#D07BFF)}.seg button.cv4{background:linear-gradient(135deg,#C2185B,#FF7AA8)}.seg button.cv5{background:linear-gradient(135deg,#0F3468,#2F74D6)}
 /* Vòng thẻ 3D */
 .r3{position:relative;height:clamp(320px,56vh,480px);perspective:1100px;perspective-origin:50% 42%;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;cursor:grab;outline:none}
 .r3.drag{cursor:grabbing}
@@ -169,6 +170,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .stat b{display:block;font-size:28px;line-height:1.1}
 .stat span{color:var(--mut);font-size:13px}
 /* Bảng chọn (sheet) */
+.sheetfoot{position:sticky;bottom:-24px;margin:16px -18px -24px;padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:var(--solid);border-top:1px solid var(--line);z-index:2}
 .ov{position:fixed;inset:0;z-index:50;background:rgba(3,8,20,.6);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .25s ease both}
 @keyframes fadeIn{from{opacity:0}}
 .sheet{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--solid);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 18px 24px;animation:sheetUp .4s var(--ease) both;box-shadow:0 -20px 60px rgba(0,0,0,.4)}
@@ -181,6 +183,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .seg button.sel{outline:3px solid var(--sun);outline-offset:2px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:rgba(10,14,28,.92);color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;pointer-events:none;transition:opacity .25s,transform .25s var(--spring);z-index:99;max-width:calc(100% - 32px);text-align:center;border:1px solid rgba(255,255,255,.12)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+body:has(.ov) #toast{bottom:96px}
+@media (max-width:520px){.fsbtn{display:none}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:80}
 .flash{position:fixed;inset:0;pointer-events:none;z-index:70;opacity:0;animation:flash .7s ease-out}
 @keyframes flash{15%{opacity:.35}100%{opacity:0}}
@@ -415,6 +419,12 @@ function cleanName(s) { return String(s || '').replace(/[\u0000-\u001F\u007F<>]/
 const cleanText = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').slice(0, n);
 const HAN = /\p{Script=Han}/u;
 const HAN_RUN = /[\p{Script=Han}\u3000-\u303F\uFF01-\uFF5E]+/gu;
+/* Pinyin cho chữ Hán trong báo cáo (luật nội dung: chữ Hán luôn kèm pinyin). Lấy từ câu, hoặc tra trong giáo trình trên máy. */
+function pyOf(text, py) {
+  if (!text || !/[\u3400-\u9fff]/.test(text)) return null;
+  if (!py) { const k = String(text).trim(); for (const g of (Store.d && Store.d.gts) || []) for (const b of g.bai || []) for (const w of [...(b.tu || []), ...(b.cau || [])]) if (w.han === k && w.py) { py = w.py; break; } }
+  return py ? h('span', {class: 'mut small', style: 'margin-left:6px'}, PY.colorize(py)) : null;
+}
 function zhSpan(text, cls) {
   text = String(text == null ? '' : text);
   const span = h('span', {class: cls || null});
@@ -823,7 +833,7 @@ const Cloud = {
     const s = this.st.s, me = this.me();
     const map = {tat: ['chip', 'Chế độ một máy'], cho: ['chip', 'Đang nối máy chủ…'], san: ['chip warn', 'Máy chủ sẵn sàng · chưa đăng ký'], ok: ['chip ok', 'Đã đồng bộ' + (me ? ' · ' + me.ten : '')], dang: ['chip warn', 'Đang lưu lên máy chủ…'], loi: ['chip bad', this.st.msg || 'Lỗi máy chủ']};
     const [cls, txt] = map[s] || map.tat;
-    return h('a', {class: cls, href: '#tai-khoan', style: 'text-decoration:none', title: 'Tài khoản giáo viên'}, h('span', {class: 'dot'}), txt);
+    return h('a', {class: cls, href: '#tai-khoan', style: 'text-decoration:none', title: 'Đồng bộ giáo trình'}, h('span', {class: 'dot'}), txt);
   }
 };
 
@@ -1017,8 +1027,8 @@ function sheet(title, body, foot) {
   const esc = e => { if (e.key === 'Escape') close(); };
   addEventListener('keydown', esc);
   ov.append(h('div', {class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title},
-    h('div', {class: 'row', style: 'margin-bottom:8px'}, h('div', {class: 'grow', style: 'font-weight:800;font-size:19px', text: title}), h('button', {class: 'btn sm icon ghost', 'aria-label': 'Đóng', onclick: close}, ic('x'))),
-    body, foot ? h('div', {class: 'row', style: 'margin-top:16px'}, foot) : null));
+    h('div', {class: 'row', style: 'margin-bottom:8px;flex-wrap:nowrap;align-items:flex-start'}, h('div', {class: 'grow', style: 'font-weight:800;font-size:19px;min-width:0', text: title}), h('button', {class: 'btn sm icon ghost', 'aria-label': 'Đóng', style: 'flex:none', onclick: close}, ic('x'))),
+    body, foot ? h('div', {class: 'row sheetfoot'}, foot) : null));
   document.body.append(ov);
   return close;
 }
@@ -1081,8 +1091,11 @@ const Home = {
       })()),
       h('div', {class: 'row'},
         h('a', {class: 'btn pri lg', href: '#vao'}, ic('users'), 'Học viên vào phòng'),
-        h('a', {class: 'btn', href: '#tai-khoan'}, ic('user'), 'Tài khoản giáo viên'),
+        h('a', {class: 'btn', href: '#tai-khoan'}, ic('cloud'), 'Đồng bộ giáo trình'),
         h('a', {class: 'btn ghost', href: '#giao-vien'}, ic('chart'), 'Dành cho giáo viên')));
+    // Giáo trình mới bỏ dở (chưa có chữ nào) không nằm lại trong thư viện (rà 11/12).
+    const trong = g => g.ten === 'Giáo trình mới' && !g.dong_bo && g.bai.every(b => b.tu.every(w => !w.han) && !b.cau.some(c => c.han));
+    if (Store.d.gts.some(trong)) { Store.d.gts = Store.d.gts.filter(g => !trong(g)); Store.save(); }
     const tabs = h('div', {class: 'tabs', role: 'tablist'},
       h('button', {class: tab === 'gt' ? 'on' : '', onclick: () => { location.hash = '#'; }}, ic('cube'), 'Giáo trình (' + Store.d.gts.length + ')'),
       h('button', {class: tab === 'bo' ? 'on' : '', onclick: () => { location.hash = '#bo'; }}, ic('list'), 'Bộ câu hỏi (' + Store.d.sets.length + ')'),
@@ -1434,7 +1447,7 @@ const Play = {
     }}, ic('play'), 'Mở phòng');
     const upd = () => { const nb = gtBank(g, {bai: [...st.bai], kieu: [...st.kieu]}).length; info.textContent = nb ? `Ngân hàng phù hợp: ${nb} câu → lấy ${Math.min(nb, st.n)} câu${st.uuTien ? ', ưu tiên câu lớp hay sai' : ''}.` : 'Chưa đủ câu. Mỗi kiểu câu cần ít nhất 4 từ (hoặc 4 câu mẫu) có nghĩa.'; go.disabled = !nb; };
     const close = sheet('Thi đua · ' + g.ten, h('div', null,
-      h('label', {class: 'f'}, 'Bài'), toggles(g.bai.map((b, i) => [b.id, 'Bài ' + (i + 1) + ' · ' + b.ten]), st.bai),
+      h('label', {class: 'f'}, 'Bài'), toggles(g.bai.map((b, i) => [b.id, !b.ten || /^bài\s*\d+$/i.test(b.ten.trim()) ? 'Bài ' + (i + 1) : 'Bài ' + (i + 1) + ' · ' + b.ten]), st.bai),
       h('label', {class: 'f'}, 'Số câu'), seg([5, 10, 15, 20], () => st.n, v => { st.n = v; }),
       h('label', {class: 'f'}, 'Thời gian mỗi câu'), seg([10, 15, 20, 30], () => st.giay, v => { st.giay = v; }, v => v + ' giây'),
       h('label', {class: 'f'}, 'Kiểu câu'), toggles(Object.keys(KIEU).filter(k => k !== 'thanh' || g.ngon_ngu === 'zh').map(k => [k, KIEU[k]]), st.kieu),
@@ -1539,7 +1552,7 @@ const Host = {
       h('div', {class: 'card rise'},
         h('p', {style: 'margin-top:0'}, 'Thầy cô xác nhận giúp mình 4 điều:'),
         h('ul', {style: 'margin:0 0 6px;padding-left:20px;display:grid;gap:6px'},
-          h('li', null, 'Học viên vào phòng chỉ bằng tên gọi hoặc biệt danh. Thầy cô không yêu cầu các em ghi họ tên đầy đủ, số điện thoại, ngày sinh hay tên trường.'),
+          h('li', null, 'Học viên vào phòng chỉ bằng tên gọi hoặc biệt danh. Thầy cô không yêu cầu học viên ghi họ tên đầy đủ, số điện thoại, ngày sinh hay tên trường.'),
           h('li', null, 'Lớp của thầy cô gồm học viên từ 16 tuổi trở lên.'),
           h('li', null, 'Điểm và bảng xếp hạng chỉ dùng trong lớp học, không đổi ra tiền hay quà.'),
           h('li', null, 'Máy chủ chỉ chuyển tin trong lúc chơi và đếm số phòng, số lượt vào phòng; không lưu tên học viên.')),
@@ -1556,7 +1569,7 @@ const Host = {
     const st = this.st = {
       setId, set: {id: set.id, ten: set.ten, ngon_ngu: set.ngon_ngu, gt: set.gt || null}, qs,
       pin: snap ? snap.pin : String(100000 + Math.floor(Math.random() * 900000)), khoa: snap ? snap.khoa : hexId(16),
-      qi: snap ? snap.qi : -1, phase: snap ? snap.phase : 'lobby', players: new Map(snap ? snap.players.map(p => [p.pid, p]) : []), ans: new Map(), banned: new Set(snap ? snap.banned || [] : []),
+      qi: snap ? snap.qi : -1, phase: snap ? snap.phase : 'lobby', players: new Map(snap ? snap.players.map(p => [p.pid, p]) : []), ans: new Map(snap && Array.isArray(snap.ans) ? snap.ans : []), banned: new Set(snap ? snap.banned || [] : []),
       qStart: 0, timer: 0, tick: 0, botT: [], saveT: 0, luc: snap ? snap.luc : Date.now(), showPy: lsGet('bk_lop_py', '1') === '1', tone: lsGet('bk_lop_tone', '1') === '1',
       lastAct: 0, app, net: null, onKey: null, conn: 'cho', ready: false, restored: !!snap, lastSec: -1
     };
@@ -1602,9 +1615,11 @@ const Host = {
     let p = st.players.get(pid);
     if (!p) {
       if (st.players.size >= MAX_PLAYERS) { this.send({t: 'day', to: pid}); return; }
-      let name = cleanName(ten) || 'Bạn ẩn danh'; const base = name; let k = 2;
+      let name = cleanName(ten) || 'Bạn ẩn danh';
+      if (kind !== 'to' && /^tổ\s*\d+$/i.test(name)) name = 'Bạn ' + name;   // "Tổ N" chỉ dành cho tổ của giáo viên
+      const base = name; let k = 2;
       const names = new Set([...st.players.values()].map(x => x.ten.toLowerCase()));
-      while (names.has(name.toLowerCase())) name = base.slice(0, 16) + ' ' + (k++);
+      while (names.has(name.toLowerCase())) name = base.slice(0, 16) + ' (' + (k++) + ')';
       p = {pid, ten: name, kind, diem: 0, streak: 0, tg: 0, kq: [], prev: 0, gain: 0, off: false};
       st.players.set(pid, p);
       if (st.phase === 'lobby') Sfx.join();
@@ -1634,7 +1649,7 @@ const Host = {
   save() {
     const st = this.st; if (!st) return;
     if (st.phase === 'end') { ssSet(HOST_KEY, null); return; }
-    try { ssSet(HOST_KEY, JSON.stringify({setId: st.setId, set: st.set, qs: st.qs, pin: st.pin, khoa: st.khoa, qi: st.qi, phase: st.phase === 'reask' ? 'q' : st.phase, players: [...st.players.values()], banned: [...st.banned], luc: st.luc, saved: Date.now()})); } catch (e) {}
+    try { ssSet(HOST_KEY, JSON.stringify({setId: st.setId, set: st.set, qs: st.qs, pin: st.pin, khoa: st.khoa, qi: st.qi, phase: st.phase === 'reask' ? 'q' : st.phase, players: [...st.players.values()], banned: [...st.banned], ans: [...st.ans.entries()], luc: st.luc, saved: Date.now()})); } catch (e) {}
   },
   qPayload(q, withLeft) {
     const st = this.st;
@@ -1753,7 +1768,7 @@ const Host = {
   togglePy() { const st = this.st; st.showPy = !st.showPy; lsSet('bk_lop_py', st.showPy ? '1' : '0'); toast(st.showPy ? 'Hiện pinyin gợi ý' : 'Ẩn pinyin gợi ý'); if (st.phase === 'q') this.send(this.qPayload(st.qs[st.qi], true)); this.render(true); },
   toggleTone() { const st = this.st; st.tone = !st.tone; lsSet('bk_lop_tone', st.tone ? '1' : '0'); this.render(true); },
   toggleLight() { const on = !document.body.classList.contains('light'); document.body.classList.toggle('light', on); lsSet('bk_lop_light', on ? '1' : '0'); },
-  joinUrl() { return location.href.split('#')[0] + '#vao/' + this.st.pin; },
+  joinUrl() { return (/\.workers\.dev$/.test(location.hostname) ? 'https://baokhua.com/lop/' : location.href.split('#')[0]) + '#vao/' + this.st.pin; },
   connChip() {
     const st = this.st;
     if (!SERVER) return h('span', {class: 'chip', title: 'Chưa có máy chủ: chỉ các tab cùng trình duyệt'}, 'Một máy');
@@ -1791,7 +1806,7 @@ const Host = {
       h('button', {class: 'btn sm ghost', title: 'Tô màu thanh điệu', onclick: () => this.toggleTone()}, st.tone ? 'Màu thanh: bật' : 'Màu thanh: tắt'),
       h('button', {class: 'btn sm icon ghost', title: 'Âm thanh', 'aria-label': 'Âm thanh', onclick: e => { Sfx.set(!Sfx.on); e.currentTarget.replaceChildren(ic(Sfx.on ? 'sound' : 'mute')); }}, ic(Sfx.on ? 'sound' : 'mute')),
       h('button', {class: 'btn sm icon ghost', title: 'Nền sáng/tối', 'aria-label': 'Nền sáng hoặc tối', onclick: () => this.toggleLight()}, ic('sun')),
-      h('button', {class: 'btn sm icon ghost', title: 'Toàn màn hình (phím F)', 'aria-label': 'Toàn màn hình', onclick: fullscreen}, ic('full')));
+      h('button', {class: 'btn sm icon ghost fsbtn', title: 'Toàn màn hình (phím F)', 'aria-label': 'Toàn màn hình', onclick: fullscreen}, ic('full')));
   },
   render(soft) {
     const st = this.st; if (!st) return;
@@ -1975,6 +1990,7 @@ const Player = {
     const go = h('button', {class: 'btn pri lg', style: 'width:100%', type: 'submit'}, 'Vào phòng', ic('next'));
     const old = pin ? this.meLocal(pin) : null;
     const back = old ? h('button', {class: 'btn lg', type: 'button', style: 'width:100%', onclick: () => { Sfx.wake(); st.pid = old.pid; st.pin = old.pin; st.ten = old.ten; this.connect(true); }}, 'Vào lại với tên “' + old.ten + '”') : null;
+    if (pin && !old) setTimeout(() => { try { nameI.focus({preventScroll: true}); } catch (e) {} }, 400);   // PIN có sẵn từ link: vào thẳng ô tên
     body.append(h('form', {class: 'rise', style: 'max-width:420px;width:100%;margin:auto;display:grid;gap:14px', onsubmit: e => {
       e.preventDefault(); Sfx.wake();
       const p = pinI.value.trim(), n = cleanName(nameI.value);
@@ -2221,8 +2237,8 @@ const Report = {
       h('div', {class: 'tblwrap'}, h('table', null,
         h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, 'Câu'), h('th', {class: 'n'}, '% đúng'), h('th', null, 'Sai nhiều nhất'), h('th', {class: 'n'}, 'TB giây'))),
         h('tbody', null, [...st.perQ].sort((a, b) => a.pct - b.pct).map(x => h('tr', null, h('td', {text: x.i + 1}),
-          h('td', null, zhSpan(x.q.cau_hoi), x.q.han ? h('div', {class: 'mut small'}, zhSpan(x.q.han)) : null, h('div', {class: 'small okc'}, '✓ ', zhSpan(x.q.dap_an[x.q.dung]))),
-          h('td', {class: 'n ' + (x.pct < 50 ? 'bad' : ''), text: x.pct + '%'}), h('td', null, zhSpan(x.topWrong || '—')), h('td', {class: 'n', text: x.tAvg.toFixed(1)})))))),
+          h('td', null, zhSpan(x.q.cau_hoi), x.q.han ? h('div', {class: 'mut small'}, zhSpan(x.q.han), pyOf(x.q.han, x.q.pinyin)) : null, h('div', {class: 'small okc'}, '✓ ', zhSpan(x.q.dap_an[x.q.dung]), pyOf(x.q.dap_an[x.q.dung]))),
+          h('td', {class: 'n ' + (x.pct < 50 ? 'bad' : ''), text: x.pct + '%'}), h('td', null, zhSpan(x.topWrong || '—'), x.topWrong ? pyOf(x.topWrong) : null), h('td', {class: 'n', text: x.tAvg.toFixed(1)})))))),
       h('h3', null, 'Từng học viên'),
       h('div', {class: 'tblwrap'}, h('table', null,
         h('thead', null, h('tr', null, h('th', null, 'Hạng'), h('th', null, 'Tên'), h('th', {class: 'n'}, 'Điểm'), h('th', {class: 'n'}, 'Đúng'), h('th', null, 'Từng câu'))),
@@ -2239,8 +2255,9 @@ const Report = {
 /* ---------- 24. TÀI KHOẢN GIÁO VIÊN (đồng ý rõ ràng trước khi lưu lên máy chủ) ---------- */
 const Account = {
   view(app) {
-    const me = Cloud.me(), box = h('div', {class: 'wrap page'}, topbar('#', 'Tài khoản giáo viên', cloudSlot()));
+    const me = Cloud.me(), box = h('div', {class: 'wrap page'}, topbar('#', 'Đồng bộ giáo trình', cloudSlot()));
     app.append(box);
+    box.append(h('div', {class: 'note', style: 'margin-bottom:12px'}, 'Trang này lưu giáo trình lên máy chủ để mở trên máy khác. Muốn mở ', h('b', null, 'Phòng chính thức ✓'), ' (học viên được cộng đủ XP): ', h('a', {href: SITE + 'tai-khoan/#dang-ky/gv', style: 'text-decoration:underline'}, 'tạo tài khoản giáo viên baokhua.com'), ' rồi đăng nhập trên máy này.'));
     if (!SERVER) { box.append(h('div', {class: 'note'}, 'Trang này chưa nối máy chủ (chế độ một máy). Giáo trình chỉ lưu trên máy này. Khi chạy trên máy chủ Cloudflare của Bảo Khựa, thầy cô đăng ký ở đây để lưu và đồng bộ giáo trình.')); return; }
     if (!me) {
       const name = h('input', {class: 'i', maxlength: 60, placeholder: 'Ví dụ: Cô Lan – tiếng Trung', autocomplete: 'name'});
