@@ -1,0 +1,15 @@
+{
+  "tuan": "vi-du",
+  "ghi_chu": "Mẫu định dạng cho tools/cast/na_ep.py. Danh sách tập thật của mỗi tuần để trong Drive 03_VIDEO/KENH_NA/<tuần>/ (không đưa kịch bản vào repo công khai). f = tên tệp giọng thật của chị trong GIONG (không đuôi). Kiểu đoạn: zh, vi, sai, quiz, cta.",
+  "eps": [
+    {"id": "N0-2", "day": 0, "form": 2, "tap": 0, "place": "beach", "slug": "vi-du", "title": "Bãi biển Bãi Cháy", "zhPlace": "拜寨海滩", "pyPlace": "Bàizhài hǎitān",
+     "hook": "Câu móc 3 giây đầu: video này dạy gì?",
+     "segs": [
+      {"f": "N0-2-01", "type": "zh", "zh": "跟我来！", "py": "Gēn wǒ lái!", "vi": "Đi theo mình nào!", "key": ["跟我来"]},
+      {"f": "N0-2-02", "type": "vi", "vi": "Lời Việt của Na (chị đọc), Na trượt dọc điểm của ngày."},
+      {"f": "N0-2-03", "type": "sai", "vi": "Lời giảng chỗ hay sai.", "wrong": {"zh": "这个桥", "py": "zhège qiáo"}, "right": {"zh": "这座桥", "py": "zhè zuò qiáo", "vi": "cây cầu này"}, "extra": {"zh": "座", "py": "zuò", "vi": "lượng từ cho cầu, núi, toà nhà"}},
+      {"f": null, "type": "quiz", "zh": "跟我来！", "py": "Gēn wǒ lái!", "opts": ["Tạm biệt nhé!", "Đi theo mình nào!", "Cảm ơn bạn!"], "ans": 1},
+      {"f": "N0-2-04", "type": "cta", "vi": "Lời mời cuối.", "cta": "Lời mời cuối · <i>chữ tô màu</i>"}
+     ]}
+  ]
+}

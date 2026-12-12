@@ -1,0 +1,348 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chuỗi Na – trượt khắp Hạ Long</title>
+<style>
+@font-face{font-family:BKzh;src:url(fonts/notosanssc-900.ttf);font-weight:900}
+@font-face{font-family:BKfun;src:url(fonts/zcoolkuaile.ttf)}
+@font-face{font-family:BKlat;src:url(fonts/baloo2-800.ttf);font-weight:800}
+:root{--zh:BKzh,"WenQuanYi Zen Hei","Noto Sans SC",sans-serif;--fun:BKfun,BKzh,"WenQuanYi Zen Hei",sans-serif;--lat:BKlat,"DejaVu Sans",Arial,sans-serif;--u:calc(100vw/720);--ink:#2b1d33;--coral:#ff6f61;--teal:#2a9d8f}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:var(--lat)}
+#w{position:fixed;inset:0}#c{width:100%;height:100%;display:block}.w-ov{display:none!important}
+#c2{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:5}
+.bl{position:fixed;inset:0;width:100%;height:100%;z-index:6;mix-blend-mode:screen;pointer-events:none}
+#vig{position:fixed;inset:0;z-index:7;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 58%,rgba(10,6,24,.5) 100%)}
+#flash{position:fixed;inset:0;z-index:20;pointer-events:none;background:#fff;opacity:0}
+.o{position:fixed;z-index:10;opacity:0}
+/* khung tròn "Na thật" 3 giây đầu (clip thật ghép đè bằng na_ep.py) */
+#real{left:calc(26*var(--u));top:calc(118*var(--u));width:calc(214*var(--u));text-align:center}
+#real .ring{width:calc(214*var(--u));height:calc(214*var(--u));border-radius:50%;border:calc(7*var(--u)) solid #fff;box-sizing:border-box;box-shadow:0 calc(6*var(--u)) 0 rgba(43,29,51,.5)}
+#real .ring.ph{background:radial-gradient(circle at 50% 38%,#ffd9c2 0 22%,transparent 23%),radial-gradient(circle at 50% 100%,#2a9d8f 0 45%,transparent 46%),linear-gradient(#7fd6ff,#bfe9ff)}
+#real b{display:inline-block;margin-top:calc(8*var(--u));font:800 calc(24*var(--u))/1 var(--lat);color:var(--ink);background:#fff;border-radius:99px;padding:calc(7*var(--u)) calc(16*var(--u)) calc(4*var(--u))}
+#real b i{font-style:normal;color:var(--coral)}
+/* thẻ mở đầu: tập + điểm, từ khoá tuần, câu móc */
+#ttl{right:calc(24*var(--u));top:calc(124*var(--u));text-align:right;max-width:calc(420*var(--u))}
+#ttl .ep{display:inline-block;font:800 calc(26*var(--u))/1.1 var(--lat);color:#fff;background:var(--ink);border-radius:calc(16*var(--u));padding:calc(10*var(--u)) calc(18*var(--u)) calc(7*var(--u))}
+#ttl .pl{display:block;margin-top:calc(10*var(--u));font:900 calc(52*var(--u))/1.05 var(--zh);color:#fff;-webkit-text-stroke:calc(10*var(--u)) var(--ink);paint-order:stroke fill}
+#ttl .pp{display:block;font:800 calc(24*var(--u))/1.2 var(--lat);color:#FFD91F;-webkit-text-stroke:calc(5*var(--u)) var(--ink);paint-order:stroke fill}
+#hook{left:5%;right:5%;top:62%;text-align:center}
+#hook .kw{display:inline-block;font:800 calc(24*var(--u))/1 var(--lat);letter-spacing:.05em;color:var(--ink);background:#7fffe0;border-radius:99px;padding:calc(8*var(--u)) calc(18*var(--u)) calc(5*var(--u));text-transform:uppercase}
+#hook .q{display:block;margin-top:calc(14*var(--u));font:800 calc(44*var(--u))/1.15 var(--lat);color:var(--ink);background:#FFD91F;border-radius:calc(24*var(--u));padding:calc(16*var(--u)) calc(22*var(--u)) calc(12*var(--u));box-shadow:0 calc(7*var(--u)) 0 var(--ink);transform:rotate(-1.5deg)}
+/* câu tiếng Trung: thẻ người nói · pinyin · chữ Hán (từ khoá tô màu) · nghĩa */
+#cap{left:0;right:0;top:60%;text-align:center;color:#fff}
+.who{display:inline-block;font:800 calc(22*var(--u))/1 var(--lat);padding:calc(7*var(--u)) calc(16*var(--u)) calc(5*var(--u));border-radius:99px;color:var(--ink);background:var(--coral);letter-spacing:.06em;box-shadow:0 calc(3*var(--u)) 0 rgba(43,29,51,.55);margin-bottom:calc(8*var(--u))}
+.py{display:block;font:800 calc(30*var(--u))/1.2 var(--lat);color:#fff;-webkit-text-stroke:calc(6*var(--u)) var(--ink);paint-order:stroke fill;padding:0 4%}
+.zh{display:block;font:900 calc(76*var(--u))/1.1 var(--zh);letter-spacing:.03em;-webkit-text-stroke:calc(12*var(--u)) var(--ink);paint-order:stroke fill;text-shadow:0 calc(6*var(--u)) 0 rgba(43,29,51,.7);padding:0 3%}
+.zh span{display:inline-block}
+.vi{display:block;font:800 calc(32*var(--u))/1.2 var(--lat);color:#fff;-webkit-text-stroke:calc(6*var(--u)) var(--ink);paint-order:stroke fill;margin-top:calc(4*var(--u));padding:0 5%}
+/* lời Việt của Na (phụ đề) */
+#sub{left:6%;right:6%;top:68%;text-align:center}
+#sub span{font:800 calc(36*var(--u))/1.3 var(--lat);color:#fff;-webkit-text-stroke:calc(8*var(--u)) var(--ink);paint-order:stroke fill}
+#sub span i{font-style:normal;color:#FFD91F}
+#sub .who{margin-bottom:calc(10*var(--u))}
+/* chỗ hay sai */
+#sai{left:5%;right:5%;top:47%;background:rgba(255,250,240,.95);border-radius:calc(28*var(--u));padding:calc(16*var(--u)) calc(20*var(--u));box-shadow:0 calc(9*var(--u)) 0 rgba(43,29,51,.6);color:var(--ink)}
+#sai h3{margin:0 0 calc(10*var(--u));font:800 calc(26*var(--u))/1 var(--lat);color:#fff;background:#e5383b;display:inline-block;border-radius:99px;padding:calc(8*var(--u)) calc(18*var(--u)) calc(5*var(--u))}
+#sai .r{display:flex;align-items:center;gap:calc(14*var(--u));padding:calc(8*var(--u)) 0;opacity:0}
+#sai .r em{font-style:normal;font:900 calc(46*var(--u))/1 var(--lat);width:calc(50*var(--u));text-align:center}
+#sai .r b{font:900 calc(58*var(--u))/1 var(--zh)}
+#sai .r span{display:flex;flex-direction:column;font:800 calc(24*var(--u))/1.15 var(--lat)}
+#sai .r span small{font:800 calc(22*var(--u))/1.15 var(--lat);color:#6a5a70}
+#sai .x em,#sai .x b{color:#e5383b}#sai .x b{text-decoration:line-through;text-decoration-thickness:calc(6*var(--u))}
+#sai .ok em,#sai .ok b{color:#1a9c5b}
+#sai .ex b{color:#1E5AA8;font-size:calc(46*var(--u))}
+/* đố nhanh */
+#quiz{left:5%;right:5%;top:44%;background:rgba(255,250,240,.95);border-radius:calc(28*var(--u));padding:calc(16*var(--u)) calc(20*var(--u)) calc(18*var(--u));box-shadow:0 calc(9*var(--u)) 0 rgba(43,29,51,.6);color:var(--ink);text-align:center}
+#quiz .n{font:800 calc(24*var(--u))/1 var(--lat);color:#fff;background:var(--teal);display:inline-block;border-radius:99px;padding:calc(8*var(--u)) calc(18*var(--u)) calc(5*var(--u))}
+#quiz .qz{display:block;margin-top:calc(10*var(--u));font:900 calc(54*var(--u))/1.15 var(--zh);color:var(--ink)}
+#quiz .qp{display:block;font:800 calc(26*var(--u))/1.2 var(--lat);color:#e8457a}
+#quiz .op{display:flex;align-items:center;gap:calc(12*var(--u));margin-top:calc(10*var(--u));background:#fff;border:calc(4*var(--u)) solid #e9e0ea;border-radius:calc(18*var(--u));padding:calc(10*var(--u)) calc(14*var(--u)) calc(7*var(--u));text-align:left;font:800 calc(28*var(--u))/1.15 var(--lat)}
+#quiz .op i{font-style:normal;flex:none;width:calc(44*var(--u));height:calc(44*var(--u));border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(24*var(--u))}
+#quiz .op.ok{border-color:#1a9c5b;background:#e3f8ec}#quiz .op.ok i{background:#1a9c5b}
+#quiz .op.no{opacity:.35}
+#quiz .cd{position:absolute;right:calc(18*var(--u));top:calc(14*var(--u));width:calc(56*var(--u));height:calc(56*var(--u));border-radius:50%;background:#FFD91F;color:var(--ink);font:900 calc(32*var(--u))/calc(58*var(--u)) var(--lat)}
+/* lời mời cuối */
+#end{left:6%;right:6%;top:52%;text-align:center}
+#end .c{display:block;font:800 calc(40*var(--u))/1.2 var(--lat);color:var(--ink);background:#fff;border-radius:calc(26*var(--u));padding:calc(18*var(--u)) calc(20*var(--u)) calc(14*var(--u));box-shadow:0 calc(8*var(--u)) 0 var(--ink)}
+#end .c i{font-style:normal;color:#e8457a}
+#end .s{display:inline-block;margin-top:calc(16*var(--u));font:800 calc(28*var(--u))/1 var(--lat);color:var(--ink);background:#FFD91F;border-radius:99px;padding:calc(12*var(--u)) calc(24*var(--u)) calc(8*var(--u))}
+#tag{position:fixed;z-index:9;left:calc(26*var(--u));top:calc(64*var(--u));font:800 calc(20*var(--u))/1 var(--lat);color:rgba(255,255,255,.85);-webkit-text-stroke:calc(4*var(--u)) rgba(43,29,51,.6);paint-order:stroke fill}
+#placezh{left:0;right:0;top:30%;text-align:center}
+#placezh b{display:block;font:800 calc(30*var(--u))/1.2 var(--lat);color:#fff;-webkit-text-stroke:calc(6*var(--u)) var(--ink);paint-order:stroke fill}
+</style></head>
+<body><div id="w"><canvas id="c"></canvas></div><canvas id="c2"></canvas>
+<canvas class="bl" id="bl1" width="180" height="320"></canvas><canvas class="bl" id="bl2" width="90" height="160"></canvas>
+<div id="vig"></div>
+<div id="tag">Trượt khắp Hạ Long cùng Na</div>
+<div class="o" id="real"><div class="ring"></div><b>Na <i>thật</i></b></div>
+<div class="o" id="ttl"></div><div class="o" id="hook"></div><div class="o" id="placezh"></div>
+<div class="o" id="cap"></div><div class="o" id="sub"></div><div class="o" id="sai"></div><div class="o" id="quiz"></div><div class="o" id="end"></div>
+<div id="flash"></div>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+/* Bộ dựng tập chuỗi "Trượt khắp Hạ Long" của kênh chị (KE_HOACH_CHUOI_NA_6_VIDEO_11-12 mục 3, 9, 13; anh duyệt 11/12).
+   Na 黑糖娜娜 Hēitáng Nàna trượt patin ở điểm của ngày, Ā Bǎo phao hồng làm khách mời. Giọng là giọng thật của chị
+   (na_ep.py ghép tệp ghi âm theo mã N<ngày>-<dạng>-<câu>); trang này chỉ vẽ hình + chữ, không tạo giọng.
+   window.setEp(ep): ep do na_ep.py tạo – { id, form, place, tap, title, zhPlace, pyPlace, hook, hasClip, dur, segs:[{type, t0, t1, a1?, …}] }.
+   Kiểu đoạn: zh (câu tiếng Trung) · vi (lời Việt của Na) · sai (chỗ hay sai) · quiz (đố 3 nghĩa) · cta (lời mời cuối). */
+import * as THREE from 'three';
+import '../../hotel/world.js';
+import { canvasTex, rng, confetti, burst } from '../../hotel/w-kit.js';
+import { abao, guide, tick, ripples } from '../../hotel/w-cast.js';
+import { roadY } from '../../hotel/w-life.js';
+const W = window.BKWorld, V3 = THREE.Vector3;
+await Promise.all(['800 40px BKlat', '900 40px BKzh', '40px BKfun'].map(f => document.fonts.load(f, '你好娜Āǎ').catch(() => 0)));
+let HOUR = 8.5;
+W.init({ canvas: document.getElementById('c'), wrap: document.getElementById('w'), hooks: { hour: () => HOUR } });
+W.setState({ star: 5, floors: 5, own: { floor: 5, sign: 1, lantern: 1, lights: 1, lift: 1, palm: 1, umbrella: 1, pool: 1, garden: 1, wheel: 1, restaurant: 1, boat: 1 },
+  furn: ['desk', 'computer', 'bell', 'sofa', 'plants'], staff: 1, open: true });
+W._film(true);
+const scene = W._scene;
+{ const sw = scene.getObjectByName('abao-swim'); if (sw) { sw.userData.off = true; sw.visible = false; } }
+const c2 = document.getElementById('c2'), R = new THREE.WebGLRenderer({ canvas: c2, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(innerWidth, innerHeight, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping;
+const cam = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .1, 1200); scene.add(cam);
+const lerp = (a, b, t) => a + (b - a) * t, cl = t => Math.max(0, Math.min(1, t)), ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const eo = t => 1 - Math.pow(1 - cl(t), 3), back = t => { t = cl(t); const s = 1.9; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); };
+const INK = '#2b1d33';
+
+/* ---------------- nhân vật ---------------- */
+const na = guide(scene, { flag: '跟我来', flagSub: 'gēn wǒ lái' });
+const bp = abao('phao', scene); bp.swim = true; bp.root.visible = false;
+const rip = ripples(scene, 0, 0);
+const EYE = {};
+function eyeTex(k) { return EYE[k] || (EYE[k] = canvasTex(128, 128, g => {
+  g.lineJoin = g.lineCap = 'round';
+  if (k === 'star') { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 26 : 58; g.lineTo(64 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.closePath(); g.fillStyle = '#FFD91F'; g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke(); }
+  else if (k === 'happy') { g.lineWidth = 15; g.strokeStyle = INK; g.beginPath(); g.arc(64, 82, 34, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); }
+  else if (k === 'shock') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(64, 64, 46, 56, 0, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(64, 64, 11, 0, 7); g.fill(); }
+  else if (k === 'think') { g.lineWidth = 13; g.strokeStyle = INK; g.beginPath(); g.moveTo(30, 66); g.lineTo(98, 58); g.stroke(); }
+})); }
+function expr(c, k) {
+  if (c._ex === k) return; c._ex = k;
+  if (!c._xe) c._xe = c.eyes.map(e => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.28, .28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.position.z = .045; m.renderOrder = 3; e.add(m); return m; });
+  c._xe.forEach(m => { m.visible = !!k; if (k) { m.material.map = eyeTex(k); m.material.needsUpdate = true; } });
+  c.eyes.forEach(e => e.children.forEach(ch => { if (!c._xe.includes(ch)) ch.visible = !k; }));
+}
+function mouthO(c, k) {
+  if (!c._mo) { const m = new THREE.Mesh(new THREE.CircleGeometry(.075, 20), new THREE.MeshBasicMaterial({ color: '#5a1f2a' })); m.position.set(0, .15, .372); c.head.add(m); c._mo = m; }
+  c._mo.visible = k > .02; c.mouth.visible = k <= .02; c._mo.scale.set(.8 + k * .3, .3 + k * .9, 1);
+}
+
+/* ---------------- chữ hạt sáng (tên điểm bằng chữ Hán) ---------------- */
+const ptScene = new THREE.Scene(), ptCam = new THREE.PerspectiveCamera(36, 1, .05, 200);
+const dimScene = new THREE.Scene(), dimCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), dimMat = new THREE.MeshBasicMaterial({ color: '#0a0614', transparent: true, depthTest: false, depthWrite: false });
+{ const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dimMat); q.position.z = -.5; dimScene.add(q); }
+const dotTex = canvasTex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+function ptext(txt, col, col2) {
+  const cw = 800, ch = 300, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${txt.length > 3 ? 170 : 220}px BKzh, "WenQuanYi Zen Hei"`; g.fillText(txt, cw / 2, ch / 2 + 10);
+  const d = g.getImageData(0, 0, cw, ch).data, pts = [];
+  for (let y = 0; y < ch; y += 3) for (let x = 0; x < cw; x += 3) if (d[(y * cw + x) * 4 + 3] > 140) pts.push([x, y]);
+  const r = rng(txt.length * 131 + 7), N = Math.min(pts.length, 3600), pos = new Float32Array(N * 3), col0 = new Float32Array(N * 3), tgt = new Float32Array(N * 3), src = new Float32Array(N * 3), del = new Float32Array(N), tw = new Float32Array(N);
+  const c0 = new THREE.Color(col), c1 = new THREE.Color(col2), w = 7.2;
+  for (let i = 0; i < N; i++) { const [x, y] = pts[(r() * pts.length) | 0]; tgt[i * 3] = (x / cw - .5) * w; tgt[i * 3 + 1] = -(y / ch - .5) * w * ch / cw; const a = r() * 6.28, rr = 4 + r() * 8;
+    src[i * 3] = Math.cos(a) * rr; src[i * 3 + 1] = (r() - .5) * 6; src[i * 3 + 2] = Math.sin(a) * rr * .6 + 3; del[i] = r() * .45; tw[i] = r() * 6.28; const k = r(); col0[i * 3] = lerp(c0.r, c1.r, k); col0[i * 3 + 1] = lerp(c0.g, c1.g, k); col0[i * 3 + 2] = lerp(c0.b, c1.b, k); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col0.slice(), 3));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({ size: .13, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+  p.frustumCulled = false; p.visible = false; ptScene.add(p); p.userData = { N, tgt, src, del, tw, base: col0, w }; return p;
+}
+function ptAt(p, k, out, t) {
+  const u = p.userData, pos = p.geometry.attributes.position.array, col = p.geometry.attributes.color.array;
+  for (let i = 0; i < u.N; i++) { const f = eo((k - u.del[i]) / .55), o2 = eo((out - u.del[i] * .6) / .5), j = i * 3;
+    pos[j] = lerp(u.src[j], u.tgt[j], f) + u.tgt[j] * o2 * 1.4; pos[j + 1] = lerp(u.src[j + 1], u.tgt[j + 1], f) + u.tgt[j + 1] * o2 * 1.4; pos[j + 2] = lerp(u.src[j + 2], u.tgt[j + 2], f) + o2 * 6;
+    const a = (1 - o2) * Math.min(1, f * 1.4 + .15) * (.55 + .45 * Math.sin(t * 7 + u.tw[i] * 3)); col[j] = u.base[j] * a; col[j + 1] = u.base[j + 1] * a; col[j + 2] = u.base[j + 2] * a; }
+  p.geometry.attributes.position.needsUpdate = true; p.geometry.attributes.color.needsUpdate = true;
+  const tf = Math.tan(cam.fov * Math.PI / 360), D = u.w / (.9 * 2 * tf * cam.aspect); p.position.set(0, D * tf * .32, -D); p.visible = true;
+}
+
+/* ---------------- 4 điểm đầu của tuyến (mục 7) ----------------
+   đường trượt: pathAt(s 0–1) → [x, y, z]; side: phía đặt máy quay (vector ngang, tránh lan can / hàng quán); wide: máy bay giới thiệu điểm */
+const PL = {
+  beach: { zh: '海滩', col: '#7fd6ff', x0: -12, x1: 12, path: s => [lerp(-12, 12, s), 0, 17.05], side: [0, -1], hour: { 2: 8.6, 6: 17.3 },
+    wide: (p, u) => [[p[0] + lerp(10, 4, u), 7.5, 34], [p[0] - 2, 1.2, 17]], cameo: [4.5, 30.6] },
+  bridge: { zh: '大桥', col: '#ffe08a', x0: 80, x1: 106, path: s => { const x = lerp(80, 106, s); return [x, roadY(x), 11.17]; }, side: [0, -1], hour: { 2: 9.2, 6: 19.4 },
+    wide: (p, u) => [[p[0] + lerp(14, 6, u), 16, 26], [p[0], 6, 11]], cameo: [96, 24] },
+  market: { zh: '夜市', col: '#ff9a6a', x0: -50, x1: -20, path: s => [lerp(-50, -20, s), 0, -2.4], side: [0, 1], hour: { 2: 19.2, 6: 19.6 },
+    wide: (p, u) => [[p[0] + lerp(8, 2, u), 8, 9], [p[0] - 2, 1.4, -4]], cameo: null },
+  // vòng quay đứng trên đỉnh đồi (world.js: WHEEL y 17,2, xoay 45°): Na trượt trước ga 摩天轮, máy quay phía trước nhìn ngược về ga + vòng quay
+  wheel: { zh: '摩天轮', col: '#c9a0ff', path: s => { const lx = lerp(-6, 6, s), x = 26 + .7071 * (lx + 10), z = -48 + .7071 * (10 - lx); return [x, hillY(x, z), z]; }, side: [.7071, .7071], hour: { 2: 9.0, 6: 19.2 },
+    wide: (p, u) => [[44 + lerp(2, -2, u), 30, -26], [26, 33, -48]], cameo: null }
+};
+function hillY(x, z) { const d2 = (x - 30) ** 2 + (z + 44) ** 2; return Math.max(0, -.5 + .62 * Math.sqrt(Math.max(0, 900 - d2))); }   // đồi vòng quay trong world.js
+const PTX = {}; for (const k in PL) PTX[k] = ptext(PL[k].zh, PL[k].col, '#ffffff');
+
+/* ---------------- tập ---------------- */
+let EP = null, SEGS = [], DUR = 10, SKT = [], SK_TOTAL = 1;
+const isSkate = s => s.type === 'vi';
+function setEp(ep) {
+  EP = ep; SEGS = ep.segs; DUR = ep.dur; window.DUR = DUR;
+  // quãng trượt tích luỹ: Na trượt khi đọc lời Việt và 2 giây đầu; đứng lại nói câu tiếng Trung, chỗ hay sai, đố, lời mời
+  SKT = []; let acc = 0; const head = Math.min(2.2, SEGS[0] ? SEGS[0].t0 + 1.2 : 2.2);
+  SKT.push({ t0: 0, t1: head, a: 0 }); acc += head;
+  for (const s of SEGS) if (isSkate(s)) { SKT.push({ t0: s.t0, t1: s.t1, a: acc }); acc += s.t1 - s.t0; }
+  SK_TOTAL = Math.max(1, acc); const fv = SEGS.find(s => s.type === 'vi'); SEGS.forEach(s => s.first = s === fv); buildSfx();
+}
+window.setEp = setEp; window.setCues = setEp;
+function skateS(t) {   // quãng đã trượt (0–1) ở giây t, chậm dần ở đầu/cuối mỗi đoạn trượt
+  let a = 0; for (const k of SKT) { if (t >= k.t1) a = k.a + (k.t1 - k.t0); else if (t > k.t0) { a = k.a + (k.t1 - k.t0) * ease((t - k.t0) / (k.t1 - k.t0)); break; } else break; }
+  return cl(a / SK_TOTAL);
+}
+const skating = t => SKT.some(k => t > k.t0 + .15 && t < k.t1 - .25);
+
+/* ---------------- máy quay ---------------- */
+let shake = 0;
+function CAM(px, py, pz, tx, ty, tz, fov) { cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); cam.fov = fov; }
+function shotFor(seg, k, d, t) {
+  // đoạn lời Việt dài thì cắt máy mỗi ~2,4 giây: theo bên – trước mặt – từ trên cao
+  if (!seg) return t < 1.6 ? 'low' : 'front';
+  if (seg.type === 'vi') { const n = Math.max(1, Math.round(d / 2.4)), i = Math.min(n - 1, Math.floor(k / d * n));
+    return seg.first ? ['wide', 'track', 'front', 'track2'][i % 4] : ['track', 'front', 'track2'][(i + seg.i) % 3]; }   // đoạn lời Việt đầu tiên mở bằng cảnh máy bay giới thiệu điểm
+  if (seg.type === 'zh') { if (seg.cameo && k > d * .42 && k < d * .42 + 1.5) return 'cameo'; return seg.i === 0 ? 'low' : (seg.i % 2 ? 'close' : 'mid'); }
+  if (seg.type === 'sai') return 'mid';
+  if (seg.type === 'quiz') return 'quiz';
+  return 'end';
+}
+
+/* người của game (khách, người bán) đứng chắn giữa máy quay và nhân vật chính: ẩn trong khung đó */
+const hid = [], rc = new THREE.Raycaster(); rc.camera = cam;   // sprite cần máy quay khi dò tia
+const isChibi = o => o.isGroup && o !== na.root && o !== bp.root && o.children[0] && o.children[0].isGroup && Math.abs(o.children[0].position.y - .4) < .25 && o.children[0].children.length >= 3;
+function unblock(c) {
+  hid.forEach(o => o.visible = true); hid.length = 0;
+  cam.updateMatrixWorld(); const from = cam.position.clone();
+  for (const h of [.3, .9, 1.4]) {
+    const to = c.root.position.clone().add(new V3(0, h, 0)), dist = from.distanceTo(to) - .45; rc.set(from, to.sub(from).normalize()); rc.far = Math.max(.1, dist);
+    for (const it of rc.intersectObjects(scene.children, true)) { let o = it.object; while (o && !isChibi(o)) o = o.parent; if (o && o.visible && !hid.includes(o)) { o.visible = false; hid.push(o); } }
+  }
+}
+
+/* ---------------- chữ ---------------- */
+const $ = id => document.getElementById(id);
+const realEl = $('real'), ttlEl = $('ttl'), hookEl = $('hook'), capEl = $('cap'), subEl = $('sub'), saiEl = $('sai'), quizEl = $('quiz'), endEl = $('end'), placeEl = $('placezh'), flashEl = $('flash');
+let lastKey = '';
+const colorKey = (zh, keys = []) => { const m = new Array(zh.length).fill(0); keys.forEach(kw => { let p = zh.indexOf(kw); while (p >= 0) { for (let j = 0; j < kw.length; j++) m[p + j] = 1; p = zh.indexOf(kw, p + kw.length); } });
+  return [...zh].map((c, j) => `<span style="color:${m[j] ? '#ff8fbf' : '#fff'}">${c}</span>`).join(''); };
+function show(el, a, dy = 0, sc = 1) { el.style.opacity = a; el.style.transform = `translateY(${dy}px) scale(${sc})`; }
+function drawText(t, seg, k, d) {
+  const key = (seg ? seg.i : -1) + '|' + (EP ? EP.id : '');
+  if (key !== lastKey) {
+    lastKey = key;
+    capEl.innerHTML = subEl.innerHTML = saiEl.innerHTML = quizEl.innerHTML = endEl.innerHTML = '';
+    if (seg && seg.type === 'zh') capEl.innerHTML = `<span class="who">NA · 娜娜 Nàna</span><span class="py">${seg.py}</span><span class="zh" lang="zh-CN" style="font-size:calc(${seg.zh.length > 9 ? 60 : seg.zh.length > 7 ? 68 : 76}*var(--u))">${colorKey(seg.zh, seg.key)}</span><span class="vi">${seg.vi}</span>`;
+    if (seg && (seg.type === 'vi' || seg.type === 'cta')) subEl.innerHTML = `<span>${seg.vi.replace(/([㐀-鿿]+)/g, '<i lang="zh-CN">$1</i>')}</span>`;
+    if (seg && seg.type === 'sai') {
+      const r = (cls, m, o) => o ? `<div class="r ${cls}"><em>${m}</em><b lang="zh-CN">${o.zh}</b><span>${o.py}${o.vi ? `<small>${o.vi}</small>` : ''}</span></div>` : '';
+      saiEl.innerHTML = `<h3>CHỖ HAY SAI</h3>${r('x', '✗', seg.wrong)}${r('ok', '✓', seg.right)}${r('ex', '+', seg.extra)}`;
+    }
+    if (seg && seg.type === 'quiz') quizEl.innerHTML = `<span class="n">Câu ${seg.q}/${seg.qn} · Nghe và chọn nghĩa</span><span class="qz" lang="zh-CN">${seg.zh}</span><span class="qp">${seg.py}</span>` +
+      seg.opts.map((o, j) => `<div class="op" data-j="${j}"><i>${'ABC'[j]}</i>${o}</div>`).join('') + '<div class="cd"></div>';
+    if (seg && seg.type === 'cta') endEl.innerHTML = `<span class="c">${seg.cta || seg.vi}</span><span class="s">Lưu lại · trượt tiếp cùng Na</span>`;
+  }
+  const a = seg ? Math.min(1, k / .2, (d - k) / .15 + .0001) : 0, pop = .9 + .1 * back(k / .25);
+  const late = seg && seg.i === 0 ? cl((t - 3.15) / .25) : 1;   // câu đầu: hiện sau khi câu móc tắt
+  show(capEl, seg && seg.type === 'zh' ? a * late : 0, (1 - eo(seg && seg.i === 0 ? (t - 3.15) / .25 : k / .25)) * 18, pop);
+  show(subEl, seg && seg.type === 'vi' ? a : seg && seg.type === 'cta' ? Math.min(a, cl((1.2 - k) / .3)) * 0 : 0, (1 - eo(k / .25)) * 12);
+  show(saiEl, seg && seg.type === 'sai' ? a : 0, (1 - eo(k / .3)) * 30);
+  if (seg && seg.type === 'sai') saiEl.querySelectorAll('.r').forEach((r, j) => { const at = [0, .38, .7][j] * d, v = cl((k - at) / .25); r.style.opacity = v; r.style.transform = `translateX(${(1 - eo(v)) * -30}px) scale(${.9 + .1 * back(v)})`; });
+  show(quizEl, seg && seg.type === 'quiz' ? a : 0, (1 - eo(k / .3)) * 30);
+  if (seg && seg.type === 'quiz') { const rv = seg.a1 - seg.t0 + 2, on = k >= rv, cd = quizEl.querySelector('.cd');
+    quizEl.querySelectorAll('.op').forEach(o => { o.className = 'op' + (on ? (+o.dataset.j === seg.ans ? ' ok' : ' no') : ''); });
+    cd.textContent = on ? '✓' : k > seg.a1 - seg.t0 ? Math.ceil(rv - k) : '?'; cd.style.background = on ? '#1a9c5b' : '#FFD91F'; cd.style.color = on ? '#fff' : INK; }
+  show(endEl, seg && seg.type === 'cta' ? Math.min(1, k / .3) : 0, (1 - eo(k / .4)) * 40, .9 + .1 * back(k / .35));
+  // mở đầu 3 giây: khung "Na thật", tập + điểm, từ khoá, câu móc
+  const h = cl(Math.min(t / .25, (3.1 - t) / .3)); show(realEl, h, 0, .85 + .15 * back(t / .35));
+  const h2 = cl(Math.min((t - .15) / .3, (3.3 - t) / .3)); show(ttlEl, h2, (1 - eo((t - .15) / .3)) * -20); show(hookEl, h2, (1 - eo((t - .25) / .3)) * 30);
+}
+
+/* ---------------- tiếng hiệu ứng (na_ep.py tổng hợp bằng mv2.py) ---------------- */
+let SFX = [];
+function buildSfx() { SFX = [{ t: .05, k: 'whoosh' }]; SEGS.forEach(s => { if (s.type === 'zh' || s.type === 'sai' || s.type === 'cta') SFX.push({ t: s.t0, k: 'pop' });
+  if (s.type === 'quiz') SFX.push({ t: s.t0, k: 'pop' }, { t: s.a1 + 2, k: 'sparkle' }); if (s.type === 'sai') SFX.push({ t: s.t0 + .38 * (s.t1 - s.t0), k: 'pop' }); }); }
+window.sfxAll = () => SFX.slice();
+window.shotStarts = () => SEGS.map(s => s.t0);
+window.__look = (px, py, pz, tx, ty, tz, fov = 50, hour = 10) => { HOUR = hour; for (let i = 0; i < 20; i++) W._frame(1 / 30, [tx, 0, tz], 14, { hour, dn: true, skip: true, view: { at: [tx, 0, tz], S: 14 } });
+  cam.clearViewOffset(); cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); cam.fov = fov; cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.autoClear = true; R.render(scene, cam);
+  document.querySelectorAll('.o,#tag').forEach(e => e.style.opacity = 0); };   // soát vị trí trong phố
+
+/* ---------------- khung ở giây t ---------------- */
+const bl1 = $('bl1'), bl2 = $('bl2'), b1 = bl1.getContext('2d'), b2 = bl2.getContext('2d');
+let lastShot = '', shotT0 = 0;
+window.frameAt = (t, dt = 1 / 30, pre = false) => {
+  const P = PL[EP.place], i = SEGS.findIndex(s => t >= s.t0 && t < s.t1), seg = SEGS[i] || null, k = seg ? t - seg.t0 : 0, d = seg ? seg.t1 - seg.t0 : 1;
+  HOUR = P.hour[EP.form] ?? P.hour[2];
+  // Na trên đường trượt
+  const s = skateS(t), p = P.path(s), p2 = P.path(Math.min(1, s + .01)), dir = new V3(p2[0] - p[0], p2[1] - p[1], p2[2] - p[2]).normalize(), side = new V3(P.side[0], 0, P.side[1]);
+  const sk = skating(t);
+  na.root.position.set(p[0], p[1], p[2]); na.skate = sk ? 1 : 0; na.lead = sk ? 1 : 0;
+  const shot = shotFor(seg, k, d, t); if (shot !== lastShot) { lastShot = shot; shotT0 = t; } const sk2 = t - shotT0;
+  // mặt Na: trượt thì nhìn đường, đứng thì quay ra máy quay
+  // biểu cảm
+  let ex = sk ? 'happy' : null, mo = 0;
+  if (seg && seg.type === 'sai') ex = k < .38 * d ? 'shock' : 'star';
+  if (seg && seg.type === 'quiz') ex = k >= seg.a1 - seg.t0 + 2 ? 'star' : 'think';
+  if (seg && seg.type === 'cta') { ex = 'happy'; if (na.wave <= 0) na.wave = 1.6; }
+  if (seg && seg.type === 'zh') { ex = seg.i === 0 ? 'happy' : null; mo = 0; if (k < .05 && seg.i === 0 && na.joy <= 0) na.joy = .9; }
+  expr(na, ex); mouthO(na, mo);
+  tick(na, dt);
+  // động tác sau pose: giơ cờ khi nói câu tiếng Trung, chống cằm khi đố
+  if (!sk && seg && seg.type === 'zh') { const q = Math.min(1, k * 4); na.armR.rotation.x = lerp(na.armR.rotation.x, -2.6, q); na.armR.rotation.z = lerp(na.armR.rotation.z, .25, q); }
+  if (seg && seg.type === 'quiz' && k < seg.a1 - seg.t0 + 2) { na.armL.rotation.x = -2.0; na.armL.rotation.z = .5; na.head.rotation.z = .18; }
+  if (seg && seg.type === 'quiz' && Math.abs(k - (seg.a1 - seg.t0 + 2)) < .02) confetti(p[0], p[1] + 2, p[2], 40, .7);
+  // Ā Bǎo phao hồng ló lên giữa vịnh
+  bp.root.visible = false;
+  if (P.cameo && (shot === 'cameo' || (seg && seg.cameo))) { bp.root.visible = true; bp.root.position.set(P.cameo[0], -.85, P.cameo[1]); bp.face = Math.PI + .3; bp.root.rotation.y = bp.face; if (shot === 'cameo' && sk2 < .05 && bp.wave <= 0) bp.wave = 1.6; tick(bp, dt); rip.at(P.cameo[0], P.cameo[1]); rip.step(dt); }
+  rip.list.forEach(r => r.visible = bp.root.visible);
+  // máy quay
+  const P0 = na.root.position, up = (v) => new V3(0, v, 0);
+  const at = (a, b, c) => new V3().copy(P0).addScaledVector(side, a).addScaledVector(dir, b).add(up(c));
+  let fov = 36, cp, tp, off = .18;   // off: đẩy hình lên (nửa dưới màn để chữ) mà máy vẫn nhìn ngang, thấy cảnh phía sau
+  if (shot === 'low') { cp = at(1.5, 4.0 - sk2 * .2, .55); tp = at(0, 0, 1.25); fov = 50; off = .12; }
+  else if (shot === 'front') { cp = at(1.2, 4.6, 1.3); tp = at(0, .3, 1.1); fov = 42; off = .1; }
+  else if (shot === 'track') { cp = at(5.4, 1.4 + sk2 * .05, 1.4); tp = at(0, .6, 1.1); fov = 40; off = .1; }
+  else if (shot === 'track2') { cp = at(3.0, 2.8, 2.2); tp = at(0, .6, .95); fov = 44; off = .1; }
+  else if (shot === 'wide') { const [a, b] = P.wide([P0.x, P0.y, P0.z], cl(sk2 / 2.4)); cp = new V3(...a); tp = new V3(...b); fov = 44; off = 0; }
+  else if (shot === 'mid') { cp = at(6.0, .8, 1.3); tp = at(0, .1, 1.1); fov = 40; off = .12; }
+  else if (shot === 'close') { cp = at(4.0, .6, 1.45); tp = at(0, .1, 1.45); fov = 36; off = .1; }
+  else if (shot === 'quiz') { cp = at(5.6, .7, 1.25); tp = at(0, .1, 1.1); fov = 46; off = .2; }   // Na ở trên, thẻ đố ở dưới, thấy cảnh điểm phía sau
+  else if (shot === 'cameo') { const c = P.cameo; cp = new V3(c[0] - 1.4, .55, c[1] - 3.4); tp = new V3(c[0], .1, c[1]); fov = 34; off = .12; }
+  else { cp = at(5.6, .5, 1.3); tp = at(0, .1, 1.1); fov = 46; off = .2; }
+  cam.position.copy(cp); cam.lookAt(tp); cam.fov = fov * (seg && seg.type === 'zh' ? 1 - .08 * Math.exp(-k * 9) : 1); cam.userData.off = off;
+  // Na: trượt thì nhìn đường, đứng thì quay về phía máy quay
+  const want = sk || shot === 'cameo' ? Math.atan2(dir.x, dir.z) : Math.atan2(cp.x - p[0], cp.z - p[2]);
+  let df = want - na.face; df = Math.atan2(Math.sin(df), Math.cos(df)); na.face += df * Math.min(1, dt * 7); na.root.rotation.y = na.face;
+  const S = 12;
+  W._frame(dt, [P0.x, 0, P0.z], S, { hour: HOUR, dn: true, skip: true, view: { at: [P0.x, 0, P0.z], S } });
+  if (pre) return;
+  unblock(shot === 'cameo' ? bp : na);
+  cam.aspect = innerWidth / innerHeight;
+  if (cam.userData.off) cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * cam.userData.off, innerWidth, innerHeight); else cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+  // tên điểm bằng chữ hạt sáng ở cảnh máy bay đầu tiên
+  for (const kk in PTX) PTX[kk].visible = false;
+  const wideSeg = seg && seg.first;
+  if (shot === 'wide' && wideSeg) ptAt(PTX[EP.place], sk2 * 1.6, cl((sk2 - 2.0) / .5), t);
+  placeEl.style.opacity = shot === 'wide' && wideSeg ? cl(Math.min((sk2 - .5) / .3, (2.4 - sk2) / .3)) : 0;
+  placeEl.innerHTML = `<b>${EP.pyPlace} · ${EP.title}</b>`;
+  R.autoClear = false; R.setClearColor('#05030a'); R.clear(); R.render(scene, cam);
+  if (PTX[EP.place].visible) { dimMat.opacity = .5 * cl(Math.min(sk2 / .3, (2.5 - sk2) / .3)); R.render(dimScene, dimCam); }
+  ptCam.fov = cam.fov; ptCam.aspect = cam.aspect; ptCam.updateProjectionMatrix(); R.clearDepth(); R.render(ptScene, ptCam);
+  const night = HOUR > 18.5 || HOUR < 6, bs = night ? .9 : .35;
+  b1.filter = 'brightness(.8) contrast(2.6) saturate(1.4) blur(3px)'; b1.clearRect(0, 0, 180, 320); b1.drawImage(c2, 0, 0, 180, 320);
+  b2.filter = 'brightness(.8) contrast(2.6) saturate(1.5) blur(5px)'; b2.clearRect(0, 0, 90, 160); b2.drawImage(c2, 0, 0, 90, 160);
+  bl1.style.opacity = bs * .55; bl2.style.opacity = bs * .5;
+  // chớp trắng khi đổi kiểu đoạn
+  flashEl.style.opacity = seg && (seg.type === 'sai' || seg.type === 'cta' || (seg.type === 'quiz' && seg.q === 1)) ? Math.max(0, 1 - k / .15) * .7 : 0;
+  drawText(t, seg, k, d);
+};
+// trang mở thẳng (không qua na_ep.py): tập mẫu ngắn để xem thử
+setEp({ id: 'mau', form: 2, place: 'beach', tap: 1, title: 'Bãi biển Bãi Cháy', zhPlace: '拜寨海滩', pyPlace: 'Bàizhài hǎitān', hook: 'Khách Trung muốn ra biển, bạn nói câu nào?', dur: 9,
+  segs: [{ i: 0, type: 'zh', t0: .3, t1: 3, zh: '跟我来！', py: 'Gēn wǒ lái!', vi: 'Đi theo mình nào!', key: ['跟我来'] }, { i: 1, type: 'vi', t0: 3.2, t1: 8.8, vi: 'Hôm nay mình trượt ra bãi biển Bãi Cháy.' }] });
+window.setEp = ep => { setEp(ep); buildHead(); };
+window.setCues = window.setEp;
+function buildHead() {
+  ttlEl.innerHTML = EP.form === 6 ? `<span class="ep">Ôn 3 câu · ${EP.title}</span>` : `<span class="ep">Tập ${EP.tap} · ${EP.title}</span><span class="pl" lang="zh-CN">${EP.zhPlace}</span><span class="pp">${EP.pyPlace}</span>`;
+  hookEl.innerHTML = `<span class="kw">tiếng Trung hướng dẫn viên</span><span class="q">${EP.hook}</span>`;
+  realEl.querySelector('.ring').className = 'ring' + (EP.hasClip ? '' : ' ph');
+}
+buildHead();
+for (let i = 0; i < 120; i++) W._frame(1 / 30, [0, 0, 17], 12, { hour: 8.6, dn: true, skip: true });
+window.__ready = true;
+</script></body></html>
