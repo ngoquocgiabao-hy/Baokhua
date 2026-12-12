@@ -205,8 +205,18 @@ function shotFor(seg, k, d, t) {
 /* người của game (khách, người bán) đứng chắn giữa máy quay và nhân vật chính: ẩn trong khung đó */
 const hid = [], rc = new THREE.Raycaster(); rc.camera = cam;   // sprite cần máy quay khi dò tia
 const isChibi = o => o.isGroup && o !== na.root && o !== bp.root && o.children[0] && o.children[0].isGroup && Math.abs(o.children[0].position.y - .4) < .25 && o.children[0].children.length >= 3;
+const WORLD = scene.children[0], MOVERS = [WORLD.children[1], WORLD.children[2]];   // world.js: [tĩnh, động (xe, thuyền…), người, hiệu ứng]
 function unblock(c) {
   hid.forEach(o => o.visible = true); hid.length = 0;
+  // xe, thuyền, người đi đường ở sát máy quay hoặc chắn giữa máy quay và nhân vật: ẩn trong khung đó
+  { const cp = cam.position, tp = c.root.position, vx = tp.x - cp.x, vz = tp.z - cp.z, L = Math.hypot(vx, vz) || 1, ux = vx / L, uz = vz / L;
+    for (const grp of MOVERS) for (const o of grp.children) {
+      if (!o.visible || o === na.root || o === bp.root) continue;
+      if (o.userData._r == null) { const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new V3()); o.userData._r = b.isEmpty() ? 99 : Math.max(sz.x, sz.z) / 2; }
+      const r = o.userData._r; if (r > 6) continue;
+      const dx = o.position.x - cp.x, dz = o.position.z - cp.z, along = dx * ux + dz * uz, sd = Math.abs(dx * uz - dz * ux);
+      if ((along > -1 && along < L - .6 && sd < r + .7) || Math.hypot(dx, dz) < r + 1.5) { o.visible = false; hid.push(o); }
+    } }
   cam.updateMatrixWorld(); const from = cam.position.clone();
   for (const h of [.3, .9, 1.4]) {
     const to = c.root.position.clone().add(new V3(0, h, 0)), dist = from.distanceTo(to) - .45; rc.set(from, to.sub(from).normalize()); rc.far = Math.max(.1, dist);
@@ -307,7 +317,7 @@ window.frameAt = (t, dt = 1 / 30, pre = false) => {
   cam.position.copy(cp); cam.lookAt(tp); cam.fov = fov * (seg && seg.type === 'zh' ? 1 - .08 * Math.exp(-k * 9) : 1); cam.userData.off = off;
   // Na: trượt thì nhìn đường, đứng thì quay về phía máy quay
   const want = sk || shot === 'cameo' ? Math.atan2(dir.x, dir.z) : Math.atan2(cp.x - p[0], cp.z - p[2]);
-  let df = want - na.face; df = Math.atan2(Math.sin(df), Math.cos(df)); na.face += df * Math.min(1, dt * 7); na.root.rotation.y = na.face;
+  let df = want - na.face; df = Math.atan2(Math.sin(df), Math.cos(df)); na.face += df * Math.min(1, dt * 7); if (t === shotT0 || t < .05) na.face = want; na.root.rotation.y = na.face;   // đầu cảnh: quay ngay (chỗ cắt máy)
   const S = 12;
   W._frame(dt, [P0.x, 0, P0.z], S, { hour: HOUR, dn: true, skip: true, view: { at: [P0.x, 0, P0.z], S } });
   if (pre) return;
