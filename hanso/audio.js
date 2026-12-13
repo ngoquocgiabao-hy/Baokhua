@@ -27,7 +27,7 @@ const SONGS = {
       [[0, 81, 2], [2, 79, 2], [4, 76, 4], [8, 79, 2], [10, 81, 2], [12, 84, 4]], [[0, 79, 4], [4, 76, 4], [8, 74, 8]], [[0, 72, 2], [2, 74, 2], [4, 76, 4], [8, 74, 2], [10, 72, 2], [12, 67, 4]], [[0, 69, 16]]],
     riff: [[0, 0], [2, 7], [3, 0], [5, 7], [6, 12], [8, 0], [10, 7], [11, 10], [12, 12], [14, 7]], ctr: [64, 62, 60, 62, 64, 62, 60, 59] }
 };
-const LIST = { map: ['jiangshan', 'tieqi', 'yuexia'], title: ['yuexia', 'jiangshan'], duel: ['leitai'] };
+const LIST = { map: ['jiangshan', 'tieqi', 'yuexia'], title: ['yuexia', 'jiangshan'], duel: ['leitai'], war: ['tieqi'] };
 
 export function createAudio() {
   let ctx = null, E = null, Mx = null, sfxOn = get('bk_hanso_snd', true), musOn = get('bk_hanso_mus', true), want = false, mode = 'title';
