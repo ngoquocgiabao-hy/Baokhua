@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<title>Ảnh kênh – bìa và đại diện</title>
+<!-- Ảnh bìa + ảnh đại diện cho kênh YouTube / fanpage, vẽ bằng mã: nền hoàng hôn vịnh Hạ Long vẽ tay bằng canvas,
+     Ā Bǎo (hoặc Na) dựng bằng chính bộ nhân vật của game (hotel/w-cast.js), không ảnh AI, không mặt thật.
+     ?k=yt|fb|av|avseal  ·  ?who=abao|na  ·  xuất ảnh: node tools/cast/brand.js <thư mục ra> (xem README) -->
+<style>
+@font-face{font-family:Baloo;src:url(fonts/baloo2-800.ttf)}
+@font-face{font-family:Han;src:url(fonts/notosanssc-900.ttf)}
+:root{--sun:#FFD91F;--ink:#16171B;--denim:#1E5AA8;--deep:#0F3468;--cream:#FFF7D6;--coral:#ff6b6b}
+*{margin:0;box-sizing:border-box}
+html,body{background:#000}
+#art{position:relative;overflow:hidden;font-family:Baloo,sans-serif;color:#fff}
+#bg,#fg{position:absolute;inset:0}
+.han{font-family:Han,sans-serif;font-weight:900}
+.txt{position:absolute;display:flex;flex-direction:column}
+.t1{display:flex;align-items:flex-end;gap:.22em;line-height:.9;text-shadow:0 .06em 0 rgba(9,30,64,.55)}
+.t1 .han{color:var(--sun);font-size:.9em;line-height:1}
+.t1 small{display:block;font-size:.26em;color:var(--cream);text-align:center;line-height:1;margin-top:.1em;letter-spacing:.04em}
+.t2{display:flex;align-items:baseline;gap:.4em;white-space:nowrap;text-shadow:0 .07em 0 rgba(9,30,64,.5)}
+.t2 .han{color:var(--sun)}
+.t2 i{font-style:normal;color:var(--cream);font-size:.66em}
+.t3{color:#fff;text-shadow:0 .07em 0 rgba(9,30,64,.5)}
+.chips{display:flex;flex-wrap:wrap;gap:.45em}
+.chip{background:rgba(9,30,64,.55);border:.08em solid rgba(255,255,255,.55);border-radius:999px;padding:.08em .7em 0;white-space:nowrap}
+.chip.y{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+</style></head><body>
+<div id="art"><canvas id="bg"></canvas><canvas id="fg"></canvas><div id="tx"></div></div>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { abao, guide, tick } from '../../hotel/w-cast.js';
+
+const Q = new URLSearchParams(location.search), K = Q.get('k') || 'yt', WHO = Q.get('who') || 'abao';
+/* khổ ảnh và vùng an toàn: YouTube hiện đủ 2560×1440 trên TV, máy tính chỉ dải 2560×423 ở giữa, điện thoại 1546×423;
+   Facebook 1640×624, điện thoại cắt 2 bên còn ~1100 px giữa */
+const SZ = { yt: [2560, 1440, { x: 507, y: 508, w: 1546, h: 423 }], fb: [1640, 624, { x: 290, y: 40, w: 1100, h: 544 }], av: [800, 800], avseal: [800, 800] };
+const [W, H, SAFE] = SZ[K];
+const art = document.getElementById('art'); art.style.width = W + 'px'; art.style.height = H + 'px';
+const bg = document.getElementById('bg'), fg = document.getElementById('fg');
+for (const c of [bg, fg]) { c.width = W; c.height = H; c.style.width = W + 'px'; c.style.height = H + 'px'; }
+
+/* ---------- số ngẫu nhiên có hạt giống: ảnh ra lần nào cũng giống nhau ---------- */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- nền: hoàng hôn trên vịnh ---------- */
+function sky(g, hz, sun) {
+  const s = g.createLinearGradient(0, 0, 0, hz);
+  s.addColorStop(0, '#0d2c5e'); s.addColorStop(.45, '#2b5aa6'); s.addColorStop(.78, '#e9827a'); s.addColorStop(1, '#ffd27a');
+  g.fillStyle = s; g.fillRect(0, 0, W, hz);
+  // quầng mặt trời
+  const r = sun.r, gl = g.createRadialGradient(sun.x, sun.y, r * .2, sun.x, sun.y, r * 5);
+  gl.addColorStop(0, 'rgba(255,236,150,.9)'); gl.addColorStop(.25, 'rgba(255,200,120,.35)'); gl.addColorStop(1, 'rgba(255,170,120,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, W, hz);
+  g.fillStyle = '#fff3b8'; g.beginPath(); g.arc(sun.x, sun.y, r, 0, 7); g.fill();
+  // mây dải mỏng
+  g.save(); g.globalAlpha = .28; g.fillStyle = '#ffe9d6';
+  for (let i = 0; i < 9; i++) { const y = hz * (.3 + rnd() * .5), x = rnd() * W, w = W * (.08 + rnd() * .16), h = Math.max(4, H * .006 + rnd() * H * .006); g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fill(); }
+  g.restore();
+  // sao lấp lánh trên cao
+  g.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 70; i++) { const x = rnd() * W, y = rnd() * hz * .38, r2 = .6 + rnd() * 1.6 * (W / 1600); g.beginPath(); g.arc(x, y, r2, 0, 7); g.fill(); }
+}
+/** một hòn đá vôi: thân dựng đứng, đỉnh tròn, hai sườn hơi phình */
+function karst(g, x, base, w, h, col, rim) {
+  const lean = (rnd() - .5) * w * .25, top = base - h;
+  g.beginPath(); g.moveTo(x - w / 2, base);
+  g.bezierCurveTo(x - w * .62, base - h * .45, x - w * .42 + lean, top + h * .12, x - w * .18 + lean, top + h * .03);
+  g.bezierCurveTo(x - w * .05 + lean, top - h * .02, x + w * .12 + lean, top - h * .01, x + w * .24 + lean, top + h * .07);
+  g.bezierCurveTo(x + w * .46 + lean, top + h * .2, x + w * .62, base - h * .5, x + w / 2, base);
+  g.closePath(); g.fillStyle = col; g.fill();
+  if (rim) { g.save(); g.clip(); g.strokeStyle = rim; g.lineWidth = Math.max(2, w * .035); g.stroke(); g.restore(); }
+}
+function islands(g, hz, sunX, hk = 1) {
+  const layers = [
+    { n: 14, col: '#7d86c0', rim: 'rgba(255,214,160,.55)', hmin: .07, hmax: .16, wmin: .03, wmax: .07, dy: 0 },
+    { n: 10, col: '#4a5ea6', rim: 'rgba(255,190,140,.45)', hmin: .11, hmax: .24, wmin: .04, wmax: .09, dy: .004 },
+    { n: 7, col: '#22407f', rim: 'rgba(255,180,130,.35)', hmin: .16, hmax: .36, wmin: .05, wmax: .12, dy: .01 }
+  ];
+  const keep = Q.get('clear') ? +Q.get('clear') : 0; // vùng trống quanh mặt trời
+  for (const L of layers) for (let i = 0; i < L.n; i++) {
+    let x = rnd() * W; if (Math.abs(x - sunX) < W * .06 + keep) x += (x < sunX ? -1 : 1) * (W * .08 + keep);
+    karst(g, x, hz + H * L.dy, W * lerp(L.wmin, L.wmax, rnd()), H * hk * lerp(L.hmin, L.hmax, rnd()), L.col, x < sunX ? null : L.rim);
+  }
+}
+function sea(g, hz, sun) {
+  const s = g.createLinearGradient(0, hz, 0, H);
+  s.addColorStop(0, '#f2b183'); s.addColorStop(.18, '#4f78bd'); s.addColorStop(1, '#0d2c5e');
+  g.fillStyle = s; g.fillRect(0, hz, W, H - hz);
+  // cột phản chiếu mặt trời + vệt sóng
+  for (let i = 0; i < 260; i++) {
+    const y = hz + Math.pow(rnd(), 1.6) * (H - hz), d = (y - hz) / (H - hz);
+    const near = rnd() < .55, x = near ? sun.x + (rnd() - .5) * W * (.05 + d * .18) : rnd() * W;
+    const w = W * (.006 + rnd() * .03) * (.5 + d), a = near ? .55 : .18;
+    g.fillStyle = near ? `rgba(255,230,150,${a})` : `rgba(255,255,255,${a})`; g.fillRect(x - w / 2, y, w, Math.max(1.5, H * .0025 * (1 + d)));
+  }
+}
+/** thuyền buồm vịnh Hạ Long: thân gỗ, 3 cánh buồm nâu cam có nan */
+function junk(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = '#3b2a2a'; g.beginPath(); g.moveTo(-60, 0); g.quadraticCurveTo(0, 18, 70, -4); g.lineTo(78, -18); g.lineTo(-70, -14); g.closePath(); g.fill();
+  const sails = [[-38, 60, 34], [6, 86, 44], [46, 58, 30]];
+  for (const [sx, sh, sw] of sails) {
+    g.fillStyle = '#c4582c'; g.beginPath(); g.moveTo(sx, -16); g.lineTo(sx - sw * .5, -16 - sh * .1); g.quadraticCurveTo(sx - sw * .6, -16 - sh * .6, sx - sw * .2, -16 - sh); g.lineTo(sx + sw * .35, -16 - sh * .92); g.quadraticCurveTo(sx + sw * .3, -16 - sh * .4, sx + sw * .3, -16); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(60,25,10,.5)'; g.lineWidth = 2; for (let k = 1; k < 5; k++) { const yy = -16 - sh * k / 5; g.beginPath(); g.moveTo(sx - sw * .5, yy); g.lineTo(sx + sw * .32, yy - 3); g.stroke(); }
+  }
+  g.restore();
+}
+/** nốt nhạc bay trên khuông cong – kênh hát */
+function notes(g, x0, x1, y, amp, sz) {
+  g.save(); g.strokeStyle = 'rgba(255,217,31,.32)'; g.lineWidth = Math.max(1.5, sz * .06);
+  const wave = x => y + Math.sin((x - x0) / (x1 - x0) * Math.PI * 1.6) * amp;
+  for (let l = 0; l < 5; l++) { g.beginPath(); for (let x = x0; x <= x1; x += 8) { const yy = wave(x) + l * sz * .32; x === x0 ? g.moveTo(x, yy) : g.lineTo(x, yy); } g.stroke(); }
+  const xs = [.12, .27, .41, .58, .74, .9];
+  xs.forEach((t, i) => {
+    const x = lerp(x0, x1, t), yy = wave(x) + ((i * 3) % 5) * sz * .32 - sz * .1;
+    g.fillStyle = 'rgba(255,217,31,.85)'; g.strokeStyle = 'rgba(255,217,31,.85)'; g.lineWidth = sz * .09;
+    g.beginPath(); g.ellipse(x, yy, sz * .26, sz * .19, -.4, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(x + sz * .23, yy - sz * .04); g.lineTo(x + sz * .23, yy - sz * 1.05); g.stroke();
+    if (i % 2) { g.beginPath(); g.moveTo(x + sz * .23, yy - sz * 1.05); g.quadraticCurveTo(x + sz * .6, yy - sz * .8, x + sz * .5, yy - sz * .45); g.stroke(); }
+  });
+  g.restore();
+}
+
+/* ---------- nhân vật 3D dựng bằng bộ của game, xuất thành "nhãn dán" viền trắng ---------- */
+function character(kind, o) {
+  const S = o.px, R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(S, S, false); R.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight('#ffffff', '#ffd9b0', 1.3));
+  const sun = new THREE.DirectionalLight('#fff1dc', 1.55); sun.position.set(3, 5, 6); scene.add(sun);
+  const rim = new THREE.DirectionalLight('#ffb58a', .9); rim.position.set(-5, 3, -3); scene.add(rim);
+  const c = kind === 'na' ? guide(scene) : abao(o.look || 'somi', scene);
+  c.blink = 9; Object.assign(c, o.pose || {});
+  c.root.rotation.y = o.turn || 0; c.face = o.turn || 0;
+  for (let k = 0; k < 4; k++) tick(c, k ? 1 / 60 : 0);
+  const hh = o.zoom, cam = new THREE.OrthographicCamera(-hh, hh, hh, -hh, .1, 50);
+  cam.position.set(0, o.cy + 1.2, 8); cam.lookAt(0, o.cy, 0);
+  R.render(scene, cam);
+  return R.domElement;
+}
+/** vẽ nhân vật với viền trắng dày + bóng đổ (kiểu nhãn dán) */
+function sticker(g, img, x, y, size, edge) {
+  const t = document.createElement('canvas'); t.width = t.height = size; const tg = t.getContext('2d');
+  // viền: vẽ hình nhiều lần lệch quanh vòng tròn rồi tô trắng
+  for (let a = 0; a < 32; a++) tg.drawImage(img, Math.cos(a / 32 * 6.283) * edge, Math.sin(a / 32 * 6.283) * edge, size, size);
+  tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#fff'; tg.fillRect(0, 0, size, size);
+  tg.globalCompositeOperation = 'source-over'; tg.drawImage(img, 0, 0, size, size);
+  g.save(); g.shadowColor = 'rgba(6,22,50,.45)'; g.shadowBlur = edge * 2.2; g.shadowOffsetY = edge * 1.4; g.drawImage(t, x, y); g.restore();
+}
+
+/* ---------- chữ ---------- */
+const NAME = WHO === 'na'
+  ? { vi: 'Na', han: '黑糖娜娜', py: 'Hēitáng Nàna', l2h: '跟娜娜学中文', l2p: 'gēn Nàna xué Zhōngwén', l3: 'Hát để học tiếng Trung cùng Na · từ Hạ Long', chips: ['Cover', 'Ukulele', 'Học từ qua bài hát'] }
+  : { vi: 'Bảo Khựa', han: '阿宝', py: 'Ā Bǎo', l2h: '唱歌学中文', l2p: 'chànggē xué Zhōngwén', l3: 'Hát để học tiếng Trung · Trung – Việt · từ Hạ Long', chips: ['Cover', 'Remix', 'Mashup Trung – Việt', 'Game 3D'] };
+function textBlock(x, y, w, fs) {
+  const d = document.createElement('div'); d.className = 'txt';
+  Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', fontSize: fs + 'px', gap: fs * .12 + 'px' });
+  d.innerHTML = `<div class="t1" style="font-size:${fs * 1.55}px"><span>${NAME.vi}</span><span><span class="han" lang="zh-CN">${NAME.han}</span><small>${NAME.py}</small></span></div>
+    <div class="t2" style="font-size:${fs * .72}px"><span class="han" lang="zh-CN">${NAME.l2h}</span><i>${NAME.l2p}</i></div>
+    <div class="t3" style="font-size:${fs * .46}px">${NAME.l3}</div>
+    <div class="chips" style="font-size:${fs * .36}px;margin-top:${fs * .1}px">${NAME.chips.map(c => `<span class="chip">${c}</span>`).join('')}<span class="chip y">baokhua.com</span></div>`;
+  document.getElementById('tx').appendChild(d);
+  return d;
+}
+
+await document.fonts.load('800 40px Baloo'); await document.fonts.load('900 40px Han', '阿宝唱歌学中文黑糖娜娜跟'); await document.fonts.ready;
+const g = bg.getContext('2d'), f = fg.getContext('2d');
+const MAIN = WHO === 'na' ? { kind: 'na', pose: { skate: 1, skPh: Math.PI / 2, wave: 0 }, turn: -.45 } : { kind: 'abao', look: 'somi', pose: { wave: .8 }, turn: -.45 };
+
+if (K === 'yt' || K === 'fb') {
+  const yt = K === 'yt', hz = yt ? SAFE.y + SAFE.h * .84 : H * .76;
+  const sun = yt ? { x: SAFE.x + SAFE.w + 150, y: hz - 95, r: 96 } : { x: W - 150, y: hz - 62, r: 58 };
+  sky(g, hz, sun); islands(g, hz, sun.x, yt ? .62 : 1); sea(g, hz, sun);
+  junk(g, yt ? SAFE.x - 170 : 120, hz + (yt ? 60 : 40), yt ? 1.6 : .9);
+  junk(g, yt ? W - 260 : W - 330, hz + (yt ? 26 : 22), yt ? 1.0 : .62);
+  if (yt) notes(g, SAFE.x + SAFE.w * .86, W - 60, SAFE.y + 70, 26, 56); else notes(g, SAFE.x + SAFE.w * .86, W - 30, 60, 14, 32);
+  // nhân vật: nhãn dán bên trái vùng an toàn
+  const cs = yt ? 450 : 520, img = character(MAIN.kind, { ...MAIN, px: cs, zoom: 1.02, cy: .78 });
+  sticker(f, img, SAFE.x - (yt ? 30 : 20), SAFE.y + SAFE.h - cs + (yt ? 30 : 28), cs, 9);
+  // chữ bên phải nhân vật; quầng tối mềm phía sau cho dễ đọc
+  const tx = SAFE.x + cs * .86, tw = SAFE.x + SAFE.w - tx, ty = SAFE.y + (yt ? 24 : 110), fs = yt ? 76 : 62;
+  f.save(); f.translate(tx + tw * .42, ty + fs * 2.2); f.scale(1, (fs * 2.9) / (tw * .62));
+  const sh = f.createRadialGradient(0, 0, 0, 0, 0, tw * .62); sh.addColorStop(0, 'rgba(9,30,64,.5)'); sh.addColorStop(.7, 'rgba(9,30,64,.3)'); sh.addColorStop(1, 'rgba(9,30,64,0)');
+  f.fillStyle = sh; f.beginPath(); f.arc(0, 0, tw * .62, 0, 7); f.fill(); f.restore();
+  textBlock(tx, ty, tw, fs);
+} else if (K === 'av') {
+  // ảnh đại diện: Ā Bǎo nửa người trên nền hoàng hôn tròn, mặt nằm giữa vòng tròn cắt của YouTube/Facebook
+  const rg = g.createRadialGradient(W / 2, H * .62, 40, W / 2, H * .55, W * .7);
+  rg.addColorStop(0, '#ffe9a0'); rg.addColorStop(.35, '#ffb37a'); rg.addColorStop(.7, '#3a64b0'); rg.addColorStop(1, '#0d2c5e');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  seed = 3; const hz = H * .8; islands(g, hz, W / 2); sea(g, hz, { x: W / 2, y: hz, r: 40 });
+  const img = character(MAIN.kind, { ...MAIN, pose: MAIN.kind === 'na' ? MAIN.pose : {}, turn: -.25, px: 800, zoom: .8, cy: 1.08 });
+  sticker(f, img, 0, 40, 800, 12);
+} else {
+  // con dấu 宝 – phương án không có nhân vật
+  g.fillStyle = '#0F3468'; g.fillRect(0, 0, W, H);
+  const rg = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .6); rg.addColorStop(0, 'rgba(255,217,31,.28)'); rg.addColorStop(1, 'rgba(255,217,31,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  f.save(); f.translate(W / 2, H / 2); f.rotate(-.09);
+  f.fillStyle = '#1E5AA8'; f.beginPath(); f.roundRect(-250, -238, 520, 520, 120); f.fill();
+  f.fillStyle = '#FFD91F'; f.beginPath(); f.roundRect(-270, -270, 520, 520, 120); f.fill();
+  f.fillStyle = '#16171B'; f.font = '900 380px Han'; f.textAlign = 'center'; f.textBaseline = 'middle'; f.fillText(WHO === 'na' ? '娜' : '宝', -10, 0);
+  f.restore();
+}
+window.__ready = true;
+</script></body></html>

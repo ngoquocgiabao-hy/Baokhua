@@ -1,0 +1,673 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MV bài hát kiểu phim ngắn</title>
+<style>
+/* phông tải về tools/cast/fonts (không commit, xem README); thiếu thì về phông hệ thống */
+@font-face{font-family:BKzh;src:url(fonts/notosanssc-900.ttf);font-weight:900}
+@font-face{font-family:BKfun;src:url(fonts/zcoolkuaile.ttf)}
+@font-face{font-family:BKlat;src:url(fonts/baloo2-800.ttf);font-weight:800}
+:root{--zh:BKzh,"WenQuanYi Zen Hei","Noto Sans SC",sans-serif;--fun:BKfun,BKzh,"WenQuanYi Zen Hei",sans-serif;--lat:BKlat,"DejaVu Sans",Arial,sans-serif;--u:calc(100vw/720)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:var(--lat)}
+#w{position:fixed;inset:0}#c{width:100%;height:100%;display:block}.w-ov{display:none!important}
+#c2{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:5}
+.bl{position:fixed;inset:0;width:100%;height:100%;z-index:6;mix-blend-mode:screen;pointer-events:none}
+#vig{position:fixed;inset:0;z-index:7;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(10,6,24,.55) 100%)}
+#speed{position:fixed;inset:-20%;z-index:7;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.0) 0deg 4deg,rgba(255,255,255,.55) 4deg 4.6deg,rgba(255,255,255,0) 4.6deg 9deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%,transparent 26%,#000 62%);mask:radial-gradient(circle at 50% 50%,transparent 26%,#000 62%)}
+#flash{position:fixed;inset:0;z-index:12;pointer-events:none;background:#fff;opacity:0}
+/* chữ lời: thẻ người nói · pinyin · chữ Hán to (từ khoá tô màu) · nghĩa Việt */
+#cap{position:fixed;left:0;right:0;top:61.5%;z-index:10;text-align:center;color:#fff}
+.who{display:inline-block;font:800 calc(22*var(--u))/1 var(--lat);padding:calc(7*var(--u)) calc(16*var(--u)) calc(5*var(--u));border-radius:99px;color:#2b1d33;letter-spacing:.06em;
+  box-shadow:0 calc(3*var(--u)) 0 rgba(43,29,51,.55);margin-bottom:calc(8*var(--u))}
+.py{display:block;font:800 calc(30*var(--u))/1.15 var(--lat);color:#fff;letter-spacing:.02em;-webkit-text-stroke:calc(6*var(--u)) #2b1d33;paint-order:stroke fill}
+.py b{font-weight:800;color:#FFD91F}
+.zh{display:block;font:900 calc(86*var(--u))/1.08 var(--zh);letter-spacing:.04em;-webkit-text-stroke:calc(13*var(--u)) #2b1d33;paint-order:stroke fill;text-shadow:0 calc(6*var(--u)) 0 rgba(43,29,51,.7)}
+.zh span{display:inline-block;transform-origin:50% 80%}
+.vi{display:block;font:800 calc(30*var(--u))/1.2 var(--lat);color:#fff;-webkit-text-stroke:calc(6*var(--u)) #2b1d33;paint-order:stroke fill;margin-top:calc(2*var(--u))}
+#cap2{position:fixed;left:0;right:0;top:79%;z-index:10;text-align:center}
+#cap2 .vs{display:block;font:800 calc(40*var(--u))/1.1 var(--lat);color:#fff;-webkit-text-stroke:calc(8*var(--u)) #0d3b40;paint-order:stroke fill}
+#cap2 .vs i{font-style:normal;color:#7fffe0}
+/* chữ bật kiểu truyện tranh: chữ Hán (phông vui) + pinyin + nghĩa */
+.pop{position:fixed;z-index:11;text-align:center;transform-origin:50% 60%;opacity:0;white-space:nowrap}
+.pop b{display:block;font:400 calc(110*var(--u))/1 var(--fun);-webkit-text-stroke:calc(14*var(--u)) #2b1d33;paint-order:stroke fill;text-shadow:0 calc(7*var(--u)) 0 #2b1d33}
+.pop i{display:inline-block;font:800 calc(26*var(--u))/1.1 var(--lat);font-style:normal;color:#2b1d33;background:#fff;padding:calc(5*var(--u)) calc(14*var(--u)) calc(3*var(--u));border-radius:99px;margin-top:calc(4*var(--u))}
+/* thẻ móc câu đầu video */
+#title{position:fixed;left:6%;right:6%;top:9%;z-index:11;text-align:center;opacity:0}
+#title .t1{display:inline-block;font:800 calc(40*var(--u))/1.15 var(--lat);color:#2b1d33;background:#FFD91F;padding:calc(12*var(--u)) calc(26*var(--u)) calc(8*var(--u));border-radius:calc(22*var(--u));box-shadow:0 calc(6*var(--u)) 0 #2b1d33;transform:rotate(-2deg)}
+#title .t2{display:block;margin-top:calc(16*var(--u));font:800 calc(28*var(--u))/1.2 var(--lat);color:#fff;-webkit-text-stroke:calc(6*var(--u)) #2b1d33;paint-order:stroke fill}
+#tag{position:fixed;left:calc(26*var(--u));top:calc(70*var(--u));z-index:11;font:800 calc(20*var(--u))/1 var(--lat);color:rgba(255,255,255,.8);-webkit-text-stroke:calc(4*var(--u)) rgba(43,29,51,.6);paint-order:stroke fill}
+/* thẻ cuối: 10 câu vừa học */
+#end{position:fixed;left:4%;right:4%;top:47%;z-index:11;opacity:0;background:rgba(255,250,240,.93);border-radius:calc(30*var(--u));padding:calc(20*var(--u)) calc(22*var(--u)) calc(18*var(--u));box-shadow:0 calc(10*var(--u)) 0 rgba(43,29,51,.6);color:#2b1d33}
+#end h2{margin:0 0 calc(10*var(--u));font:800 calc(30*var(--u))/1.1 var(--lat);text-align:center}
+#end h2 b{color:#e8457a}
+#end .g{display:grid;grid-template-columns:1fr 1fr;gap:calc(7*var(--u)) calc(10*var(--u))}
+#end .it{display:flex;align-items:baseline;gap:calc(8*var(--u));background:#fff;border-radius:calc(14*var(--u));padding:calc(8*var(--u)) calc(10*var(--u)) calc(6*var(--u));opacity:0;transform:translateY(calc(20*var(--u)))}
+#end .it b{font:900 calc(38*var(--u))/1 var(--zh);color:#1E5AA8;white-space:nowrap}
+#end .it span{display:flex;flex-direction:column;min-width:0}
+#end .it em{font:800 calc(22*var(--u))/1.1 var(--lat);font-style:normal;color:#e8457a}
+#end .it small{font:800 calc(20*var(--u))/1.15 var(--lat);color:#2b1d33}
+#end .cta{margin-top:calc(14*var(--u));display:flex;gap:calc(10*var(--u));justify-content:center;align-items:center}
+#end .cta span{font:800 calc(22*var(--u))/1.1 var(--lat);background:#2b1d33;color:#fff;border-radius:99px;padding:calc(10*var(--u)) calc(18*var(--u)) calc(7*var(--u))}
+#end .cta span.y{background:#FFD91F;color:#2b1d33}
+</style></head>
+<body><div id="w"><canvas id="c"></canvas></div><canvas id="c2"></canvas>
+<canvas class="bl" id="bl1" width="180" height="320"></canvas><canvas class="bl" id="bl2" width="90" height="160"></canvas>
+<div id="vig"></div><div id="speed"></div>
+<div id="title"><span class="t1">Ngày đầu làm lễ tân</span><span class="t2">8 câu tiếng Trung khách sạn · hát là nhớ</span></div>
+<div id="tag">Ā Bǎo 阿宝 · baokhua.com</div>
+<div id="cap"></div><div id="cap2"></div><div id="pops"></div>
+<div id="end"><h2>Lưu lại · <b>10 câu</b> lễ tân vừa hát</h2><div class="g" id="endg"></div>
+  <div class="cta"><span class="y">Ôn tiếp trong game Khách sạn Vịnh Ā Bǎo</span><span>baokhua.com</span></div></div>
+<div id="flash"></div>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+/* MV bài hát dạy từ kiểu phim ngắn (Bảo 12/12: MV cũ "quá đơn giản", làm theo kiểu video mẫu và hay hơn).
+   Câu chuyện "Ngày đầu làm lễ tân của Ā Bǎo": sáng khách đầu tiên → cả đoàn ùa vào → thang máy quá tải →
+   khách đói hỏi giờ ăn sáng → tối pháo hoa, Na dẫn đoàn tới, khách sạn kín phòng, mưa 5 sao → thẻ 10 câu.
+   Cắt cảnh theo nhịp (2 phách = 1,25 giây ở 96 BPM), chữ hạt sáng, chữ bật truyện tranh, biểu cảm mắt sao/xoắn/tim,
+   phát sáng (bloom), chữ lời trong cảnh: thẻ người nói, pinyin, chữ Hán to có từ khoá tô màu, nghĩa Việt.
+   Nhân vật không mấp máy môi theo giọng anh (sổ tay nhân vật: không hát thay người thật).
+   Mốc giờ: window.setCues(cues) – cues do tools/cast/mv2.py tạo từ bản nhạc (lines có syl, py_units, vi).
+   window.SFX: danh sách tiếng hiệu ứng {t, k} (giờ MV) để mv2.py trộn tiếng. Giờ trong cảnh = giờ MV = giờ bài + lead. */
+import * as THREE from 'three';
+import '../../hotel/world.js';
+import { chibi, pose, burst, confetti, canvasTex, rng } from '../../hotel/w-kit.js';
+import { abao, guide, tick } from '../../hotel/w-cast.js';
+import { DOOR_IN, LIFT } from '../../hotel/w-lobby.js';
+const W = window.BKWorld, V3 = THREE.Vector3;
+await Promise.all(['800 40px BKlat', '900 40px BKzh', '40px BKfun'].map(f => document.fonts.load(f, '你好叮Āǎ').catch(() => 0)));
+let HOUR = 8;
+W.init({ canvas: document.getElementById('c'), wrap: document.getElementById('w'), hooks: { hour: () => HOUR } });
+W.setState({ star: 5, floors: 5, own: { floor: 5, sign: 1, lantern: 1, lights: 1, lift: 1, palm: 1, umbrella: 1, pool: 1, garden: 1, wheel: 1, restaurant: 1, boat: 1, fireworks: 1 },
+  furn: ['rug', 'sofa', 'desk', 'computer', 'bell', 'keys', 'clock', 'lamp', 'painting', 'plants', 'luckycat', 'carpet'], staff: 0, open: true });
+W._film(true);
+const scene = W._scene;
+{ const sw = scene.getObjectByName('abao-swim'); if (sw) { sw.userData.off = true; sw.visible = false; } }
+const room = scene.getObjectByName('lobby');
+const hideGameAbao = () => room.traverse(o => { if (o.name === 'abao-somi' && o.userData.mine !== 1) o.visible = false; });
+let liftCab = null; scene.traverse(o => { if (o.isGroup && Math.abs(o.position.x - 11.1) < .01 && Math.abs(o.position.z - 1.1) < .01) liftCab = o; });
+const c2 = document.getElementById('c2'), R = new THREE.WebGLRenderer({ canvas: c2, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(innerWidth, innerHeight, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping;
+const cam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .05, 900); scene.add(cam);
+const lerp = (a, b, t) => a + (b - a) * t, cl = t => Math.max(0, Math.min(1, t)), ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const eo = t => 1 - Math.pow(1 - cl(t), 3), back = t => { t = cl(t); const s = 1.9; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); };
+const R0 = rng(20251212), rnd = (a, b) => a + (b - a) * R0();
+const INK = '#2b1d33';
+
+/* =========================================================== nhân vật */
+const ab = abao('somi', scene); ab.root.userData.mine = 1;
+const na = guide(scene, { flag: '跟我来', flagSub: 'gēn wǒ lái' });
+const SKIN = ['#ffe6cf', '#f6cfab', '#ffe9d6', '#f1c7a0', '#e9b48c', '#ffdcc2'], HAIR = ['#5a3a28', '#2b2233', '#8a5a34', '#3b2a20', '#1d1a22', '#a0522d'];
+const SHIRT = ['#ff7fa0', '#7fd6c2', '#c9a0ff', '#ffb347', '#6fb7ff', '#ff6b6b', '#9be37a', '#f2c94c', '#ff9ad5', '#5ecfe0'], SC = ['#3a86ff', '#e8593c', '#2a9d8f', '#ffbe0b', '#8338ec', '#fb5607'];
+const g1 = chibi({ skin: '#ffe6cf', hair: '#5a3a28', shirt: '#ff7fa0', pants: '#4a4060', bun: true, hat: '#fff3c4', suitcase: '#3a86ff' }, scene);    // khách đầu tiên
+const g2 = chibi({ skin: '#f6cfab', hair: '#2b2233', shirt: '#7fd6c2', pants: '#3a3a52', glasses: true, suitcase: '#e8593c' }, scene);              // khách đói
+const crowd = [];
+for (let i = 0; i < 16; i++) crowd.push(chibi({ skin: SKIN[i % 6], hair: HAIR[(i * 5) % 6], shirt: SHIRT[(i * 3) % 10], pants: ['#3a3a52', '#4a4060', '#2f3d5c'][i % 3],
+  bun: i % 5 === 1, twin: i % 5 === 3, glasses: i % 4 === 2, hat: i % 7 === 4 ? '#fff3c4' : null, suitcase: SC[i % 6] }, scene));
+const CAST = [ab, na, g1, g2, ...crowd];
+const park = c => { c.root.visible = false; };
+const put = (c, x, y, z, face) => { c.root.visible = true; c.root.position.set(x, y, z); if (face != null) { c.face = face; c.root.rotation.y = face; } c.root.scale.setScalar(1); };
+const faceAt = (c, x, z) => { c.face = Math.atan2(x - c.root.position.x, z - c.root.position.z); c.root.rotation.y = c.face; };
+const reset = c => { c.speed = 0; c.bow = 0; c.sit = 0; c.act = null; c.skate = 0; c.lead = 0; c.swim = false; };
+
+/* biểu cảm mắt: sao, xoắn, tim, cười ^ ^, sốc – tấm nhỏ trước mắt, ẩn con ngươi */
+const EYE = {};
+function eyeTex(k) {
+  if (EYE[k]) return EYE[k];
+  return EYE[k] = canvasTex(128, 128, g => {
+    g.lineJoin = g.lineCap = 'round';
+    const star = (r1, r2, col) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; g.lineTo(64 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.closePath(); g.fillStyle = col; g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke(); };
+    if (k === 'star') { star(58, 26, '#FFD91F'); g.fillStyle = '#fff'; g.beginPath(); g.arc(50, 52, 9, 0, 7); g.fill(); }
+    else if (k === 'heart') { g.fillStyle = '#ff4f8b'; g.beginPath(); g.moveTo(64, 112); g.bezierCurveTo(-6, 62, 18, 6, 64, 40); g.bezierCurveTo(110, 6, 134, 62, 64, 112); g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(44, 46, 9, 0, 7); g.fill(); }
+    else if (k === 'spiral') { g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = INK; g.stroke(); g.beginPath(); for (let a = 0; a < 15; a += .1) g.lineTo(64 + Math.cos(a) * a * 3.4, 64 + Math.sin(a) * a * 3.4); g.stroke(); }
+    else if (k === 'happy') { g.lineWidth = 15; g.strokeStyle = INK; g.beginPath(); g.arc(64, 82, 34, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); }
+    else if (k === 'shock') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(64, 64, 46, 56, 0, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(64, 64, 11, 0, 7); g.fill(); }
+    else if (k === 'tired') { g.lineWidth = 14; g.strokeStyle = INK; g.beginPath(); g.moveTo(26, 70); g.lineTo(102, 70); g.stroke(); }
+  });
+}
+function expr(c, k) {
+  if (c._ex === k) return; c._ex = k;
+  if (!c._xe) c._xe = c.eyes.map(e => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.28, .28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.position.z = .045; m.renderOrder = 3; e.add(m); return m; });
+  c._xe.forEach(m => { m.visible = !!k; if (k) { m.material.map = eyeTex(k); m.material.needsUpdate = true; } });
+  c.eyes.forEach(e => e.children.forEach(ch => { if (!c._xe.includes(ch)) ch.visible = !k; }));
+}
+/* miệng há (ngạc nhiên / vui / mệt) đè lên miệng cười sẵn có */
+function mouthO(c, k) {
+  if (!c._mo) { const m = new THREE.Mesh(new THREE.CircleGeometry(.075, 20), new THREE.MeshBasicMaterial({ color: '#5a1f2a' })); m.position.set(0, .15, .372); c.head.add(m);
+    const tg = new THREE.Mesh(new THREE.CircleGeometry(.04, 14), new THREE.MeshBasicMaterial({ color: '#ff7a8a' })); tg.position.set(0, -.035, .002); m.add(tg); c._mo = m; }
+  c._mo.visible = k > .02; c.mouth.visible = k <= .02; c._mo.scale.set(.8 + k * .3, .3 + k * .9, 1);
+}
+/* giọt mồ hôi */
+const sweatTex = canvasTex(64, 96, g => { g.fillStyle = '#8fd3ff'; g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(60, 50, 58, 90, 32, 90); g.bezierCurveTo(6, 90, 4, 50, 32, 6); g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(24, 60, 7, 0, 7); g.fill(); });
+function sweat(c, k, t) {
+  if (!c._sw) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.13, .2), new THREE.MeshBasicMaterial({ map: sweatTex, transparent: true, depthWrite: false })); m.position.set(.33, .5, .22); c.head.add(m); c._sw = m; }
+  c._sw.visible = k > 0; if (k > 0) c._sw.position.y = .52 - ((t * 1.6) % 1) * .18;
+}
+
+/* biểu tượng trên đầu (? ! ♥ ♪) – sprite bám đầu */
+const EMO = {};
+function emoTex(k) { return EMO[k] || (EMO[k] = canvasTex(128, 128, g => {
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 60, 50, 0, 7); g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.moveTo(52, 104); g.lineTo(64, 124); g.lineTo(74, 104); g.fill();
+  g.fillStyle = k === '!' ? '#e8457a' : k === '♥' ? '#ff4f8b' : '#1E5AA8'; g.font = '900 78px BKlat, "DejaVu Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (k === '♥') { g.beginPath(); g.moveTo(64, 92); g.bezierCurveTo(14, 58, 32, 18, 64, 42); g.bezierCurveTo(96, 18, 114, 58, 64, 92); g.fill(); } else g.fillText(k, 64, 66);
+})); }
+const emoPool = []; let emoN = 0;
+function emo(c, k, age, s = .55) {
+  if (age < 0) return;
+  let sp = emoPool[emoN]; if (!sp) { sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })); sp.renderOrder = 5; scene.add(sp); emoPool.push(sp); }
+  emoN++; sp.visible = true; if (sp.material.map !== emoTex(k)) { sp.material.map = emoTex(k); sp.material.needsUpdate = true; }
+  const p = c.head.getWorldPosition(new V3()); const k2 = back(age / .25);
+  sp.position.set(p.x + .25, p.y + .85 + Math.sin(age * 6) * .04, p.z); sp.scale.setScalar(s * Math.max(.01, k2));
+}
+
+/* =========================================================== đạo cụ */
+const toonM = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c }, o));
+// thẻ phòng vàng có dấu 宝 (cầm tay / thẻ to quay giữa màn)
+const cardTex = canvasTex(256, 160, g => { g.fillStyle = '#FFD91F'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#1E5AA8'; g.fillRect(0, 26, 256, 30);
+  g.fillStyle = '#c8102e'; g.beginPath(); g.arc(196, 108, 34, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '900 44px BKzh, "WenQuanYi Zen Hei"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('宝', 196, 110);
+  g.fillStyle = INK; g.font = '800 30px BKlat, "DejaVu Sans"'; g.textAlign = 'left'; g.fillText('ROOM 520', 18, 112); });
+function makeCard(s = 1) { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(.2 * s, .125 * s, .012 * s), [toonM('#d4a72c'), toonM('#d4a72c'), toonM('#d4a72c'), toonM('#d4a72c'), new THREE.MeshBasicMaterial({ map: cardTex }), toonM('#f2c94c')]); g.add(m); return g; }
+const handCard = makeCard(1); handCard.position.set(0, -.3, .06); handCard.rotation.x = Math.PI / 2; ab.armR.add(handCard); handCard.visible = false;
+const bigCard = makeCard(6); scene.add(bigCard); bigCard.visible = false;
+const cards = []; for (let i = 0; i < 14; i++) { const c = makeCard(2.2); scene.add(c); c.visible = false; cards.push(c); }
+// tia sáng lấp lánh sau lưng (kirakira)
+const raysTex = canvasTex(256, 256, g => { const gr = g.createRadialGradient(128, 128, 4, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(.25, 'rgba(255,230,140,.7)'); gr.addColorStop(1, 'rgba(255,200,80,0)');
+  g.fillStyle = gr; for (let i = 0; i < 18; i++) { g.save(); g.translate(128, 128); g.rotate(i / 18 * Math.PI * 2); g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, 128); g.lineTo(9, 128); g.fill(); g.restore(); }
+  g.beginPath(); g.arc(128, 128, 40, 0, 7); g.fill(); });
+const rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: raysTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(rays); rays.visible = false;
+// kệ chuông + điện thoại bàn cạnh Ā Bǎo
+const stand = new THREE.Group(); stand.position.set(5.92, 0, 3.2); scene.add(stand);
+{ const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .6, 10), toonM('#3a2c3f')); pole.position.y = .3; stand.add(pole); }
+{ const top = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .05, 24), toonM('#1E5AA8')); top.position.y = .62; stand.add(top);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .03, 20), toonM('#d4a72c')); base.position.set(-.1, .66, 0); stand.add(base);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.085, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), toonM('#f2c94c')); dome.position.set(-.1, .675, 0); stand.add(dome); stand.userData.dome = dome; }
+const phone = new THREE.Group(); phone.position.set(.13, .645, .02); stand.add(phone);
+phone.add(new THREE.Mesh(new THREE.BoxGeometry(.2, .07, .16), toonM('#e8457a')));
+{ const h = new THREE.Mesh(new THREE.CapsuleGeometry(.03, .16, 4, 8), toonM('#e8457a')); h.rotation.z = Math.PI / 2; h.position.set(0, .07, 0); phone.add(h); phone.userData.h = h; }
+// bàn ăn sáng + tô mì xếp chồng
+const bfast = new THREE.Group(); bfast.position.set(3.2, 0, 4.6); scene.add(bfast); bfast.visible = false;
+{ const top = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .06, 28), toonM('#fff6e8')); top.position.y = .72; bfast.add(top); const leg = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, .72, 12), toonM('#8a5a34')); leg.position.y = .36; bfast.add(leg); }
+function bowl() { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.16, .1, .11, 20, 1, true), toonM('#ffffff', { side: THREE.DoubleSide })); b.position.y = .055; g.add(b);
+  const r = new THREE.Mesh(new THREE.TorusGeometry(.16, .012, 6, 24), toonM('#e8457a')); r.rotation.x = Math.PI / 2; r.position.y = .11; g.add(r); return g; }
+const bowls = []; for (let i = 0; i < 12; i++) { const b = bowl(); b.position.set(.28, .75 + i * .1, .1); b.rotation.y = i * .7; bfast.add(b); bowls.push(b); }
+const noodle = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .02, 18), toonM('#ffd88a')); noodle.position.y = .1; bowls[0].add(noodle);
+const bao = new THREE.Group(); { const s = new THREE.Mesh(new THREE.SphereGeometry(.18, 20, 12), toonM('#fffaf0')); s.scale.y = .78; bao.add(s); const t = new THREE.Mesh(new THREE.ConeGeometry(.05, .07, 8), toonM('#fffaf0')); t.position.y = .15; bao.add(t); }
+const soup = bowl(); { const n2 = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .02, 18), toonM('#ffd88a')); n2.position.y = .1; soup.add(n2); }
+const dream = new THREE.Group(); dream.add(bao); bao.position.set(-.25, 0, 0); dream.add(soup); soup.position.set(.25, -.08, 0); scene.add(dream); dream.visible = false;
+// sao vàng rơi (khách khen 5 sao)
+const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .19 : .45; i ? starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r) : starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: .14, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 1 }); starGeo.center();
+const starMat = new THREE.MeshToonMaterial({ color: '#FFD91F', emissive: '#a07000', emissiveIntensity: .55 });
+const stars = []; for (let i = 0; i < 46; i++) { const m = new THREE.Mesh(starGeo, starMat); m.visible = false; scene.add(m); stars.push({ m, x: rnd(-8, 20), z: rnd(2, 14), d: rnd(0, 1.6), sp: rnd(7, 11), r: rnd(1, 4), s: rnd(.9, 1.8) }); }
+// mũi tên sáng trên sàn chỉ đường tới thang máy
+const arrowTex = canvasTex(128, 128, g => { g.fillStyle = '#7fffe0'; g.beginPath(); g.moveTo(20, 30); g.lineTo(70, 64); g.lineTo(20, 98); g.lineTo(42, 64); g.fill(); g.beginPath(); g.moveTo(58, 30); g.lineTo(108, 64); g.lineTo(58, 98); g.lineTo(80, 64); g.fill(); });
+const arrows = []; for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.6, .6), new THREE.MeshBasicMaterial({ map: arrowTex, color: '#19c9a6', transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI; m.visible = false; scene.add(m); arrows.push(m); }
+
+/* =========================================================== chữ hạt sáng (7:00, 2F, 叮…) */
+const ptScene = new THREE.Scene(), ptCam = new THREE.PerspectiveCamera(34, 1, .05, 200);
+const dimScene = new THREE.Scene(), dimCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), dimMat = new THREE.MeshBasicMaterial({ color: '#0a0614', transparent: true, depthTest: false, depthWrite: false });
+{ const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dimMat); q.position.z = -.5; dimScene.add(q); }
+const dotTex = canvasTex(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+function ptext(txt, o = {}) {
+  const cw = 640, ch = 320, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = o.font || '800 230px BKlat, "DejaVu Sans", sans-serif'; g.fillText(txt, cw / 2, ch / 2 + (o.dy || 12));
+  const d = g.getImageData(0, 0, cw, ch).data, pts = [];
+  for (let y = 0; y < ch; y += 3) for (let x = 0; x < cw; x += 3) if (d[(y * cw + x) * 4 + 3] > 140) pts.push([x, y]);
+  const N = Math.min(pts.length, o.n || 2600), sel = []; const r = rng(txt.length * 977 + 3);
+  while (sel.length < N) sel.push(pts[(r() * pts.length) | 0]);
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), tgt = new Float32Array(N * 3), src = new Float32Array(N * 3), del = new Float32Array(N);
+  const c0 = new THREE.Color(o.col || '#fff3b0'), c1 = new THREE.Color(o.col2 || '#ffffff'), wW = o.w || 7;
+  sel.forEach(([x, y], i) => { tgt[i * 3] = (x / cw - .5) * wW; tgt[i * 3 + 1] = -(y / ch - .5) * wW * ch / cw; tgt[i * 3 + 2] = (r() - .5) * .25;
+    const a = r() * 6.28, b = (r() - .5) * 3, rr = 4 + r() * 9; src[i * 3] = Math.cos(a) * rr; src[i * 3 + 1] = b * 2; src[i * 3 + 2] = Math.sin(a) * rr * .6 + 3;
+    del[i] = r() * .45; const k = r(); col[i * 3] = lerp(c0.r, c1.r, k); col[i * 3 + 1] = lerp(c0.g, c1.g, k); col[i * 3 + 2] = lerp(c0.b, c1.b, k); });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ size: o.size || .085, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+  const p = new THREE.Points(geo, mat); p.renderOrder = 9; p.frustumCulled = false; p.visible = false; ptScene.add(p);
+  p.userData = { N, tgt, src, del, w: wW, sz: o.sz || 1, span: o.span || .86, base: col.slice(), tw: new Float32Array(N).map(() => r() * 6.28) };
+  return p;
+}
+// k: 0 → 1 tụ lại thành chữ, > 1 giữ, `out` 0 → 1 tan ra phía máy quay
+function ptextAt(p, k, out, t) {
+  const u = p.userData, pos = p.geometry.attributes.position.array, col = p.geometry.attributes.color.array;
+  for (let i = 0; i < u.N; i++) {
+    const f = eo((k - u.del[i]) / .55), o2 = eo((out - u.del[i] * .6) / .5), j = i * 3;
+    const wob = Math.sin(t * 3 + u.tw[i]) * .02 * (1 - o2);
+    pos[j] = lerp(u.src[j], u.tgt[j], f) + wob + u.tgt[j] * o2 * 1.4; pos[j + 1] = lerp(u.src[j + 1], u.tgt[j + 1], f) + u.tgt[j + 1] * o2 * 1.4; pos[j + 2] = lerp(u.src[j + 2], u.tgt[j + 2], f) + o2 * 6;
+    const tw = .55 + .45 * Math.sin(t * 7 + u.tw[i] * 3), a = (1 - o2) * Math.min(1, f * 1.4 + .15);
+    col[j] = u.base[j] * tw * a; col[j + 1] = u.base[j + 1] * tw * a; col[j + 2] = u.base[j + 2] * tw * a;
+  }
+  p.geometry.attributes.position.needsUpdate = true; p.geometry.attributes.color.needsUpdate = true;
+}
+const PT = {
+  ding: ptext('叮', { font: '900 290px BKzh, "WenQuanYi Zen Hei"', col: '#FFD91F', col2: '#fff6c8', w: 6.5, span: 1.7, sz: 1.5, n: 3200 }),
+  seven: ptext('7:00', { col: '#ffe9a8', col2: '#ffffff', w: 7.2, sz: 1.5, n: 3600 }),
+  twoF: ptext('2F', { col: '#7fffe0', col2: '#ffffff', w: 6, span: 1.3, sz: 1.5, n: 3600 }),
+  eight: ptext('20:00', { col: '#ff9ad5', col2: '#ffe9ff', w: 7.6, sz: 1.5, n: 3600 }),
+  five: ptext('★★★★★', { font: '900 150px "DejaVu Sans", sans-serif', col: '#FFD91F', col2: '#ffffff', w: 7.8, n: 3200, sz: 1.4 })
+};
+
+/* =========================================================== mốc giờ bài hát */
+let CUES = null, LINES = [], VI = [], HITS = [], LEAD = .25, DUR = 77.45;
+const SB = .625;  // 1 phách (96 BPM)
+// từ khoá tô màu + người nói theo câu
+const KEY = { '你好你好': ['你好'], '欢迎光临': ['光临'], '请进来': ['进来'], '您有没有预订': ['预订'], '这是您的房卡': ['房卡'], '请上楼': ['上楼'], '早餐几点': ['早餐'],
+  '七点开始': ['七点'], '在二楼': ['二楼'], '电梯就在那边': ['电梯'], '有事请打电话': ['电话'], '谢谢您': ['谢谢'], '不客气': ['不客气'] };
+const WHO = { '早餐几点': 'g', '谢谢您': 'g' };
+function setCues(c) {
+  CUES = c; LEAD = c.lead ?? .25; DUR = c.dur; HITS = c.hits.slice();
+  LINES = c.lines.filter(l => l.voice === 'a' && l.zh).sort((a, b) => a.syl[0][0] - b.syl[0][0]);
+  VI = c.lines.filter(l => l.sing === 'vi').sort((a, b) => a.syl[0][0] - b.syl[0][0]);
+  LINES.forEach((l, i) => { l.i = i; l.t0 = l.syl[0][0]; l.t1 = i + 1 < LINES.length ? Math.min(LINES[i + 1].syl[0][0], l.syl.at(-1)[0] + l.syl.at(-1)[1] + 1.2) : l.syl.at(-1)[0] + 2; });
+  window.DUR = DUR; buildShots(); buildPops(); buildSfx();
+}
+window.setCues = setCues;
+const L = i => (LINES[i] ? LINES[i].t0 : 5 + i * 2.5);   // giây bắt đầu câu i (giờ bài)
+
+/* =========================================================== kịch bản cảnh */
+// mỗi cảnh: s (giờ bài bắt đầu), run(k: giây trong cảnh, u: 0–1, st) → { at:[x,z], S, hour, bloom, fx }
+const DOOR = new V3(9.25, 0, 8.6), DESK_F = new V3(7.6, 0, 3.6);
+const GRID = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) GRID.push([4.4 + c * 1.25 + (r % 2) * .4, 4.2 + r * .95]);
+function crowdIn(k, from = DOOR, spd = 2.6, stagger = .09, n = crowd.length) {   // cả đoàn chạy từ cửa vào chỗ đứng
+  crowd.forEach((c, i) => { if (i >= n) { park(c); return; } const [gx, gz] = GRID[i], t = cl((k - i * stagger) * spd / 4.2);
+    if (k < i * stagger) { park(c); return; }
+    put(c, lerp(from.x + (i % 3 - 1) * .5, gx, eo(t)), 0, lerp(from.z + (i % 2) * .4, gz, eo(t))); c.speed = t < 1 ? 3 : 0;
+    if (t < 1) faceAt(c, gx, gz); else faceAt(c, ab.root.position.x, ab.root.position.z); });
+}
+function crowdStand(look) { crowd.forEach((c, i) => { const [gx, gz] = GRID[i]; put(c, gx, 0, gz); c.speed = 0; faceAt(c, look.x, look.z); }); }
+const lobbyAt = { at: [5.4, 4.8], S: 5.4 };
+let SHOTS = [];
+function shot(s, run, o = {}) { SHOTS.push(Object.assign({ s, run }, o)); }
+function buildShots() {
+  SHOTS = []; const B = SB, l = L;
+  /* ---------- Dạo đầu ---------- */
+  shot(0, (k) => { CAMP(0, 1.6, 9, 0, 1.6, 0, 40); PT_on('ding', k + .9, cl((k - .7) / .55), k); return { at: [5, 5], S: 5.4, hour: 6.2, bloom: 1.2, black: 1 }; });
+  shot(1.25, (k, u) => { // máy bay lượn từ trời xuống vịnh lúc bình minh, 7:00 hiện trên trời
+    const e = ease(u); CAMP(lerp(-30, 22, e), lerp(70, 14, e), lerp(120, 40, e), lerp(5, 7, e), lerp(4, 9, e), lerp(0, 8, e), 46);
+    PT_on('seven', (k - .9) * 1.6, 0, k); return { at: [8, 12], S: 30, hour: 6.4, bloom: .8, title: 1, dim: .5 * cl((k - .8) / .5) }; });
+  shot(3.75, (k, u) => { // Ā Bǎo chỉnh cổ áo trước giờ làm, mắt sao
+    put(ab, 6.5, 0, 3.0, .35); ab.act = null; expr(ab, k > .35 ? 'star' : null); mouthO(ab, 0);
+    gest(ab, 'collar', Math.min(1, k * 4)); CAMP(7.25, 1.45, 5.6, 6.5, 1.3, 3.0, 30 - u * 4); return { ...lobbyAt, hour: 7.4, bloom: .25, title: 1 }; }, { punch: 1 });
+  /* ---------- Lời 1: khách đầu tiên → cả đoàn ùa vào ---------- */
+  shot(l(0), (k, u) => { // khách 1 kéo vali qua cửa kính
+    const p = eo(u); put(g1, lerp(9.25, 8.4, p), 0, lerp(9.4, 5.6, p)); g1.speed = 1.6; faceAt(g1, 8, 3); expr(g1, null);
+    CAMP(6.0, 1.1, 3.4, 8.8, 1.0, 7.6, 36); return { ...lobbyAt, hour: 8, bloom: .35 }; });
+  shot(l(0) + 2 * B, (k, u) => { // Ā Bǎo vẫy tay, cười tít mắt
+    put(ab, 6.5, 0, 3.0, .7); if (k < .05) ab.wave = 1.6; expr(ab, 'happy'); mouthO(ab, .7);
+    put(g1, 8.3, 0, 4.6); faceAt(g1, 6.5, 3); CAMP(7.9, 1.25, 6.3, 6.6, 1.15, 3.0, 30 - u * 3); return { ...lobbyAt, hour: 8, bloom: .3 }; }, { punch: 1 });
+  shot(l(1), (k, u) => { // cúi chào thật sâu, tia sáng sau lưng
+    put(ab, 6.5, 0, 3.0, .5); ab.bow = Math.sin(cl(u * 1.25) * Math.PI) * 1.2; expr(ab, 'happy'); mouthO(ab, 0);
+    raysOn(6.5, 1.2, 2.6, 6, k); CAMP(7.4, .55, 5.6, 6.5, 1.1, 3.0, 40); return { ...lobbyAt, hour: 8, bloom: .7 }; });
+  shot(l(1) + 2 * B, (k, u) => { // khách 1 mắt tim
+    put(g1, 8.15, 0, 3.85); faceAt(g1, 7.3, 6.2); expr(g1, 'heart'); mouthO(g1, .5); emo(g1, '♥', k - .1);
+    CAMP(7.3, 1.2, 6.3, 8.15, 1.3, 3.85, 30 + u * 3); return { ...lobbyAt, hour: 8, bloom: .5 }; }, { punch: 1 });
+  shot(l(2), (k, u) => { // mời vào: tay đưa ra cửa
+    put(ab, 6.5, 0, 3.0, .9); expr(ab, 'happy'); gest(ab, 'invite', Math.min(1, k * 5)); put(g1, lerp(8.15, 7.7, u), 0, lerp(3.85, 3.7, u)); faceAt(g1, 6.5, 3); g1.speed = .6; expr(g1, null);
+    CAMP(lerp(8.9, 8.5, u), 1.5, 6.9, 7.0, 1.0, 3.2, 36); return { ...lobbyAt, hour: 8, bloom: .3 }; });
+  shot(l(2) + 2 * B, (k, u) => { // cửa kính bật mở, bóng cả đoàn lấp ló
+    put(ab, 6.5, 0, 3.0, .9); park(g1); crowdIn(k - .55, DOOR, 1.4, .05, 8); CAMP(6.6, 1.3, 3.6, 9.1, 1.2, 8.6, 30 + u * 8); return { ...lobbyAt, hour: 8, bloom: .45 }; }, { whip: 1 });
+  shot(l(3), (k, u) => { // cả đoàn ùa vào, máy sát sàn, rung
+    park(g1); crowdIn(k + .3, DOOR, 2.8, .06); CAMP(7.4, .45, 3.3, 8.6, .9, 8.0, 44, .06); return { ...lobbyAt, hour: 8, bloom: .3, near: 1 }; }, { flash: 1 });
+  shot(l(3) + 2 * B, (k, u) => { // Ā Bǎo mắt xoắn, đổ mồ hôi
+    put(ab, 6.5, 0, 3.0, .45); expr(ab, 'spiral'); mouthO(ab, 1); sweat(ab, 1, k); crowdIn(9); ab.act = null;
+    CAMP(7.1, 1.35, 5.3, 6.5, 1.25, 3.0, 28, .03); return { ...lobbyAt, hour: 8, bloom: .25 }; }, { punch: 1 });
+  shot(l(4), (k, u) => { // hỏi đặt phòng: cả đoàn hiện dấu "?"
+    put(ab, 6.5, 0, 3.0, .6); expr(ab, null); gest(ab, 'ask', Math.min(1, k * 5)); crowdStand(ab.root.position);
+    crowd.forEach((c, i) => emo(c, '?', k - .1 - (i % 8) * .07, .7)); CAMP(6.0, 2.7, 1.3, 6.9, .9, 5.6, 50); return { ...lobbyAt, hour: 8, bloom: .25 }; });
+  shot(l(4) + 2 * B, (k, u) => { // gõ máy tính lia lịa, đoàn gật đầu
+    put(ab, 7.4, 0, 1.0, 0); ab.act = 'play'; expr(ab, 'shock'); sweat(ab, 1, k); crowdStand(new V3(7.4, 0, 1.0));
+    crowd.forEach((c, i) => { c.bow = Math.max(0, Math.sin(k * 9 + i)) * .5; });
+    CAMP(7.6, 1.9, 4.4, 7.4, 1.25, 1.0, 34); return { ...lobbyAt, hour: 8, bloom: .25 }; });
+  shot(l(5), (k, u) => { // thẻ phòng to quay giữa màn, tia sáng
+    hideAll(); bigCard.visible = true; bigCard.position.set(6.2, 1.6, 4.2); bigCard.rotation.set(.12 + Math.sin(k * 3) * .05, (1 - eo(k / .7)) * Math.PI * 4 + Math.sin(k * 2.4) * .18, Math.sin(k * 2) * .08);
+    raysOn(6.2, 1.6, 3.9, 5.5, k); CAMP(6.2, 1.6, 8.6, 6.2, 1.6, 4.2, 30 - u * 4); return { ...lobbyAt, hour: 8, bloom: 1.0, dim: .6 }; }, { flash: 1 });
+  shot(l(5) + 2 * B, (k, u) => { // đưa thẻ cho khách 1, cả đoàn mắt sao
+    put(ab, 6.5, 0, 3.0, .95); gest(ab, 'card', 1); handCard.visible = true; expr(ab, 'happy');
+    put(g1, 7.75, 0, 3.55); faceAt(g1, 6.5, 3.1); expr(g1, 'star'); mouthO(g1, .8); crowdStand(ab.root.position); crowd.forEach(c => expr(c, 'star'));
+    CAMP(7.2, 1.3, 6.4, 7.1, 1.1, 3.3, 42 - u * 4); return { ...lobbyAt, hour: 8, bloom: .5 }; }, { punch: 1 });
+  shot(l(6), (k, u) => { // mời lên tầng: chỉ lên trời, máy ngửa lên
+    put(ab, 6.5, 0, 3.0, .6); gest(ab, 'up', Math.min(1, k * 5)); expr(ab, 'happy'); mouthO(ab, .6); crowdStand(new V3(.8, 0, 3.4));
+    CAMP(7.5, .6, 6.0, 6.45, lerp(1.4, 2.4, eo(u)), 2.9, 46); return { ...lobbyAt, hour: 8, bloom: .35, los: 3.8 }; });
+  shot(l(6) + 2 * B, (k, u) => { // cả đoàn chen vào thang máy
+    put(ab, 6.5, 0, 3.0, -.6); expr(ab, 'shock'); liftOpen();
+    crowd.forEach((c, i) => { const [gx, gz] = GRID[i], t = eo(cl((k - (i % 6) * .05) / .9)); put(c, lerp(gx, 1.0 + (i % 3) * .18, t), 0, lerp(gz, 3.0 + (i % 4) * .22, t)); c.speed = 3; faceAt(c, .5, 3.4); });
+    CAMP(5.2, 1.8, 6.8, 1.2, 1.0, 3.4, 40); return { ...lobbyAt, hour: 8, bloom: .3 }; }, { whip: 1 });
+  shot(l(7), (k, u) => { // thang máy kính chở đầy khách vọt lên mặt tiền, nháy "quá tải"
+    hideAll(); const y = lerp(.1, 12, eo(cl((k - .25) / 1.0))) + Math.sin(k * 40) * .03; cabAt(y, k);
+    CAMP(17.5, y + 1.8, 15.5, 11.3, y + 1.1, 7.6, 34, .03); return { at: [10, 10], S: 14, hour: 8.2, bloom: .35, speed: k > .25 ? .7 : 0 }; });
+  shot(l(7) + 2 * B, (k, u) => { // Ā Bǎo lau mồ hôi rồi gõ chuông 叮
+    put(ab, 6.35, 0, 3.05, .3); expr(ab, k < 1.0 ? 'tired' : 'happy'); sweat(ab, k < 1 ? 1 : 0, k); mouthO(ab, k < 1 ? .4 : 0);
+    CAMP(7.35, 1.25, 5.5, 6.2, 1.0, 3.1, 32); return { ...lobbyAt, hour: 8.3, bloom: .5 }; }, { punch: 1 });
+  /* ---------- Lời 2: khách đói ---------- */
+  shot(l(8), (k, u) => { // khách 2 ôm bụng, mơ tô mì + bánh bao
+    put(g2, 8.15, 0, 3.85); faceAt(g2, 7.4, 6.4); after(() => { g2.armL.rotation.x = -.9; g2.armR.rotation.x = -.7; }); expr(g2, 'tired'); mouthO(g2, .5);
+    dream.visible = true; dream.position.set(8.5, 2.05 + Math.sin(k * 4) * .05, 3.85); dream.rotation.y = k * 1.5; bubble(8.5, 2.05, 3.85, k);
+    CAMP(7.6, 1.5, 6.9, 8.25, 1.55, 3.85, 38); return { ...lobbyAt, hour: 8.5, bloom: .4 }; }, { flash: 1 });
+  shot(l(8) + 2 * B, (k, u) => { // Ā Bǎo nghe, rồi hiểu ra "!"
+    put(ab, 6.5, 0, 3.0, .9); gest(ab, 'listen', Math.min(1, k * 4)); emo(ab, k < .6 ? '?' : '!', k < .6 ? k - .05 : k - .6); expr(ab, k > .6 ? 'shock' : null);
+    put(g2, 8.15, 0, 3.85); faceAt(g2, 6.5, 3); CAMP(7.5, 1.45, 5.7, 6.6, 1.25, 3.0, 30); return { ...lobbyAt, hour: 8.5, bloom: .3 }; }, { punch: 1 });
+  shot(l(9), (k, u) => { // 7:00 hạt sáng giữa sảnh tối
+    put(ab, 6.5, 0, 3.0, .5); expr(ab, 'star'); CAMP(6.8, 1.5, 9.2, 6.5, 1.4, 3, 38); PT_on('seven', k * 1.6, 0, k);
+    return { ...lobbyAt, hour: 8.5, bloom: 1.1, dim: .8 }; });
+  shot(l(9) + 2 * B, (k, u) => { // chỉ đồng hồ trên tường, kim quay về 7 giờ
+    put(ab, 5.5, 0, 2.3, .25); gest(ab, 'clock', Math.min(1, k * 5)); expr(ab, 'happy'); mouthO(ab, .5); clockAt(k);
+    CAMP(lerp(6.9, 6.6, u), 1.55, 5.4, 4.8, 1.75, .9, 42); return { ...lobbyAt, hour: 8.5, bloom: .3 }; });
+  shot(l(10), (k, u) => { // "2F" sáng, máy vút lên mặt tiền tầng 2
+    hideAll(); const e = eo(u); CAMP(5, lerp(1.5, 7.6, e), 22, 5, lerp(2, 7.4, e), 8.2, 38); PT_on('twoF', (k - .15) * 1.8, 0, k);
+    return { at: [6, 10], S: 14, hour: 8.6, bloom: .9, dim: .5 * cl(k / .3) }; }, { whip: 1 });
+  shot(l(10) + 2 * B, (k, u) => { // khách 2 ăn sáng ngon lành
+    hideAll(); bfast.visible = true; put(g2, 3.2, 0, 3.7, 0); expr(g2, 'happy'); mouthO(g2, .7 + Math.sin(k * 18) * .3); after(() => { g2.armR.rotation.x = -1.6 + Math.sin(k * 16) * .3; });
+    stackBowls(1 + Math.floor(k * 2)); steam(3.48, .9, 4.7, k); CAMP(3.9, 1.45, 6.9, 3.2, 1.05, 4.3, 32); return { ...lobbyAt, hour: 8.6, bloom: .4 }; }, { punch: 1 });
+  shot(l(11), (k, u) => { // tô xếp chồng cao dần
+    hideAll(); bfast.visible = true; put(g2, 3.2, 0, 3.7, 0); expr(g2, 'star'); mouthO(g2, .9); after(() => { g2.armR.rotation.x = -1.6 + Math.sin(k * 20) * .35; });
+    stackBowls(3 + Math.floor(u * 7)); CAMP(4.6, 1.1 + u * .9, 6.8, 3.4, 1.1 + u * .6, 4.4, 36); return { ...lobbyAt, hour: 8.7, bloom: .4 }; });
+  shot(l(11) + 2 * B, (k, u) => { // Ā Bǎo sốc vì chồng tô
+    put(ab, 5.0, 0, 5.1, .3); expr(ab, 'shock'); mouthO(ab, 1); sweat(ab, 1, k); bfast.visible = true; stackBowls(12); put(g2, 3.2, 0, 3.7, 0); expr(g2, 'happy');
+    CAMP(5.7, 1.35, 7.3, 4.4, 1.3, 4.6, 32, .02); return { ...lobbyAt, hour: 8.7, bloom: .3 }; }, { punch: 1 });
+  shot(l(12), (k, u) => { // chỉ về thang máy, lia máy nhanh
+    put(ab, 6.5, 0, 3.0, -.4); gest(ab, 'lift', Math.min(1, k * 5)); expr(ab, null); put(g2, 7.8, 0, 3.9); faceAt(g2, .8, 3.4);
+    const e = eo(u * 1.3); CAMP(7.7, 1.5, 6.3, lerp(6.6, 1.5, e), 1.1, lerp(3.0, 3.4, e), 40); return { ...lobbyAt, hour: 8.8, bloom: .3 }; }, { whip: 1 });
+  shot(l(12) + 2 * B, (k, u) => { // mũi tên sáng chạy trên sàn, cửa thang mở
+    hideAll(); put(g2, lerp(6.5, 1.6, eo(u)), 0, 3.6); g2.speed = 1.6; faceAt(g2, .5, 3.4); liftOpen(); arrowsOn(k);
+    CAMP(6.6, 1.9, 5.4, 2.4, .4, 3.4, 44); return { ...lobbyAt, hour: 8.8, bloom: .5 }; });
+  shot(l(13), (k, u) => { // điện thoại reo, rung bần bật
+    put(ab, 6.5, 0, 3.0, .4); expr(ab, 'shock'); ringPhone(k); CAMP(5.55, 1.2, 4.55, 6.15, .8, 3.1, 34, .015); return { ...lobbyAt, hour: 9, bloom: .45 }; }, { flash: 1 });
+  shot(l(13) + 2 * B, (k, u) => { // nghe máy, mồ hôi
+    put(ab, 6.5, 0, 3.0, .5); gest(ab, 'phone', 1); expr(ab, 'happy'); sweat(ab, 1, k); mouthO(ab, .4 + Math.abs(Math.sin(k * 9)) * .4);
+    CAMP(7.2, 1.4, 4.6, 6.5, 1.3, 3.0, 28); return { ...lobbyAt, hour: 9, bloom: .3 }; }, { punch: 1 });
+  shot(l(14), (k, u) => { // khách 2 cúi cảm ơn
+    put(ab, 6.6, 0, 3.0, 1.1); expr(ab, 'happy'); put(g2, 8.1, 0, 3.1); faceAt(g2, 6.6, 3.0); g2.bow = Math.sin(cl(u * 1.2) * Math.PI); expr(g2, 'happy'); emo(g2, '♥', k - .4);
+    CAMP(7.35, 1.2, 6.5, 7.35, 1.0, 3.05, 38); return { ...lobbyAt, hour: 9, bloom: .35 }; });
+  shot(l(14) + 2 * B, (k, u) => { // Ā Bǎo cúi chào lại
+    put(ab, 6.5, 0, 3.0, .8); ab.bow = Math.sin(cl(u * 1.2) * Math.PI); expr(ab, 'happy'); put(g2, 8.0, 0, 3.8); faceAt(g2, 6.5, 3);
+    CAMP(8.6, 1.4, 6.2, 7.2, 1.0, 3.3, 34); return { ...lobbyAt, hour: 9, bloom: .35 }; });
+  shot(l(15), (k, u) => { // nhảy mừng, giấy màu
+    put(ab, 6.5, 0, 3.0, .45); if (k < .05) ab.joy = 1.6; expr(ab, 'star'); mouthO(ab, .9); if (Math.abs(k - .1) < .02) confetti(6.5, 2.2, 3.0, 50, .8);
+    CAMP(7.4, .7, 5.4, 6.5, 1.3, 3.0, 36); return { ...lobbyAt, hour: 9.2, bloom: .45 }; }, { punch: 1 });
+  shot(l(15) + 2 * B, (k, u) => { // cả sảnh vui, gõ chuông 叮 → chuyển tối
+    put(ab, 6.35, 0, 3.05, .3); expr(ab, 'happy'); crowdStand(ab.root.position); crowd.forEach((c, i) => { expr(c, 'happy'); if (Math.abs(k - .05 - i * .03) < .02) c.joy = 1.2; });
+    CAMP(lerp(5.7, 6.3, u), 2.6, 1.4, 6.9, .9, 5.6, 50); return { ...lobbyAt, hour: 9.3, bloom: .4 }; });
+  /* ---------- Luân xướng: tối, pháo hoa, Na dẫn đoàn tới ---------- */
+  shot(l(16), (k, u) => { // 20:00 trên vịnh đêm, pháo hoa
+    hideAll(); CAMP(lerp(-6, 4, u), 9, 44, 8, 11, 0, 48); PT_on('eight', (k - .1) * 1.6, 0, k); fw(k, [.15, .55, .95]);
+    return { at: [8, 16], S: 24, hour: 20.4, bloom: 1.1 }; }, { flash: 1 });
+  shot(l(16) + 2 * B, (k, u) => { // Na trượt patin dọc bãi biển, đoàn khách nối đuôi
+    hideAll(); const x = lerp(-10, -2, u); put(na, x, 0, 17.05, Math.PI / 2); na.skate = 1; na.lead = 1; if (k > .5 && k < .55 && !na.wave) na.wave = 1.6; expr(na, 'happy');
+    crowd.slice(0, 6).forEach((c, i) => { put(c, x - 1.1 - i * .9, 0, 17.05 + (i % 2 ? .35 : -.2)); c.speed = 2.6; faceAt(c, x + 5, 17.05); expr(c, 'happy'); });
+    CAMP(x + 4.2, 1.5, 13.6, x - .2, 1.0, 17.2, 42); fw(k, [.4]); return { at: [x, 17], S: 12, hour: 20.4, bloom: .8 }; });
+  shot(l(17), (k, u) => { // mặt tiền khách sạn đêm, pháo hoa sau lưng
+    hideAll(); CAMP(lerp(18, 14, u), 3.5, 30, 6, 9, 6, 46); fw(k, [.05, .45, .85]); return { at: [8, 14], S: 18, hour: 20.5, bloom: 1.0 }; });
+  shot(l(17) + 2 * B, (k, u) => { // Ā Bǎo cúi chào ở cửa, Na tới
+    hideAll(); put(ab, 9.0, 0, 9.9, .2); ab.bow = Math.sin(cl(u * 1.2) * Math.PI); expr(ab, 'happy');
+    put(na, lerp(11.9, 10.2, eo(u)), 0, 11.0, -Math.PI / 2 + .4); na.skate = 1 - u; na.lead = 0; expr(na, 'happy');
+    CAMP(9.9, 1.4, 14.8, 10.2, 1.0, 10.5, 42); fw(k, [.3]); return { at: [9, 11], S: 12, hour: 20.5, bloom: .7 }; }, { punch: 1 });
+  shot(l(18), (k, u) => { // đoàn nối đuôi vào sảnh đêm
+    put(ab, 6.5, 0, 3.0, .9); gest(ab, 'invite', Math.min(1, k * 5)); expr(ab, 'happy');
+    put(na, lerp(9.2, 7.9, eo(u)), 0, lerp(8.6, 5.3, eo(u)), Math.PI - .4); na.skate = .6; na.lead = 1; crowdIn(k - .25, DOOR, 2.2, .07, 10);
+    CAMP(7.2, 1.5, 3.3, 8.7, 1.0, 8.2, 44); return { ...lobbyAt, hour: 20.5, bloom: .6 }; });
+  shot(l(18) + 2 * B, (k, u) => { // máy quay xoáy từ trên cao
+    put(ab, 6.5, 0, 3.0, .8); put(na, 7.9, 0, 4.6, Math.PI - .2); na.skate = 0; crowdStand(ab.root.position);
+    const a = lerp(-.6, .8, u); CAMP(6.3 + Math.sin(a) * 2.2, 7.6, 4.2 + Math.cos(a) * 2.2, 6.3, 0, 4.2, 48); return { ...lobbyAt, hour: 20.5, bloom: .5 }; }, { whip: 1 });
+  shot(l(19), (k, u) => { // lại mắt xoắn (gọi lại cảnh sáng)
+    put(ab, 6.5, 0, 3.0, .45); expr(ab, 'spiral'); mouthO(ab, 1); sweat(ab, 1, k); crowdStand(ab.root.position);
+    CAMP(7.1, 1.35, 5.3, 6.5, 1.25, 3.0, 26 + u * 4, .03); return { ...lobbyAt, hour: 20.6, bloom: .35 }; }, { punch: 1 });
+  shot(l(19) + 2 * B, (k, u) => { // Na và Ā Bǎo đập tay
+    put(ab, 6.5, 0, 3.0, 1.1); put(na, 7.6, 0, 3.55, -1.9); na.skate = 0; expr(ab, 'happy'); expr(na, 'happy');
+    gest(ab, 'high', eo(k * 3)); gest(na, 'highL', eo(k * 3)); if (Math.abs(k - .35) < .02) burst(7.05, 1.6, 3.3, '#FFD91F', 26, 3);
+    CAMP(7.05, 1.3, 6.7, 7.05, 1.2, 3.3, 40); return { ...lobbyAt, hour: 20.6, bloom: .7 }; });
+  shot(l(20), (k, u) => { // Na giơ cờ, cả đoàn "?"
+    put(na, 7.6, 0, 4.4, Math.PI + .3); na.skate = 0; na.lead = 1; expr(na, null); gest(na, 'flagUp', Math.min(1, k * 4)); crowdStand(new V3(7.6, 0, 4.4));
+    crowd.forEach((c, i) => emo(c, '?', k - .05 - (i % 8) * .06, .45)); CAMP(5.8, 2.4, 9.6, 7.2, 1.0, 5.2, 40); return { ...lobbyAt, hour: 20.6, bloom: .35 }; });
+  shot(l(20) + 2 * B, (k, u) => { // Ā Bǎo tra máy, màn hình sáng hắt mặt
+    put(ab, 7.4, 0, 1.0, 0); ab.act = 'play'; expr(ab, k > .7 ? 'star' : 'shock'); sweat(ab, k < .7 ? 1 : 0, k); emo(ab, '!', k - .7);
+    CAMP(7.5, 1.6, 3.6, 7.4, 1.35, 1.0, 28); return { ...lobbyAt, hour: 20.6, bloom: .5 }; }, { punch: 1 });
+  shot(l(21), (k, u) => { // phép thuật thẻ: thẻ bay vòng quanh Ā Bǎo
+    put(ab, 6.5, 0, 3.0, .5); expr(ab, 'star'); gest(ab, 'up', .6); cardsOrbit(6.5, 1.3, 3.0, k);
+    CAMP(6.5 + Math.sin(k * .8) * 1.2, 1.4, 6.6, 6.5, 1.3, 3.0, 36); return { ...lobbyAt, hour: 20.7, bloom: .9, dim: .25 }; }, { flash: 1 });
+  shot(l(21) + 2 * B, (k, u) => { // thẻ bay tới từng khách, ai cũng mắt sao
+    put(ab, 6.5, 0, 3.0, .7); expr(ab, 'happy'); crowdStand(ab.root.position); crowd.forEach(c => expr(c, 'star')); cardsFly(k);
+    CAMP(8.4, 2.4, 9.4, 6.6, 1.0, 4.4, 40); return { ...lobbyAt, hour: 20.7, bloom: .6 }; });
+  shot(l(22), (k, u) => { // cửa sổ sáng lần lượt từng tầng: kín phòng
+    hideAll(); roomsLit(u); CAMP(6, 6 + u * 2, 32, 5, 9, 8, 44); fw(k, [.6]); return { at: [6, 14], S: 18, hour: 20.8, bloom: .9 }; });
+  shot(l(22) + 2 * B, (k, u) => { // 客满 + pháo hoa dồn dập
+    hideAll(); roomsLit(1); CAMP(lerp(16, 12, u), 4, 28, 6, 10, 4, 50); fw(k, [.0, .2, .4, .6, .8, 1.0]); return { at: [8, 14], S: 18, hour: 20.8, bloom: 1.1 }; }, { punch: 1 });
+  shot(l(23), (k, u) => { // máy bay lên nóc toà, vịnh rực pháo hoa
+    hideAll(); roomsLit(1); const e = eo(u); CAMP(lerp(9, 2, e), lerp(14, 34, e), lerp(26, 46, e), 6, lerp(12, 14, e), 0, 50); fw(k, [.1, .35, .6, .85]);
+    return { at: [6, 20], S: 30, hour: 20.9, bloom: 1.1 }; }, { whip: 1 });
+  shot(l(23) + 2 * B, (k, u) => { // Ā Bǎo gục xuống sofa, Na quạt cho
+    sofaScene(k, u, 'tired'); return { ...lobbyAt, hour: 21, bloom: .35 }; });
+  // 65–70: bè Việt hát nốt – mưa 5 sao
+  shot(l(23) + 4 * B, (k, u) => { // sao vàng mưa xuống khách sạn
+    hideAll(); roomsLit(1); starsRain(k); CAMP(lerp(15, 12, u), 5, 30, 6, 9, 4, 46); PT_on('five', (k - .5) * 1.4, 0, k); return { at: [8, 14], S: 18, hour: 21, bloom: 1.1, dim: .45 * cl((k - .4) / .4) }; }, { flash: 1 });
+  shot(l(23) + 8 * B, (k, u) => { // Ā Bǎo bật dậy mắt sao
+    sofaScene(k + 2, u, 'star'); return { ...lobbyAt, hour: 21, bloom: .5 }; }, { punch: 1 });
+  /* ---------- Kết: thẻ 10 câu, Ā Bǎo và Na vẫy chào ---------- */
+  shot((HITS[3] ?? 69.375), (k, u) => {
+    put(ab, 6.1, 0, 3.6, .25); put(na, 7.3, 0, 3.75, -.2); na.skate = 0; na.lead = 0; expr(ab, 'happy'); expr(na, 'happy');
+    if (k > .2 && ab.wave <= 0 && ab.joy <= 0) ab.wave = 1.6; if (k > .5 && na.wave <= 0) na.wave = 1.6;
+    CAMP(6.7, 1.15, 8.4, 6.7, -.35, 3.6, 40); return { ...lobbyAt, hour: 20.8, bloom: .45, end: k }; }, { flash: 1 });
+  SHOTS.sort((a, b) => a.s - b.s);
+}
+
+/* =========================================================== trợ thủ cảnh */
+let camShake = 0;
+function CAMP(px, py, pz, tx, ty, tz, fov, shake = 0) { cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); cam.fov = fov; camShake = shake; }
+const GQ = [];
+function gest(c, a, k) { GQ.push([c, a, k]); }
+function after(fn) { GQ.push(fn); }
+function gestNow(c, a, k) {
+  if (k <= 0) return; const mix = (o, key, v) => { o[key] = lerp(o[key], v, k); };
+  if (a === 'invite') { mix(c.armR.rotation, 'z', 1.25); mix(c.armR.rotation, 'x', -.7); mix(c.head.rotation, 'y', .35); }
+  else if (a === 'ask') { mix(c.armR.rotation, 'x', -1.0); mix(c.armR.rotation, 'z', .45); mix(c.head.rotation, 'z', .22); mix(c.torso.rotation, 'x', .12); }
+  else if (a === 'card') { mix(c.armR.rotation, 'x', -1.45); mix(c.armR.rotation, 'z', .15); mix(c.torso.rotation, 'x', .15); }
+  else if (a === 'up') { mix(c.armR.rotation, 'x', -2.75); mix(c.armR.rotation, 'z', .25); mix(c.head.rotation, 'x', -.18); }
+  else if (a === 'lift') { mix(c.armL.rotation, 'z', -1.45); mix(c.armL.rotation, 'x', -.25); mix(c.head.rotation, 'y', -.5); }
+  else if (a === 'clock') { mix(c.armL.rotation, 'z', -2.1); mix(c.armL.rotation, 'x', -.5); mix(c.head.rotation, 'y', -.3); mix(c.head.rotation, 'x', -.12); }
+  else if (a === 'listen') { mix(c.head.rotation, 'z', -.2); mix(c.armL.rotation, 'x', -.55); mix(c.armL.rotation, 'z', -.25); }
+  else if (a === 'phone') { mix(c.armR.rotation, 'x', -2.2); mix(c.armR.rotation, 'z', .5); mix(c.head.rotation, 'z', .15); }
+  else if (a === 'tap') { mix(c.armL.rotation, 'x', -1.05); mix(c.armL.rotation, 'z', -.25); mix(c.torso.rotation, 'x', .1); }
+  else if (a === 'collar') { mix(c.armL.rotation, 'x', -2.4); mix(c.armR.rotation, 'x', -2.4); mix(c.armL.rotation, 'z', .55); mix(c.armR.rotation, 'z', -.55); mix(c.head.rotation, 'x', -.12); }
+  else if (a === 'high') { mix(c.armR.rotation, 'z', 2.3); mix(c.armR.rotation, 'x', -.4); }
+  else if (a === 'highL') { mix(c.armL.rotation, 'z', -2.3); mix(c.armL.rotation, 'x', -.4); }
+  else if (a === 'flagUp') { mix(c.armR.rotation, 'x', -2.9); mix(c.armR.rotation, 'z', .2); }
+}
+function hideAll() { CAST.forEach(park); }
+const sofa = new THREE.Group(); sofa.position.set(3.4, 0, 4.75); scene.add(sofa); sofa.visible = false;
+{ const sm = toonM('#e8457a'), bx = (w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), sm); o.position.set(x, y, z); sofa.add(o); };
+  bx(1.5, .34, .8, 0, .22, 0); bx(1.5, .62, .2, 0, .5, -.38); bx(.2, .5, .8, -.75, .36, 0); bx(.2, .5, .8, .75, .36, 0); }
+const wclock = new THREE.Group(); wclock.position.set(4.25, 2.35, .09); scene.add(wclock); wclock.visible = false;
+{ wclock.add(new THREE.Mesh(new THREE.CircleGeometry(.5, 40), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, q => { q.fillStyle = '#fffaf0'; q.beginPath(); q.arc(128, 128, 122, 0, 7); q.fill(); q.lineWidth = 14; q.strokeStyle = '#1E5AA8'; q.stroke();
+    q.fillStyle = INK; q.font = '800 40px BKlat, "DejaVu Sans"'; q.textAlign = 'center'; q.textBaseline = 'middle'; for (let h = 1; h <= 12; h++) { const a = h / 12 * Math.PI * 2; q.fillText(h, 128 + Math.sin(a) * 92, 132 - Math.cos(a) * 92); } }) })));
+  const hand = (w, l, c) => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(w, l, .02), new THREE.MeshBasicMaterial({ color: c })); m.position.y = l / 2 - .03; g.add(m); g.position.z = .02; wclock.add(g); return g; };
+  wclock.userData.h = hand(.05, .26, INK); wclock.userData.m = hand(.03, .38, '#e8457a'); }
+function clockAt(k) { wclock.visible = true; const e = eo(cl(k / 1.0)), hr = lerp(3, 7, e), mn = lerp(0, 4 * 60, e) % 60;
+  wclock.userData.h.rotation.z = -hr / 12 * Math.PI * 2; wclock.userData.m.rotation.z = -(mn / 60) * Math.PI * 2 - e * Math.PI * 8; }
+const cab = new THREE.Group(); scene.add(cab); cab.visible = false;
+{ const Y = '#FFD91F', g = new THREE.MeshToonMaterial({ color: '#bfe9ff', transparent: true, opacity: .28 });
+  const bx = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || toonM(Y)); o.position.set(x, y, z); cab.add(o); return o; };
+  bx(2.0, .14, 1.6, 0, 0, 0); bx(2.0, .14, 1.6, 0, 2.15, 0); for (const x of [-1, 1]) for (const z of [-.8, .8]) bx(.1, 2.2, .1, x, 1.08, z);
+  bx(2.0, 2.0, .04, 0, 1.08, -.78, g); bx(.04, 2.0, 1.6, -1, 1.08, 0, g); bx(.04, 2.0, 1.6, 1, 1.08, 0, g); bx(2.0, 2.0, .04, 0, 1.08, .8, g);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .32), new THREE.MeshBasicMaterial({ map: canvasTex(256, 74, q => { q.fillStyle = '#c8102e'; q.fillRect(0, 0, 256, 74); q.fillStyle = '#fff'; q.font = '900 50px BKzh, "WenQuanYi Zen Hei"'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('超重 !', 128, 40); }) }));
+  sign.position.set(0, 2.45, .82); cab.add(sign); cab.userData.sign = sign; }
+function cabAt(y, k) { cab.visible = true; cab.position.set(11.4, y, 7.4); cab.rotation.z = Math.sin(k * 33) * .02; cab.userData.sign.visible = Math.sin(k * 26) > -.2;
+  crowd.slice(0, 7).forEach((c, i) => { put(c, 11.4 - .6 + (i % 3) * .6 + (i > 5 ? .3 : 0), y + .07, 7.4 - .35 + Math.floor(i / 3) * .4); c.inCab = 1; faceAt(c, 17.5, 15.5); expr(c, i % 2 ? 'shock' : 'spiral'); c.speed = 0; }); }
+function raysOn(x, y, z, s, k) { rays.visible = true; rays.position.set(x, y + .4, Math.min(z - .6, .25)); rays.scale.setScalar(s * (.8 + .2 * Math.sin(k * 5))); rays.lookAt(cam.position); rays.rotateZ(k * .8); }
+const PTon = new Set();
+function PT_on(id, k, out, t) { const p = PT[id]; p.visible = true; ptextAt(p, k, out, t); PTon.add(id); }
+// chữ hạt sáng rộng ~86% bề ngang màn, đặt sau khi đã chốt góc máy
+function placePT() { PTon.forEach(id => { const p = PT[id], w = p.userData.w, tf = Math.tan(cam.fov * Math.PI / 360), D = w / (p.userData.span * 2 * tf * cam.aspect);
+  p.position.set(0, id === 'ding' ? 0 : D * tf * .22, -D); p.material.size = .085 * w / 7.2 * (p.userData.sz || 1); }); }
+let liftUp = null, liftT = 0; function liftOpen() { liftT = 1; }
+const bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(256, 192, g => { g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 9;
+  g.beginPath(); g.ellipse(128, 82, 118, 72, 0, 0, 7); g.fill(); g.stroke(); for (const [x, y, r] of [[60, 168, 14], [36, 184, 8]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); } }), transparent: true, depthWrite: false }));
+scene.add(bub); bub.visible = false; bub.renderOrder = 4;
+function bubble(x, y, z, k) { bub.visible = true; const s = back(k / .3); bub.position.set(x, y + .05, z - .3); bub.scale.set(1.25 * s, .95 * s, 1); }
+function stackBowls(n) { bowls.forEach((b, i) => { b.visible = i < n; }); noodle.visible = n >= 1; }
+const steamS = []; for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, transparent: true, opacity: .5, depthWrite: false })); s.visible = false; scene.add(s); steamS.push(s); }
+function steam(x, y, z, k) { steamS.forEach((s, i) => { const p = (k * .7 + i / 6) % 1; s.visible = true; s.position.set(x + Math.sin(p * 6 + i) * .06, y + p * .6, z); s.scale.setScalar(.12 + p * .2); s.material.opacity = .55 * (1 - p); }); }
+function arrowsOn(k) { arrows.forEach((m, i) => { m.visible = true; const p = ((k * 1.4 + i / 7) % 1); m.position.set(lerp(6.2, 1.4, p), .02, 3.5); m.material.opacity = Math.sin(p * Math.PI); }); }
+function ringPhone(k) { const s = Math.sin(k * 60) * .12; phone.rotation.z = s; phone.position.y = .645 + Math.abs(Math.sin(k * 30)) * .03; phone.userData.h.position.y = .07 + Math.abs(Math.sin(k * 45)) * .05; }
+function cardsOrbit(x, y, z, k) { cards.forEach((c, i) => { c.visible = true; const a = k * 2.6 + i / cards.length * Math.PI * 2, r = 1.25 + Math.sin(k * 3 + i) * .1;
+  c.position.set(x + Math.cos(a) * r, y + Math.sin(a * 2 + i) * .25 + .2, z + Math.sin(a) * r); c.lookAt(cam.position); c.rotateY(Math.sin(k * 6 + i) * .6); c.scale.setScalar(.75); }); }
+function cardsFly(k) { cards.forEach((c, i) => { const cr = crowd[i]; if (!cr) { c.visible = false; return; } c.visible = true; const t = eo(cl((k - i * .04) / .7)), p0 = ab.root.position, p1 = cr.root.position;
+  c.position.set(lerp(p0.x, p1.x, t), 1.3 + Math.sin(t * Math.PI) * 1.0, lerp(p0.z, p1.z, t)); c.rotation.set(k * 6 + i, k * 9, 0); c.scale.setScalar(.7); }); }
+let roomsN = -1;
+function roomsLit(u) { const n = Math.round(u * 15); if (n === roomsN) return; roomsN = n; const list = []; for (let i = 0; i < n; i++) list.push({ idx: 3 + i, occ: true }); W.setRooms(list); }
+let fwDone = new Set(), fwShot = -1;
+function fw(k, at) { at.forEach((a, i) => { const key = curShot * 100 + i; if (k >= a * 1.25 && !fwDone.has(key)) { fwDone.add(key); const col = ['#ff7fa0', '#FFD91F', '#7fd6ff', '#7fffb0', '#ff5a5a', '#ffffff'][(curShot + i) % 6];
+  burst(rnd(-6, 20), rnd(22, 30), rnd(-14, -4), col, 40, 7); SFXQ.push({ t: nowT, k: 'boom' }); } }); }
+function starsRain(k) { stars.forEach(s => { const t = k - s.d; s.m.visible = t > 0; if (t <= 0) return; const y = Math.max(.25, 26 - t * s.sp); s.m.position.set(s.x, y, s.z); s.m.rotation.set(t * s.r, t * s.r * .7, 0); s.m.scale.setScalar(s.s); }); }
+function sofaScene(k, u, ex) {
+  hideAll(); sofa.visible = true; put(ab, 3.4, .12, 4.95, .25); put(na, 4.65, 0, 5.15, -.8); na.skate = 0; na.lead = 0;
+  if (ex === 'tired') { ab.sit = 1; ab.bow = 0; expr(ab, 'tired'); sweat(ab, 1, k); mouthO(ab, .35); after(() => { ab.head.rotation.z = .35; na.armR.rotation.x = -2.0; na.armR.rotation.z = .3 + Math.sin(k * 14) * .5; }); expr(na, null); }
+  else { ab.sit = 0; if (k - 2 < .05 && ab.joy <= 0) ab.joy = 1.6; expr(ab, 'star'); mouthO(ab, .9); expr(na, 'happy'); if (k - 2 < .05 && na.joy <= 0) na.joy = 1.4; if (Math.abs(k - 2.12) < .02) confetti(3.8, 2.2, 5.2, 60, .9); }
+  CAMP(4.3, 1.35, 8.6, 3.95, .9, 5.0, 38);
+}
+
+/* =========================================================== chữ lời, chữ bật, thẻ cuối */
+const capEl = document.getElementById('cap'), cap2El = document.getElementById('cap2'), popsEl = document.getElementById('pops');
+const WHO_STYLE = { a: ['Ā BǍO · LỄ TÂN', '#FFD91F'], g: ['KHÁCH', '#ff9ad5'], n: ['NA · HƯỚNG DẪN VIÊN', '#ff8a5c'] };
+let capKey = '';
+function drawCap(ts) {
+  const l = LINES.find(x => ts >= x.t0 - .35 && ts < x.t1 - .05);
+  if (!l) { if (capKey) { capEl.innerHTML = ''; capKey = ''; } return; }
+  const key = 'L' + l.i; const who = WHO[l.zh] || (l.i === 16 ? 'n' : 'a');
+  if (key !== capKey) {
+    capKey = key; const ks = KEY[l.zh] || [], cols = ['#ff6fae', '#5fe3ff', '#7dff9a', '#ffb347'];
+    const mark = new Array(l.units.length).fill(0); ks.forEach(kw => { let p = l.zh.indexOf(kw); while (p >= 0) { for (let j = 0; j < kw.length; j++) mark[p + j] = 1; p = l.zh.indexOf(kw, p + kw.length); } });
+    const col = cols[l.i % cols.length];
+    const py = l.py_units.map(([s, sp], j) => `${sp ? ' ' : ''}<b data-j="${j}">${s}</b>`).join('');
+    const zh = l.units.map((u, j) => `<span data-j="${j}" style="color:${mark[j] ? col : '#fff'}">${u}</span>`).join('');
+    const showVi = !(l.t0 >= 49.9 && l.t0 < 70);
+    capEl.innerHTML = `<span class="who" style="background:${WHO_STYLE[who][1]}">${WHO_STYLE[who][0]}</span><span class="py">${py}</span><span class="zh" lang="zh-CN">${zh}</span>${showVi ? `<span class="vi">${l.vi}</span>` : ''}`;
+  }
+  // chữ đang hát nảy lên, pinyin đang hát sáng vàng
+  const ap = Math.min(1, (ts - (l.t0 - .35)) / .2);
+  capEl.style.opacity = ap; capEl.style.transform = `translateY(${(1 - eo(ap)) * 18}px) scale(${.92 + .08 * back(ap)})`;
+  capEl.querySelectorAll('.zh span').forEach(sp => { const j = +sp.dataset.j, s = l.syl[j]; const d = s ? ts - s[0] : -1;
+    const b = d >= 0 && d < .3 ? Math.sin(d / .3 * Math.PI) : 0; sp.style.transform = `translateY(${-b * 14}px) scale(${1 + b * .14})`; sp.style.filter = d < 0 ? 'brightness(.82)' : 'none'; });
+  capEl.querySelectorAll('.py b').forEach(sp => { const j = +sp.dataset.j, s = l.syl[j]; sp.style.color = s && ts >= s[0] ? '#FFD91F' : '#fff'; });
+}
+let cap2Key = '';
+function drawCap2(ts) {
+  const v = VI.find(x => ts >= x.syl[0][0] - .3 && ts < x.syl.at(-1)[0] + x.syl.at(-1)[1] + .35);
+  if (!v) { if (cap2Key) { cap2El.innerHTML = ''; cap2Key = ''; } return; }
+  const key = v.vi; if (key !== cap2Key) { cap2Key = key; cap2El.innerHTML = `<span class="who" style="background:#7fffe0">BÈ VIỆT · HÁT ĐUỔI</span><span class="vs">${v.units.map((u, j) => `<i data-j="${j}">${u}</i>`).join(' ')}</span>`; }
+  cap2El.querySelectorAll('.vs i').forEach(sp => { const j = +sp.dataset.j, s = v.syl[j]; sp.style.color = s && ts >= s[0] ? '#7fffe0' : '#fff'; });
+}
+// chữ bật truyện tranh (giờ bài): chữ Hán + pinyin + nghĩa
+let POPS = [];
+function buildPops() {
+  const l = L, B = SB;
+  POPS = [
+    { t: 3.95, zh: '加油!', py: 'jiāyóu', vi: 'Cố lên!', x: 32, y: 40, col: '#FFD91F', r: -8 },
+    { t: l(3) + .1, zh: '哇!', py: 'wā', vi: 'Ối trời!', x: 36, y: 21, col: '#ff6fae', r: 10, big: 1.3 },
+    { t: l(3) + 2 * B + .1, zh: '这么多!', py: 'zhème duō', vi: 'Đông thế!', x: 34, y: 24, col: '#5fe3ff', r: -6 },
+    { t: l(7) + .25, zh: '超重!', py: 'chāozhòng', vi: 'Quá tải!', x: 40, y: 26, col: '#ff4a4a', r: -5, blink: 1, big: 1.2 },
+    { t: l(8) + .2, zh: '咕噜咕噜', py: 'gūlū gūlū', vi: '(bụng réo)', x: 36, y: 46, col: '#ffb347', r: -7 },
+    { t: l(11) + 2 * B + .1, zh: '吃这么多?!', py: 'chī zhème duō', vi: 'Ăn nhiều vậy?!', x: 38, y: 24, col: '#5fe3ff', r: 6 },
+    { t: l(13) + .05, zh: '叮铃铃', py: 'dīnglínglíng', vi: 'Reng reng!', x: 36, y: 31, col: '#ff6fae', r: 8, shake: 1 },
+    { t: l(19) + 2 * B + .3, zh: '耶!', py: 'yē', vi: 'Yeah!', x: 38, y: 22, col: '#FFD91F', r: -6 },
+    { t: l(22) + 2 * B + .15, zh: '客满!', py: 'kèmǎn', vi: 'Hết phòng!', x: 40, y: 27, col: '#ff4a4a', r: -4, big: 1.3 },
+    { t: l(23) + 2 * B + .2, zh: '好累…', py: 'hǎo lèi', vi: 'Mệt quá…', x: 36, y: 26, col: '#bcd3ff', r: -5 },
+    { t: l(23) + 8 * B + .2, zh: '五星好评!', py: 'wǔxīng hǎopíng', vi: 'Khen 5 sao!', x: 42, y: 47, col: '#FFD91F', r: 5, big: 1.1 }
+  ];
+  popsEl.innerHTML = POPS.map((p, i) => `<div class="pop" id="pop${i}" style="left:${p.x}%;top:${p.y}%"><b lang="zh-CN" style="color:${p.col};font-size:calc(${110 * (p.big || 1)}*var(--u))">${p.zh}</b><i>${p.py} · ${p.vi}</i></div>`).join('');
+  POPS.forEach((p, i) => p.el = document.getElementById('pop' + i));
+}
+function drawPops(ts) {
+  POPS.forEach(p => { const d = ts - p.t, life = p.d || 1.15; const el = p.el;
+    if (d < 0 || d > life) { el.style.opacity = 0; return; }
+    const a = d < .08 ? d / .08 : d > life - .15 ? (life - d) / .15 : 1, s = back(d / .22);
+    const sh = p.shake ? Math.sin(d * 70) * 6 : 0, bl = p.blink ? (Math.sin(d * 30) > -.3 ? 1 : .35) : 1;
+    el.style.opacity = a * bl; el.style.transform = `translate(-50%,-50%) translate(${sh}px,0) rotate(${p.r + Math.sin(d * 8) * 2}deg) scale(${s})`; });
+}
+const VOCAB = [['你好', 'nǐ hǎo', 'Xin chào'], ['欢迎光临', 'huānyíng guānglín', 'Kính chào quý khách'], ['请进', 'qǐng jìn', 'Mời vào'], ['预订', 'yùdìng', 'Đặt phòng'], ['房卡', 'fángkǎ', 'Thẻ phòng'],
+  ['上楼', 'shàng lóu', 'Lên tầng'], ['早餐', 'zǎocān', 'Bữa sáng'], ['电梯', 'diàntī', 'Thang máy'], ['电话', 'diànhuà', 'Điện thoại'], ['不客气', 'bú kèqi', 'Không có gì']];
+document.getElementById('endg').innerHTML = VOCAB.map(([z, p, v]) => `<div class="it"><b lang="zh-CN">${z}</b><span><em>${p}</em><small>${v}</small></span></div>`).join('');
+const endEl = document.getElementById('end'), endIts = [...endEl.querySelectorAll('.it')], titleEl = document.getElementById('title');
+
+/* =========================================================== tiếng hiệu ứng (mv2.py tổng hợp, trộn dưới nhạc) */
+let SFXL = []; const SFXQ = []; let nowT = 0;
+function buildSfx() {
+  SFXL = [];
+  SHOTS.forEach(s => { if (s.whip) SFXL.push({ t: s.s + LEAD, k: 'whoosh' }); if (s.flash) SFXL.push({ t: s.s + LEAD, k: 'hit' }); });
+  POPS.forEach(p => SFXL.push({ t: p.t + LEAD, k: p.shake ? 'ring' : p.zh.startsWith('咕') ? 'growl' : 'pop' }));
+  SFXL.push({ t: L(3) + LEAD, k: 'rumble' }, { t: L(5) + LEAD, k: 'sparkle' }, { t: L(7) + LEAD, k: 'riser' }, { t: L(9) + LEAD, k: 'sparkle' }, { t: L(10) + LEAD, k: 'sparkle' },
+    { t: L(15) + LEAD, k: 'pop' }, { t: L(21) + LEAD, k: 'sparkle' }, { t: L(23) + 2 * SB + LEAD, k: 'thud' }, { t: L(23) + 4 * SB + LEAD, k: 'chimes' }, { t: L(23) + 8 * SB + LEAD, k: 'pop' });
+  window.SFX = SFXL;
+}
+window.sfxAll = () => SFXL.concat(SFXQ).sort((a, b) => a.t - b.t);
+
+/* =========================================================== khung ở giây t (gọi tuần tự từ 0) */
+const flashEl = document.getElementById('flash'), speedEl = document.getElementById('speed'), vigEl = document.getElementById('vig');
+const bl1 = document.getElementById('bl1'), bl2 = document.getElementById('bl2'), b1 = bl1.getContext('2d'), b2 = bl2.getContext('2d');
+let curShot = -1, shotK0 = 0;
+window.frameAt = (t, dt = 1 / 30, pre = false) => {   // pre: chạy đà, không vẽ
+  nowT = t; const ts = t - LEAD;
+  let i = 0; while (i + 1 < SHOTS.length && ts >= SHOTS[i + 1].s) i++;
+  const sh = SHOTS[i], nx = SHOTS[i + 1], d = (nx ? nx.s : DUR - LEAD) - sh.s, k = Math.max(0, ts - sh.s), u = cl(k / d), first = i !== curShot; curShot = i;
+  // dọn trạng thái mỗi khung
+  CAST.forEach(c => { reset(c); }); emoN = 0; emoPool.forEach(s => s.visible = false);
+  rays.visible = false; cab.visible = false; wclock.visible = false; sofa.visible = false; crowd.forEach(c => c.inCab = 0); bigCard.visible = false; handCard.visible = false; cards.forEach(c => c.visible = false); dream.visible = false; bub.visible = false; bfast.visible = false;
+  arrows.forEach(m => m.visible = false); steamS.forEach(s => s.visible = false); stars.forEach(s => s.m.visible = false); PTon.forEach(id => PT[id].visible = false); PTon.clear();
+  liftUp = null; phone.rotation.z = 0; phone.position.y = .645; phone.userData.h.position.y = .07;
+  if (first) { CAST.forEach(c => { if (c._sw) c._sw.visible = false; mouthO(c, 0); expr(c, null); c.wave = 0; c.joy = 0; }); park(g1); park(g2); }
+  CAST.forEach(c => { if (c._sw) c._sw.visible = false; });
+  crowd.forEach(park); park(na); park(g1); park(g2);
+  ab.root.visible = true;
+  const o = sh.run(k, u, { first }) || {};
+  if (!o.near) { const cp = cam.position, dir = new V3(); cam.getWorldDirection(dir); const flat = new V3(dir.x, 0, dir.z).normalize();
+    crowd.forEach(c => { if (!c.root.visible || c.inCab) return; const p = c.root.position, dx = p.x - cp.x, dz = p.z - cp.z, along = dx * flat.x + dz * flat.z, side = Math.abs(dx * flat.z - dz * flat.x);
+      if (Math.hypot(dx, dz) < .75 || (along > 0 && along < (o.los ?? 2.6) && side < .55)) park(c); }); }
+  HOUR = o.hour ?? 8;
+  // gõ chuông: tay chạm chuông, chuông nhún, chữ 叮 hạt sáng loé
+  let dk = 0; for (const h of HITS) { const dd = ts - h; if (dd > -.3 && dd < .35 && ab.root.visible && Math.abs(ab.root.position.x - 6.4) < .3) gest(ab, 'tap', Math.min(1, (dd + .3) * 6, (.35 - dd) * 6)); if (dd >= 0 && dd < 1.1) dk = Math.max(dk, 1 - dd / 1.1); }
+  stand.userData.dome.scale.y = 1 - (dk > .85 ? (dk - .85) * 2.5 : 0);
+  if (dk > 0 && !o.black) PT_on('ding', 1.2, cl((1 - dk - .35) / .6), ts);
+  // nhân vật: tư thế chung, rồi động tác của cảnh đè lên (pose ghi lại tay mỗi khung)
+  CAST.forEach(c => { if (!c.root.visible) return; if (c === ab || c === na) tick(c, dt); else pose(c, dt); });
+  for (const q of GQ) typeof q === 'function' ? q() : gestNow(q[0], q[1], q[2]); GQ.length = 0;
+  // thang máy kính ngoài toà
+  W._frame(dt, [o.at[0], 0, o.at[1]], o.S, { hour: HOUR, dn: true, skip: true, view: { at: [o.at[0], o.S < 9 ? .8 : 0, o.at[1]], S: o.S } });
+  hideGameAbao();
+  if (liftCab && liftUp != null) liftCab.position.y = liftUp;
+  if (liftT > 0) { liftT = Math.max(0, liftT - dt * .5); }
+  if (pre) return;
+  // rung máy + đẩy zoom đầu cảnh
+  const pk = sh.punch ? 1 - .1 * Math.exp(-k * 9) : 1;
+  cam.fov = cam.fov * pk; if (camShake) { cam.position.x += (Math.sin(t * 91) + Math.sin(t * 57)) * camShake; cam.position.y += Math.sin(t * 77) * camShake; }
+  cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); placePT();
+  R.autoClear = false; R.setClearColor('#05030a'); R.clear();
+  if (!o.black) R.render(scene, cam);
+  if (o.dim) { dimMat.opacity = o.dim; R.render(dimScene, dimCam); }
+  ptCam.fov = cam.fov; ptCam.aspect = cam.aspect; ptCam.updateProjectionMatrix(); R.clearDepth(); R.render(ptScene, ptCam);
+  c2.style.filter = 'none';
+  // phát sáng (bloom) bằng 2 lớp mờ hoà màn hình
+  const bs = o.bloom ?? .4; const thr = 'brightness(.8) contrast(2.6)';
+  b1.filter = `${thr} saturate(1.4) blur(3px)`; b1.clearRect(0, 0, 180, 320); b1.drawImage(c2, 0, 0, 180, 320);
+  b2.filter = `${thr} saturate(1.5) blur(5px)`; b2.clearRect(0, 0, 90, 160); b2.drawImage(c2, 0, 0, 90, 160);
+  bl1.style.opacity = Math.min(1, bs * .55); bl2.style.opacity = Math.min(1, bs * .5);
+  // chuyển cảnh: chớp trắng / lia nhoè
+  const fl = sh.flash ? Math.max(0, 1 - k / .16) * .85 : 0, dkf = dk > .9 ? (dk - .9) * 4 : 0;
+  flashEl.style.opacity = Math.max(fl, dkf);
+  const wp = sh.whip ? Math.max(0, 1 - k / .22) : 0;
+  c2.style.transform = wp ? `translateX(${-wp * 6}%) scale(${1 + wp * .06})` : 'none'; if (wp) c2.style.filter = `blur(${wp * 10}px)`;
+  speedEl.style.opacity = Math.max(wp * .8, o.speed || 0); speedEl.style.transform = `rotate(${(t * 997) % 9}deg)`;
+  vigEl.style.opacity = o.black ? 1 : .9;
+  // chữ
+  drawCap(ts); drawCap2(ts); drawPops(ts);
+  const tk = cl(Math.min((ts - .9) / .3, (L(0) - .5 - ts) / .3)); titleEl.style.opacity = tk; titleEl.style.transform = `translateY(${(1 - eo(tk)) * -30}px)`;
+  const e = o.end != null ? o.end : -1; endEl.style.opacity = e < 0 ? 0 : cl(e / .3); endEl.style.transform = `translateY(${(1 - eo(cl(e / .4))) * 40}px)`;
+  endIts.forEach((it, j) => { const a = cl((e - .35 - j * .09) / .25); it.style.opacity = a; it.style.transform = `translateY(${(1 - back(a)) * 20}px)`; });
+};
+window.sceneOf = () => curShot;
+window.__dbgInfo = () => ({ cam: cam.position.toArray().map(v => +v.toFixed(2)), ab: [ab.root.visible, ab.root.position.toArray()], stand: [stand.visible, stand.parent && stand.parent.type, stand.getWorldPosition(new V3()).toArray()], g2: [g2.root.visible, g2.root.position.toArray()] });
+window.__dbgHit = (x = 0, y = 0) => { const rc = new THREE.Raycaster(); rc.setFromCamera({ x, y }, cam); const h = rc.intersectObjects(scene.children, true).filter(i => i.object.visible && !i.object.isPoints && !i.object.isSprite).slice(0, 4); return h.map(i => { let o = i.object, path = []; while (o) { path.push((o.name || o.type) + (o.userData && o.userData.mine ? "*" : "")); o = o.parent; } return { d: +i.distance.toFixed(2), p: i.point.toArray().map(v => +v.toFixed(2)), path: path.slice(0, 6).join("<") }; }); };
+window.shotStarts = () => SHOTS.map(s => +(s.s + LEAD).toFixed(4));
+// mốc mặc định (bài 1) khi mở trang không qua mv2.py
+const DEF = { lead: .25, dur: 77.45, hits: [0, 24.375, 44.375, 69.375, 72.5], lines: [] };
+setCues(DEF);
+for (let i = 0; i < 120; i++) W._frame(1 / 30, [8, 0, 10.5], 14, { hour: 8, dn: true, skip: true });
+window.__ready = true;
+</script></body></html>

@@ -21,6 +21,8 @@ Tuỳ chọn: --bg cảnh1.mp4 --bg cảnh2.mp4 (luân phiên theo đoạn; mặ
           --pip tall|circle|none · --hook 3 · --crf 22 · --max-mb 7 (nén vừa Drive, tự hạ 720×1280 khi cần)
           --preview (540×960 nhanh để soát)
           --font-zh "PingFang SC" --font-lat "Arial" (máy Mac) · --keep (giữ tệp .ass để sửa tay)
+          --bare: cảnh nền đã có sẵn chữ lời và hiệu ứng (tools/cast/mv2.py) – chỉ ghép 1 cảnh liền, âm thanh,
+                  khung mặt anh, móc câu 3 giây (thẻ tên bài chỉ hiện trong lúc móc câu); không dải tối, không chữ.
 Cần: Python 3 + numpy + Pillow + ffmpeg có libass.
 """
 import argparse
@@ -78,7 +80,7 @@ def esc(s):
     return s.replace("{", "(").replace("}", ")").replace("\\", "/")
 
 
-def build_ass(tl, fz, fl, dur, hook, layout):
+def build_ass(tl, fz, fl, dur, hook, layout, bare=False):
     sp = tl["spec"]
     ti = sp.get("title", {})
     series = sp.get("series", "Hát tiếng Trung cùng Ā Bǎo 阿宝")
@@ -125,6 +127,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     first_a = (tl["lines"][0]["syl"][0][0] + LEAD - 0.55) if tl["lines"] else 4.0
     t0 = 0.25
     t1 = max(t0 + 1.5, first_a - 0.1)
+    if bare:
+        t1 = hook
     tz, tp, tv = ti.get("zh", ""), ti.get("py", "").replace("-", ""), ti.get("vi", "")
     add(t0, t1, "BOX", r"{\an7\pos(0,985)\fad(250,250)\p1}m 0 0 l 1080 0 1080 500 0 500{\p0}", layer=0)
     ser = esc(series).replace("|", r"\N")
@@ -132,6 +136,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     add(t0, t1, "T1", r"{\pos(540,1215)\fad(250,250)\t(0,400,\fscx106\fscy106)\t(400,900,\fscx100\fscy100)}" + esc(tz))
     add(t0, t1, "T2", r"{\pos(540,1345)\fad(250,250)}" + esc(tp))
     add(t0, t1, "T3", r"{\pos(540,1420)\fad(250,250)}" + esc(tv))
+    if bare:  # cảnh nền tự có chữ lời, chữ 叮, thẻ cuối: chỉ giữ thẻ tên bài đè lên móc câu
+        return head + "\n".join(ev) + "\n"
     # nhãn kênh
     add(0, dur, "TAG", r"{\pos(48,150)\alpha&H30&}Ā Bǎo 阿宝 · baokhua.com", layer=0)
     # karaoke: dòng sau hiện sớm ~0,4 giây để kịp đọc (chữ cuối dòng trước đang ngân thì chuyển dòng).
@@ -283,6 +289,7 @@ def main():
     ap.add_argument("--font-zh")
     ap.add_argument("--font-lat")
     ap.add_argument("--keep", action="store_true", help="giữ thư mục tạm (tệp .ass, bộ lọc) để xem/sửa")
+    ap.add_argument("--bare", action="store_true", help="cảnh nền có sẵn chữ (tools/cast/mv2.py): 1 cảnh liền, không dải tối, không chữ lời")
     a = ap.parse_args()
 
     try:
@@ -325,7 +332,7 @@ def main():
     hook = a.hook if a.face else 0.0
     pip = a.pip if a.face else "none"
     bgs = [os.path.abspath(b) for b in (a.bg or [os.path.join(ROOT, "v4/home/city-tour-9x16.mp4")])]
-    scenes = scenes_for(tl, bgs, dur)
+    scenes = [{"a": 0.0, "dur": dur, "clip": bgs[0], "from": 0.0, "cd": probe_dur(bgs[0])}] if a.bare else scenes_for(tl, bgs, dur)
 
     tmp = tempfile.mkdtemp(prefix="mv_")
     pw, ph = (300, 300) if pip == "circle" else (300, 534)
@@ -337,7 +344,7 @@ def main():
         layout["two_faces"] = (min(ln["syl"][0][0] for ln in side) + LEAD - 0.8,
                                max(ln["syl"][-1][0] + ln["syl"][-1][1] for ln in side) + LEAD + 0.8)
     with open(os.path.join(tmp, "lyrics.ass"), "w", encoding="utf-8") as f:
-        f.write(build_ass(tl, fz, fl, dur, hook, layout))
+        f.write(build_ass(tl, fz, fl, dur, hook, layout, a.bare))
 
     inp, fc = [], []
     for i, s in enumerate(scenes):
@@ -345,6 +352,8 @@ def main():
         zoom = "1+0.045*t/%.3f" % max(0.5, s["dur"])
         if i % 2:
             zoom = "1.045-0.045*t/%.3f" % max(0.5, s["dur"])
+        if a.bare:
+            zoom = "1"
         fc.append(
             "[%d:v]trim=start=%.3f:duration=%.3f,setpts=PTS-STARTPTS,fps=%d,"
             "scale=w='trunc(%d*(%s)/2)*2':h=-2:eval=frame:flags=bicubic,crop=%d:%d,setsar=1,format=yuv420p[s%d]"
@@ -352,10 +361,13 @@ def main():
     nsc = len(scenes)
     fc.append("".join("[s%d]" % i for i in range(nsc)) + "concat=n=%d:v=1:a=0[bg]" % nsc)
     k = nsc
-    inp += ["-loop", "1", "-i", os.path.join(tmp, "shade.png")]
-    fc.append("[%d:v]format=rgba[shade]" % k)
-    fc.append("[bg][shade]overlay=0:0:shortest=1[b1]")
-    k += 1
+    if a.bare:  # cảnh có sẵn chữ: không dải tối (ảnh lặp vô tận nối vào nullsink làm ffmpeg không dừng)
+        fc.append("[bg]null[b1]")
+    else:
+        inp += ["-loop", "1", "-i", os.path.join(tmp, "shade.png")]
+        fc.append("[%d:v]format=rgba[shade]" % k)
+        fc.append("[bg][shade]overlay=0:0:shortest=1[b1]")
+        k += 1
     last = "b1"
     if a.face:
         inp += ["-ss", "%.3f" % f0, "-t", "%.3f" % dur, "-i", a.face]

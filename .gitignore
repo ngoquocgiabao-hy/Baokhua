@@ -11,3 +11,6 @@ tools/lop-server/node_modules/
 tools/lop-server/.wrangler/
 tools/lop-server/.dev.vars
 *.bo-cau.json
+
+# phông Google tải về cho tools/cast (không commit, tải lại theo README)
+tools/cast/fonts/
