@@ -381,6 +381,51 @@ const GT_MAU = [
      cau:[{han:'What time is breakfast?',py:'',nghia:'Mấy giờ có bữa sáng?'},{han:'The elevator is over there.',py:'',nghia:'Thang máy ở đằng kia.'},{han:'Check-out time is twelve noon.',py:'',nghia:'Giờ trả phòng là 12 giờ trưa.'}]}
   ]}
 ];
+/* ---------- 1b. THƯ VIỆN GIÁO TRÌNH MẪU THEO NGHỀ (13/12, Bảo "Có": soạn bộ Nhà máy và Đối ngoại) ----------
+   Chỉ bộ đã soát (soat: true) mới hiện cho mọi người, đúng như trang chủ ghi "bộ nào soát xong từng câu sẽ hiện".
+   Bảo soát ngay trong phần mềm bằng lop/?soat=1 (hiện cả bộ chờ soát, có nhãn). Soát xong: đổi soat thành true và thêm tên vào BO_DAT.
+   Câu và từ là kiến thức chung của nghề: không tên công ty, không tài liệu nội bộ. Pinyin đã đối chiếu từ điển (biến điệu 一/不 viết như sách dạy). */
+const GT_NGHE = [
+  {id:"nghe-nha-may", soat:false, ban:'2026-12-13', ten:"Tiếng Trung nhà máy · sản xuất, kiểm hàng", ngon_ngu:'zh', mau:2, mo_ta:"8 bài cho người làm dây chuyền, QC, kho ở nhà máy có đối tác Trung Quốc: giao ca, báo máy hỏng, kiểm hàng, 5S, an toàn, báo cáo. Bài 9 là từ ngành linh kiện điện tử (tuỳ chọn). Câu và từ chung của nghề, không gắn công ty nào.", bai:[
+    {ten:"Chào hỏi, bộ phận", muc_tieu:"Giới thiệu tên, bộ phận, hỏi đồng nghiệp làm ở đâu.", tu:[{"han":"部门","py":"bùmén","nghia":"bộ phận"},{"han":"车间","py":"chējiān","nghia":"phân xưởng"},{"han":"主管","py":"zhǔguǎn","nghia":"quản lý trực tiếp"},{"han":"同事","py":"tóngshì","nghia":"đồng nghiệp"},{"han":"质量","py":"zhìliàng","nghia":"chất lượng"}],
+     cau:[{"han":"我是质量部的小兰。","py":"Wǒ shì zhìliàng bù de Xiǎo Lán.","nghia":"Tôi là Lan ở bộ phận chất lượng."},{"han":"你在哪个部门？","py":"Nǐ zài nǎge bùmén?","nghia":"Bạn làm ở bộ phận nào?"},{"han":"我是新来的，请多关照。","py":"Wǒ shì xīn lái de, qǐng duō guānzhào.","nghia":"Tôi là người mới, mong được giúp đỡ."}]},
+    {ten:"Ca làm, giao ca", muc_tieu:"Nói ca làm, tăng ca, giao ca.", tu:[{"han":"白班","py":"báibān","nghia":"ca ngày"},{"han":"夜班","py":"yèbān","nghia":"ca đêm"},{"han":"加班","py":"jiābān","nghia":"tăng ca"},{"han":"交接班","py":"jiāojiēbān","nghia":"giao ca"},{"han":"打卡","py":"dǎkǎ","nghia":"chấm công"}],
+     cau:[{"han":"今天我上夜班。","py":"Jīntiān wǒ shàng yèbān.","nghia":"Hôm nay tôi làm ca đêm."},{"han":"现在交接班。","py":"Xiànzài jiāojiēbān.","nghia":"Bây giờ giao ca."},{"han":"今天要加班两个小时。","py":"Jīntiān yào jiābān liǎng ge xiǎoshí.","nghia":"Hôm nay phải tăng ca hai tiếng."}]},
+    {ten:"Dây chuyền, báo máy hỏng", muc_tieu:"Báo máy hỏng, xin dừng máy, gọi thợ sửa.", tu:[{"han":"生产线","py":"shēngchǎnxiàn","nghia":"dây chuyền sản xuất"},{"han":"机器","py":"jīqì","nghia":"máy móc"},{"han":"停机","py":"tíngjī","nghia":"dừng máy"},{"han":"维修","py":"wéixiū","nghia":"sửa chữa"},{"han":"师傅","py":"shīfu","nghia":"thợ cả, bác thợ"}],
+     cau:[{"han":"机器坏了，请帮我看一下。","py":"Jīqì huài le, qǐng bāng wǒ kàn yíxià.","nghia":"Máy hỏng rồi, nhờ anh xem giúp."},{"han":"这条线要停机。","py":"Zhè tiáo xiàn yào tíngjī.","nghia":"Dây chuyền này phải dừng máy."},{"han":"请叫维修师傅来。","py":"Qǐng jiào wéixiū shīfu lái.","nghia":"Xin gọi thợ sửa chữa đến."}]},
+    {ten:"Nguyên liệu đầu vào", muc_tieu:"Nhận nguyên liệu, kiểm quy cách, báo thiếu hàng.", tu:[{"han":"原材料","py":"yuáncáiliào","nghia":"nguyên vật liệu"},{"han":"来料检验","py":"láiliào jiǎnyàn","nghia":"kiểm tra nguyên liệu đầu vào"},{"han":"供应商","py":"gōngyìngshāng","nghia":"nhà cung cấp"},{"han":"规格","py":"guīgé","nghia":"quy cách"},{"han":"数量","py":"shùliàng","nghia":"số lượng"}],
+     cau:[{"han":"这批原材料到了。","py":"Zhè pī yuáncáiliào dào le.","nghia":"Lô nguyên liệu này đến rồi."},{"han":"规格不对，要退给供应商。","py":"Guīgé bú duì, yào tuì gěi gōngyìngshāng.","nghia":"Sai quy cách, phải trả lại nhà cung cấp."},{"han":"数量少了五箱。","py":"Shùliàng shǎo le wǔ xiāng.","nghia":"Số lượng thiếu năm thùng."}]},
+    {ten:"Lấy mẫu, hàng lỗi", muc_tieu:"Kiểm tra lấy mẫu, báo hàng lỗi, làm lại.", tu:[{"han":"抽样","py":"chōuyàng","nghia":"lấy mẫu"},{"han":"合格","py":"hégé","nghia":"đạt chuẩn"},{"han":"不良品","py":"bùliángpǐn","nghia":"hàng lỗi"},{"han":"返工","py":"fǎngōng","nghia":"làm lại"},{"han":"划伤","py":"huáshāng","nghia":"vết trầy xước"}],
+     cau:[{"han":"这批货要抽样检验。","py":"Zhè pī huò yào chōuyàng jiǎnyàn.","nghia":"Lô hàng này phải kiểm tra lấy mẫu."},{"han":"这个产品不合格。","py":"Zhège chǎnpǐn bù hégé.","nghia":"Sản phẩm này không đạt."},{"han":"不良品放在红色箱子里。","py":"Bùliángpǐn fàng zài hóngsè xiāngzi lǐ.","nghia":"Hàng lỗi để vào thùng màu đỏ."}]},
+    {ten:"An toàn, 5S", muc_tieu:"Nhắc an toàn, dọn vị trí làm việc theo 5S.", tu:[{"han":"安全帽","py":"ānquánmào","nghia":"mũ bảo hộ"},{"han":"手套","py":"shǒutào","nghia":"găng tay"},{"han":"小心","py":"xiǎoxīn","nghia":"cẩn thận"},{"han":"整理","py":"zhěnglǐ","nghia":"sàng lọc (S1 trong 5S)"},{"han":"整顿","py":"zhěngdùn","nghia":"sắp xếp (S2 trong 5S)"}],
+     cau:[{"han":"请戴好安全帽。","py":"Qǐng dàihǎo ānquánmào.","nghia":"Xin đội mũ bảo hộ cẩn thận."},{"han":"小心地滑！","py":"Xiǎoxīn dì huá!","nghia":"Cẩn thận sàn trơn!"},{"han":"下班前把工位整理好。","py":"Xiàbān qián bǎ gōngwèi zhěnglǐ hǎo.","nghia":"Trước khi tan ca, dọn gọn vị trí làm việc."}]},
+    {ten:"Đóng gói, xuất hàng", muc_tieu:"Hỏi giờ xuất hàng, kiểm nhãn, xếp pallet.", tu:[{"han":"出货","py":"chūhuò","nghia":"xuất hàng"},{"han":"包装","py":"bāozhuāng","nghia":"đóng gói"},{"han":"标签","py":"biāoqiān","nghia":"nhãn"},{"han":"箱子","py":"xiāngzi","nghia":"thùng"},{"han":"托盘","py":"tuōpán","nghia":"pallet"}],
+     cau:[{"han":"今天几点出货？","py":"Jīntiān jǐ diǎn chūhuò?","nghia":"Hôm nay mấy giờ xuất hàng?"},{"han":"标签贴错了。","py":"Biāoqiān tiē cuò le.","nghia":"Dán nhầm nhãn rồi."},{"han":"一个托盘放四十箱。","py":"Yí ge tuōpán fàng sìshí xiāng.","nghia":"Một pallet xếp bốn mươi thùng."}]},
+    {ten:"Họp ca, báo cáo", muc_tieu:"Báo sản lượng, mục tiêu, báo vấn đề với quản lý.", tu:[{"han":"开会","py":"kāihuì","nghia":"họp"},{"han":"报告","py":"bàogào","nghia":"báo cáo"},{"han":"产量","py":"chǎnliàng","nghia":"sản lượng"},{"han":"目标","py":"mùbiāo","nghia":"mục tiêu"},{"han":"问题","py":"wèntí","nghia":"vấn đề"}],
+     cau:[{"han":"今天的产量是两千个。","py":"Jīntiān de chǎnliàng shì liǎngqiān ge.","nghia":"Sản lượng hôm nay là hai nghìn cái."},{"han":"我们没有完成目标。","py":"Wǒmen méiyǒu wánchéng mùbiāo.","nghia":"Chúng tôi chưa hoàn thành mục tiêu."},{"han":"有问题马上报告。","py":"Yǒu wèntí mǎshàng bàogào.","nghia":"Có vấn đề thì báo cáo ngay."}]},
+    {ten:"Từ ngành linh kiện điện tử (tuỳ chọn)", muc_tieu:"Từ chung của nhà máy tụ điện, pin; đo và báo lỗi linh kiện.", tu:[{"han":"电容","py":"diànróng","nghia":"tụ điện"},{"han":"超级电容","py":"chāojí diànróng","nghia":"siêu tụ điện"},{"han":"电池","py":"diànchí","nghia":"pin"},{"han":"电压","py":"diànyā","nghia":"điện áp"},{"han":"电阻","py":"diànzǔ","nghia":"điện trở"}],
+     cau:[{"han":"请测一下电压。","py":"Qǐng cè yíxià diànyā.","nghia":"Xin đo điện áp."},{"han":"这个电容漏液了。","py":"Zhège diànróng lòuyè le.","nghia":"Tụ điện này bị rò dung dịch."}]}
+  ]},
+  {id:"nghe-doi-ngoai", soat:false, ban:'2026-12-13', ten:"Tiếng Trung đối ngoại · đón đoàn", ngon_ngu:'zh', mau:4, mo_ta:"8 bài cho người đón và làm việc với đoàn khách Trung Quốc ở doanh nghiệp, cơ quan: xưng hô, lịch trình, đón đoàn, lễ đón, toạ đàm, tiệc, tham quan, tiễn khách. Chỉ nghi thức và câu giao tiếp chung, không bàn chính trị.", bai:[
+    {ten:"Chào hỏi, xưng hô", muc_tieu:"Chào trang trọng, hỏi quý danh, làm quen.", tu:[{"han":"领导","py":"lǐngdǎo","nghia":"lãnh đạo"},{"han":"各位","py":"gèwèi","nghia":"quý vị"},{"han":"先生","py":"xiānsheng","nghia":"ông, ngài"},{"han":"女士","py":"nǚshì","nghia":"bà, quý bà"},{"han":"贵姓","py":"guìxìng","nghia":"quý danh (họ)"}],
+     cau:[{"han":"各位领导，大家好！","py":"Gèwèi lǐngdǎo, dàjiā hǎo!","nghia":"Kính chào quý vị lãnh đạo!"},{"han":"请问您贵姓？","py":"Qǐngwèn nín guìxìng?","nghia":"Xin hỏi quý danh của ngài?"},{"han":"很高兴认识您。","py":"Hěn gāoxìng rènshi nín.","nghia":"Rất vui được làm quen với ngài."}]},
+    {ten:"Lịch trình", muc_tieu:"Đọc lịch trình, báo giờ xuất phát, báo thay đổi.", tu:[{"han":"日程","py":"rìchéng","nghia":"lịch trình"},{"han":"安排","py":"ānpái","nghia":"sắp xếp"},{"han":"出发","py":"chūfā","nghia":"xuất phát"},{"han":"变化","py":"biànhuà","nghia":"thay đổi"},{"han":"通知","py":"tōngzhī","nghia":"thông báo"}],
+     cau:[{"han":"这是今天的日程安排。","py":"Zhè shì jīntiān de rìchéng ānpái.","nghia":"Đây là lịch trình hôm nay."},{"han":"上午九点出发。","py":"Shàngwǔ jiǔ diǎn chūfā.","nghia":"9 giờ sáng xuất phát."},{"han":"时间有变化，我马上通知您。","py":"Shíjiān yǒu biànhuà, wǒ mǎshàng tōngzhī nín.","nghia":"Thời gian có thay đổi, tôi sẽ báo ngài ngay."}]},
+    {ten:"Đón đoàn", muc_tieu:"Đón ở sân bay, hỏi thăm, giúp hành lý.", tu:[{"han":"代表团","py":"dàibiǎotuán","nghia":"đoàn đại biểu"},{"han":"机场","py":"jīchǎng","nghia":"sân bay"},{"han":"接","py":"jiē","nghia":"đón"},{"han":"行李","py":"xíngli","nghia":"hành lý"},{"han":"辛苦","py":"xīnkǔ","nghia":"vất vả"}],
+     cau:[{"han":"我们来机场接您。","py":"Wǒmen lái jīchǎng jiē nín.","nghia":"Chúng tôi ra sân bay đón ngài."},{"han":"一路辛苦了！","py":"Yílù xīnkǔ le!","nghia":"Quý vị đi đường vất vả rồi!"},{"han":"请上车，行李我们来拿。","py":"Qǐng shàng chē, xíngli wǒmen lái ná.","nghia":"Mời lên xe, hành lý để chúng tôi mang."}]},
+    {ten:"Lễ đón, giới thiệu đơn vị", muc_tieu:"Chào mừng đoàn, giới thiệu công ty hoặc đơn vị.", tu:[{"han":"欢迎仪式","py":"huānyíng yíshì","nghia":"lễ đón"},{"han":"介绍","py":"jièshào","nghia":"giới thiệu"},{"han":"公司","py":"gōngsī","nghia":"công ty"},{"han":"单位","py":"dānwèi","nghia":"đơn vị, cơ quan"},{"han":"员工","py":"yuángōng","nghia":"nhân viên"}],
+     cau:[{"han":"欢迎各位领导莅临指导。","py":"Huānyíng gèwèi lǐngdǎo lìlín zhǐdǎo.","nghia":"Chào mừng quý vị lãnh đạo đến thăm và chỉ đạo."},{"han":"请允许我介绍一下我们公司。","py":"Qǐng yǔnxǔ wǒ jièshào yíxià wǒmen gōngsī.","nghia":"Cho phép tôi giới thiệu về công ty chúng tôi."},{"han":"我们公司有五百名员工。","py":"Wǒmen gōngsī yǒu wǔbǎi míng yuángōng.","nghia":"Công ty chúng tôi có năm trăm nhân viên."}]},
+    {ten:"Toạ đàm, phiên dịch", muc_tieu:"Mời phát biểu, làm phiên dịch, chúc hợp tác.", tu:[{"han":"座谈会","py":"zuòtánhuì","nghia":"buổi toạ đàm"},{"han":"翻译","py":"fānyì","nghia":"phiên dịch"},{"han":"合作","py":"hézuò","nghia":"hợp tác"},{"han":"意见","py":"yìjiàn","nghia":"ý kiến"},{"han":"发言","py":"fāyán","nghia":"phát biểu"}],
+     cau:[{"han":"下面请王总发言。","py":"Xiàmiàn qǐng Wáng zǒng fāyán.","nghia":"Tiếp theo xin mời Tổng giám đốc Vương phát biểu."},{"han":"我来做翻译。","py":"Wǒ lái zuò fānyì.","nghia":"Tôi sẽ làm phiên dịch."},{"han":"希望我们合作愉快。","py":"Xīwàng wǒmen hézuò yúkuài.","nghia":"Mong chúng ta hợp tác vui vẻ."}]},
+    {ten:"Tiệc chiêu đãi", muc_tieu:"Mời rượu, cạn ly, mời món đặc sản.", tu:[{"han":"宴会","py":"yànhuì","nghia":"tiệc chiêu đãi"},{"han":"敬酒","py":"jìngjiǔ","nghia":"mời rượu"},{"han":"干杯","py":"gānbēi","nghia":"cạn ly"},{"han":"特色菜","py":"tèsè cài","nghia":"món đặc sản"},{"han":"尝","py":"cháng","nghia":"nếm"}],
+     cau:[{"han":"我敬您一杯。","py":"Wǒ jìng nín yì bēi.","nghia":"Tôi xin kính ngài một ly."},{"han":"干杯！","py":"Gānbēi!","nghia":"Cạn ly!"},{"han":"这是越南特色菜，请尝尝。","py":"Zhè shì Yuènán tèsè cài, qǐng chángchang.","nghia":"Đây là món đặc sản Việt Nam, mời ngài nếm thử."}]},
+    {ten:"Tham quan, chụp ảnh, quà", muc_tieu:"Dẫn đoàn tham quan, mời chụp ảnh chung, tặng quà.", tu:[{"han":"参观","py":"cānguān","nghia":"tham quan"},{"han":"合影","py":"héyǐng","nghia":"chụp ảnh chung"},{"han":"留念","py":"liúniàn","nghia":"lưu niệm"},{"han":"纪念品","py":"jìniànpǐn","nghia":"quà lưu niệm"},{"han":"车间","py":"chējiān","nghia":"phân xưởng"}],
+     cau:[{"han":"我带各位参观一下车间。","py":"Wǒ dài gèwèi cānguān yíxià chējiān.","nghia":"Tôi đưa quý vị đi tham quan phân xưởng."},{"han":"请大家合影留念。","py":"Qǐng dàjiā héyǐng liúniàn.","nghia":"Mời mọi người chụp ảnh lưu niệm."},{"han":"这是一点小纪念品。","py":"Zhè shì yìdiǎn xiǎo jìniànpǐn.","nghia":"Đây là chút quà lưu niệm nhỏ."}]},
+    {ten:"Tiễn khách, cảm ơn", muc_tieu:"Cảm ơn, chúc thượng lộ bình an, hẹn gặp lại.", tu:[{"han":"送别","py":"sòngbié","nghia":"tiễn"},{"han":"感谢","py":"gǎnxiè","nghia":"cảm ơn"},{"han":"一路平安","py":"yílù píng'ān","nghia":"thượng lộ bình an"},{"han":"保持联系","py":"bǎochí liánxì","nghia":"giữ liên lạc"},{"han":"顺利","py":"shùnlì","nghia":"thuận lợi"}],
+     cau:[{"han":"感谢各位的到来。","py":"Gǎnxiè gèwèi de dàolái.","nghia":"Cảm ơn quý vị đã đến."},{"han":"祝各位一路平安！","py":"Zhù gèwèi yílù píng'ān!","nghia":"Chúc quý vị thượng lộ bình an!"},{"han":"祝合作顺利！","py":"Zhù hézuò shùnlì!","nghia":"Chúc hợp tác thuận lợi!"}]}
+  ]}
+];
+const SOAT = /[?&]soat=1(&|$)/.test(location.search);
 const MAX_PLAYERS = 200, MAX_PHIEN = 40, KEY = 'bk_lop_v1';
 const DY_PHONG = '2026-11-30';   // phiên bản lời đồng ý trước khi mở phòng (luật 9 Hiến chương V7)
 const LOAI = {chon:'Trắc nghiệm', nghe:'Nghe rồi chọn', thanh_dieu:'Chọn thanh điệu'};
@@ -1047,7 +1092,7 @@ const Teach = {
     const feat = (title, body) => h('li', null, h('b', null, title), ' – ', body);
     const bo = BO_DAT.length
       ? h('ul', {style: 'margin:0;padding-left:20px;display:grid;gap:4px'}, ...BO_DAT.map(x => h('li', {text: x})))
-      : h('p', {style: 'margin:0;color:var(--mut)'}, 'Các bộ mẫu (HSK1–3, câu nghề khách sạn, câu nghề điều hành tour, thanh điệu, tiếng Anh nghề) đang được soát từng câu. Bộ nào soát xong sẽ hiện ở đây. Trong lúc chờ, thầy cô tự soạn giáo trình của lớp mình được ngay.');
+      : h('p', {style: 'margin:0;color:var(--mut)'}, 'Các bộ mẫu (HSK1–3, câu nghề khách sạn, nhà máy, đối ngoại đón đoàn, điều hành tour, thanh điệu, tiếng Anh nghề) đang được soát từng câu. Bộ nào soát xong sẽ hiện ở đây. Trong lúc chờ, thầy cô tự soạn giáo trình của lớp mình được ngay.');
     app.append(h('div', {class: 'wrap page'}, topbar('#', 'Dành cho giáo viên'),
       h('div', {class: 'card rise', style: 'margin-bottom:14px'},
         h('p', {style: 'margin:0 0 6px;font-size:17px;font-weight:800'}, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · Lớp đua top'),
@@ -1109,11 +1154,28 @@ const Home = {
     box.append(h('div', {class: 'row', style: 'margin-bottom:14px'},
       h('button', {class: 'btn pri', onclick: () => { const g = normGt({ten: 'Giáo trình mới', ngon_ngu: 'zh', mau: Store.d.gts.length % 6, bai: [{ten: 'Bài 1', tu: [{}, {}, {}, {}], cau: []}]}); Store.d.gts.unshift(g); Store.save(); location.hash = '#gt-sua/' + g.id; }}, ic('plus'), 'Giáo trình mới'),
       h('button', {class: 'btn', onclick: () => file.click()}, ic('upload'), 'Nhập JSON'), file));
+    box.append(this.gtLib());
     const grid = h('div', {class: 'grid rise'});
     if (!Store.d.gts.length) grid.append(h('div', {class: 'note'}, 'Chưa có giáo trình. Bấm “Giáo trình mới”.'));
     stag(Store.d.gts.map(g => this.gtCard(g))).forEach(c => grid.append(c));
     box.append(grid);
     return box;
+  },
+  // Thư viện giáo trình mẫu theo nghề: chép một bộ vào giáo trình của mình rồi sửa tuỳ lớp.
+  gtLib() {
+    const lib = GT_NGHE.filter(g => g.soat || SOAT);
+    if (!lib.length) return h('p', {class: 'note', style: 'margin:0 0 14px'}, 'Bộ giáo trình mẫu theo nghề (nhà máy, đối ngoại đón đoàn…) đang được soát từng câu; soát xong sẽ hiện ở đây để thầy cô thêm vào lớp.');
+    return h('div', {class: 'card', style: 'margin-bottom:14px'},
+      h('h2', {style: 'font-size:17px;margin:0 0 4px'}, 'Thư viện giáo trình theo nghề'),
+      h('p', {style: 'margin:0 0 8px;color:var(--mut);font-size:14.5px;line-height:1.5'}, 'Bấm “Thêm” để chép bộ mẫu vào giáo trình của bạn, rồi sửa tuỳ lớp.' + (SOAT ? ' Đang mở chế độ soát: bộ chờ soát chỉ hiện khi có ?soat=1.' : '')),
+      ...lib.map(g => {
+        const n = normGt(clone(g)), c = gtCount(n), da = Store.d.gts.some(x => x.ten === g.ten);
+        return h('div', {class: 'row', style: 'gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap'},
+          h('div', {style: 'min-width:0'}, h('b', {style: 'display:block;line-height:1.35'}, g.ten),
+            h('span', {style: 'color:var(--mut);font-size:13.5px'}, c.bai + ' bài · ' + c.tu + ' từ · ' + c.cau + ' câu mẫu'),
+            g.soat ? null : h('span', {class: 'chip', style: 'margin-left:6px'}, 'Chờ Bảo soát')),
+          h('button', {class: 'btn sm' + (da ? '' : ' pri'), disabled: da, onclick: () => { Store.d.gts.unshift(n); Store.save(); toast('Đã thêm “' + g.ten + '” vào giáo trình của bạn.'); route(); }}, da ? 'Đã thêm' : 'Thêm'));
+      }));
   },
   gtCard(g) {
     const c = gtCount(g), preview = [];
