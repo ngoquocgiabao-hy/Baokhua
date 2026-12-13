@@ -49,6 +49,7 @@ export const EVENTS = [
       const S = g.S, me = g.fac(S.player);
       if (S.player === 'so') return 'Tháng 4 năm 206 TCN. Nhà Tần đã mất. Sau Hồng Môn yến, Bá Vương Hạng Vũ chia thiên hạ cho 18 chư hầu rồi về đóng đô ở Bành Thành – "áo gấm về làng". Nhưng lòng người chưa phục: Điền Vinh ở Tề không được phong vương, Trần Dư chỉ được ba huyện, còn Lưu Bang bị đẩy vào Hán Trung hiểm trở. Hãy giữ ngôi bá chủ – và thống nhất thiên hạ.';
       if (S.player === 'han') return 'Tháng 4 năm 206 TCN. Bạn vào Hàm Dương trước nhưng phải nhường Bá Vương, bị phong làm Hán vương ở Hán Trung; sạn đạo sau lưng đã đốt. Ba tướng Tần cũ chặn cửa Quan Trung. Hãy tìm đường ra, chiêu hiền đãi sĩ và tranh thiên hạ với Hạng Vũ.';
+      if (S.off) { const fm = FAMILIES[S.off.fam], L = g.fac(S.off.lord); return `Tháng 4 năm 206 TCN. ${S.custom.name}, con nhà ${fm.vi.toLowerCase()}, đến ${g.prov(S.F[S.off.lord].cap).vi} xin theo phò ${L.title} ${g.gd(S.F[S.off.lord].ruler).vi}. Bạn khởi đầu là ${S.custom.fac.title} ${S.custom.fac.tZh} (${S.custom.fac.tPy}), cầm một toán bộ khúc nhỏ. Hãy làm theo quân lệnh, lập công đánh thành, dâng sáng kiến – công trạng đủ thì thăng quan, cao nhất được phong vương, có nước riêng.`; }
       if (S.custom) { const fm = FAMILIES[S.custom.fam]; return `Tháng 4 năm 206 TCN. ${S.custom.name}, con nhà ${fm.vi.toLowerCase()}, dấy nghĩa ở ${g.prov(g.capital('ta')).vi}. Mười tám chư hầu đang chia nhau thiên hạ dưới quyền Bá Vương Hạng Vũ. Sở trường của nhà bạn: ${fm.uniq} Hãy dùng nó gây dựng cơ đồ.`; }
       return `Tháng 4 năm 206 TCN. Bạn là ${g.gd(S.F[S.player].ruler).vi}, ${me.title}. Mười tám chư hầu chia nhau thiên hạ dưới quyền Tây Sở Bá Vương. Giữ nước, mở đất, kết minh – thiên hạ thuộc về người biết nắm thời.`;
     }, choices: () => [{ t: 'Lên đường', act: () => {} }] },
@@ -176,10 +177,63 @@ export const EVENTS = [
       { t: 'Bá Vương biệt Cơ – quyết chiến', d: '霸王别姬 (Bàwáng bié Jī · Bá Vương từ biệt Ngu Cơ): sức đánh ×1,5 trong 4 tháng.', act: g => { const a = g.armyOfGen('hangvu'); if (a) { a.mor = 100; a.buff.bietco = g.S.turn + 4; } g.seen('biecco'); } }
     ], aiPick: () => 0 },
 
-  { id: 'mocdon', when: g => g.S.turn >= 9 && g.rnd() < .07, actor: 'none', show: () => true,
-    title: 'Hung Nô xuống phía nam', zh: '冒顿单于', py: 'Mòdú Chányú', mean: 'Thiền Vu Mặc Đốn của Hung Nô',
-    text: () => 'Ở thảo nguyên phương bắc, Thiền Vu Mặc Đốn đánh tan Đông Hồ, đuổi Nguyệt Thị. Kỵ binh Hung Nô bắt đầu cướp phá biên ải: các thành giáp Trường Thành mất quân giữ thành và lòng dân.',
-    choices: () => [{ t: 'Đã rõ', act: g => { for (const id of ['vantrung', 'nhanmon', 'thuongquan', 'dai', 'lieutay', 'bacdia']) { const Q = g.S.P[P(g, id)]; Q.gar *= .7; Q.loy = Math.max(5, Q.loy - 10); } } }], aiPick: () => 0 },
+  { id: 'mocdon', when: g => g.S.turn >= 9 && alive(g, 'hungno') && !alive(g, 'donghu') && g.rnd() < .07, actor: 'none', show: () => true,
+    title: 'Hung Nô cướp biên', zh: '匈奴寇边', py: 'Xiōngnú kòu biān', mean: 'Hung Nô cướp phá biên giới',
+    text: () => 'Thiền Vu Mặc Đốn đã gồm Đông Hồ. Từng toán kỵ binh Hung Nô vượt Trường Thành cướp người, cướp lúa: các thành giáp biên mất quân giữ thành và lòng dân.',
+    choices: () => [{ t: 'Đã rõ', act: g => { for (const id of ['vantrung', 'nhanmon', 'thuongquan', 'dai', 'lieutay', 'bacdia']) { const Q = g.S.P[P(g, id)]; if (Q.o === 'hungno') continue; Q.gar *= .7; Q.loy = Math.max(5, Q.loy - 10); } } }], aiPick: () => 0 },
+
+  /* ---------- phần 2: châu Á ---------- */
+  { id: 'macdon', when: g => g.S.turn >= 3 && alive(g, 'hungno') && alive(g, 'donghu') && !g.atWar('hungno', 'donghu'), actor: 'hungno', show: g => ['donghu', 'yen', 'dai', 'ld'].includes(g.S.player) || g.S.off?.lord === 'hungno',
+    title: 'Mặc Đốn và Đông Hồ', zh: '冒顿单于', py: 'Mòdú Chányú', mean: 'Thiền Vu Mặc Đốn của Hung Nô', cy: 'diabanh',
+    text: () => 'Đông Hồ cậy mạnh, sai sứ đòi con ngựa thiên lý của Mặc Đốn – ông cho. Lại đòi một người vợ của Thiền Vu – ông cũng cho. Rồi Đông Hồ đòi dải đất hoang nghìn dặm giữa hai nước. Quần thần bảo đất bỏ hoang, cho cũng được. Mặc Đốn nổi giận: "Đất là gốc của nước, sao lại cho người!"',
+    choices: () => [
+      { t: 'Đất là gốc của nước – xuất quân', d: 'Đánh úp Đông Hồ khi chúng còn khinh địch: thêm một đạo kỵ binh, quân Đông Hồ mất sĩ khí.', act: g => { addArmy(g, 'hungno', g.capital('hungno'), { ky: 9, bo: 1, no: 2 }); g.declare('hungno', 'donghu', 'đất là gốc của nước'); for (const a of g.armiesOf('donghu')) a.mor = Math.max(20, a.mor - 25); } },
+      { t: 'Nhường đất cho yên', d: 'Mất một thành giáp Đông Hồ, danh vọng −10.', act: g => { const p = g.provsOf('hungno').find(q => q !== g.capital('hungno') && g.W.adj[q].some(r => g.S.P[r].o === 'donghu')); if (p != null) g.S.P[p].o = 'donghu'; g.pres('hungno', -10); } }],
+    aiPick: () => 0 },
+  { id: 'mychau', when: g => g.S.turn >= 8 && alive(g, 'namviet') && alive(g, 'aulac') && has(g, 'trongthuy', 'namviet') && (g.atWar('namviet', 'aulac') || g.S.turn >= 14), actor: 'aulac',
+    show: g => ['namviet', 'aulac', 'manviet', 'dongau'].includes(g.S.player) || ['namviet', 'aulac'].includes(g.S.off?.lord), title: 'Mỵ Châu – Trọng Thủy', zh: '媚珠与仲始', py: 'Mèizhū yǔ Zhòngshǐ', mean: 'Mỵ Châu và Trọng Thủy', cy: 'nothan',
+    text: () => 'Triệu Đà nhiều lần đánh Âu Lạc mà không thắng nổi nỏ thần của An Dương Vương. Nay ông sai sứ cầu hôn công chúa Mỵ Châu cho con trai là Trọng Thủy, xin hai nước giao hảo. Truyền thuyết kể Trọng Thủy ở rể ở Cổ Loa, dỗ Mỵ Châu cho xem nỏ thần rồi lén thay lẫy nỏ bằng móng rùa giả…',
+    choices: () => [
+      { t: 'Gả Mỵ Châu, kết thông gia', d: 'Hòa với Nam Việt 12 tháng. Nhưng sau đó nỏ thần có thể mất linh (theo truyền thuyết).', act: g => { if (g.atWar('namviet', 'aulac')) g.makePeace('namviet', 'aulac'); g.S.F.namviet.truce.aulac = g.S.F.aulac.truce.namviet = g.S.turn + 12; g.addRel('namviet', 'aulac', 30); g.S.ev.flags.trongthuy = g.S.turn + 10; } },
+      { t: 'Từ chối, giữ nỏ thần', d: 'Nam Việt tuyên chiến, nhưng nỏ thần còn: giữ Cổ Loa vững như bàn thạch.', act: g => { if (!g.atWar('namviet', 'aulac')) { g.S.F.namviet.truce.aulac = 0; g.declare('namviet', 'aulac', 'cầu hôn bị khước từ'); } } }],
+    aiPick: () => 0 },
+  { id: 'mychau2', when: g => g.S.ev.flags.trongthuy && g.S.turn >= g.S.ev.flags.trongthuy && alive(g, 'namviet') && alive(g, 'aulac'), actor: 'none', show: () => true,
+    title: 'Mất lẫy nỏ thần', zh: '神弩失灵', py: 'shénnǔ shīlíng', mean: 'nỏ thần mất linh nghiệm', cy: 'nothan',
+    text: () => 'Trọng Thủy lấy được lẫy nỏ rồi về nước. Triệu Đà lập tức kéo quân sang. An Dương Vương cậy có nỏ thần vẫn ung dung đánh cờ – đến khi giặc tới chân thành mới biết nỏ đã mất linh. Truyền thuyết kể Mỵ Châu rắc lông ngỗng dọc đường chạy để chồng tìm theo…',
+    choices: () => [{ t: 'Đã rõ', act: g => { g.S.ev.flags.nothanLost = 1; if (!g.atWar('namviet', 'aulac')) { g.S.F.namviet.truce.aulac = 0; g.declare('namviet', 'aulac', 'đã có lẫy nỏ thần'); }
+      addArmy(g, 'namviet', g.capital('namviet'), { bo: 6, no: 3, ky: 1 }, has(g, 'trongthuy', 'namviet') && !g.armyOfGen('trongthuy') ? 'trongthuy' : null); } }], aiPick: () => 0 },
+  { id: 'veman', when: g => g.S.turn >= 12 && alive(g, 'cotrieutien') && g.S.Gn.veman?.gone && (!alive(g, 'yen') || g.rnd() < .05), actor: 'cotrieutien', show: g => g.S.player === 'cotrieutien',
+    title: 'Vệ Mãn sang Triều Tiên', zh: '卫满朝鲜', py: 'Wèi Mǎn Cháoxiǎn', mean: 'Vệ Mãn ở Triều Tiên',
+    text: () => 'Đất Yên loạn lạc. Tướng Vệ Mãn búi tóc kiểu người Đông Di, dẫn hơn nghìn người vượt sông Áp Lục xin theo vua Chuẩn của Cổ Triều Tiên.',
+    choices: () => [
+      { t: 'Thu nhận, giao giữ biên giới phía tây', d: 'Có thêm tướng Vệ Mãn và một đạo quân – nhưng ông ta nhiều tham vọng (lòng trung thấp).', act: g => { const c = g.capital('cotrieutien'); activate(g, 'veman', 'cotrieutien', c); g.S.Gn.veman.loyal = 40; addArmy(g, 'cotrieutien', c, { bo: 3, ky: 1, no: 1 }, 'veman'); if (g.S.player !== 'cotrieutien') g.S.ev.flags.vemanCoup = g.S.turn + 6; } },
+      { t: 'Không nhận', act: () => {} }], aiPick: () => 0 },
+  { id: 'veman2', when: g => g.S.ev.flags.vemanCoup && g.S.turn >= g.S.ev.flags.vemanCoup && alive(g, 'cotrieutien') && has(g, 'veman', 'cotrieutien'), actor: 'none', show: g => ['yen', 'ld', 'phudu', 'thinquoc'].includes(g.S.player),
+    title: 'Vệ Mãn đoạt ngôi', zh: '卫满朝鲜', py: 'Wèi Mǎn Cháoxiǎn', mean: 'Vệ Mãn ở Triều Tiên',
+    text: () => 'Vệ Mãn nói dối có quân lớn kéo tới, xin vào kinh "hộ giá", rồi đánh đuổi vua Chuẩn, tự lập làm vua ở thành Vương Hiểm – sử gọi là Vệ Mãn Triều Tiên (năm 194 TCN).',
+    choices: () => [{ t: 'Đã rõ', act: g => { g.S.F.cotrieutien.ruler = 'veman'; g.S.Gn.veman.role = 'ruler'; g.S.Gn.veman.loyal = 100; if (has(g, 'cochuan', 'cotrieutien')) { const a = g.armyOfGen('cochuan'); if (a) a.gen = 'veman'; g.S.Gn.cochuan.gone = true; } } }], aiPick: () => 0 },
+  { id: 'dalang', when: g => g.S.turn >= 6 && alive(g, 'dalang') && g.S.player !== 'dalang' && g.provsOf(g.S.player).some(p => g.W.adj[p].some(q => g.S.P[q].o === 'dalang')), actor: 'player',
+    title: 'Sứ giả Dạ Lang', zh: '夜郎自大', py: 'Yèláng zì dà', mean: 'Dạ Lang tự cho mình là lớn', cy: 'dalang',
+    text: g => `Sứ giả của bạn tới nước Dạ Lang. Dạ Lang hầu hỏi: "${g.fac(g.S.player).vi} với nước ta, bên nào lớn hơn?" – trong khi Dạ Lang chỉ rộng bằng một quận. Năm 122 TCN, sứ giả nhà Hán cũng nghe đúng câu ấy, thành ra câu thành ngữ.`,
+    choices: () => [{ t: 'Cười xòa, tặng lụa (50 vàng)', d: 'Quan hệ với Dạ Lang +30.', act: g => { const F = g.S.F[g.S.player]; F.gold = Math.max(0, F.gold - 50); g.addRel(g.S.player, 'dalang', 30); } },
+      { t: 'Phô trương binh uy', d: 'Dạ Lang hoảng sợ: quan hệ +10, dễ chịu thần phục hơn.', act: g => { g.addRel(g.S.player, 'dalang', 10); g.S.ev.flags.dalangAwe = 1; } }] },
+  { id: 'tuphuc', when: g => g.S.turn >= 5 && !g.officer() && g.provsOf(g.S.player).some(p => ['langnha', 'donglai', 'tucmac', 'dam', 'coike', 'ngo'].includes(g.prov(p).id)) && g.rnd() < .12, actor: 'player',
+    title: 'Từ Phúc vượt biển', zh: '徐福东渡', py: 'Xú Fú dōng dù', mean: 'Từ Phúc vượt biển sang phía đông', cy: 'tuphuc',
+    text: () => 'Phương sĩ Từ Phúc – người từng được Tần Thủy Hoàng cho mấy nghìn đồng nam đồng nữ ra biển tìm thuốc trường sinh – xin thêm thuyền để lại vượt biển sang phía đông. Truyền thuyết Nhật Bản kể ông đã tới đó và ở lại.',
+    choices: () => [{ t: 'Cấp thuyền (150 vàng)', d: '+40 điểm sáng kiến; quan hệ với các nước Đông Doanh +20.', act: g => { const F = g.S.F[g.S.player]; if (F.gold >= 150) { F.gold -= 150; F.sk += 40; for (const f of ['nuy', 'xuatvan', 'daihoa']) if (alive(g, f)) g.addRel(g.S.player, f, 20); } } }, { t: 'Thôi', act: () => {} }] },
+  { id: 'sichou', when: g => !g.officer() && g.provsOf(g.S.player).some(p => g.W.rg[p] === 'tay' || g.prov(p).id === 'donhoang'), actor: 'player',
+    title: 'Con đường tơ lụa', zh: '丝绸之路', py: 'Sīchóu zhī lù', mean: 'đường buôn tơ lụa sang phương Tây', cy: 'sichou',
+    text: () => 'Thương nhân Tây Vực dắt lạc đà mang ngọc Vu Điền, ngựa Đại Uyển, nho, cỏ linh lăng tới đổi lấy tơ lụa. Phải tới năm 138 TCN Trương Khiên mới đi sứ mở con đường này – bạn có thể mở nó sớm hơn cả trăm năm.',
+    choices: () => [{ t: 'Mở chợ biên, đón thương đoàn', d: 'Mỗi tháng +20 vàng, thêm 22 vàng cho mỗi thành Tây Vực của ta.', act: g => { g.S.ev.flags.silk = g.S.player; } }] },
+  { id: 'hoathan', when: g => g.S.turn >= 10 && alive(g, 'hungno') && g.S.player !== 'hungno' && !g.officer() && g.provsOf(g.S.player).some(p => g.W.adj[p].some(q => g.S.P[q].o === 'hungno')) && g.rnd() < (g.atWar(g.S.player, 'hungno') ? .3 : .08), actor: 'player',
+    title: 'Vây ở Bạch Đăng', zh: '白登之围', py: 'Báidēng zhī wéi', mean: 'cuộc vây ở núi Bạch Đăng', cy: 'hoathan',
+    text: () => 'Kỵ binh Hung Nô tràn qua Trường Thành. Năm 200 TCN chính Lưu Bang bị kỵ binh của Mặc Đốn vây bảy ngày ở núi Bạch Đăng, phải nhờ Trần Bình dùng kế mới thoát; sau đó nhà Hán theo kế "hòa thân": gả công chúa, nộp lụa, rượu, gạo hằng năm.',
+    choices: () => [
+      { t: 'Hòa thân, nộp lụa (200 vàng)', d: 'Hòa với Hung Nô 24 tháng, quan hệ +40, danh vọng −5.', act: g => { const pl = g.S.player, F = g.S.F[pl]; F.gold = Math.max(0, F.gold - 200); if (g.atWar(pl, 'hungno')) g.makePeace(pl, 'hungno'); F.truce.hungno = g.S.F.hungno.truce[pl] = g.S.turn + 24; g.addRel(pl, 'hungno', 40); g.pres(pl, -5); } },
+      { t: 'Quyết chiến với thảo nguyên', d: 'Hung Nô kéo thêm một đạo kỵ binh lớn tới biên giới. Thắng được thì danh vọng lẫy lừng.', act: g => { const pl = g.S.player; if (!g.atWar(pl, 'hungno')) { g.S.F.hungno.truce[pl] = 0; g.declare('hungno', pl, 'cướp biên'); } const b = g.provsOf('hungno').find(q => g.W.adj[q].some(r => g.S.P[r].o === pl)); if (b != null) addArmy(g, 'hungno', b, { ky: 10, bo: 1, no: 2 }); g.pres(pl, 3); } }] },
+  { id: 'tudai', when: g => ['zaozhi', 'yinshua', 'zhinan', 'huoyao'].every(t => g.tk(g.S.player, t)), actor: 'player', title: 'Tứ đại phát minh', zh: '四大发明', py: 'sì dà fāmíng', mean: 'bốn phát minh lớn', cy: 'tudai',
+    text: () => 'Giấy, in ấn, la bàn, thuốc súng – bốn phát minh lớn của Trung Hoa, mà thật ra phải hơn nghìn năm sau mới có đủ. Bốn phương kinh ngạc trước tài trí của bạn.',
+    choices: () => [{ t: 'Truyền khắp bốn phương', d: 'Danh vọng +15.', act: g => g.pres(g.S.player, 15) }] },
 
   /* ---------- sự kiện riêng của gia thế (chỉ người chơi) ---------- */
   { id: 'nham', when: g => famEvOk(g, ['thuong'], 3), actor: 'player', title: 'Nhà họ Nhâm trữ thóc', zh: '任氏窖粟', py: 'Rènshì jiào sù', mean: 'nhà họ Nhâm đào hầm trữ thóc',

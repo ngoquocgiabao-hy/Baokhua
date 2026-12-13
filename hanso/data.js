@@ -38,6 +38,35 @@ export const FACTIONS = [
   { id: 'gd', vi: 'Giao Đông', zh: '胶东', py: 'Jiāodōng', ch: '胶', chPy: 'Jiāo', col: '#5ab0d8', ruler: 'dienthi', cap: 'tucmac', title: 'Giao Đông vương', tZh: '胶东王', tPy: 'Jiāodōng wáng', agg: .15, gold: 220, food: 330, pres: 22, mix: [5, 2, 3] },
   { id: 'te', vi: 'Tề', zh: '齐', py: 'Qí', ch: '齐', chPy: 'Qí', col: '#2a78c0', ruler: 'diendo', cap: 'lamtruy', title: 'Tề vương', tZh: '齐王', tPy: 'Qí wáng', agg: .4, gold: 380, food: 520, pres: 32, mix: [5, 2, 3] },
   { id: 'tb', vi: 'Tế Bắc', zh: '济北', py: 'Jǐběi', ch: '济', chPy: 'Jǐ', col: '#c9a85c', ruler: 'dienan', cap: 'bacduong', title: 'Tế Bắc vương', tZh: '济北王', tPy: 'Jǐběi wáng', agg: .2, gold: 180, food: 260, pres: 20, mix: [5, 2, 3] },
+  /* ---------- ngoài Trung Nguyên (phần 2: châu Á) ---------- */
+  { id: 'hungno', rg: 'bac', vi: 'Hung Nô', zh: '匈奴', py: 'Xiōngnú', ch: '匈', chPy: 'Xiōng', col: '#8b6d2f', ruler: 'macdon', cap: 'longthanh', title: 'Thiền Vu', tZh: '单于', tPy: 'Chányú', agg: .9, gold: 400, food: 700, pres: 55, mix: [1, 7, 2], trait: 'kyxa', culture: 'steppe' },
+  { id: 'donghu', rg: 'bac', vi: 'Đông Hồ', zh: '东胡', py: 'Dōnghú', ch: '胡', chPy: 'Hú', col: '#5f9e6e', ruler: 'donghuvuong', cap: 'donghu', title: 'Đông Hồ vương', tZh: '东胡王', tPy: 'Dōnghú wáng', agg: .5, gold: 200, food: 300, pres: 30, mix: [2, 6, 2], trait: 'kyxa', culture: 'steppe' },
+  { id: 'nguyetthi', rg: 'tay', vi: 'Nguyệt Thị', zh: '月氏', py: 'Yuèzhī', ch: '月', chPy: 'Yuè', col: '#c45a3c', ruler: 'nguyetthivuong', cap: 'chieuvu', title: 'Nguyệt Thị vương', tZh: '月氏王', tPy: 'Yuèzhī wáng', agg: .45, gold: 260, food: 350, pres: 32, mix: [3, 5, 2], trait: 'kyxa', culture: 'steppe' },
+  { id: 'oton', rg: 'tay', vi: 'Ô Tôn', zh: '乌孙', py: 'Wūsūn', ch: '孙', chPy: 'Sūn', col: '#9a7fc0', ruler: 'conmac', cap: 'xichcoc', title: 'Côn Mạc', tZh: '昆莫', tPy: 'Kūnmò', agg: .35, gold: 200, food: 300, pres: 26, mix: [2, 6, 2], trait: 'kyxa', culture: 'steppe' },
+  { id: 'laulan', rg: 'tay', vi: 'Lâu Lan', zh: '楼兰', py: 'Lóulán', ch: '楼', chPy: 'Lóu', col: '#c9a04a', ruler: 'laulanvuong', cap: 'laulan', title: 'Lâu Lan vương', tZh: '楼兰王', tPy: 'Lóulán wáng', agg: .15, gold: 220, food: 220, pres: 20, mix: [5, 2, 3], culture: 'oasis' },
+  { id: 'khautu', rg: 'tay', vi: 'Khâu Từ', zh: '龟兹', py: 'Qiūcí', ch: '龟', chPy: 'Qiū', col: '#3fa0a0', ruler: 'khautuvuong', cap: 'khautu', title: 'Khâu Từ vương', tZh: '龟兹王', tPy: 'Qiūcí wáng', agg: .25, gold: 260, food: 260, pres: 24, mix: [5, 2, 3], culture: 'oasis' },
+  { id: 'vudien', rg: 'tay', vi: 'Vu Điền', zh: '于阗', py: 'Yútián', ch: '阗', chPy: 'Tián', col: '#7fb05a', ruler: 'vudienvuong', cap: 'vudien', title: 'Vu Điền vương', tZh: '于阗王', tPy: 'Yútián wáng', agg: .2, gold: 280, food: 260, pres: 24, mix: [5, 2, 3], culture: 'oasis' },
+  { id: 'daiuyen', rg: 'tay', vi: 'Đại Uyển', zh: '大宛', py: 'Dàyuān', ch: '宛', chPy: 'Yuān', col: '#d07a50', ruler: 'daiuyenvuong', cap: 'quyson', title: 'Đại Uyển vương', tZh: '大宛王', tPy: 'Dàyuān wáng', agg: .3, gold: 300, food: 320, pres: 30, mix: [4, 4, 2], trait: 'hanhuyet', culture: 'oasis' },
+  { id: 'khangcu', rg: 'tay', vi: 'Khang Cư', zh: '康居', py: 'Kāngjū', ch: '康', chPy: 'Kāng', col: '#8a6a9a', ruler: 'khangcuvuong', cap: 'khangcu', title: 'Khang Cư vương', tZh: '康居王', tPy: 'Kāngjū wáng', agg: .35, gold: 220, food: 280, pres: 24, mix: [2, 6, 2], trait: 'kyxa', culture: 'steppe' },
+  { id: 'daiha', rg: 'tay', vi: 'Đại Hạ', zh: '大夏', py: 'Dàxià', ch: '夏', chPy: 'Xià', col: '#4a7ad0', ruler: 'daihavuong', cap: 'lamthi', title: 'Đại Hạ vương', tZh: '大夏王', tPy: 'Dàxià wáng', agg: .55, gold: 420, food: 420, pres: 40, mix: [6, 2, 2], trait: 'phalanx', culture: 'greek' },
+  { id: 'khuong', rg: 'tang', vi: 'Khương', zh: '羌', py: 'Qiāng', ch: '羌', chPy: 'Qiāng', col: '#a08060', ruler: 'khuonghao', cap: 'thanhhai', title: 'Khương hào', tZh: '羌豪', tPy: 'Qiāng háo', agg: .35, gold: 160, food: 240, pres: 20, mix: [3, 5, 2], culture: 'steppe' },
+  { id: 'nhalung', rg: 'tang', vi: 'Nhã Lung', zh: '雅隆', py: 'Yǎlóng', ch: '雅', chPy: 'Yǎ', col: '#b05060', ruler: 'nhalungvuong', cap: 'nhalung', title: 'Nhã Lung vương', tZh: '雅隆王', tPy: 'Yǎlóng wáng', agg: .2, gold: 180, food: 220, pres: 22, mix: [5, 3, 2], culture: 'tibet' },
+  { id: 'tuonghung', rg: 'tang', vi: 'Tượng Hùng', zh: '象雄', py: 'Xiàngxióng', ch: '象', chPy: 'Xiàng', col: '#6080a0', ruler: 'tuonghungvuong', cap: 'tuonghung', title: 'Tượng Hùng vương', tZh: '象雄王', tPy: 'Xiàngxióng wáng', agg: .2, gold: 180, food: 200, pres: 22, mix: [5, 3, 2], culture: 'tibet' },
+  { id: 'dien', rg: 'tnam', vi: 'Điền', zh: '滇', py: 'Diān', ch: '滇', chPy: 'Diān', col: '#2f9f6f', ruler: 'dienvuong', cap: 'dien', title: 'Điền vương', tZh: '滇王', tPy: 'Diān wáng', agg: .25, gold: 260, food: 300, pres: 26, mix: [6, 1, 3] },
+  { id: 'dalang', rg: 'tnam', vi: 'Dạ Lang', zh: '夜郎', py: 'Yèláng', ch: '夜', chPy: 'Yè', col: '#b04a8a', ruler: 'dalanghau', cap: 'dalang', title: 'Dạ Lang hầu', tZh: '夜郎侯', tPy: 'Yèláng hóu', agg: .3, gold: 180, food: 220, pres: 20, mix: [6, 1, 3] },
+  { id: 'ailao', rg: 'tnam', vi: 'Ai Lao', zh: '哀牢', py: 'Āiláo', ch: '牢', chPy: 'Láo', col: '#7aa03a', ruler: 'ailaovuong', cap: 'ailao', title: 'Ai Lao vương', tZh: '哀牢王', tPy: 'Āiláo wáng', agg: .2, gold: 180, food: 240, pres: 20, mix: [6, 1, 3], trait: 'tuongbinh' },
+  { id: 'namviet', rg: 'nam', vi: 'Nam Việt', zh: '南越', py: 'Nányuè', ch: '越', chPy: 'Yuè', col: '#d4553a', ruler: 'trieuda', cap: 'phiennung', title: 'Nam Việt vương', tZh: '南越王', tPy: 'Nányuè wáng', agg: .55, gold: 420, food: 480, pres: 40, mix: [6, 1, 3], sea: 1 },
+  { id: 'manviet', rg: 'nam', vi: 'Mân Việt', zh: '闽越', py: 'Mǐnyuè', ch: '闽', chPy: 'Mǐn', col: '#4a90a0', ruler: 'vochu', cap: 'dongda', title: 'Mân Việt vương', tZh: '闽越王', tPy: 'Mǐnyuè wáng', agg: .3, gold: 220, food: 260, pres: 24, mix: [6, 1, 3], sea: 1 },
+  { id: 'dongau', rg: 'nam', vi: 'Đông Âu', zh: '东瓯', py: 'Dōng\'ōu', ch: '瓯', chPy: 'Ōu', col: '#9ab04a', ruler: 'dao', cap: 'dongau', title: 'Đông Âu vương', tZh: '东瓯王', tPy: 'Dōng\'ōu wáng', agg: .2, gold: 180, food: 220, pres: 20, mix: [6, 1, 3], sea: 1 },
+  { id: 'aulac', rg: 'nam', vi: 'Âu Lạc', zh: '瓯雒', py: 'Ōuluò', ch: '雒', chPy: 'Luò', col: '#e0b020', ruler: 'anduongvuong', cap: 'coloa', title: 'An Dương Vương', tZh: '安阳王', tPy: 'Ānyáng wáng', agg: .3, gold: 380, food: 520, pres: 40, mix: [5, 0, 5], trait: 'nothan', sea: 1, culture: 'viet' },
+  { id: 'cotrieutien', rg: 'dong', vi: 'Cổ Triều Tiên', zh: '古朝鲜', py: 'Gǔ Cháoxiǎn', ch: '朝', chPy: 'Cháo', col: '#3a8fd8', ruler: 'cochuan', cap: 'vuonghiem', title: 'Triều Tiên vương', tZh: '朝鲜王', tPy: 'Cháoxiǎn wáng', agg: .3, gold: 280, food: 320, pres: 28, mix: [5, 2, 3] },
+  { id: 'thinquoc', rg: 'dong', vi: 'Thìn Quốc', zh: '辰国', py: 'Chénguó', ch: '辰', chPy: 'Chén', col: '#d07090', ruler: 'thinvuong', cap: 'mahan', title: 'Thìn vương', tZh: '辰王', tPy: 'Chén wáng', agg: .2, gold: 200, food: 260, pres: 22, mix: [6, 1, 3], sea: 1 },
+  { id: 'phudu', rg: 'dong', vi: 'Phù Dư', zh: '夫余', py: 'Fūyú', ch: '余', chPy: 'Yú', col: '#a0a040', ruler: 'dongminh', cap: 'phudu', title: 'Phù Dư vương', tZh: '夫余王', tPy: 'Fūyú wáng', agg: .3, gold: 200, food: 260, pres: 22, mix: [3, 5, 2], culture: 'steppe' },
+  { id: 'nuy', rg: 'oa', vi: 'Nụy', zh: '倭', py: 'Wō', ch: '倭', chPy: 'Wō', col: '#e06050', ruler: 'noquocvuong', cap: 'noquoc', title: 'Nô quốc vương', tZh: '奴国王', tPy: 'Nú guó wáng', agg: .25, gold: 180, food: 220, pres: 18, mix: [6, 0, 4], sea: 1, culture: 'wa' },
+  { id: 'xuatvan', rg: 'oa', vi: 'Xuất Vân', zh: '出云', py: 'Chūyún', ch: '云', chPy: 'Yún', col: '#5aa0d0', ruler: 'daiquocchu', cap: 'xuatvan', title: 'Đại Quốc Chủ', tZh: '大国主', tPy: 'Dàguózhǔ', agg: .25, gold: 200, food: 240, pres: 20, mix: [6, 0, 4], sea: 1, culture: 'wa' },
+  { id: 'daihoa', rg: 'oa', vi: 'Đại Hòa', zh: '大和', py: 'Dàhé', ch: '和', chPy: 'Hé', col: '#a05ac0', ruler: 'daihoathulinh', cap: 'daihoa', title: 'Đại Hòa thủ lĩnh', tZh: '大和首领', tPy: 'Dàhé shǒulǐng', agg: .3, gold: 220, food: 260, pres: 22, mix: [6, 0, 4], sea: 1, culture: 'wa' },
+  { id: 'khongtuoc', rg: 'an', vi: 'Khổng Tước', zh: '孔雀', py: 'Kǒngquè', ch: '孔', chPy: 'Kǒng', col: '#e08a1a', ruler: 'khongtuocvuong', cap: 'hoathi', title: 'Khổng Tước vương', tZh: '孔雀王', tPy: 'Kǒngquè wáng', agg: .3, gold: 700, food: 900, pres: 50, mix: [6, 2, 2], trait: 'tuongbinh', culture: 'india' },
+  { id: 'andala', rg: 'an', vi: 'An Đạt La', zh: '案达罗', py: 'Àndáluó', ch: '达', chPy: 'Dá', col: '#3a9a5a', ruler: 'andalavuong', cap: 'andala', title: 'An Đạt La vương', tZh: '案达罗王', tPy: 'Àndáluó wáng', agg: .35, gold: 260, food: 360, pres: 26, mix: [6, 1, 3], trait: 'tuongbinh', culture: 'india' },
   { id: 'neu', vi: 'Hào cường', zh: '豪强', py: 'háoqiáng', ch: '豪', chPy: 'háo', col: '#8d8676', ruler: null, cap: null, title: 'hào kiệt địa phương', tZh: '', tPy: '', agg: 0, gold: 0, food: 0, pres: 10, mix: [7, 1, 2], neutral: true }
 ];
 
@@ -101,7 +130,75 @@ export const PROVS = [
   { id: 'langnha', vi: 'Lang Nha', zh: '琅琊', py: 'Lángyá', lon: 119.6, lat: 35.65, o: 'gd', lvl: 2, wall: 1, note: 'Đài Lang Nha bên biển, nơi Tần Thủy Hoàng dựng bia.' },
   { id: 'donglai', vi: 'Đông Lai', zh: '东莱', py: 'Dōnglái', lon: 120.6, lat: 37.45, o: 'gd', lvl: 1, wall: 1, note: 'Mũi đất cực đông, nhìn ra biển Bột Hải.' },
   { id: 'bacduong', vi: 'Bác Dương', zh: '博阳', py: 'Bóyáng', lon: 116.9, lat: 36.65, o: 'tb', lvl: 2, wall: 2, note: 'Kinh đô Tế Bắc vương Điền An, dưới chân Thái Sơn.' },
-  { id: 'nambi', vi: 'Nam Bì', zh: '南皮', py: 'Nánpí', lon: 116.6, lat: 38.15, o: 'tdu', lvl: 2, wall: 1, note: 'Ba huyện phong cho Trần Dư – ông bất mãn vì không được làm vương.' }
+  { id: 'nambi', vi: 'Nam Bì', zh: '南皮', py: 'Nánpí', lon: 116.6, lat: 38.15, o: 'tdu', lvl: 2, wall: 1, note: 'Ba huyện phong cho Trần Dư – ông bất mãn vì không được làm vương.' },
+  /* ---------- ngoài Trung Nguyên (phần 2: châu Á). w = trọng số vùng, r = bán kính tối đa (đơn vị bản đồ) ---------- */
+  { id: 'longthanh', vi: 'Long Thành', zh: '龙城', py: 'Lóngchéng', lon: 102.8, lat: 47.2, o: 'hungno', lvl: 3, wall: 1, w: 2.6, r: 62, spec: 'horse', note: 'Nơi Thiền Vu Hung Nô tế trời, các bộ lạc hội họp mỗi năm.' },
+  { id: 'macbac', vi: 'Mạc Bắc', zh: '漠北', py: 'Mòběi', lon: 111.0, lat: 46.0, o: 'hungno', lvl: 2, wall: 0, w: 2.4, r: 58, spec: 'horse', note: 'Thảo nguyên phía bắc sa mạc Gobi.' },
+  { id: 'dauman', vi: 'Đầu Mạn thành', zh: '头曼城', py: 'Tóumànchéng', lon: 108.8, lat: 41.7, o: 'hungno', lvl: 2, wall: 1, w: 1.6, r: 40, spec: 'horse', note: 'Thành của Thiền Vu Đầu Mạn – cha Mặc Đốn – dưới chân núi Âm Sơn.' },
+  { id: 'hasao', vi: 'Hà Sáo', zh: '河套', py: 'Hétào', lon: 108.3, lat: 39.5, o: 'hungno', lvl: 1, wall: 0, w: 1.25, r: 30, spec: 'horse', note: 'Đất trong khúc uốn Hoàng Hà. Mông Điềm từng đuổi Hung Nô khỏi đây; nhà Tần mất, Hung Nô quay lại.' },
+  { id: 'huuhien', vi: 'Hữu Hiền vương đình', zh: '右贤王庭', py: 'Yòuxián wángtíng', lon: 95.5, lat: 45.8, o: 'hungno', lvl: 1, wall: 0, w: 2.8, r: 66, spec: 'horse', note: 'Đất cánh tây của Hung Nô, giáp dãy A Nhĩ Thái (Altai).' },
+  { id: 'tahien', vi: 'Tả Hiền vương đình', zh: '左贤王庭', py: 'Zuǒxián wángtíng', lon: 115.0, lat: 48.6, o: 'hungno', lvl: 1, wall: 0, w: 2.2, r: 55, spec: 'horse', note: 'Đất cánh đông của Hung Nô, bên sông Khắc Lỗ Luân.' },
+  { id: 'donghu', vi: 'Đông Hồ', zh: '东胡', py: 'Dōnghú', lon: 119.0, lat: 45.0, o: 'donghu', lvl: 2, wall: 0, w: 2.1, r: 55, spec: 'horse', note: 'Liên minh bộ lạc phía đông thảo nguyên; về sau tan thành Ô Hoàn và Tiên Ty.' },
+  { id: 'ohoan', vi: 'Ô Hoàn sơn', zh: '乌桓山', py: 'Wūhuán Shān', lon: 121.4, lat: 42.9, o: 'donghu', lvl: 1, wall: 0, w: 1.5, r: 36, spec: 'horse', note: 'Núi Ô Hoàn, đất của một nhánh Đông Hồ.' },
+  { id: 'dinhlinh', vi: 'Đinh Linh', zh: '丁零', py: 'Dīnglíng', lon: 101.2, lat: 51.6, o: 'neu', lvl: 1, wall: 0, w: 2.3, r: 60, spec: 'horse', note: 'Bộ tộc vùng hồ Baikal, sau bị Hung Nô thu phục.' },
+  { id: 'chieuvu', vi: 'Chiêu Vũ', zh: '昭武', py: 'Zhāowǔ', lon: 100.4, lat: 39.0, o: 'nguyetthi', lvl: 3, wall: 1, w: 1.5, r: 40, spec: 'horse', note: 'Thành chính của Nguyệt Thị ở hành lang Hà Tây.' },
+  { id: 'donhoang', vi: 'Đôn Hoàng', zh: '敦煌', py: 'Dūnhuáng', lon: 94.7, lat: 40.1, o: 'nguyetthi', lvl: 2, wall: 1, w: 1.8, r: 46, note: 'Cửa ngõ ra Tây Vực, gần Ngọc Môn quan.' },
+  { id: 'huudo', vi: 'Hưu Đồ', zh: '休屠', py: 'Xiūtú', lon: 102.6, lat: 38.0, o: 'nguyetthi', lvl: 2, wall: 0, w: 1.35, r: 34, spec: 'horse', note: 'Đồng cỏ phía đông hành lang Hà Tây (Vũ Uy ngày nay).' },
+  { id: 'yle', vi: 'Y Lê', zh: '伊犁', py: 'Yīlí', lon: 81.6, lat: 43.9, o: 'oton', lvl: 2, wall: 0, w: 2.0, r: 50, spec: 'horse', note: 'Thung lũng sông Y Lê, đồng cỏ tốt nhất Tây Vực.' },
+  { id: 'xichcoc', vi: 'Xích Cốc', zh: '赤谷', py: 'Chìgǔ', lon: 77.8, lat: 42.3, o: 'oton', lvl: 2, wall: 1, w: 1.5, r: 38, spec: 'horse', note: 'Bên hồ Nhiệt Hải (Issyk-Kul); thời Hán là kinh đô của Ô Tôn.' },
+  { id: 'laulan', vi: 'Lâu Lan', zh: '楼兰', py: 'Lóulán', lon: 89.9, lat: 40.5, o: 'laulan', lvl: 2, wall: 1, w: 1.25, r: 32, note: 'Thành ốc đảo bên hồ La Bố Bạc (Lop Nur), trạm đầu Con đường tơ lụa.' },
+  { id: 'xasu', vi: 'Xa Sư', zh: '车师', py: 'Jūshī', lon: 89.2, lat: 42.95, o: 'laulan', lvl: 2, wall: 1, w: 1.25, r: 32, note: 'Ốc đảo Thổ Lỗ Phồn (Turpan), cửa ngõ lên thảo nguyên phía bắc.' },
+  { id: 'khautu', vi: 'Khâu Từ', zh: '龟兹', py: 'Qiūcí', lon: 82.9, lat: 41.7, o: 'khautu', lvl: 3, wall: 2, w: 1.3, r: 32, spec: 'market', note: 'Vương quốc ốc đảo giàu có, nổi tiếng âm nhạc.' },
+  { id: 'yenky', vi: 'Yên Kỳ', zh: '焉耆', py: 'Yānqí', lon: 86.6, lat: 42.0, o: 'khautu', lvl: 2, wall: 1, w: 1.2, r: 30, note: 'Ốc đảo bên hồ Bác Tư Đằng (Bosten).' },
+  { id: 'vudien', vi: 'Vu Điền', zh: '于阗', py: 'Yútián', lon: 79.9, lat: 37.1, o: 'vudien', lvl: 3, wall: 2, w: 1.3, r: 34, spec: 'market', note: 'Đất ngọc Hòa Điền (Khotan) phía nam sa mạc Taklamakan.' },
+  { id: 'soluc', vi: 'Sơ Lặc', zh: '疏勒', py: 'Shūlè', lon: 76.0, lat: 39.5, o: 'vudien', lvl: 2, wall: 1, w: 1.3, r: 34, note: 'Ốc đảo Kashgar, ngã ba đường sang Đại Uyển và Thân Độc.' },
+  { id: 'quyson', vi: 'Quý Sơn', zh: '贵山', py: 'Guìshān', lon: 71.6, lat: 40.6, o: 'daiuyen', lvl: 3, wall: 2, w: 1.5, r: 38, spec: 'horse', note: 'Kinh đô Đại Uyển (thung lũng Ferghana), xứ ngựa "hãn huyết" – ngựa mồ hôi như máu.' },
+  { id: 'khangcu', vi: 'Khang Cư', zh: '康居', py: 'Kāngjū', lon: 68.6, lat: 42.4, o: 'khangcu', lvl: 2, wall: 0, w: 2.0, r: 50, spec: 'horse', note: 'Đất du mục bên sông Dược Sát (Syr Darya).' },
+  { id: 'lamthi', vi: 'Lam Thị thành', zh: '蓝市城', py: 'Lánshì chéng', lon: 67.0, lat: 36.75, o: 'daiha', lvl: 4, wall: 3, w: 1.8, r: 46, note: 'Kinh đô Đại Hạ – vương quốc Hy Lạp ở Bactria (Balkh, Afghanistan ngày nay).' },
+  { id: 'thanhhai', vi: 'Thanh Hải', zh: '青海', py: 'Qīnghǎi', lon: 100.2, lat: 36.4, o: 'khuong', lvl: 1, wall: 0, w: 1.9, r: 46, spec: 'horse', note: 'Vùng hồ Thanh Hải (thời Hán gọi là Tây Hải), đất du mục của người Khương.' },
+  { id: 'nhalung', vi: 'Nhã Lung', zh: '雅隆', py: 'Yǎlóng', lon: 91.8, lat: 29.3, o: 'nhalung', lvl: 2, wall: 1, w: 2.1, r: 55, note: 'Thung lũng Yarlung, nơi khởi nguồn các vương triều Tây Tạng.' },
+  { id: 'tuonghung', vi: 'Tượng Hùng', zh: '象雄', py: 'Xiàngxióng', lon: 81.0, lat: 31.3, o: 'tuonghung', lvl: 2, wall: 1, w: 2.3, r: 60, note: 'Vương quốc cổ ở miền tây Tây Tạng, quanh núi Kailash.' },
+  { id: 'dien', vi: 'Điền', zh: '滇', py: 'Diān', lon: 102.7, lat: 24.9, o: 'dien', lvl: 3, wall: 2, w: 1.35, r: 34, note: 'Vương quốc bên hồ Điền Trì, giỏi đúc đồng; dựng nước là tướng Sở Trang Kiểu.' },
+  { id: 'dalang', vi: 'Dạ Lang', zh: '夜郎', py: 'Yèláng', lon: 105.4, lat: 26.3, o: 'dalang', lvl: 2, wall: 1, w: 1.35, r: 34, note: 'Nước nhỏ ở Quý Châu mà tự cho là lớn – gốc thành ngữ "Dạ Lang tự đại".' },
+  { id: 'ailao', vi: 'Ai Lao', zh: '哀牢', py: 'Āiláo', lon: 99.2, lat: 25.1, o: 'ailao', lvl: 2, wall: 1, w: 1.8, r: 46, note: 'Đất Bảo Sơn (Vân Nam); người Việt xưa gọi xứ Lào là Ai Lao.' },
+  { id: 'cungdo', vi: 'Cùng Đô', zh: '邛都', py: 'Qióngdū', lon: 102.3, lat: 27.9, o: 'neu', lvl: 1, wall: 0, w: 1.25, r: 32, note: 'Đất của một bộ tộc Tây Nam Di (Tây Xương ngày nay).' },
+  { id: 'phiennung', vi: 'Phiên Ngung', zh: '番禺', py: 'Pānyú', lon: 113.3, lat: 23.1, o: 'namviet', lvl: 4, wall: 2, w: 1.3, r: 32, note: 'Trị sở quận Nam Hải (Quảng Châu ngày nay), nơi Triệu Đà dựng nước Nam Việt.' },
+  { id: 'quelam', vi: 'Quế Lâm', zh: '桂林', py: 'Guìlín', lon: 110.0, lat: 23.6, o: 'namviet', lvl: 2, wall: 1, w: 1.3, r: 32, note: 'Quận Quế Lâm thời Tần, nối với phương bắc bằng kênh Linh Cừ.' },
+  { id: 'hoppho', vi: 'Hợp Phổ', zh: '合浦', py: 'Hépǔ', lon: 109.2, lat: 21.75, o: 'namviet', lvl: 2, wall: 1, w: 1.2, r: 30, spec: 'market', note: 'Bến cảng nổi tiếng ngọc trai ven vịnh Bắc Bộ.' },
+  { id: 'yetduong', vi: 'Yết Dương', zh: '揭阳', py: 'Jiēyáng', lon: 116.3, lat: 23.5, o: 'namviet', lvl: 2, wall: 1, w: 1.2, r: 30, note: 'Đất phía đông Nam Việt, giáp Mân Việt.' },
+  { id: 'dongda', vi: 'Đông Dã', zh: '东冶', py: 'Dōngyě', lon: 119.3, lat: 26.1, o: 'manviet', lvl: 2, wall: 1, w: 1.3, r: 32, note: 'Kinh đô Mân Việt (Phúc Châu ngày nay).' },
+  { id: 'vudi', vi: 'Vũ Di', zh: '武夷', py: 'Wǔyí', lon: 117.9, lat: 27.6, o: 'manviet', lvl: 1, wall: 2, w: 1.2, r: 30, note: 'Vùng núi Vũ Di, có thành của vua Mân Việt.' },
+  { id: 'dongau', vi: 'Đông Âu', zh: '东瓯', py: 'Dōng\'ōu', lon: 120.6, lat: 28.1, o: 'dongau', lvl: 2, wall: 1, w: 1.15, r: 28, note: 'Đất người Âu Việt ven biển (Ôn Châu ngày nay).' },
+  { id: 'coloa', vi: 'Cổ Loa', zh: '古螺', py: 'Gǔluó', lon: 105.85, lat: 21.12, o: 'aulac', lvl: 4, wall: 3, w: 1.15, r: 28, note: 'Thành xoáy trôn ốc của An Dương Vương, có nỏ thần Kim Quy – Cao Lỗ chế tạo.' },
+  { id: 'tayau', vi: 'Tây Âu', zh: '西瓯', py: 'Xī\'ōu', lon: 106.3, lat: 22.6, o: 'aulac', lvl: 2, wall: 1, w: 1.15, r: 28, note: 'Miền núi phía bắc, đất của người Âu Việt.' },
+  { id: 'lacviet', vi: 'Lạc Việt', zh: '雒越', py: 'Luòyuè', lon: 105.75, lat: 19.9, o: 'aulac', lvl: 2, wall: 1, w: 1.2, r: 30, note: 'Miền đồng bằng ven biển phía nam, đất của người Lạc Việt trồng lúa nước.' },
+  { id: 'vuonghiem', vi: 'Vương Hiểm', zh: '王险', py: 'Wángxiǎn', lon: 125.75, lat: 39.0, o: 'cotrieutien', lvl: 3, wall: 2, w: 1.3, r: 32, note: 'Kinh đô Cổ Triều Tiên (Bình Nhưỡng ngày nay).' },
+  { id: 'chanphien', vi: 'Chân Phiên', zh: '真番', py: 'Zhēnfān', lon: 126.9, lat: 37.6, o: 'cotrieutien', lvl: 2, wall: 1, w: 1.2, r: 30, note: 'Vùng giữa bán đảo Triều Tiên.' },
+  { id: 'lamdon', vi: 'Lâm Đồn', zh: '临屯', py: 'Líntún', lon: 127.9, lat: 39.8, o: 'cotrieutien', lvl: 1, wall: 0, w: 1.2, r: 30, note: 'Vùng duyên hải phía đông bán đảo.' },
+  { id: 'mahan', vi: 'Mã Hàn', zh: '马韩', py: 'Mǎhán', lon: 126.8, lat: 35.9, o: 'thinquoc', lvl: 2, wall: 1, w: 1.15, r: 28, note: 'Liên minh các tiểu quốc phía tây nam bán đảo.' },
+  { id: 'thinhan', vi: 'Thìn Hàn', zh: '辰韩', py: 'Chénhán', lon: 129.0, lat: 36.2, o: 'thinquoc', lvl: 1, wall: 0, w: 1.1, r: 28, note: 'Các tiểu quốc phía đông nam bán đảo.' },
+  { id: 'bienhan', vi: 'Biện Hàn', zh: '弁韩', py: 'Biànhán', lon: 128.0, lat: 35.0, o: 'thinquoc', lvl: 1, wall: 0, w: 1.1, r: 26, spec: 'iron', note: 'Vùng nhiều sắt ở nam bán đảo, bến sang đảo Cửu Châu.' },
+  { id: 'phudu', vi: 'Phù Dư', zh: '夫余', py: 'Fūyú', lon: 125.6, lat: 44.0, o: 'phudu', lvl: 2, wall: 1, w: 1.9, r: 50, spec: 'horse', note: 'Nước của người Phù Dư trên đồng bằng sông Tùng Hoa.' },
+  { id: 'tucthan', vi: 'Túc Thận', zh: '肃慎', py: 'Sùshèn', lon: 131.0, lat: 46.6, o: 'neu', lvl: 1, wall: 0, w: 2.3, r: 60, note: 'Tộc săn bắn vùng rừng đông bắc, nổi tiếng tên đầu đá.' },
+  { id: 'octhu', vi: 'Ốc Thư', zh: '沃沮', py: 'Wòjū', lon: 129.2, lat: 41.9, o: 'neu', lvl: 1, wall: 0, w: 1.3, r: 32, note: 'Làng chài và ruộng ven biển đông bắc bán đảo.' },
+  { id: 'noquoc', vi: 'Nô quốc', zh: '奴国', py: 'Nú guó', lon: 130.45, lat: 33.55, o: 'nuy', lvl: 2, wall: 1, w: 1.0, r: 22, note: 'Tiểu quốc mạnh ở bắc đảo Cửu Châu (Fukuoka); về sau được nhà Hán ban ấn vàng.' },
+  { id: 'hungtap', vi: 'Hùng Tập', zh: '熊袭', py: 'Xióngxí', lon: 130.65, lat: 32.0, o: 'nuy', lvl: 1, wall: 0, w: 1.0, r: 22, note: 'Đất phía nam đảo Cửu Châu (Kumaso).' },
+  { id: 'xuatvan', vi: 'Xuất Vân', zh: '出云', py: 'Chūyún', lon: 132.75, lat: 35.35, o: 'xuatvan', lvl: 2, wall: 1, w: 1.0, r: 24, note: 'Đất Izumo, trung tâm tín ngưỡng cổ của Nhật Bản.' },
+  { id: 'catbi', vi: 'Cát Bị', zh: '吉备', py: 'Jíbèi', lon: 133.9, lat: 34.7, o: 'xuatvan', lvl: 2, wall: 1, w: 1.0, r: 22, spec: 'iron', note: 'Đất Kibi (Okayama), nổi tiếng nghề luyện sắt.' },
+  { id: 'daihoa', vi: 'Đại Hòa', zh: '大和', py: 'Dàhé', lon: 135.8, lat: 34.6, o: 'daihoa', lvl: 2, wall: 1, w: 1.0, r: 24, note: 'Đồng bằng Nara, về sau là nơi hình thành triều đình Yamato.' },
+  { id: 'vitruong', vi: 'Vĩ Trương', zh: '尾张', py: 'Wěizhāng', lon: 136.9, lat: 35.2, o: 'daihoa', lvl: 1, wall: 0, w: 1.0, r: 24, note: 'Đất Owari (Nagoya ngày nay).' },
+  { id: 'maoda', vi: 'Mao Dã', zh: '毛野', py: 'Máoyě', lon: 139.3, lat: 36.3, o: 'daihoa', lvl: 1, wall: 0, w: 1.35, r: 34, note: 'Đồng bằng Kanto (quanh Tokyo ngày nay).' },
+  { id: 'hadi', vi: 'Hà Di', zh: '虾夷', py: 'Xiāyí', lon: 140.8, lat: 39.2, o: 'neu', lvl: 1, wall: 0, w: 1.5, r: 40, note: 'Đất người Emishi ở bắc đảo Bản Châu.' },
+  { id: 'ydu', vi: 'Y Dư', zh: '伊予', py: 'Yīyǔ', lon: 133.2, lat: 33.6, o: 'neu', lvl: 1, wall: 0, w: 1.0, r: 24, note: 'Đảo Tứ Quốc (Shikoku).' },
+  { id: 'hoathi', vi: 'Hoa Thị thành', zh: '华氏城', py: 'Huáshì chéng', lon: 85.1, lat: 25.6, o: 'khongtuoc', lvl: 5, wall: 3, w: 1.8, r: 46, spec: 'market', note: 'Kinh đô Pataliputra của nhà Khổng Tước (Maurya), một trong những thành lớn nhất thế giới thời ấy.' },
+  { id: 'mathaula', vi: 'Ma Thâu La', zh: '秣菟罗', py: 'Mòtùluó', lon: 77.7, lat: 27.5, o: 'khongtuoc', lvl: 3, wall: 2, w: 1.8, r: 46, note: 'Thành Mathura bên sông Yamuna.' },
+  { id: 'oxadien', vi: 'Ô Xà Diễn Na', zh: '邬阇衍那', py: 'Wūshéyǎnnà', lon: 75.8, lat: 23.2, o: 'khongtuoc', lvl: 3, wall: 2, w: 1.8, r: 46, note: 'Thành Ujjain ở cao nguyên Malwa.' },
+  { id: 'dacxoa', vi: 'Đắc Xoa Thủy La', zh: '呾叉始罗', py: 'Dáchāshǐluó', lon: 72.8, lat: 33.7, o: 'khongtuoc', lvl: 3, wall: 2, w: 1.55, r: 40, note: 'Thành Taxila, trung tâm học thuật cổ bên sông Ấn.' },
+  { id: 'damma', vi: 'Đam Ma Lật Để', zh: '耽摩栗底', py: 'Dānmólìdǐ', lon: 88.0, lat: 22.3, o: 'khongtuoc', lvl: 2, wall: 1, w: 1.6, r: 40, spec: 'market', note: 'Cảng Tamralipta ở châu thổ sông Hằng.' },
+  { id: 'yetlanggia', vi: 'Yết Lăng Già', zh: '羯陵伽', py: 'Jiélíngjiā', lon: 85.0, lat: 20.2, o: 'khongtuoc', lvl: 2, wall: 1, w: 1.6, r: 40, note: 'Đất Kalinga; trận chiến ở đây khiến vua A Dục hối hận, theo đạo Phật.' },
+  { id: 'tindo', vi: 'Tín Độ', zh: '信度', py: 'Xìndù', lon: 68.7, lat: 26.0, o: 'khongtuoc', lvl: 2, wall: 1, w: 1.7, r: 44, note: 'Đất Sindh ở hạ lưu sông Ấn.' },
+  { id: 'ketan', vi: 'Kế Tân', zh: '罽宾', py: 'Jìbīn', lon: 74.8, lat: 34.1, o: 'neu', lvl: 2, wall: 1, w: 1.15, r: 30, note: 'Đất Kashmir trong thung lũng núi cao; thời Hán thông với Sơ Lặc qua đèo Huyền Độ.' },
+  { id: 'andala', vi: 'An Đạt La', zh: '案达罗', py: 'Àndáluó', lon: 79.6, lat: 17.8, o: 'andala', lvl: 3, wall: 2, w: 1.9, r: 50, note: 'Đất Andhra trên cao nguyên Deccan, nơi nhà Satavahana đang lên.' }
 ];
 
 /* ---------- nhân vật: wu võ, tong thống soái, tri trí, chinh chính trị ----------
@@ -179,7 +276,51 @@ export const GENS = [
   /* bạn đồng hành của "Hào kiệt tự lập" */
   { id: 'nhamcong', vi: 'Nhâm công', zh: '任公', py: 'Rèn gōng', f: null, fam: 'thuong', wu: 25, tong: 40, tri: 72, chinh: 86, role: 'event', loyal: 100,
     bio: 'Nhà họ Nhâm đất Tuyên Khúc: khi Tần mất, hào kiệt tranh vàng ngọc, riêng họ Nhâm đào hầm trữ thóc – về sau vàng ngọc thiên hạ đều về tay họ.' },
-  { id: 'lucgia', vi: 'Lục Giả', zh: '陆贾', py: 'Lù Jiǎ', f: null, fam: 'nho', wu: 20, tong: 45, tri: 82, chinh: 84, role: 'event', loyal: 100, bio: 'Nhà Nho đất Sở, ăn nói giỏi, về sau đi sứ thuyết phục được Nam Việt.' }
+  { id: 'lucgia', vi: 'Lục Giả', zh: '陆贾', py: 'Lù Jiǎ', f: null, fam: 'nho', wu: 20, tong: 45, tri: 82, chinh: 84, role: 'event', loyal: 100, bio: 'Nhà Nho đất Sở, ăn nói giỏi, về sau đi sứ thuyết phục được Nam Việt.' },
+  /* ---------- châu Á (phần 2) ---------- */
+  { id: 'macdon', vi: 'Mặc Đốn', zh: '冒顿', py: 'Mòdú', f: 'hungno', fam: 'vo', wu: 90, tong: 94, tri: 80, chinh: 70, role: 'ruler', at: 'longthanh', army: { bo: 2, ky: 22, no: 4 },
+    bio: 'Thiền Vu Hung Nô, giết cha tự lập (209 TCN), dựng đế quốc thảo nguyên đầu tiên với hơn 30 vạn cung kỵ.' },
+  { id: 'huuhienvuong', vi: 'Hữu Hiền vương', zh: '右贤王', py: 'Yòuxián wáng', f: 'hungno', fam: 'vo', wu: 78, tong: 74, tri: 50, chinh: 45, role: 'gen', at: 'huuhien', army: { bo: 0, ky: 9, no: 2 }, loyal: 85, bio: 'Tước vương cánh tây của Hung Nô.' },
+  { id: 'tahienvuong', vi: 'Tả Hiền vương', zh: '左贤王', py: 'Zuǒxián wáng', f: 'hungno', fam: 'vo', wu: 80, tong: 76, tri: 52, chinh: 45, role: 'gen', at: 'tahien', army: { bo: 0, ky: 9, no: 2 }, loyal: 85, bio: 'Tước vương cánh đông, thường là người kế vị Thiền Vu.' },
+  { id: 'donghuvuong', vi: 'Đông Hồ vương', zh: '东胡王', py: 'Dōnghú wáng', f: 'donghu', fam: 'vo', wu: 64, tong: 60, tri: 45, chinh: 50, role: 'ruler', at: 'donghu', army: { bo: 2, ky: 8, no: 2 }, bio: 'Thủ lĩnh Đông Hồ, coi thường Mặc Đốn trẻ tuổi.' },
+  { id: 'nguyetthivuong', vi: 'Nguyệt Thị vương', zh: '月氏王', py: 'Yuèzhī wáng', f: 'nguyetthi', fam: 'vo', wu: 66, tong: 66, tri: 52, chinh: 55, role: 'ruler', at: 'chieuvu', army: { bo: 3, ky: 7, no: 2 }, bio: 'Vua Nguyệt Thị ở hành lang Hà Tây, giữ đường buôn ngọc và ngựa.' },
+  { id: 'conmac', vi: 'Côn Mạc', zh: '昆莫', py: 'Kūnmò', f: 'oton', fam: 'vo', wu: 70, tong: 64, tri: 50, chinh: 50, role: 'ruler', at: 'xichcoc', army: { bo: 1, ky: 6, no: 2 }, bio: 'Tước hiệu vua Ô Tôn – dân du mục giỏi cưỡi ngựa bắn cung.' },
+  { id: 'laulanvuong', vi: 'Lâu Lan vương', zh: '楼兰王', py: 'Lóulán wáng', f: 'laulan', fam: 'thuong', wu: 44, tong: 48, tri: 56, chinh: 62, role: 'ruler', at: 'laulan', army: { bo: 3, ky: 1, no: 2 }, bio: 'Vua thành ốc đảo Lâu Lan, sống nhờ đoàn buôn qua sa mạc.' },
+  { id: 'khautuvuong', vi: 'Khâu Từ vương', zh: '龟兹王', py: 'Qiūcí wáng', f: 'khautu', fam: 'thuong', wu: 48, tong: 52, tri: 58, chinh: 64, role: 'ruler', at: 'khautu', army: { bo: 4, ky: 1, no: 2 }, bio: 'Vua Khâu Từ, nước giàu nhất miền bắc Tây Vực.' },
+  { id: 'vudienvuong', vi: 'Vu Điền vương', zh: '于阗王', py: 'Yútián wáng', f: 'vudien', fam: 'thuong', wu: 46, tong: 50, tri: 58, chinh: 64, role: 'ruler', at: 'vudien', army: { bo: 4, ky: 1, no: 2 }, bio: 'Vua xứ ngọc Vu Điền.' },
+  { id: 'daiuyenvuong', vi: 'Đại Uyển vương', zh: '大宛王', py: 'Dàyuān wáng', f: 'daiuyen', fam: 'vo', wu: 62, tong: 62, tri: 50, chinh: 55, role: 'ruler', at: 'quyson', army: { bo: 4, ky: 4, no: 2 }, bio: 'Vua xứ ngựa hãn huyết Ferghana, có hơn 70 thành lớn nhỏ.' },
+  { id: 'khangcuvuong', vi: 'Khang Cư vương', zh: '康居王', py: 'Kāngjū wáng', f: 'khangcu', fam: 'vo', wu: 60, tong: 58, tri: 48, chinh: 50, role: 'ruler', at: 'khangcu', army: { bo: 1, ky: 6, no: 2 }, bio: 'Vua du mục bên sông Dược Sát.' },
+  { id: 'daihavuong', vi: 'Đại Hạ vương', zh: '大夏王', py: 'Dàxià wáng', f: 'daiha', fam: 'vo', wu: 66, tong: 72, tri: 66, chinh: 64, role: 'ruler', at: 'lamthi', army: { bo: 8, ky: 3, no: 2 },
+    bio: 'Vua Hy Lạp xứ Bactria (Euthydemos I), con cháu đạo quân của Alexander Đại đế, đánh trận theo thế trận phalanx.' },
+  { id: 'khuonghao', vi: 'Khương hào', zh: '羌豪', py: 'Qiāng háo', f: 'khuong', fam: 'vo', wu: 64, tong: 54, tri: 44, chinh: 40, role: 'ruler', at: 'thanhhai', army: { bo: 2, ky: 5, no: 1 }, bio: 'Thủ lĩnh các bộ Khương du mục vùng hồ Thanh Hải.' },
+  { id: 'nhalungvuong', vi: 'Nhã Lung vương', zh: '雅隆王', py: 'Yǎlóng wáng', f: 'nhalung', fam: 'nho', wu: 50, tong: 52, tri: 60, chinh: 62, role: 'ruler', at: 'nhalung', army: { bo: 4, ky: 2, no: 1 },
+    bio: 'Truyền thuyết kể vị vua đầu tiên của Tây Tạng là Nhiếp Xích Tán Phổ 聂赤赞普 (Nièchì Zànpǔ), dựng nước ở thung lũng Yarlung.' },
+  { id: 'tuonghungvuong', vi: 'Tượng Hùng vương', zh: '象雄王', py: 'Xiàngxióng wáng', f: 'tuonghung', fam: 'nho', wu: 50, tong: 52, tri: 60, chinh: 60, role: 'ruler', at: 'tuonghung', army: { bo: 4, ky: 2, no: 1 }, bio: 'Vua Tượng Hùng (Zhangzhung) ở miền tây Tây Tạng.' },
+  { id: 'dienvuong', vi: 'Điền vương', zh: '滇王', py: 'Diān wáng', f: 'dien', fam: 'vo', wu: 56, tong: 58, tri: 60, chinh: 65, role: 'ruler', at: 'dien', army: { bo: 5, ky: 1, no: 2 },
+    bio: 'Hậu duệ tướng Sở Trang Kiểu 庄蹻 (Zhuāng Qiāo) – người đem quân vào Điền rồi ở lại làm vua.' },
+  { id: 'dalanghau', vi: 'Dạ Lang hầu', zh: '夜郎侯', py: 'Yèláng hóu', f: 'dalang', fam: 'vo', wu: 54, tong: 52, tri: 40, chinh: 48, role: 'ruler', at: 'dalang', army: { bo: 4, ky: 0, no: 2 }, bio: 'Vua Dạ Lang, nổi tiếng câu hỏi sứ Hán: "Hán với ta, nước nào lớn hơn?"' },
+  { id: 'ailaovuong', vi: 'Ai Lao vương', zh: '哀牢王', py: 'Āiláo wáng', f: 'ailao', fam: 'vo', wu: 56, tong: 54, tri: 48, chinh: 52, role: 'ruler', at: 'ailao', army: { bo: 4, ky: 0, no: 2 }, bio: 'Vua Ai Lao, tương truyền tổ tiên là Cửu Long 九隆 (Jiǔlóng).' },
+  { id: 'trieuda', vi: 'Triệu Đà', zh: '赵佗', py: 'Zhào Tuó', f: 'namviet', fam: 'vo', wu: 70, tong: 84, tri: 86, chinh: 90, role: 'ruler', at: 'phiennung', army: { bo: 8, ky: 1, no: 4 },
+    bio: 'Quan uý quận Nam Hải thời Tần; nhà Tần mất thì đóng ải, lập nước Nam Việt, sống thọ trên 100 tuổi.' },
+  { id: 'trongthuy', vi: 'Trọng Thủy', zh: '仲始', py: 'Zhòngshǐ', f: 'namviet', fam: 'vo', wu: 62, tong: 56, tri: 70, chinh: 52, role: 'gen', at: 'phiennung', army: { bo: 4, ky: 0, no: 2 }, loyal: 95, bio: 'Con trai Triệu Đà trong truyền thuyết An Dương Vương – Mỵ Châu.' },
+  { id: 'vochu', vi: 'Vô Chư', zh: '无诸', py: 'Wúzhū', f: 'manviet', fam: 'vo', wu: 60, tong: 60, tri: 52, chinh: 58, role: 'ruler', at: 'dongda', army: { bo: 5, ky: 0, no: 2 }, bio: 'Hậu duệ vua Câu Tiễn nước Việt, thủ lĩnh người Mân Việt.' },
+  { id: 'dao', vi: 'Dao', zh: '摇', py: 'Yáo', f: 'dongau', fam: 'vo', wu: 56, tong: 54, tri: 50, chinh: 56, role: 'ruler', at: 'dongau', army: { bo: 4, ky: 0, no: 2 }, bio: 'Thủ lĩnh người Âu Việt ven biển, hậu duệ vua Câu Tiễn.' },
+  { id: 'anduongvuong', vi: 'An Dương Vương', zh: '安阳王', py: 'Ānyáng wáng', f: 'aulac', fam: 'vo', wu: 74, tong: 82, tri: 74, chinh: 78, role: 'ruler', at: 'coloa', army: { bo: 6, ky: 0, no: 8 },
+    bio: 'Thục Phán 蜀泮 (Shǔ Pàn) hợp nhất Âu Việt và Lạc Việt thành nước Âu Lạc, xây thành Cổ Loa xoáy trôn ốc.' },
+  { id: 'caolo', vi: 'Cao Lỗ', zh: '高鲁', py: 'Gāo Lǔ', f: 'aulac', fam: 'vo', wu: 72, tong: 78, tri: 88, chinh: 60, role: 'gen', at: 'coloa', army: { bo: 3, ky: 0, no: 5 }, loyal: 95, bio: 'Tướng tài của An Dương Vương, người chế nỏ liên châu bắn một lần nhiều mũi tên.' },
+  { id: 'cochuan', vi: 'Cơ Chuẩn', zh: '箕准', py: 'Jī Zhǔn', f: 'cotrieutien', fam: 'nho', wu: 50, tong: 58, tri: 64, chinh: 70, role: 'ruler', at: 'vuonghiem', army: { bo: 5, ky: 2, no: 3 }, bio: 'Vua Chuẩn của Cổ Triều Tiên, đóng đô ở Vương Hiểm.' },
+  { id: 'veman', vi: 'Vệ Mãn', zh: '卫满', py: 'Wèi Mǎn', f: 'yen', fam: 'vo', wu: 74, tong: 76, tri: 70, chinh: 72, role: 'event', loyal: 60, bio: 'Người nước Yên, dẫn hơn nghìn người chạy sang Triều Tiên, về sau đoạt ngôi lập Vệ Mãn Triều Tiên.' },
+  { id: 'thinvuong', vi: 'Thìn vương', zh: '辰王', py: 'Chén wáng', f: 'thinquoc', fam: 'nho', wu: 46, tong: 50, tri: 56, chinh: 62, role: 'ruler', at: 'mahan', army: { bo: 4, ky: 0, no: 2 }, bio: 'Vua đứng đầu liên minh các tiểu quốc phía nam bán đảo.' },
+  { id: 'dongminh', vi: 'Đông Minh', zh: '东明', py: 'Dōngmíng', f: 'phudu', fam: 'vo', wu: 68, tong: 62, tri: 54, chinh: 52, role: 'ruler', at: 'phudu', army: { bo: 2, ky: 5, no: 2 }, bio: 'Theo truyền thuyết, vị vua giỏi bắn cung đã dựng nước Phù Dư.' },
+  { id: 'noquocvuong', vi: 'Nô quốc vương', zh: '奴国王', py: 'Nú guó wáng', f: 'nuy', fam: 'vo', wu: 52, tong: 50, tri: 50, chinh: 54, role: 'ruler', at: 'noquoc', army: { bo: 4, ky: 0, no: 2 }, bio: 'Thủ lĩnh tiểu quốc Nô ở bắc Cửu Châu thời Yayoi.' },
+  { id: 'daiquocchu', vi: 'Đại Quốc Chủ', zh: '大国主', py: 'Dàguózhǔ', f: 'xuatvan', fam: 'nho', wu: 50, tong: 52, tri: 62, chinh: 64, role: 'ruler', at: 'xuatvan', army: { bo: 4, ky: 0, no: 2 },
+    bio: 'Theo thần thoại Nhật Bản (Ōkuninushi), vị thần cai quản đất Izumo; ở đây là danh hiệu thủ lĩnh Xuất Vân.' },
+  { id: 'daihoathulinh', vi: 'Đại Hòa thủ lĩnh', zh: '大和首领', py: 'Dàhé shǒulǐng', f: 'daihoa', fam: 'vo', wu: 54, tong: 54, tri: 52, chinh: 56, role: 'ruler', at: 'daihoa', army: { bo: 5, ky: 0, no: 2 }, bio: 'Thủ lĩnh liên minh bộ tộc ở đồng bằng Nara.' },
+  { id: 'khongtuocvuong', vi: 'Khổng Tước vương', zh: '孔雀王', py: 'Kǒngquè wáng', f: 'khongtuoc', fam: 'nho', wu: 54, tong: 62, tri: 70, chinh: 72, role: 'ruler', at: 'hoathi', army: { bo: 12, ky: 4, no: 5 },
+    bio: 'Vua nhà Khổng Tước (Maurya) ở Pataliputra – triều đại của vua A Dục 阿育王 (Āyù wáng), lúc này đã bắt đầu suy.' },
+  { id: 'andalavuong', vi: 'An Đạt La vương', zh: '案达罗王', py: 'Àndáluó wáng', f: 'andala', fam: 'vo', wu: 60, tong: 60, tri: 54, chinh: 58, role: 'ruler', at: 'andala', army: { bo: 6, ky: 1, no: 2 }, bio: 'Vua nhà Satavahana đang lên ở cao nguyên Deccan.' },
+  /* nhân vật tự tạo khi phò tá (dùng chung khung với Hào kiệt) */
+  { id: 'kiemkhach', vi: 'Kiếm khách đất Triệu', zh: '赵国剑客', py: 'Zhàoguó jiànkè', f: null, fam: 'vo', wu: 80, tong: 40, tri: 40, chinh: 30, role: 'event', loyal: 100, bio: 'Kiếm khách giang hồ.' }
 ];
 
 /* ---------- thành ngữ, câu nói gắn với thời Hán Sở (dùng cho mưu kế, chiêu thức, sự kiện, Sổ thành ngữ) ---------- */
@@ -225,7 +366,6 @@ export const CY = {
     story: 'Năm 209 TCN, Hạng Lương nói: ra tay trước thì chế ngự được người, ra tay sau thì bị người chế ngự.' },
   dinhu: { zh: '以柔克刚', py: 'yǐ róu kè gāng', vi: 'Dĩ nhu khắc cương', mean: 'lấy mềm thắng cứng', story: 'Mềm dẻo mà hoá giải sức mạnh của đối phương.' },
   haonhien: { zh: '浩然正气', py: 'hào rán zhèng qì', vi: 'Hạo nhiên chính khí', mean: 'chính khí lồng lộng', story: 'Mạnh Tử nói người quân tử nuôi dưỡng "khí hạo nhiên" – thứ khí chí lớn, chí cương.' },
-  nhatban: { zh: '一本万利', py: 'yì běn wàn lì', vi: 'Nhất bản vạn lợi', mean: 'một vốn vạn lời', story: 'Bỏ ít mà thu lớn.' },
   nhattrich: { zh: '一掷千金', py: 'yí zhì qiān jīn', vi: 'Nhất trịch thiên kim', mean: 'ném một lần nghìn vàng', story: 'Tiêu vàng không tiếc tay.' },
   kyhoa: { zh: '奇货可居', py: 'qí huò kě jū', vi: 'Kỳ hóa khả cư', mean: 'hàng hiếm nên giữ lại – đầu tư vào thứ hiếm có',
     story: 'Lã Bất Vi – đại thương nhân đất Dương Địch – gặp công tử Dị Nhân của Tần làm con tin ở Hàm Đan, nói "đây là món hàng lạ nên giữ", rồi giúp Dị Nhân làm vua Tần.' },
@@ -244,6 +384,23 @@ export const CY = {
     story: 'Câu đầu bài thơ Đỗ Mục đề ở đình Ô Giang, tiếc cho Hạng Vũ.' },
   thucsu: { zh: '取而代之', py: 'qǔ ér dài zhī', vi: 'Thủ nhi đại chi', mean: 'lấy mà thay vào', story: 'Hạng Vũ thuở nhỏ thấy Tần Thủy Hoàng đi tuần, nói: "Người kia có thể lấy mà thay được".' },
   lehien: { zh: '礼贤下士', py: 'lǐ xián xià shì', vi: 'Lễ hiền hạ sĩ', mean: 'trọng người hiền, khiêm nhường với kẻ sĩ', story: 'Bậc quân vương biết hạ mình đón người tài.' },
+  dalang: { zh: '夜郎自大', py: 'Yèláng zì dà', vi: 'Dạ Lang tự đại', mean: 'nước Dạ Lang tự cho mình lớn – kẻ hiểu biết hẹp mà kiêu ngạo',
+    story: 'Sứ Hán đến, vua Dạ Lang hỏi: "Hán với ta, nước nào lớn hơn?" – vì không biết thiên hạ rộng lớn đến đâu.' },
+  hoathan: { zh: '和亲', py: 'héqīn', vi: 'Hòa thân', mean: 'kết thông gia để giữ hòa',
+    story: 'Sau khi bị Hung Nô vây ở núi Bạch Đăng (200 TCN), nhà Hán gả công chúa và gửi lụa, rượu, gạo cho Thiền Vu để giữ yên biên giới.' },
+  diabanh: { zh: '地者国之本也', py: 'dì zhě, guó zhī běn yě', vi: 'Địa giả quốc chi bản dã', mean: 'đất đai là gốc của nước',
+    story: 'Đông Hồ đòi ngựa quý và vợ, Mặc Đốn đều cho; khi Đông Hồ đòi đất, Mặc Đốn nói câu này rồi đem quân diệt Đông Hồ.' },
+  sichou: { zh: '丝绸之路', py: 'Sīchóu zhī lù', vi: 'Con đường tơ lụa', mean: 'đường buôn tơ lụa từ Trung Hoa sang phương Tây',
+    story: 'Trương Khiên đi sứ Tây Vực (138–126 TCN) mở đường cho các đoàn buôn tơ lụa, ngựa, ngọc qua sa mạc.' },
+  tudai: { zh: '四大发明', py: 'sì dà fāmíng', vi: 'Tứ đại phát minh', mean: 'bốn phát minh lớn',
+    story: 'Giấy, in ấn, thuốc súng và la bàn – bốn phát minh của Trung Hoa xưa làm thay đổi thế giới.' },
+  xungde: { zh: '称帝', py: 'chēng dì', vi: 'Xưng đế', mean: 'lên ngôi hoàng đế',
+    story: 'Năm 202 TCN, sau khi Hạng Vũ mất, Lưu Bang lên ngôi hoàng đế bên bờ sông Tỵ (đất Định Đào), mở nhà Hán.' },
+  tuphuc: { zh: '徐福东渡', py: 'Xú Fú dōng dù', vi: 'Từ Phúc đông độ', mean: 'Từ Phúc vượt biển sang phía đông',
+    story: 'Phương sĩ Từ Phúc được Tần Thủy Hoàng sai ra biển tìm thuốc trường sinh rồi không trở về; truyền thuyết kể ông đến Nhật Bản.' },
+  nothan: { zh: '金龟神弩', py: 'jīnguī shénnǔ', vi: 'Nỏ thần Kim Quy', mean: 'cây nỏ thần có lẫy là móng rùa vàng',
+    story: 'Truyền thuyết Việt: thần Kim Quy giúp An Dương Vương xây thành Cổ Loa và cho móng làm lẫy nỏ; Trọng Thủy lấy Mỵ Châu rồi đánh tráo lẫy nỏ, Âu Lạc mất nước.' },
+  nhatban: { zh: '一本万利', py: 'yì běn wàn lì', vi: 'Nhất bản vạn lợi', mean: 'một vốn vạn lời', story: 'Bỏ ít mà thu lớn.' },
   phongthu: { zh: '丰收', py: 'fēngshōu', vi: 'Phong thu', mean: 'được mùa', story: 'Mùa thu lúa chín đầy đồng.' }
 };
 
@@ -278,6 +435,8 @@ export const ITEMS = {
   lungmax: { vi: 'Ngựa Lũng Tây', zh: '陇西马', py: 'Lǒngxī mǎ', mean: 'ngựa tốt đất Lũng Tây', slot: 'ngua', bon: { mv: 1 } },
   ngocbich: { vi: 'Hòa thị bích', zh: '和氏璧', py: 'Héshì bì', mean: 'viên ngọc bích họ Hòa', slot: 'bao', bon: { chinh: 6, pres: 1 } },
   dagiap: { vi: 'Giáp da tê', zh: '犀甲', py: 'xījiǎ', mean: 'giáp da tê giác của nước Sở', slot: 'giap', bon: { hp: 80, wu: 1 } },
+  hanhuyet: { vi: 'Ngựa hãn huyết', zh: '汗血马', py: 'hànxuè mǎ', mean: 'ngựa Đại Uyển, mồ hôi đỏ như máu', slot: 'ngua', bon: { wu: 3, mv: 1 } },
+  kiman: { vi: 'Kim ấn', zh: '金印', py: 'jīnyìn', mean: 'ấn vàng ban cho vua chư hầu', slot: 'bao', bon: { chinh: 6, pres: 1 } },
   kiemthep: { vi: 'Kiếm thép Uyển', zh: '宛剑', py: 'Wǎn jiàn', mean: 'kiếm rèn ở đất Uyển', slot: 'vk', bon: { wu: 4 } }
 };
 export const SLOTS = { vk: 'Vũ khí', giap: 'Giáp', ngua: 'Ngựa', bao: 'Bảo vật' };
@@ -310,3 +469,94 @@ export const BOOT_STEPS = [
   { zh: '天', py: 'tiān', vi: 'trời' }, { zh: '地', py: 'dì', vi: 'đất' }, { zh: '山', py: 'shān', vi: 'núi' }, { zh: '河', py: 'hé', vi: 'sông' },
   { zh: '城', py: 'chéng', vi: 'thành' }, { zh: '兵', py: 'bīng', vi: 'quân' }
 ];
+
+/* ======================= PHẦN 2 · châu Á, sáng kiến, thăng quan ======================= */
+export const REGIONS = { tn: 'Trung Nguyên', bac: 'Phương Bắc', tay: 'Tây Vực – Trung Á', tang: 'Cao nguyên', tnam: 'Tây Nam Di', nam: 'Lĩnh Nam – Âu Lạc', dong: 'Đông Bắc – Triều Tiên', oa: 'Đông Doanh (Nhật Bản)', an: 'Thân Độc (Ấn Độ)' };
+/* đặc tính phe */
+export const TRAITS = {
+  kyxa: { vi: 'Cung kỵ thảo nguyên', zh: '骑射', py: 'qíshè', mean: 'cưỡi ngựa bắn cung', eff: 'Kỵ binh mạnh hơn 30%.' },
+  hanhuyet: { vi: 'Ngựa hãn huyết', zh: '汗血马', py: 'hànxuè mǎ', mean: 'ngựa mồ hôi như máu', eff: 'Kỵ binh mạnh hơn 35%.' },
+  nothan: { vi: 'Nỏ thần', zh: '神弩', py: 'shénnǔ', mean: 'cây nỏ thần', eff: 'Cung nỏ mạnh hơn 20%; giữ thành Cổ Loa thì cung nỏ mạnh gấp rưỡi (khi nỏ thần còn).' },
+  tuongbinh: { vi: 'Tượng binh', zh: '象兵', py: 'xiàngbīng', mean: 'quân cưỡi voi', eff: 'Bộ binh mạnh hơn 15% (voi chiến).' },
+  phalanx: { vi: 'Thế trận phalanx', zh: '方阵', py: 'fāngzhèn', mean: 'thế trận vuông của người Hy Lạp', eff: 'Bộ binh mạnh hơn 20%.' }
+};
+/* đường thông qua đèo, sa mạc (luôn đi được) và eo biển (cần Lâu thuyền, trừ nước giỏi đi biển) */
+export const ROUTES = [
+  ['donhoang', 'laulan', 'Ngọc Môn quan'], ['laulan', 'xasu'], ['xasu', 'yenky'], ['yenky', 'khautu'], ['khautu', 'soluc'], ['soluc', 'vudien'], ['vudien', 'laulan', 'đường nam sa mạc'],
+  ['soluc', 'quyson', 'đèo Terek'], ['khautu', 'xichcoc', 'đèo Thiên Sơn'], ['xasu', 'huuhien'], ['quyson', 'khangcu'], ['quyson', 'lamthi'], ['lamthi', 'dacxoa', 'đèo Khyber'],
+  ['soluc', 'ketan', 'đèo Huyền Độ'], ['ketan', 'dacxoa'], ['vudien', 'tuonghung'], ['tuonghung', 'nhalung'], ['nhalung', 'thanhhai'], ['nhalung', 'hoathi', 'đường qua Nepal'],
+  ['ailao', 'damma', 'đường Thân Độc qua Miến Điện'], ['noquoc', 'xuatvan', 'eo Quan Môn'], ['catbi', 'ydu', 'biển Nội Hải'], ['noquoc', 'ydu'], ['chieuvu', 'donhoang'], ['huudo', 'chieuvu'],
+  ['yle', 'xichcoc'], ['yle', 'huuhien'], ['khangcu', 'xichcoc'], ['thanhhai', 'lungtay'], ['dien', 'cungdo'], ['cungdo', 'thanhdo'], ['ailao', 'dien'], ['phiennung', 'truongsa', 'đèo Nam Lĩnh'],
+  ['quelam', 'truongsa', 'kênh Linh Cừ'], ['tayau', 'quelam'], ['dinhlinh', 'longthanh'], ['tucthan', 'phudu'], ['octhu', 'lamdon'], ['hadi', 'maoda']
+];
+export const STRAITS = [['bienhan', 'noquoc', 'eo Đối Mã'], ['donglai', 'tuongbinh', 'eo Bột Hải'], ['hungtap', 'ydu', 'eo Phong Dư']];
+
+/* sáng kiến: era 0 = đương thời, 1 = sắp tới, 2 = vượt thời đại, 3 = vượt rất xa. need = điều kiện trước */
+export const TECH_BRANCH = { kim: 'Luyện kim', dao: 'Giao thông', thuy: 'Thủy lợi', nong: 'Nông nghiệp', binh: 'Binh khí', van: 'Văn minh' };
+export const TECHS = {
+  yetie: { b: 'kim', zh: '冶铁', py: 'yětiě', vi: 'Luyện sắt', era: 0, cost: 25, eff: 'Bộ binh mạnh hơn 10%.', hist: 'Trung Quốc biết đúc gang, rèn sắt từ thời Xuân Thu – Chiến Quốc (khoảng thế kỷ 6–5 TCN).' },
+  bailian: { b: 'kim', zh: '百炼钢', py: 'bǎiliàn gāng', vi: 'Bách luyện cương', era: 1, cost: 70, need: 'yetie', eff: 'Mọi binh chủng mạnh hơn 12%.', hist: 'Thép rèn trăm lần – phổ biến thời Đông Hán (thế kỷ 1–2).' },
+  shuipai: { b: 'kim', zh: '水排', py: 'shuǐpái', vi: 'Thủy bài', era: 2, cost: 95, need: 'bailian', eff: 'Chiêu quân rẻ hơn 20%, vàng +10%.', hist: 'Ống bễ chạy bằng sức nước, quan thái thú Đỗ Thi chế ra năm 31.' },
+  guangang: { b: 'kim', zh: '灌钢法', py: 'guàngāng fǎ', vi: 'Quán cương pháp', era: 3, cost: 150, need: 'shuipai', eff: 'Mọi binh chủng mạnh hơn 18%.', hist: 'Luyện thép bằng cách rót gang lỏng vào sắt mềm – thời Nam Bắc triều (thế kỷ 6).' },
+  chidao: { b: 'dao', zh: '驰道', py: 'chídào', vi: 'Trì đạo', era: 0, cost: 30, eff: 'Quân đi trong đất mình thêm 1 bước mỗi tháng.', hist: 'Hệ thống đường cái của Tần Thủy Hoàng, làm từ năm 220 TCN.' },
+  zhandao: { b: 'dao', zh: '栈道', py: 'zhàndào', vi: 'Sạn đạo', era: 0, cost: 25, eff: 'Sửa sạn đạo: mở lại đường Nam Trịnh – Phế Khâu và Tây Thành – Phế Khâu.', hist: 'Đường ván gỗ bám vách núi Tần Lĩnh; Lưu Bang cho đốt sạn đạo năm 206 TCN.' },
+  louchuan: { b: 'dao', zh: '楼船', py: 'lóuchuán', vi: 'Lâu thuyền', era: 1, cost: 45, eff: 'Vượt eo biển: sang Nhật Bản, qua Bột Hải.', hist: 'Thuyền chiến nhiều tầng của nhà Hán, dùng đánh Nam Việt, Triều Tiên (thế kỷ 2 TCN).' },
+  madeng: { b: 'dao', zh: '马镫', py: 'mǎdèng', vi: 'Mã đăng (bàn đạp ngựa)', era: 2, cost: 110, need: 'chidao', eff: 'Kỵ binh mạnh hơn 25%.', hist: 'Bàn đạp ngựa đủ đôi xuất hiện ở Trung Quốc khoảng thế kỷ 4.' },
+  zhengguo: { b: 'thuy', zh: '郑国渠', py: 'Zhèngguó qú', vi: 'Trịnh Quốc cừ', era: 0, cost: 30, eff: 'Lương +15%.', hist: 'Kênh tưới do Trịnh Quốc làm cho nước Tần năm 246 TCN, biến Quan Trung thành đất lúa.' },
+  dujiang: { b: 'thuy', zh: '都江堰', py: 'Dūjiāngyàn', vi: 'Đô Giang Yển', era: 0, cost: 35, need: 'zhengguo', eff: 'Lương +15% nữa.', hist: 'Công trình chia nước sông Mân của Lý Băng (khoảng 256 TCN), đến nay vẫn dùng.' },
+  lingqu: { b: 'thuy', zh: '灵渠', py: 'Língqú', vi: 'Linh Cừ', era: 0, cost: 40, need: 'zhengguo', eff: 'Chở lương bằng kênh: nuôi quân tốn ít lương hơn 15%.', hist: 'Kênh nối sông Tương với sông Ly do nhà Tần đào năm 214 TCN để đánh xuống Lĩnh Nam.' },
+  longgu: { b: 'thuy', zh: '龙骨车', py: 'lónggǔchē', vi: 'Long cốt xa', era: 2, cost: 100, need: 'dujiang', eff: 'Lương +25%.', hist: 'Guồng đạp nước xích, có từ thời Đông Hán, Mã Quân cải tiến ở thế kỷ 3.' },
+  niugeng: { b: 'nong', zh: '牛耕', py: 'niúgēng', vi: 'Ngưu canh', era: 0, cost: 20, eff: 'Lương +10%.', hist: 'Cày bằng trâu bò có từ thời Xuân Thu.' },
+  daitian: { b: 'nong', zh: '代田法', py: 'dàitián fǎ', vi: 'Đại điền pháp', era: 1, cost: 55, need: 'niugeng', eff: 'Lương +15%.', hist: 'Cách luân canh luống – rãnh của Triệu Quá thời Hán Vũ Đế (khoảng 89 TCN).' },
+  changping: { b: 'nong', zh: '常平仓', py: 'chángpíng cāng', vi: 'Thường bình thương', era: 1, cost: 50, need: 'niugeng', eff: 'Kho lương chứa thêm 60%.', hist: 'Kho bình ổn giá lúa do Cảnh Thọ Xương đề xuất năm 54 TCN.' },
+  zhancheng: { b: 'nong', zh: '占城稻', py: 'Zhànchéng dào', vi: 'Lúa Chiêm Thành', era: 3, cost: 140, need: 'daitian', eff: 'Lương +35%.', hist: 'Giống lúa chín sớm từ Chiêm Thành, nhà Tống đem về trồng năm 1012.' },
+  liannu: { b: 'binh', zh: '连弩', py: 'liánnǔ', vi: 'Liên nỏ', era: 0, cost: 35, eff: 'Cung nỏ mạnh hơn 20%.', hist: 'Nỏ bắn liên tiếp đã có từ thời Chiến Quốc; truyền thuyết Việt kể Cao Lỗ chế nỏ bắn một lần nhiều mũi.' },
+  toushi: { b: 'binh', zh: '投石车', py: 'tóushíchē', vi: 'Xe bắn đá', era: 0, cost: 45, eff: 'Khi ta công thành, tường địch chỉ còn nửa tác dụng.', hist: 'Máy ném đá kéo bằng người đã được sách Mặc Tử nhắc tới (thời Chiến Quốc).' },
+  huoyao: { b: 'binh', zh: '火药', py: 'huǒyào', vi: 'Hỏa dược', era: 3, cost: 160, need: 'toushi', eff: 'Công thành mạnh thêm 30%, mọi binh chủng +10%.', hist: 'Thuốc súng do các nhà luyện đan đời Đường tìm ra (khoảng thế kỷ 9).' },
+  huochong: { b: 'binh', zh: '火铳', py: 'huǒchòng', vi: 'Hỏa súng', era: 3, cost: 220, need: 'huoyao', eff: 'Mọi binh chủng mạnh hơn 25%.', hist: 'Súng ống bằng đồng xuất hiện đời Nguyên (thế kỷ 13).' },
+  sinan: { b: 'van', zh: '司南', py: 'sīnán', vi: 'Tư nam', era: 0, cost: 20, eff: 'Thương lộ thêm 20% vàng.', hist: 'Thìa đá nam châm chỉ hướng nam, được nhắc tới từ thời Chiến Quốc.' },
+  zaozhi: { b: 'van', zh: '造纸术', py: 'zàozhǐ shù', vi: 'Tạo chỉ thuật (làm giấy)', era: 2, cost: 80, eff: 'Sáng kiến đến nhanh hơn 50%, dân tâm +5.', hist: 'Thái Luân cải tiến cách làm giấy năm 105 – một trong Tứ đại phát minh.' },
+  yinshua: { b: 'van', zh: '印刷术', py: 'yìnshuā shù', vi: 'Ấn loát thuật (in ấn)', era: 3, cost: 150, need: 'zaozhi', eff: 'Mưu kế đến nhanh hơn, danh vọng +10.', hist: 'In khắc gỗ từ đời Đường, Tất Thăng chế chữ rời khoảng năm 1040 – một trong Tứ đại phát minh.' },
+  zhinan: { b: 'van', zh: '指南针', py: 'zhǐnánzhēn', vi: 'Chỉ nam châm (la bàn)', era: 3, cost: 120, need: 'sinan', eff: 'Thương lộ gấp đôi vàng; vượt biển không cần Lâu thuyền.', hist: 'La bàn kim từ đời Tống dùng đi biển – một trong Tứ đại phát minh.' }
+};
+export const ERA_VI = ['Đương thời', 'Sắp tới', 'Vượt thời đại', 'Vượt rất xa'];
+
+/* thăng quan: chúa (tước hiệu) và người phò tá (theo gia thế) */
+export const RANKS = {
+  chua: [
+    { vi: 'Hào kiệt', zh: '豪杰', py: 'háojié', mean: 'người tài giỏi nổi lên' },
+    { vi: 'Hầu', zh: '侯', py: 'hóu', mean: 'tước hầu' },
+    { vi: 'Vương', zh: '王', py: 'wáng', mean: 'vua một nước' },
+    { vi: 'Bá vương', zh: '霸王', py: 'bàwáng', mean: 'vua đứng đầu chư hầu' },
+    { vi: 'Hoàng đế', zh: '皇帝', py: 'huángdì', mean: 'vua của cả thiên hạ' }],
+  vo: [
+    { vi: 'Bách phu trưởng', zh: '百夫长', py: 'bǎifūzhǎng', mean: 'chỉ huy trăm người', merit: 0 },
+    { vi: 'Đô úy', zh: '都尉', py: 'dūwèi', mean: 'quan võ chỉ huy một đạo quân', merit: 40 },
+    { vi: 'Hiệu úy', zh: '校尉', py: 'xiàowèi', mean: 'quan võ cấp trung', merit: 100 },
+    { vi: 'Tướng quân', zh: '将军', py: 'jiāngjūn', mean: 'tướng cầm đại quân', merit: 180 },
+    { vi: 'Đại tướng quân', zh: '大将军', py: 'dàjiāngjūn', mean: 'tướng đứng đầu toàn quân', merit: 300 },
+    { vi: 'Phong vương', zh: '封王', py: 'fēngwáng', mean: 'được phong làm vua chư hầu', merit: 460 }],
+  nho: [
+    { vi: 'Thư lại', zh: '书吏', py: 'shūlì', mean: 'người giữ sổ sách', merit: 0 },
+    { vi: 'Huyện lệnh', zh: '县令', py: 'xiànlìng', mean: 'quan đứng đầu một huyện', merit: 40 },
+    { vi: 'Quận thủ', zh: '郡守', py: 'jùnshǒu', mean: 'quan đứng đầu một quận', merit: 100 },
+    { vi: 'Ngự sử đại phu', zh: '御史大夫', py: 'yùshǐ dàfū', mean: 'quan giám sát triều đình', merit: 180 },
+    { vi: 'Thừa tướng', zh: '丞相', py: 'chéngxiàng', mean: 'quan đứng đầu trăm quan', merit: 300 },
+    { vi: 'Phong vương', zh: '封王', py: 'fēngwáng', mean: 'được phong làm vua chư hầu', merit: 460 }],
+  thuong: [
+    { vi: 'Công sĩ', zh: '公士', py: 'gōngshì', mean: 'tước thấp nhất trong 20 bậc tước', merit: 0 },
+    { vi: 'Đại phu', zh: '大夫', py: 'dàfū', mean: 'tước bậc 5', merit: 40 },
+    { vi: 'Ngũ đại phu', zh: '五大夫', py: 'wǔdàfū', mean: 'tước bậc 9', merit: 100 },
+    { vi: 'Trị túc đô úy', zh: '治粟都尉', py: 'zhìsù dūwèi', mean: 'quan coi lương thực cả nước', merit: 180 },
+    { vi: 'Quan nội hầu', zh: '关内侯', py: 'guānnèi hóu', mean: 'tước bậc 19', merit: 300 },
+    { vi: 'Phong vương', zh: '封王', py: 'fēngwáng', mean: 'được phong làm vua chư hầu', merit: 460 }]
+};
+/* chức cho tướng dưới trướng (người chơi phong) */
+export const GEN_RANKS = [
+  { vi: 'Hiệu úy', zh: '校尉', py: 'xiàowèi', cost: 80, lvl: 1, tong: 3 },
+  { vi: 'Tướng quân', zh: '将军', py: 'jiāngjūn', cost: 180, lvl: 3, tong: 6 },
+  { vi: 'Đại tướng quân', zh: '大将军', py: 'dàjiāngjūn', cost: 320, lvl: 5, tong: 10 },
+  { vi: 'Liệt hầu', zh: '列侯', py: 'lièhóu', cost: 500, lvl: 7, tong: 14 }];
+
+for (const f of FACTIONS) if (!f.rg) f.rg = f.neutral ? '' : 'tn';
+export const CN_COUNT = PROVS.findIndex(p => p.id === 'longthanh');   // 59 thành đầu là Trung Nguyên

@@ -7,7 +7,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 OUT="${1:-/tmp/hanso-artifact}"; rm -rf "$OUT"; mkdir -p "$OUT"
-cp hanso/*.js "$OUT/"; cp hotel/bk-audio.js "$OUT/"
+cp hanso/*.js "$OUT/"; cp hotel/bk-audio.js "$OUT/"; mkdir -p "$OUT/v"; cp hanso/v/terrain-2k.webp hanso/v/terrain-3k.webp hanso/v/ids-2k.png hanso/v/ids-3k.png hanso/v/height.png "$OUT/v/"
 if [ "${CDN:-0}" = 1 ]; then
   T='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
   sed -e "s#\.\./hotel/lib/three\.module\.min\.js#$T#g" -e 's#\.\./hotel/bk-audio\.js#./bk-audio.js#' -e '/rel="icon" href="\.\.\/favicon\.ico"/d' hanso/index.html > "$OUT/index.html"
@@ -18,4 +18,4 @@ else
   grep -q '"three": "./lib/three.module.min.js"' "$OUT/index.html" || { echo "Đổi đường dẫn thất bại"; exit 1; }
 fi
 grep -q 'src="./bk-audio.js"' "$OUT/index.html" || { echo "Đổi đường dẫn âm thanh thất bại"; exit 1; }
-ls -la "$OUT" | sed 's/^/  /'
+ls -la "$OUT" "$OUT/v" | sed 's/^/  /'
