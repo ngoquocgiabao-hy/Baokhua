@@ -1,8 +1,8 @@
 /* Hán Sở tranh hùng · giao diện và nối các phần: sa bàn 3D (map3d), luật chơi (game), đấu tướng (duel), âm thanh (audio) */
-import { buildWorld, newState, Game, TYPES, TYPE_VI, TYPE_ZH, COST, FOODC, BUILD, TERR, fmtT, OFFICER_LORDS, ERA_NEED } from './game.js';
+import { buildWorld, newState, Game, TYPES, TYPE_VI, TYPE_ZH, COST, FOODC, BUILD, TERR, fmtT, OFFICER_LORDS, ERA_NEED, migrate } from './game.js';
 import { createMap } from './map3d.js';
 import { CX, CZ } from './geo.js';
-import { PROVS, FACTIONS, GENS, CY, CARDS, ITEMS, SLOTS, FAMILIES, DUEL_SKILLS, CMD_SKILLS, POEM, BOOT_STEPS, TECHS, TECH_BRANCH, ERA_VI, RANKS, GEN_RANKS, REGIONS, TRAITS, CN_COUNT } from './data.js';
+import { PROVS, FACTIONS, GENS, CY, CARDS, ITEMS, SLOTS, FAMILIES, DUEL_SKILLS, CMD_SKILLS, POEM, BOOT_STEPS, TECHS, TECH_BRANCH, ERA_VI, RANKS, GEN_RANKS, REGIONS, TRAITS, CN_COUNT, OFFICES, NOBLE, FORGE, ARMORY, ARMORY_LINE, WORKS, GOV_TITLE, XG_SUR } from './data.js';
 import { createDuel } from './duel.js';
 import { createAudio } from './audio.js';
 
@@ -27,7 +27,7 @@ async function boot() {
     await bootStep(0, 'Mở sa bàn châu Á: 126 thành, 49 nước…');
     W = buildWorld();
     await bootStep(1, 'Đắp núi, khơi sông…');
-    const chars = [...new Set(FACTIONS.map(f => f.ch).concat(GENS.map(x => [...x.zh][0])))];
+    const chars = [...new Set(FACTIONS.map(f => f.ch).concat(XG_SUR.map(x => x[1]), GENS.map(x => [...x.zh][0])))];
     map = await createMap({ canvas: $('#gl'), labels: $('#labels'), world: W, chars, geo: GEO, base: 'v/', step: k => bootStep(2 + k, ['Nạp địa hình…', 'Tô màu lãnh thổ…', 'Dựng khung sa bàn…', 'Đặt thành trì…'][k]) });
     map.onTap(onTap);
     duel = createDuel({ renderer: map.renderer, root: $('#duel'), onStart: () => map.pause(), onEnd: () => map.resume(), sfx: k => audio?.sfx(k) });
@@ -47,7 +47,7 @@ function showTitle() {
   const so = FACTIONS[0], han = FACTIONS[1];
   T.classList.add('on'); ['#hud', '#dock', '#endBtn', '#tools'].forEach(s => { $(s).hidden = true; });
   $('#menu').innerHTML = `
-    ${save && save.v === 2 && !save.over ? `<button class="mcard" data-go="cont"><div class="seal" style="--c:${esc(colorOf(save.player, save))}" lang="zh-CN">${esc(chOf(save.player, save))}</div><div><b>Chơi tiếp</b><small>${esc(saveLabel(save))}</small></div></button>` : ''}
+    ${save && (save.v === 2 || save.v === 3) && !save.over ? `<button class="mcard" data-go="cont"><div class="seal" style="--c:${esc(colorOf(save.player, save))}" lang="zh-CN">${esc(chOf(save.player, save))}</div><div><b>Chơi tiếp</b><small>${esc(saveLabel(save))}</small></div></button>` : ''}
     <button class="mcard hero" data-go="so"><div class="seal" style="--c:${so.col}" lang="zh-CN">楚</div><div><b>Hạng Vũ · Tây Sở Bá Vương</b><small>${zl('西楚霸王', 'Xī Chǔ Bàwáng')} · gia thế Võ tướng · ngựa Ô Truy, đi 2 bước mỗi tháng</small></div></button>
     <button class="mcard" data-go="han"><div class="seal" style="--c:${han.col}" lang="zh-CN">汉</div><div><b>Lưu Bang · Hán vương</b><small>${zl('汉王', 'Hàn wáng')} · áo vải đất Bái, bị dồn vào Hán Trung</small></div></button>
     <button class="mcard" data-go="officer"><div class="seal" style="--c:#4a6a3a" lang="zh-CN">辅</div><div><b>Phò tá · làm quan, làm tướng</b><small>${zl('辅佐', 'fǔzuǒ', 'giúp chúa')} · theo một vị chúa, lập công, thăng quan, được phong vương</small></div></button>
@@ -110,7 +110,7 @@ const chOf = (id, s) => id === 'ta' ? '宝' : FACTIONS.find(f => f.id === id)?.c
 /* ---------- bắt đầu ván ---------- */
 async function start(opt) {
   $('#title').classList.remove('on'); map.orbit(false); map.showLabels(true);
-  if (opt.load) { S = opt.load; } else { S = newState(W, { ...opt, diff, seed: (Date.now() & 0xfffffff) }); }
+  if (opt.load) { S = migrate(opt.load); if (!S) { toast('Ván lưu hỏng, không mở được.'); return showTitle(); } } else { S = newState(W, { ...opt, diff, seed: (Date.now() & 0xfffffff) }); }
   $('#ribbon').hidden = false;
   g = new Game(W, S, io);
   window.__hanso.g = g; window.__hanso.S = S;
@@ -133,6 +133,9 @@ function syncWith(G2, S2) {
   map.setColors(cols);
   const own = S2.P.map(p => p.o), key = own.join();
   if (key !== lastOwners) { lastOwners = key; map.setOwners(own); factionLabels(G2, S2); }
+  map.setNames?.(S2.P.map((p, i) => p.nm || PROVS[i].vi));
+  const rd = []; for (let i = 0; i < S2.P.length; i++) for (const j of W.adj[i]) if (j > i) { const k = W.key(i, j), br = !!S2.bridge?.[k], lv = Math.min(S2.P[i].road || 0, S2.P[j].road || 0); if (br || (lv && !W.river[k])) rd.push([i, j, Math.max(lv, br ? 1 : 0), br ? 1 : 0]); }
+  map.setRoads?.(rd);
   map.setCities(S2.P.map((p, i) => ({ lvl: p.lvl, wall: p.wall, o: p.o, cap: p.o !== 'neu' && S2.F[p.o]?.cap === i, siege: !!p.siege, ch: G2.fac(p.o)?.ch || '豪' })));
   map.setArmies(S2.A.map(a => { const t = G2.troops(a), gn = a.gen ? G2.gd(a.gen) : null;
     return { id: a.id, p: a.p, color: G2.fac(a.o).col, ch: gn ? (a.gen === 'ta_hero' ? '宝' : [...gn.zh][0]) : G2.fac(a.o).ch, troops: t, label: fmtT(t), gen: gn ? gn.vi : '', sel: a.id === selA, mine: a.o === S2.player, siege: S2.P[a.p].o !== a.o }; }));
@@ -245,34 +248,61 @@ function showProv(p) {
       return `<button class="btn w" data-act="rec" data-t="${t}" ${why || left < 2 ? 'disabled' : ''}>+2.000 ${TYPE_VI[t]} <span lang="zh-CN">${TYPE_ZH[t][0]}</span><small>${why ? esc(why) : `${c} vàng · ${FOODC[t] * 2} lương`}</small></button>`; }).join('')}</div>
       <h3>Xây dựng</h3><div class="row">${Object.entries(BUILD).map(([k, B]) => { const done = k === 'wall' ? P.wall >= 3 : P.b[k]; return `<button class="btn w" data-act="build" data-k="${k}" ${done || P.built === S.turn ? 'disabled' : ''}>${B.vi} <span lang="zh-CN">${B.zh}</span> <span class="py">${B.py}</span><small>${done ? 'đã có' : `${g.buildCost(p, k)} vàng · ${B.eff}`}</small></button>`; }).join('')}</div>`;
     if (here.filter(a => a.o === S.player).length > 1) bd += `<div class="row"><button class="btn w" data-act="merge">Gộp các đạo quân ở đây</button></div>`;
+    if (g.isRuler()) {
+      const rv = W.adj[p].filter(q => W.river[W.key(p, q)]), road = P.road || 0, ri = g.workInfo('road', p), jobs = S.proj.filter(j => j.p === p || j.q === p);
+      bd += `<h3>Đường sá, cầu ${zl('路桥', 'lùqiáo', 'đường và cầu')}</h3><div class="sub">Đường ở đây: <b>${['chưa có', 'đường đất nện', 'đường lát đá'][road]}</b>. Chặng nối hai thành đều có đường thì quân đi nhanh hơn (0,7 hoặc 0,5 bước). Công binh: ${S.F[S.player].eng || 0} đội, đang bận ${g.busyEng()}.${jobs.length ? ' Đang làm: ' + jobs.map(j => `${WORKS[j.k].vi.toLowerCase()} (còn ${j.t} tháng)`).join(', ') + '.' : ''}</div>
+        <div class="row">${road < 2 ? `<button class="btn w" data-act="work" data-k="road" ${ri.why ? 'disabled' : ''}>${esc(WORKS[ri.k].vi)} <span lang="zh-CN">${WORKS[ri.k].zh}</span><small>${ri.why ? esc(ri.why) : `${ri.cost} vàng · ${ri.t} tháng`}</small></button>` : ''}
+        ${rv.map(q => { const bi = g.workInfo('bridge', p, q); return S.bridge[W.key(p, q)] ? `<span class="tag ally">Có cầu sang ${esc(g.pn(q))}</span>` : `<button class="btn w" data-act="work" data-k="bridge" data-q="${q}" ${bi.why ? 'disabled' : ''}>Bắc cầu sang ${esc(g.pn(q))}<small>${bi.why ? esc(bi.why) : `${bi.cost} vàng · ${bi.t} tháng · qua ${esc(W.river[W.key(p, q)] || 'sông')}`}</small></button>`; }).join('')}</div>`;
+      const q0 = g.quanOf(p); bd += `<div class="row"><button class="btn w" data-act="rename">Đặt tên thành<small>${P.nm ? 'Tên gốc: ' + esc(pr.vi) : 'Huyện của ta, đặt tên mới tùy ý'}</small></button>${q0 ? `<button class="btn w" data-act="court" data-tab="quan">Quận ${esc(q0.nm)}<small>${q0.gov ? 'Quận thủ ' + esc(g.gd(q0.gov).vi) : 'Chưa có quận thủ'}</small></button>` : `<button class="btn w" data-act="court" data-tab="quan">Ban bố quận huyện<small>Gom thành vào quận, cử quận thủ</small></button>`}</div>`;
+    }
   } else if (g.officer() && g.friendly(S.player, o) && g.armiesAt(p, S.player).length) {
     const left = g.recCap(p) - P.rec, have = g.armiesOf(S.player).reduce((t, a) => t + g.troops(a), 0), cap = g.offCap();
     bd += `<h3>Chiêu mộ bộ khúc · ${fmtT(have)}/${fmtT(cap)} theo quân hàm</h3><div class="row">${TYPES.map(t => { const why = g.canRecruit(p, t); const c = Math.round(COST[t] * 2 * (g.famOf(S.player) === 'vo' && t === 'ky' ? .9 : 1));
       return `<button class="btn w" data-act="rec" data-t="${t}" ${why || left < 2 || have + 2 > cap ? 'disabled' : ''}>+2.000 ${TYPE_VI[t]} <span lang="zh-CN">${TYPE_ZH[t][0]}</span><small>${why ? esc(why) : have + 2 > cap ? 'Đã đủ quân theo quân hàm' : `${c} vàng của bạn · lương do chúa cấp`}</small></button>`; }).join('')}</div>`;
   } else if (o !== 'neu') bd += `<div class="row"><button class="btn w" data-act="diplo" data-f="${o}">Bang giao với ${esc(fo.vi)}</button></div>`;
   if (!mine) { const adj = g.armiesOf(S.player).filter(a => a.mv > 0 && g.reach(a)[p] === 'attack'); if (adj.length) bd += `<h3>Đạo quân của ta có thể đánh</h3><div class="chips">${adj.map(a => `<button class="ach" data-act="atk" data-id="${a.id}">${sealHtml(a.o)}${esc(a.gen ? g.gd(a.gen).vi : 'Đạo quân')} · ${fmtT(g.troops(a))}</button>`).join('')}</div>`; }
-  const hd = `${sealHtml(o)}<div><h2>${esc(pr.vi)} ${cap ? '<span class="tag vas">kinh đô</span>' : ''}</h2><div class="sub">${zl(pr.zh, pr.py)} · ${esc(fo.vi)}${o === 'neu' ? ' (chưa theo ai)' : ''} · ${esc(REGIONS[W.rg[p]] || '')}</div></div>`;
+  const hd = `${sealHtml(o)}<div><h2>${esc(g.pn(p))} ${cap ? '<span class="tag vas">kinh đô</span>' : ''}</h2><div class="sub">${zl(pr.zh, pr.py)} · ${esc(fo.vi)}${o === 'neu' ? ' (chưa theo ai)' : ''} · ${esc(REGIONS[W.rg[p]] || '')}</div></div>`;
   openSheet(hd, bd); keepVisible(p);
 }
 async function sheetAct(act, d) {
   if (busy) return;
   const p = selP;
   if (act === 'army') return showArmy(+d.id);
-  if (act === 'rec') { const r = g.recruit(p, d.t, 2, S.player); if (r.ok) { audio.sfx('coin'); toast(`Chiêu 2.000 ${TYPE_VI[d.t].toLowerCase()} ở ${PROVS[p].vi}.`); } else toast(r.msg); sync(); save(); return showProv(p); }
-  if (act === 'build') { const r = g.build(p, d.k); if (r.ok) { audio.sfx('build'); toast(`Đã xây ${BUILD[d.k].vi.toLowerCase()} ở ${PROVS[p].vi}.`); } else toast(r.msg); sync(); save(); return showProv(p); }
+  if (act === 'rec') { const r = g.recruit(p, d.t, 2, S.player); if (r.ok) { audio.sfx('coin'); toast(`Chiêu 2.000 ${TYPE_VI[d.t].toLowerCase()} ở ${g.pn(p)}.`); } else toast(r.msg); sync(); save(); return showProv(p); }
+  if (act === 'build') { const r = g.build(p, d.k); if (r.ok) { audio.sfx('build'); toast(`Đã xây ${BUILD[d.k].vi.toLowerCase()} ở ${g.pn(p)}.`); } else toast(r.msg); sync(); save(); return showProv(p); }
   if (act === 'merge') { g.merge(p, S.player); sync(); save(); return showProv(p); }
+  if (act === 'work') { const r = g.work(d.k, p, d.q != null ? +d.q : undefined); toast(r.msg); if (r.ok) audio.sfx('build'); sync(); save(); return showProv(p); }
+  if (act === 'rename') { const nm = await askText(`Đặt tên cho ${g.pn(p)}`, g.pn(p), 'Tên mới (để trống là về tên gốc ' + PROVS[p].vi + ')'); if (nm == null) return; const r = g.renameProv(p, nm); toast(r.ok ? `Thành nay tên ${g.pn(p)}.` : r.msg); sync(true); save(); return showProv(p); }
+  if (act === 'court') return openPanel('court', null, d.tab);
   if (act === 'diplo') return openPanel('diplo', d.f);
   if (act === 'gen') return genAssign(d.id, p);
   if (act === 'atk') { const a = g.army(+d.id); return doMove(a.id, p); }
   /* đạo quân */
   const a = selA != null ? g.army(selA) : null; if (!a) return;
-  if (act === 'split') { const r = g.split(a.id); if (!r.ok) toast(r.msg); sync(); save(); return showArmy(a.id); }
+  if (act === 'split' || act === 'splitH') { const r = g.splitArmy(a.id, d.how || '1/2'); if (!r.ok) toast(r.msg); else toast('Đã tách thành đạo mới.'); sync(); save(); return showArmy(a.id); }
+  if (act === 'mergeIn') { const r = g.mergeInto(+d.id, a.id); toast(r.ok ? 'Đã gộp quân.' : r.msg); audio.sfx(r.ok ? 'march' : 'no'); sync(); save(); return showArmy(g.army(a.id) ? a.id : r.id); }
+  if (act === 'mergeAll') { for (const b of g.armiesAt(a.p, S.player)) if (b !== a) g.mergeInto(b.id, a.id); toast('Đã gộp mọi đạo ở đây.'); audio.sfx('march'); sync(); save(); return showArmy(a.id); }
+  if (act === 'foldAll') { let n = 0; for (const b of g.followersOf(a)) if (b.p === a.p && g.mergeInto(b.id, a.id).ok) n++; toast(n ? `Gộp ${n} đạo theo vào chủ lực.` : 'Chưa có đạo theo nào đứng cùng chỗ.'); sync(); save(); return showArmy(a.id); }
+  if (act === 'reinf') { const r = g.recruit(a.p, d.t, 2, S.player, a.id); if (r.ok) { audio.sfx('coin'); toast(`Bổ sung 2.000 ${g.typeName(a.o, d.t).toLowerCase()} vào đạo quân.`); } else toast(r.msg); sync(); save(); return showArmy(a.id); }
+  if (act === 'garr') { const r = g.garrison(a.id, +d.k); if (r.ok) { audio.sfx('build'); toast(`Để lại ${fmtT(r.k)} giữ ${g.pn(a.p)}.`); } else toast(r.msg); sync(); save(); return g.army(a.id) ? showArmy(a.id) : showProv(a.p); }
+  if (act === 'unlead') { g.setLead(a.id, null); toast('Đạo quân tự hành.'); sync(); save(); return showArmy(a.id); }
+  if (act === 'goto') { const b = g.army(+d.id); if (b) { await map.focus(b.p, Math.min(map.cam.dist, 90), 600); showArmy(b.id); } return; }
+  if (act === 'gather') { busy = true; await g.gather(a); busy = false; sync(); save(); return showArmy(a.id); }
+  if (act === 'lead') return chooseLeader(a);
   if (act === 'storm') { busy = true; await g.storm(a.id); busy = false; sync(); save(); if (g.army(a.id)) showArmy(a.id); else closeSheet(); if (S.over) showEnd(); return; }
   if (act === 'stop') { a.path = []; return showArmy(a.id); }
   if (act === 'cont') { busy = true; await g.advance(a, false); busy = false; sync(); save(); return showArmy(a.id); }
   if (act === 'swap') return genSwap(a);
   if (act === 'card') return openPanel('cards');
   if (act === 'far') { const to = +d.to, r = g.path(a.o, a.p, to); if (!r) return toast('Không có đường đi tới đó.'); a.path = r; busy = true; await g.advance(a, false); busy = false; sync(); save(); return g.army(a.id) ? showArmy(a.id) : closeSheet(); }
+}
+async function chooseLeader(a) {
+  const L = g.armiesOf(S.player).filter(b => b !== a && b.gen && !b.lead && g.cmdCap(b) > 0).map(b => ({ b, d: b.p === a.p ? 0 : (g.path(S.player, a.p, b.p) || []).length || 99, n: g.followersOf(b).length, c: g.cmdCap(b) })).sort((x, y) => x.d - y.d);
+  if (!L.length) return toast('Chưa có chủ lực nào: cần một đạo có tướng từ Hiệu úy trở lên (phong ở Triều đình), hoặc chủ tướng.');
+  const k = await modal(`<h2>Theo chủ lực nào?</h2><div class="sub">Đạo này sẽ tự hành quân về chỗ chủ lực, cùng xuất trận khi chủ lực đánh. Muốn gộp hẳn thì đi tới cùng thành rồi bấm Gộp.</div>
+    <div class="list" style="margin-top:8px">${L.map((x, i) => `<button class="item" data-r="${i}" ${x.n >= x.c ? 'disabled' : ''}>${sealHtml(x.b.o, aCh(x.b))}<div class="mid"><b>${esc(aName(x.b))} · ${fmtT(g.troops(x.b))}</b><span class="sub">${esc(g.pn(x.b.p))} · ${x.d === 0 ? 'cùng thành' : x.d === 99 ? 'không có đường' : x.d + ' chặng'} · đang cầm ${x.n}/${x.c} đạo theo</span></div></button>`).join('')}</div><div class="row"><button class="btn w" data-r="-1">Thôi</button></div>`);
+  if (k == null || k === '-1') return showArmy(a.id);
+  const r = g.setLead(a.id, L[+k].b.id); toast(r.msg || ''); if (r.ok) { busy = true; await g.gather(L[+k].b); busy = false; } sync(); save(); showArmy(a.id);
 }
 async function genAssign(gid, p) {
   const d = g.gd(gid); if (S.Gn[gid].role === 'adv') { await modal(`<h2>${esc(d.vi)} <span class="sub">${zl(d.zh, d.py)}</span></h2><div class="sub">Mưu sĩ · Trí ${g.stat(gid).tri} · Chính ${g.stat(gid).chinh} · lòng trung ${Math.round(S.Gn[gid].loyal)}</div><div class="txt">${zhw(d.bio || '')}</div><div class="sub">Mưu sĩ không cầm quân; mưu sĩ Trí từ 85 giúp có mưu kế nhanh hơn.</div><div class="row"><button class="btn pri w" data-r="1">Đóng</button></div>`); return; }
@@ -284,7 +314,7 @@ async function genAssign(gid, p) {
     const ok = await confirmDlg(`Tách một nửa đạo quân của ${big.gen ? g.gd(big.gen).vi : 'ta'} (${fmtT(g.troops(big) / 2)}) giao cho ${d.vi}?`, 'Tách quân'); if (!ok) return;
     const r = g.split(big.id); if (!r.ok) return toast(r.msg); a = g.army(r.id); if (a.gen && a.gen !== gid) { S.Gn[a.gen].at = p; a.gen = null; }
   }
-  if (!a) { const ok = await confirmDlg(`Chưa có đạo quân ở ${PROVS[p].vi}. Chiêu 2.000 bộ binh làm đạo quân mới cho ${d.vi}?`, 'Chiêu và giao quân'); if (!ok) return; const r = g.recruit(p, 'bo', 2); if (!r.ok) return toast(r.msg); a = g.army(r.army); }
+  if (!a) { const ok = await confirmDlg(`Chưa có đạo quân ở ${g.pn(p)}. Chiêu 2.000 bộ binh làm đạo quân mới cho ${d.vi}?`, 'Chiêu và giao quân'); if (!ok) return; const r = g.recruit(p, 'bo', 2); if (!r.ok) return toast(r.msg); a = g.army(r.army); }
   const r = g.assign(gid, a.id);
   if (!r.ok) toast(r.msg || 'Không giao được.'); else toast(`${g.gd(gid).vi} nhận ấn soái.`);
   sync(); save(); showArmy(a.id);
@@ -297,26 +327,46 @@ async function genSwap(a) {
 }
 
 /* ---------- tấm dưới: đạo quân ---------- */
+const fmv = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const aName = a => a.gen ? g.gd(a.gen).vi : 'Đạo quân';
+const aCh = a => a.gen ? (a.gen === 'ta_hero' ? '宝' : [...g.gd(a.gen).zh][0]) : null;
 function showArmy(id) {
   const a = g.army(id); if (!a) return closeSheet();
   selA = id; selP = null; map.select(a.p); map.selectArmy(id);
   const mine = a.o === S.player, f = g.fac(a.o), gn = a.gen ? g.gd(a.gen) : null, s = a.gen ? g.stat(a.gen) : null, here = S.P[a.p];
-  const bes = here.o !== a.o && g.atWar(a.o, here.o);
-  let bd = `<div class="troops">${TYPES.map(t => `<div class="st"><small>${TYPE_VI[t]} <span lang="zh-CN">${TYPE_ZH[t][0]}</span> <span class="py">${TYPE_ZH[t][1]}</span></small><b>${fmtT(a.t[t])}</b></div>`).join('')}</div>
-    <div class="stats"><div class="st"><small>Sĩ khí</small><b>${Math.round(a.mor)}</b><div class="bar"><i style="width:${a.mor}%"></i></div></div><div class="st"><small>Hành quân</small><b>${mine ? a.mv + '/' + g.moves(a) : g.moves(a)}</b></div>
-    <div class="st"><small>Võ · Thống</small><b>${s ? s.wu + ' · ' + s.tong : '–'}</b></div><div class="st"><small>Ở</small><b style="font-size:14px">${esc(PROVS[a.p].vi)}</b></div></div>`;
+  const bes = here.o !== a.o && g.atWar(a.o, here.o), L = a.lead ? g.army(a.lead) : null, fol = g.followersOf(a);
+  let bd = `<div class="troops">${TYPES.map(t => `<div class="st"><small>${esc(g.typeName(a.o, t))} <span lang="zh-CN">${t === 'no' && g.hasGun(a.o) ? '铳手' : TYPE_ZH[t][0]}</span> <span class="py">${t === 'no' && g.hasGun(a.o) ? 'chòngshǒu' : TYPE_ZH[t][1]}</span></small><b>${fmtT(a.t[t])}</b></div>`).join('')}</div>
+    <div class="stats"><div class="st"><small>Sĩ khí</small><b>${Math.round(a.mor)}</b><div class="bar"><i style="width:${a.mor}%"></i></div></div><div class="st"><small>Bước đi</small><b>${mine ? fmv(a.mv) + '/' + g.moves(a) : g.moves(a)}</b></div>
+    <div class="st"><small>Võ · Thống</small><b>${s ? s.wu + ' · ' + s.tong : '–'}</b></div><div class="st"><small>Ở</small><b style="font-size:14px">${esc(g.pn(a.p))}</b></div></div>`;
   const tags = []; if (a.buff.phaphu) tags.push('Phá phủ trầm chu'); if (a.buff.boithuy) tags.push('Bối thủy nhất chiến'); if (a.buff.amdo) tags.push('Ám độ Trần Thương'); if (a.buff.banh && a.buff.banh >= S.turn) tags.push('Trận Bành Thành ×1,4'); if (a.buff.bietco && a.buff.bietco >= S.turn) tags.push('Bá Vương biệt Cơ ×1,5'); if (bes) tags.push('Đang vây thành');
-  if (tags.length) bd += `<div>${tags.map(t => `<span class="tag war">${esc(t)}</span>`).join('')}</div>`;
+  if (a.wnd > .05) tags.push(`Thương binh ${fmtT(a.wnd)}`); if (L) tags.push('Theo chủ lực ' + aName(L)); if (fol.length) tags.push(`Chủ lực · ${fol.length}/${g.cmdCap(a)} đạo theo`);
+  if (tags.length) bd += `<div>${tags.map(t => `<span class="tag ${/Thương|Theo|Chủ lực/.test(t) ? 'ally' : 'war'}">${esc(t)}</span>`).join('')}</div>`;
   if (gn) bd += `<div class="note">${zhw(gn.bio || '')}</div>`;
   if (mine) {
     const r = g.reach(a); map.setFlags(r);
     if (a.path.length) map.setPath([a.p, ...a.path]); else map.setPath(null);
-    bd += `<div class="sub" style="margin-top:6px">${a.mv > 0 ? 'Chạm ô <b style="color:#8fe39a">xanh</b> để hành quân, ô <b style="color:#ff8a70">đỏ</b> để tấn công. Thành xa hơn: chạm thành rồi chọn “Hành quân nhiều tháng”.' : 'Tháng này đạo quân đã hết lượt đi.'}</div><div class="row">`;
-    if (bes) bd += `<button class="btn pri w" data-act="storm">Công thành ${esc(PROVS[a.p].vi)}<small>Tường ${here.wall}, thủ binh ${fmtT(here.gar)}</small></button>`;
-    if (a.path.length) bd += `<button class="btn w" data-act="cont" ${a.mv ? '' : 'disabled'}>Đi tiếp theo lệnh</button><button class="btn w" data-act="stop">Huỷ lệnh hành quân</button>`;
-    bd += `<button class="btn w" data-act="split">Tách đôi đạo quân</button><button class="btn w" data-act="swap">Đổi tướng</button><button class="btn w" data-act="card">Dùng mưu kế</button></div>`;
+    bd += `<div class="sub" style="margin-top:6px">${a.mv > .01 ? 'Chạm ô <b style="color:#8fe39a">xanh</b> để hành quân, ô <b style="color:#ff8a70">đỏ</b> để tấn công. Thành xa hơn: chạm thành rồi chọn “Hành quân nhiều tháng”. Đường sá làm quân đi xa hơn.' : 'Tháng này đạo quân đã hết bước đi.'}</div><div class="row">`;
+    if (bes) bd += `<button class="btn pri w" data-act="storm">Công thành ${esc(g.pn(a.p))}<small>Tường ${here.wall}, thủ binh ${fmtT(here.gar)}</small></button>`;
+    if (a.path.length) bd += `<button class="btn w" data-act="cont" ${a.mv > .01 ? '' : 'disabled'}>Đi tiếp theo lệnh</button><button class="btn w" data-act="stop">Huỷ lệnh hành quân</button>`;
+    bd += `<button class="btn w" data-act="swap">Đổi tướng</button><button class="btn w" data-act="card">Dùng mưu kế</button></div>`;
+    /* điều quân 调兵 */
+    const others = g.armiesAt(a.p, S.player).filter(b => b !== a), ownCity = here.o === S.player;
+    bd += `<h3>Điều quân ${zl('调兵', 'diàobīng', 'điều động quân')}</h3>`;
+    if (others.length) bd += `<div class="sub">Cùng đóng ở ${esc(g.pn(a.p))}: gộp vào đạo này để thành một khối lớn (tướng giỏi nhất cầm quân).</div><div class="chips">${others.map(b => `<button class="ach" data-act="mergeIn" data-id="${b.id}">${sealHtml(b.o, aCh(b))}Gộp ${esc(aName(b))} · ${fmtT(g.troops(b))}</button>`).join('')}${others.length > 1 ? `<button class="ach" data-act="mergeAll"><b>Gộp tất cả ở đây</b></button>` : ''}</div>`;
+    const tot = g.troops(a), kinds = TYPES.filter(t => a.t[t] >= .2 && tot - a.t[t] >= .2);
+    bd += `<div class="row">${tot >= .6 ? `<button class="btn w" data-act="splitH" data-how="1/2">Tách đôi<small>${fmtT(tot / 2)} thành đạo mới</small></button><button class="btn w" data-act="splitH" data-how="1/3">Tách 1/3<small>${fmtT(tot / 3)} thành đạo mới</small></button>` : ''}${kinds.map(t => `<button class="btn w" data-act="splitH" data-how="${t}">Tách riêng ${esc(g.typeName(a.o, t).toLowerCase())}<small>${fmtT(a.t[t])} · ${t === 'ky' ? 'kỵ binh đi 2 bước' : 'đạo riêng'}</small></button>`).join('')}</div>`;
+    if (ownCity) { const left = g.recCap(a.p) - here.rec;
+      bd += `<div class="sub">Bổ sung thẳng vào đạo này (thành còn chiêu được ${left > 0 ? fmtT(left) : 0} tháng này):</div><div class="row">${TYPES.map(t => { const why = g.canRecruit(a.p, t); return `<button class="btn w" data-act="reinf" data-t="${t}" ${why || left < 2 ? 'disabled' : ''}>+2.000 ${esc(g.typeName(a.o, t).toLowerCase())}<small>${why ? esc(why) : Math.round(COST[t] * 2) + ' vàng · ' + FOODC[t] * 2 + ' lương'}</small></button>`; }).join('')}</div>`;
+      const room = g.garrisonCap(a.p) - here.gar;
+      if (room > .2) bd += `<div class="row"><button class="btn w" data-act="garr" data-k="2">Để lại ${fmtT(Math.min(2, room, tot))} giữ thành<small>Thành thủ binh ${fmtT(here.gar)} → ${fmtT(here.gar + Math.min(2, room, tot))} · không tốn lương nuôi</small></button>${tot > 2.4 ? `<button class="btn w" data-act="garr" data-k="${(tot / 2).toFixed(1)}">Để lại một nửa giữ thành<small>Tối đa thêm ${fmtT(room)}</small></button>` : ''}</div>`;
+    }
+    /* quân đoàn: đạo theo chủ lực */
+    bd += `<h3>Quân đoàn ${zl('军团', 'jūntuán', 'đạo quân lớn gồm nhiều đạo')}</h3>`;
+    if (L) bd += `<div class="sub">Đạo này đang theo chủ lực <b>${esc(aName(L))}</b> (ở ${esc(g.pn(L.p))}): chủ lực đi đâu thì tự kéo theo, chủ lực xuất trận thì cùng đánh.</div><div class="row"><button class="btn w" data-act="goto" data-id="${L.id}">Xem chủ lực</button><button class="btn w" data-act="unlead">Rời quân đoàn (tự hành)</button></div>`;
+    else if (fol.length) bd += `<div class="sub">Chủ lực của ${fol.length} đạo (cầm tối đa ${g.cmdCap(a)}):</div><div class="chips">${fol.map(b => `<button class="ach" data-act="goto" data-id="${b.id}">${sealHtml(b.o, aCh(b))}${esc(aName(b))} · ${fmtT(g.troops(b))} · ${esc(g.pn(b.p))}</button>`).join('')}</div><div class="row"><button class="btn w" data-act="gather">Gọi các đạo theo về đây<small>Đạo nào còn bước đi sẽ kéo về ngay</small></button><button class="btn w" data-act="foldAll">Gộp hết các đạo theo đang ở đây</button></div>`;
+    else bd += `<div class="sub">${a.gen ? `Tướng ${esc(gn.vi)} chỉ huy được ${g.cmdCap(a)} đạo theo${g.cmdCap(a) ? '' : ' – phong chức Hiệu úy trở lên (mục Triều đình) để cầm quân đoàn'}.` : 'Đạo không có tướng: cho theo một chủ lực để khỏi phải điều từng đạo.'}</div><div class="row"><button class="btn w" data-act="lead">Theo một chủ lực…<small>Cùng hành quân, cùng xuất trận</small></button></div>`;
   } else { map.setFlags({}); map.setPath(null); }
-  const hd = `${sealHtml(a.o, gn ? (a.gen === 'ta_hero' ? '宝' : [...gn.zh][0]) : null)}<div><h2>${esc(gn ? gn.vi : 'Đạo quân ' + f.vi)}</h2><div class="sub">${gn ? zl(gn.zh, gn.py) + ' · ' : ''}${esc(f.vi)} · ${fmtT(g.troops(a))} quân</div></div>`;
+  const hd = `${sealHtml(a.o, gn ? aCh(a) : null)}<div><h2>${esc(gn ? gn.vi : 'Đạo quân ' + f.vi)}</h2><div class="sub">${gn ? zl(gn.zh, gn.py) + ' · ' : ''}${esc(f.vi)} · ${fmtT(g.troops(a))} quân</div></div>`;
   openSheet(hd, bd); syncWith(g, S); keepVisible(a.p);
 }
 /* chạm thành xa khi đang chọn quân: gợi ý hành quân nhiều tháng */
@@ -333,6 +383,11 @@ function modal(html) {
     const bs = D.querySelectorAll('[data-r]'); bs.forEach(b => { b.onclick = () => { if (b.disabled) return; audio.sfx('ui'); M.classList.remove('on'); D.innerHTML = ''; res(b.dataset.r); }; });
     setTimeout(() => bs[0]?.focus({ preventScroll: true }), 30);
   });
+}
+async function askText(title, val, hint) {
+  const D = $('#dlg'); const pr = modal(`<h2>${esc(title)}</h2><div class="sub">${esc(hint || '')}</div><input type="text" id="askIn" maxlength="20" autocomplete="off" style="margin-top:10px"><div class="row"><button class="btn w" data-r="-">Thôi</button><button class="btn pri w" data-r="ok" id="askOk">Đồng ý</button></div>`);
+  const inp = D.querySelector('#askIn'); inp.value = val || ''; let v = inp.value; inp.oninput = () => { v = inp.value; }; inp.onkeydown = e => { if (e.key === 'Enter') D.querySelector('#askOk').click(); }; setTimeout(() => { inp.focus(); inp.select(); }, 60);
+  return (await pr) === 'ok' ? v : null;
 }
 const confirmDlg = async (msg, yes = 'Đồng ý', no = 'Thôi') => (await modal(`<div class="txt">${zhw(msg)}</div><div class="row"><button class="btn w" data-r="0">${esc(no)}</button><button class="btn pri w" data-r="1">${esc(yes)}</button></div>`)) === '1';
 function cyBox(k) { const c = CY[k]; if (!c) return ''; return `<div class="cy"><div class="cz" lang="zh-CN">${esc(c.zh)}</div><div class="cp">${esc(c.py)}</div><div class="cv">${esc(c.vi)} – ${esc(c.mean)}</div><p>${zhw(c.story)}</p></div>`; }
@@ -362,7 +417,7 @@ async function dlgBattle(st) {
   if (att && canWall && fam === 'nho') btn += `<button class="btn" data-r="persuade"><b>Du thuyết ${zl('游说', 'yóushuì')}</b><small>Thuyết phục mở cổng: ≈ ${Math.round(g.talkChance(pl, st.p, 'persuade') * 100)}%</small></button>`;
   if (att && canWall && fam === 'thuong') { const c = g.talkCost(pl, st.p); btn += `<button class="btn" data-r="bribe" ${S.F[pl].gold < c ? 'disabled' : ''}><b>Mua chuộc ${zl('收买', 'shōumǎi')}</b><small>${c} vàng · ≈ ${Math.round(g.talkChance(pl, st.p, 'bribe') * 100)}% mở cổng</small></button>`; }
   if (att) btn += `<button class="btn" data-r="retreat"><b>Rút lui</b></button>`;
-  const html = `<h2>${att ? 'Tiến đánh' : 'Bị tấn công'} · ${esc(pr.vi)}</h2><div class="sub">${zl(pr.zh, pr.py)} · ${esc(TERR[W.terr[st.p]].vi)}</div>
+  const html = `<h2>${att ? 'Tiến đánh' : 'Bị tấn công'} · ${esc(g.pn(st.p))}</h2><div class="sub">${zl(pr.zh, pr.py)} · ${esc(TERR[W.terr[st.p]].vi)}</div>
     <div class="vs">${sideHtml(st.att, 'bên công')}<div class="mid">VS</div>${sideHtml(st.def, st.gar ? `bên thủ (gồm ${fmtT(st.gar)} thủ binh)` : 'bên thủ')}</div>
     <div class="odds" title="Tương quan lực lượng"><i style="width:${Math.round(100 * st.pre.pa / (st.pre.pa + st.pre.pd))}%"></i></div>
     <div class="mods">${mods.map(esc).join(' · ') || 'Không có lợi thế địa hình đáng kể.'}</div><div class="ch" style="margin-top:12px">${btn}</div>`;
@@ -379,7 +434,7 @@ async function dlgReport(rep) {
   const pl = S.player, meAtt = rep.att === pl, win = (rep.win === 'att') === meAtt, pr = PROVS[rep.p];
   const myLoss = meAtt ? rep.aLoss : rep.dLoss, foeLoss = meAtt ? rep.dLoss : rep.aLoss;
   audio.sfx(win ? 'win' : 'lose');
-  await modal(`<div class="res-big ${win ? 'win' : 'lose'}">${win ? 'Đại thắng!' : 'Thất bại'}</div><div style="text-align:center"><b>${esc(pr.vi)}</b> <span class="sub">${zl(pr.zh, pr.py)}</span></div>
+  await modal(`<div class="res-big ${win ? 'win' : 'lose'}">${win ? 'Đại thắng!' : 'Thất bại'}</div><div style="text-align:center"><b>${esc(g.pn(rep.p))}</b> <span class="sub">${zl(pr.zh, pr.py)}</span></div>
     <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="st"><small>Quân ta tổn thất</small><b>${fmtT(myLoss)}</b></div><div class="st"><small>Quân địch tổn thất</small><b>${fmtT(foeLoss)}</b></div></div>
     <div class="txt sub">${win ? (meAtt && S.P[rep.p].o === pl ? 'Thành đã về tay ta.' : 'Địch phải rút lui.') : 'Quân ta phải rút, chỉnh đốn lại rồi đánh tiếp.'}</div><div class="row"><button class="btn pri w" data-r="1">Tiếp tục</button></div>`);
 }
@@ -392,7 +447,7 @@ async function dlgCaptive(gid) {
 async function dlgConquer(p) {
   const P = S.P[p], g2 = P.lvl * 45;
   audio.sfx('capture');
-  return await modal(`<h2>Chiếm được ${esc(PROVS[p].vi)}!</h2><div class="zhh">${zl(PROVS[p].zh, PROVS[p].py)}</div><div class="txt">Dân trong thành đang lo sợ (dân tâm ${Math.round(P.loy)}). Xử trí thế nào?</div>
+  return await modal(`<h2>Chiếm được ${esc(g.pn(p))}!</h2><div class="zhh">${zl(PROVS[p].zh, PROVS[p].py)}</div><div class="txt">Dân trong thành đang lo sợ (dân tâm ${Math.round(P.loy)}). Xử trí thế nào?</div>
     <div class="ch"><button class="btn pri" data-r="calm"><b>Vỗ về dân chúng</b><small>40 vàng · dân tâm +18, ít nguy cơ nổi loạn</small></button><button class="btn" data-r="loot"><b>Thu kho</b><small>+${g2} vàng · dân tâm −20, danh vọng −3</small></button></div>`);
 }
 async function dlgOffer(f, kind, data) {
@@ -430,7 +485,10 @@ function openPanel(v, arg, tab) {
   document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); renderPanel();
 }
 function closeSheetSoft() { $('#sheet').classList.remove('on'); }
-function tabs(list, cur) { $('#pTabs').innerHTML = list.map(([k, t]) => `<button data-tab="${k}" class="${k === cur ? 'on' : ''}">${t}</button>`).join(''); $('#pTabs').style.display = list.length ? '' : 'none'; }
+function tabs(list, cur) { const T = $('#pTabs'); T.innerHTML = list.map(([k, t]) => `<button data-tab="${k}" class="${k === cur ? 'on' : ''}">${t}</button>`).join(''); T.style.display = list.length ? '' : 'none';
+  const on = T.querySelector('.on'); if (on && T.scrollWidth > T.clientWidth) T.scrollLeft = Math.max(0, on.offsetLeft - (T.clientWidth - on.offsetWidth) / 2); tabFade(); }
+function tabFade() { const T = $('#pTabs'); T.classList.toggle('ov', T.scrollLeft + T.clientWidth < T.scrollWidth - 4); }
+$('#pTabs').addEventListener('scroll', tabFade, { passive: true });
 $('#pTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; panelTab = b.dataset.tab; renderPanel(); });
 $('#pBody').addEventListener('click', e => { const b = e.target.closest('[data-pa]'); if (b && !b.disabled) panelAct(b.dataset.pa, b.dataset); });
 function renderPanel() {
@@ -456,7 +514,7 @@ function renderPanel() {
       const L = g.gensOf(pl).sort((a, b) => (S.Gn[b].role === 'ruler') - (S.Gn[a].role === 'ruler'));
       B.innerHTML = `<div class="list">${L.map(x => { const dd = g.gd(x), ss = g.stat(x), st = S.Gn[x], a = g.armyOfGen(x);
         return `<div class="item"><div class="mid"><b>${esc(dd.vi)} <span class="sub">${zl(dd.zh, dd.py)}</span>${st.rk != null ? ` <span class="tag vas"><span lang="zh-CN">${GEN_RANKS[st.rk].zh}</span> ${esc(GEN_RANKS[st.rk].vi)}</span>` : ''}</b><span class="sub">${esc(FAMILIES[dd.fam]?.vi || '')} · ${st.role === 'adv' ? 'mưu sĩ' : st.role === 'ruler' ? 'chủ tướng' : 'tướng'} · cấp ${st.lvl} · Võ ${ss.wu} Thống ${ss.tong} Trí ${ss.tri} Chính ${ss.chinh}</span>
-        <span class="sub">${a ? 'Cầm ' + fmtT(g.troops(a)) + ' quân ở ' + esc(PROVS[a.p].vi) : st.at >= 0 ? 'Đang ở ' + esc(PROVS[st.at].vi) : ''}${st.wound ? ' · bị thương' : ''}${st.role !== 'ruler' ? ` · lòng trung ${Math.round(st.loyal)}` : ''}</span></div>
+        <span class="sub">${a ? 'Cầm ' + fmtT(g.troops(a)) + ' quân ở ' + esc(g.pn(a.p)) : st.at >= 0 ? 'Đang ở ' + esc(g.pn(st.at)) : ''}${st.wound ? ' · bị thương' : ''}${st.role !== 'ruler' ? ` · lòng trung ${Math.round(st.loyal)}` : ''}</span></div>
         <div class="r">${st.role !== 'ruler' ? `<button class="btn" data-pa="reward" data-g="${x}">Ban thưởng<small>100 vàng</small></button>` : ''}${st.role !== 'ruler' && !g.officer() && GEN_RANKS[(st.rk ?? -1) + 1] ? `<button class="btn" data-pa="genrank" data-g="${x}">Phong ${esc(GEN_RANKS[(st.rk ?? -1) + 1].vi)}<small>${GEN_RANKS[(st.rk ?? -1) + 1].cost} vàng · cần cấp ${GEN_RANKS[(st.rk ?? -1) + 1].lvl}</small></button>` : ''}${a ? `<button class="btn" data-pa="goto" data-a="${a.id}">Xem</button>` : ''}</div></div>`; }).join('')}</div>
         <div class="sub" style="margin-top:8px">Tướng có lòng trung dưới 15 dễ bỏ sang nước khác. Mưu sĩ giỏi (Trí từ 85) giúp có mưu kế nhanh hơn.</div>`;
     } else {
@@ -465,16 +523,28 @@ function renderPanel() {
     }
   } else if (panelView === 'armies') {
     $('#pTitle').innerHTML = `${zl('兵', 'bīng', 'quân')} · Các đạo quân`; tabs([], null);
-    const L = g.armiesOf(pl);
-    B.innerHTML = L.length ? `<div class="list">${L.map(a => `<button class="item" data-pa="goto" data-a="${a.id}">${sealHtml(pl, a.gen ? (a.gen === 'ta_hero' ? '宝' : [...g.gd(a.gen).zh][0]) : null)}<div class="mid"><b>${esc(a.gen ? g.gd(a.gen).vi : 'Đạo quân')}</b><span class="sub">${esc(PROVS[a.p].vi)} · bộ ${fmtT(a.t.bo)}, kỵ ${fmtT(a.t.ky)}, nỏ ${fmtT(a.t.no)}</span></div><div class="r"><b>${fmtT(g.troops(a))}</b><br>sĩ khí ${Math.round(a.mor)} · đi ${a.mv}/${g.moves(a)}</div></button>`).join('')}</div>` : '<div class="sub">Chưa có đạo quân nào. Vào một thành để chiêu binh.</div>';
+    const L = g.armiesOf(pl), byP = {}; L.forEach(a => (byP[a.p] = byP[a.p] || []).push(a));
+    const tot = L.reduce((t, a) => t + g.troops(a), 0), idle = L.filter(a => a.mv > .01).length, multi = Object.values(byP).filter(x => x.length > 1).length;
+    const row = (a, sub) => { const Ld = a.lead ? g.army(a.lead) : null, fo = g.followersOf(a);
+      return `<button class="item${sub ? ' fol' : ''}" data-pa="goto" data-a="${a.id}">${sealHtml(pl, aCh(a))}<div class="mid"><b>${sub ? '↳ ' : ''}${esc(aName(a))}${fo.length ? ` <span class="tag ally">chủ lực · ${fo.length}/${g.cmdCap(a)}</span>` : ''}${Ld && !sub ? ` <span class="tag">theo ${esc(aName(Ld))}</span>` : ''}</b><span class="sub">${esc(g.pn(a.p))} · bộ ${fmtT(a.t.bo)}, kỵ ${fmtT(a.t.ky)}, ${g.hasGun(pl) ? 'súng' : 'nỏ'} ${fmtT(a.t.no)}${a.wnd > .05 ? ` · thương binh ${fmtT(a.wnd)}` : ''}</span></div><div class="r"><b>${fmtT(g.troops(a))}</b><br>sĩ khí ${Math.round(a.mor)} · đi ${fmv(a.mv)}/${g.moves(a)}</div></button>`; };
+    let h = `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="st"><small>Tổng quân</small><b>${fmtT(tot)}</b></div><div class="st"><small>Số đạo</small><b>${L.length}</b></div><div class="st"><small>Còn bước đi</small><b>${idle}</b></div></div>
+      <details class="how"><summary>Cách điều quân cho gọn</summary><div class="sub">1. <b>Gộp</b>: các đạo đứng cùng một thành thì bấm "Gộp tất cả ở đây" (hoặc mở một đạo, chọn đạo cần gộp vào). Tướng giỏi nhất cầm khối quân lớn.<br>2. <b>Quân đoàn</b>: phong tướng làm Hiệu úy, Tướng quân, Đại tướng quân (Triều đình › Chức tước) rồi cho các đạo nhỏ "Theo chủ lực" – chủ lực đi đâu chúng kéo theo, đánh thì cùng đánh.<br>3. <b>Tách</b>: tách 1/2, 1/3 hoặc tách riêng kỵ binh (đi nhanh) để chia nhiều hướng.<br>4. <b>Bổ sung</b>: đứng trong thành của ta thì chiêu thẳng vào đạo đó.<br>5. <b>Giữ thành</b>: để lại một phần làm thủ binh – không tốn lương, giữ thành mới chiếm khỏi nổi loạn.</div></details>`;
+    if (multi) h += `<div class="row"><button class="btn gold w" data-pa="mergeEvery">Gộp mọi đạo đứng cùng chỗ<small>${multi} nơi có từ 2 đạo trở lên</small></button></div>`;
+    for (const p of Object.keys(byP).map(Number).sort((x, y) => byP[y].reduce((t, a) => t + g.troops(a), 0) - byP[x].reduce((t, a) => t + g.troops(a), 0))) {
+      const A = byP[p].sort((x, y) => g.troops(y) - g.troops(x)), top = A.filter(a => !a.lead || !A.some(b => b.id === a.lead));
+      h += `<div class="rgh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${esc(g.pn(p))} · ${A.length} đạo · ${fmtT(A.reduce((t, a) => t + g.troops(a), 0))}</span>${A.length > 1 ? `<button class="btn" data-pa="mergeAt" data-p="${p}" style="min-height:34px;padding:4px 10px">Gộp tất cả</button>` : ''}</div><div class="list">`;
+      for (const a of top) { h += row(a, false); for (const b of A.filter(x => x.lead === a.id)) h += row(b, true); }
+      h += '</div>';
+    }
+    B.innerHTML = L.length ? h : '<div class="sub">Chưa có đạo quân nào. Vào một thành để chiêu binh.</div>';
   } else if (panelView === 'cities') {
     $('#pTitle').innerHTML = `${zl('城', 'chéng', 'thành')} · Thành trì & kho`; panelTab = panelTab || 'list'; tabs([['list', 'Thành trì'], ['kho', 'Kho & chợ lương']], panelTab);
     if (panelTab === 'list' && g.officer()) {
       const O = S.off, L = g.provsOf(O.lord).sort((a, b) => S.P[b].lvl - S.P[a].lvl);
-      B.innerHTML = `<div class="note">Bạn chưa có đất phong: các thành thuộc ${esc(g.fac(O.lord).vi)}. Được phong vương thì chúa cắt cho vài thành gần nơi bạn đóng quân.</div><div class="list">${L.map(p => { const P = S.P[p]; return `<button class="item" data-pa="prov" data-p="${p}"><div class="mid"><b>${esc(PROVS[p].vi)}${P.siege ? ' <span class="tag war">bị vây</span>' : ''}</b><span class="sub">${zl(PROVS[p].zh, PROVS[p].py)} · cấp ${P.lvl} · tường ${P.wall}</span></div><div class="r">thủ ${fmtT(P.gar)}</div></button>`; }).join('')}</div>`;
+      B.innerHTML = `<div class="note">Bạn chưa có đất phong: các thành thuộc ${esc(g.fac(O.lord).vi)}. Được phong vương thì chúa cắt cho vài thành gần nơi bạn đóng quân.</div><div class="list">${L.map(p => { const P = S.P[p]; return `<button class="item" data-pa="prov" data-p="${p}"><div class="mid"><b>${esc(g.pn(p))}${P.siege ? ' <span class="tag war">bị vây</span>' : ''}</b><span class="sub">${zl(PROVS[p].zh, PROVS[p].py)} · cấp ${P.lvl} · tường ${P.wall}</span></div><div class="r">thủ ${fmtT(P.gar)}</div></button>`; }).join('')}</div>`;
     } else if (panelTab === 'list') {
       const L = g.provsOf(pl).sort((a, b) => S.P[b].lvl - S.P[a].lvl);
-      B.innerHTML = `<div class="list">${L.map(p => { const P = S.P[p]; return `<button class="item" data-pa="prov" data-p="${p}"><div class="mid"><b>${esc(PROVS[p].vi)} ${S.F[pl].cap === p ? '<span class="tag vas">kinh đô</span>' : ''}${P.siege ? '<span class="tag war">bị vây</span>' : ''}</b><span class="sub">${zl(PROVS[p].zh, PROVS[p].py)} · cấp ${P.lvl} · tường ${P.wall}</span></div><div class="r">dân tâm <b style="color:${P.loy < 25 ? '#ff8a70' : 'inherit'}">${Math.round(P.loy)}</b><br>thủ ${fmtT(P.gar)}</div></button>`; }).join('')}</div>`;
+      B.innerHTML = `<div class="list">${L.map(p => { const P = S.P[p]; return `<button class="item" data-pa="prov" data-p="${p}"><div class="mid"><b>${esc(g.pn(p))} ${S.F[pl].cap === p ? '<span class="tag vas">kinh đô</span>' : ''}${P.siege ? '<span class="tag war">bị vây</span>' : ''}</b><span class="sub">${zl(PROVS[p].zh, PROVS[p].py)} · cấp ${P.lvl} · tường ${P.wall}</span></div><div class="r">dân tâm <b style="color:${P.loy < 25 ? '#ff8a70' : 'inherit'}">${Math.round(P.loy)}</b><br>thủ ${fmtT(P.gar)}</div></button>`; }).join('')}</div>`;
     } else if (g.officer()) {
       const O = S.off; B.innerHTML = `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="st"><small>Vàng riêng</small><b>${num(F.gold)}</b><div class="sub">bổng lộc +${[20, 35, 55, 80, 110, 150][O.rank]}/tháng</div></div><div class="st"><small>Lương</small><b>do chúa cấp</b><div class="sub">kho ${esc(g.fac(O.lord).vi)}: ${num(S.F[O.lord].food)}</div></div></div>
         <h3>Nộp vàng vào ngân khố</h3><div class="sub">Mỗi 12 vàng nộp được 1 công. Nhà buôn hay được quân lệnh nộp vàng.</div><div class="row">${[100, 300, 1000].map(n => `<button class="btn w" data-pa="deliver" data-n="${n}" ${F.gold < Math.min(n, 50) ? 'disabled' : ''}>Nộp ${n} vàng<small>+${Math.round(Math.min(n, F.gold) / 12)} công</small></button>`).join('')}</div>`;
@@ -501,12 +571,88 @@ function renderPanel() {
     const every = g.cardEvery(pl);
     B.innerHTML = `<div class="sub">Mỗi mưu kế là một thành ngữ gắn với sử Hán Sở. Cứ ${every} tháng mưu sĩ dâng thêm 1 kế (tối đa ${g.cardMax(pl)}). ${F.cards.length ? '' : 'Hiện chưa có kế nào.'}</div>
       <div class="grid2" style="margin-top:8px">${F.cards.map((c, i) => { const C = CARDS[c], y = CY[C.cy]; return `<button class="card" data-pa="card" data-i="${i}"><div class="cz" lang="zh-CN">${esc(y.zh)}</div><div class="cp">${esc(y.py)}</div><div class="cv">${esc(y.vi)}</div><p>${esc(C.eff)}</p></button>`; }).join('')}</div>`;
+  } else if (panelView === 'court') {
+    $('#pTitle').innerHTML = `${zl('朝', 'cháo', 'triều')} · Triều đình`; panelTab = panelTab || 'bo';
+    tabs([['bo', 'Bộ máy'], ['tuoc', 'Chức tước'], ['quan', 'Quận huyện'], ['ren', 'Đội rèn'], ['cong', 'Công binh']], panelTab);
+    if (!g.isRuler()) { B.innerHTML = `<div class="note">Bạn đang phò tá ${esc(g.fac(S.off.lord).title)}: triều đình, quận huyện, đội rèn, công binh do chúa điều hành. Được phong vương hoặc tự lập thì bạn có triều đình riêng.</div>`; return; }
+    B.innerHTML = courtHtml(panelTab);
   } else if (panelView === 'log') {
     $('#pTitle').innerHTML = `${zl('史', 'shǐ', 'sử')} · Sử ký`; panelTab = panelTab || 'news'; tabs([['news', 'Tin tức'], ['cy', 'Sổ thành ngữ'], ['help', 'Cách chơi']], panelTab);
     if (panelTab === 'news') B.innerHTML = `<div class="list">${S.log.slice(0, 80).map(l => `<div class="item" style="padding:8px 10px"><div class="mid"><span class="sub">${esc(g.dateVi(l.t).s)}</span><br>${zhw(l.s)}</div></div>`).join('')}</div>`;
     else if (panelTab === 'cy') { const ks = Object.keys(CY), got = ks.filter(k => S.cy[k]); B.innerHTML = `<div class="sub">Đã gặp ${got.length}/${ks.length} thành ngữ. Thành ngữ mới mở khi gặp sự kiện, dùng mưu kế, ra chiêu.</div><div class="list" style="margin-top:8px">${ks.map(k => { const c = CY[k]; return S.cy[k] ? `<div class="cy" style="margin:0"><div class="cz" lang="zh-CN">${esc(c.zh)}</div><div class="cp">${esc(c.py)}</div><div class="cv">${esc(c.vi)} – ${esc(c.mean)}</div><p>${zhw(c.story)}</p></div>` : `<div class="item"><div class="mid sub">？？？ – chưa gặp</div></div>`; }).join('')}</div>`; }
     else B.innerHTML = HELP;
   }
+}
+/* ---------- triều đình ---------- */
+const people = () => g.gensOf(S.player).filter(x => x !== S.F[S.player].ruler && x !== S.hero.gid);
+const statTxt = x => { const t = g.stat(x); return `Võ ${t.wu} · Thống ${t.tong} · Trí ${t.tri} · Chính ${t.chinh}`; };
+const pct = k => Math.round(k * 100) + '%';
+function courtHtml(tab) {
+  const pl = S.player, F = S.F[pl], G = S.gov;
+  if (tab === 'bo') {
+    const one = id => { const O = OFFICES[id], h = g.offHolder(id), k = g.offK(id);
+      return `<div class="item"><div class="mid"><b><span lang="zh-CN">${O.zh}</span> ${esc(O.vi)} <span class="py">${esc(O.py)}</span></b><span class="sub">${esc(O.mean)} · ${esc(O.eff)}</span>
+        <span class="th">${zhw(O.hist)}</span><span class="sub">${h ? `<b style="color:#f0dfc2">${esc(g.gd(h).vi)}</b> (${esc(O.st === 'tong' ? 'Thống' : O.st === 'tri' ? 'Trí' : 'Chính')} ${g.stat(h)[O.st]}) · hiệu lực ${pct(k)}` : '<i>còn trống</i>'}</span></div>
+        <div class="r"><button class="btn" data-pa="appoint" data-o="${id}">${h ? 'Đổi người' : 'Bổ nhiệm'}</button>${h ? `<button class="btn" data-pa="dismiss" data-o="${id}" style="margin-top:4px">Bãi chức</button>` : ''}</div></div>`; };
+    const hc = g.hireCost(), wait = 3 - (S.turn - (G.hien ?? -99));
+    return `<div class="note">Bộ máy Tần – Hán: <b>Tam công</b> ${zl('三公', 'sān gōng', 'ba quan lớn nhất')} và <b>Cửu khanh</b> ${zl('九卿', 'jiǔ qīng', 'chín bộ')}. Giao chức cho tướng hoặc mưu sĩ – người giỏi đúng việc (Chính, Trí, Thống) thì hiệu lực cao. Người giữ chức ở lại triều, không cầm quân.</div>
+      <div class="row"><button class="btn gold w" data-pa="hire" ${wait > 0 || F.gold < hc ? 'disabled' : ''}>Chiêu hiền đãi sĩ ${zl('招贤', 'zhāoxián', 'chiêu mộ người tài')}<small>${wait > 0 ? `Còn ${wait} tháng nữa mới chiêu tiếp` : `${hc} vàng · có thêm một hiền sĩ hoặc dũng sĩ ở kinh đô`}</small></button></div>
+      <h3>Tam công ${zl('三公', 'sān gōng')}</h3><div class="list">${Object.keys(OFFICES).filter(k => OFFICES[k].g === 'tc').map(one).join('')}</div>
+      <h3>Cửu khanh ${zl('九卿', 'jiǔ qīng')}</h3><div class="list">${Object.keys(OFFICES).filter(k => OFFICES[k].g === 'ck').map(one).join('')}</div>`;
+  }
+  if (tab === 'tuoc') {
+    const L = people().sort((a, b) => (S.Gn[b].tuoc ? 1 : 0) - (S.Gn[a].tuoc ? 1 : 0) || g.stat(b).tong - g.stat(a).tong);
+    return `<div class="note">Phong <b>chức võ</b> cho tướng để cầm quân đoàn (Hiệu úy 1 đạo theo, Tướng quân 2, Đại tướng quân 3), phong <b>tước</b> cho bất kỳ ai để giữ lòng trung: Quan nội hầu, Liệt hầu (có đất phong – thành đó nộp ít vàng hơn), Vương (từ bậc Bá vương; "vua khác họ" mạnh nhưng là con dao hai lưỡi).</div>
+      <div class="list">${L.map(x => { const st = S.Gn[x], d = g.gd(x), rk = st.rk != null ? GEN_RANKS[st.rk] : null, nr = GEN_RANKS[(st.rk ?? -1) + 1], tu = st.tuoc ? NOBLE[st.tuoc] : null, po = g.postOf(x);
+        const nt = Object.keys(NOBLE).find(k => !st.tuoc || Object.keys(NOBLE).indexOf(k) > Object.keys(NOBLE).indexOf(st.tuoc));
+        return `<div class="item"><div class="mid"><b>${esc(d.vi)} <span class="sub">${zl(d.zh, d.py)}</span></b><span class="sub">${st.role === 'adv' ? 'mưu sĩ' : 'tướng'} · cấp ${st.lvl} · ${statTxt(x)} · trung ${Math.round(st.loyal)}</span>
+          <div>${rk ? `<span class="tag vas"><span lang="zh-CN">${rk.zh}</span> ${esc(rk.vi)}</span>` : ''}${tu ? `<span class="tag vas"><span lang="zh-CN">${tu.zh}</span> ${esc(tu.vi)}${st.fief != null ? ' · đất ' + esc(g.pn(st.fief)) : ''}</span>` : ''}${po ? `<span class="tag ally">${esc(po.vi)}</span>` : ''}</div></div>
+          <div class="r">${st.role !== 'adv' && nr ? `<button class="btn" data-pa="genrank" data-g="${x}">Phong ${esc(nr.vi)}<small>${nr.cost} vàng · cấp ${nr.lvl}+</small></button>` : ''}${nt ? `<button class="btn" data-pa="noble" data-g="${x}" data-n="${nt}" style="margin-top:4px">Phong ${esc(NOBLE[nt].vi)}<small>${NOBLE[nt].cost} vàng</small></button>` : ''}</div></div>`; }).join('') || '<div class="sub">Chưa có ai dưới trướng. Chiêu hiền ở thẻ Bộ máy.</div>'}</div>
+      <div class="sub" style="margin-top:8px">${esc(NOBLE.vuong.hist)}</div>`;
+  }
+  if (tab === 'quan') {
+    const my = g.provsOf(pl), free = my.filter(p => !g.quanOf(p));
+    let h = `<div class="note">Nhà Tần bỏ phong đất, chia cả nước thành 36 quận rồi thêm dần – chế độ quận huyện ${zl('郡县制', 'jùnxiàn zhì', 'chia nước thành quận, huyện')}. Ở đây mỗi thành là một huyện; gom vài huyện thành một quận, đặt tên tùy ý, cử <b>Quận thủ</b> ${zl(GOV_TITLE.zh, GOV_TITLE.py)} (người giỏi Chính) để dân yên, thu nhiều hơn.</div>`;
+    if (free.length) h += `<div class="row"><button class="btn gold w" data-pa="banbo">Ban bố quận huyện ${zl('颁布郡县', 'bānbù jùnxiàn')}<small>Xếp ${free.length} thành chưa có quận vào quận</small></button></div>`;
+    for (const q of G.quan) {
+      h += `<div class="rgh" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span>Quận ${esc(q.nm)} · ${q.ps.length} huyện</span><span><button class="btn" data-pa="renQ" data-q="${q.id}" style="min-height:34px;padding:4px 10px">Đổi tên</button> <button class="btn" data-pa="govQ" data-q="${q.id}" style="min-height:34px;padding:4px 10px">${q.gov ? 'Quận thủ: ' + esc(g.gd(q.gov).vi) : 'Cử quận thủ'}</button></span></div>
+        <div class="list">${q.ps.map(p => `<div class="item" style="padding:8px 10px"><div class="mid"><b>${esc(g.pn(p))}${S.P[p].nm ? ` <span class="sub">(${esc(PROVS[p].vi)})</span>` : ''}${S.F[pl].cap === p ? ' <span class="tag vas">kinh đô</span>' : ''}</b><span class="sub">cấp ${S.P[p].lvl} · dân tâm ${Math.round(S.P[p].loy)} · ${['chưa có đường', 'đường nện', 'đường đá'][S.P[p].road || 0]}</span></div>
+          <div class="r"><button class="btn" data-pa="renP" data-p="${p}" style="min-height:34px;padding:4px 10px">Đặt tên</button> <button class="btn" data-pa="moveP" data-p="${p}" style="min-height:34px;padding:4px 10px">Chuyển quận</button></div></div>`).join('')}</div>`;
+    }
+    return h;
+  }
+  if (tab === 'ren') {
+    const lv = F.forge || 0, fw = g.forgeWhy();
+    let h = `<div class="note">Đội rèn ${zl('铁匠营', 'tiějiàng yíng', 'doanh thợ rèn')} chế giáp, binh khí, máy công thành cho cả quân. Nâng đội rèn (cần công xưởng và sáng kiến) để chế đồ tốt hơn – lên tới bom ${zl('震天雷', 'zhèntiānléi', 'chấn thiên lôi')} và súng ${zl('火铳', 'huǒchòng', 'hỏa súng')}. Công xưởng: ${g.xuongN(pl)} · giảm giá ${pct(1 - g.costK(pl))}.</div>
+      <div class="ladder">${FORGE.map((N, i) => `<div class="item ${i < lv ? 'done' : i === lv ? 'cur' : ''}"><div class="mid"><b>Bậc ${i + 1}: <span lang="zh-CN">${N.zh}</span> ${esc(N.vi)} <span class="py">${esc(N.py)}</span></b><span class="sub">cần ${N.xuong} công xưởng${N.need ? ' · sáng kiến ' + esc(TECHS[N.need].vi) : ''}</span></div><div class="r">${i < lv ? '✓' : i === lv ? `<button class="btn ${fw ? '' : 'pri'}" data-pa="forge" ${fw ? 'disabled' : ''}>Nâng<small>${fw ? esc(fw) : g.forgeCost() + ' vàng'}</small></button>` : ''}</div></div>`).join('')}</div>`;
+    for (const [line, vi] of Object.entries(ARMORY_LINE)) {
+      const have = F.arm?.[line] || 0, why = g.armWhy(pl, line);
+      h += `<h3>${esc(vi)}</h3><div class="grid2">${ARMORY[line].map((it, i) => `<div class="tk ${i < have ? 'have' : i > have ? 'lock' : ''}"><div class="tz" lang="zh-CN">${esc(it.zh)}</div><div><span class="py">${esc(it.py)}</span> <span class="era e${Math.min(3, it.fg - 1)}">đội rèn ${it.fg}</span></div><div class="tv">${esc(it.vi)}</div>
+        <div class="te">${it.k ? `${esc(line === 'no' ? 'Cung nỏ' : vi)} +${Math.round(it.k * 100)}%` : ''}${it.wall ? `Tường địch −${Math.round(it.wall * 100)}% khi ta công` : ''}${it.siege ? ' · công thành ×1,2' : ''}${it.gun ? ' · nỏ binh thành súng thủ' : ''}</div><div class="th">${zhw(it.hist || '')}</div>
+        ${i < have ? '<div class="sub" style="color:#8fe39a">✓ Đã có</div>' : i === have ? `<button class="btn ${why ? '' : 'pri'}" data-pa="arm" data-l="${line}" ${why ? 'disabled' : ''}>Chế tạo<small>${why ? esc(why) : g.armCost(pl, line) + ' vàng'}</small></button>` : ''}</div>`).join('')}</div>`;
+    }
+    return h;
+  }
+  /* công binh */
+  const busyN = g.busyEng(), my = g.provsOf(pl);
+  let h = `<div class="note">Công binh ${zl('工兵', 'gōngbīng', 'lính làm công trình')} làm đường đất nện, đường lát đá (cần sáng kiến Trì đạo) và bắc cầu qua sông lớn. Hai thành nối nhau đều có đường thì quân đi một chặng chỉ mất 0,7 bước (đường đá 0,5) – đạo quân đi được xa hơn mỗi tháng. Có cầu thì vượt sông không bị trừ sức khi đánh.</div>
+    <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="st"><small>Đội công binh</small><b>${F.eng || 0}/${g.engMax()}</b></div><div class="st"><small>Đang bận</small><b>${busyN}</b></div><div class="st"><small>Cầu đã bắc</small><b>${Object.keys(S.bridge).length}</b></div></div>
+    <div class="row"><button class="btn gold w" data-pa="eng" ${(F.eng || 0) >= g.engMax() || !g.xuongN(pl) || F.gold < g.engCost() ? 'disabled' : ''}>Lập thêm đội công binh<small>${!g.xuongN(pl) ? 'Cần ít nhất 1 công xưởng' : (F.eng || 0) >= g.engMax() ? 'Xây thêm công xưởng để nuôi thêm đội' : g.engCost() + ' vàng'}</small></button></div>`;
+  const jobs = S.proj.filter(j => j.f === pl); if (jobs.length) h += `<h3>Đang làm</h3><div class="list">${jobs.map(j => `<div class="item" style="padding:8px 10px"><div class="mid"><b>${esc(WORKS[j.k].vi)} <span lang="zh-CN">${WORKS[j.k].zh}</span></b><span class="sub">${esc(g.pn(j.p))}${j.q != null ? ' – ' + esc(g.pn(j.q)) : ''} · còn ${j.t} tháng</span><div class="prog"><i style="width:${Math.round((1 - j.t / j.t0) * 100)}%"></i></div></div></div>`).join('')}</div>`;
+  h += `<h3>Đường trong nước</h3><div class="list">${my.sort((a, b) => (S.P[a].road || 0) - (S.P[b].road || 0) || S.P[b].lvl - S.P[a].lvl).map(p => { const I = g.workInfo('road', p); return `<div class="item" style="padding:8px 10px"><div class="mid"><b>${esc(g.pn(p))}</b><span class="sub">${['chưa có đường', 'đường đất nện', 'đường lát đá'][S.P[p].road || 0]}</span></div><div class="r">${(S.P[p].road || 0) < 2 ? `<button class="btn" data-pa="work" data-k="road" data-p="${p}" ${I.why ? 'disabled' : ''} title="${esc(I.why)}">${esc(WORKS[I.k].vi)}<small>${I.why ? esc(I.why) : I.cost + ' vàng · ' + I.t + ' tháng'}</small></button>` : '✓'}</div></div>`; }).join('')}</div>`;
+  const rv = []; for (const p of my) for (const q of W.adj[p]) { const k = W.key(p, q); if (W.river[k] && !S.bridge[k] && !rv.some(x => x.k === k)) rv.push({ p, q, k }); }
+  if (rv.length) h += `<h3>Sông cần cầu</h3><div class="list">${rv.slice(0, 14).map(x => { const I = g.workInfo('bridge', x.p, x.q); return `<div class="item" style="padding:8px 10px"><div class="mid"><b>${esc(g.pn(x.p))} – ${esc(g.pn(x.q))}</b><span class="sub">qua ${esc(W.river[x.k] || 'sông')}</span></div><div class="r"><button class="btn" data-pa="work" data-k="bridge" data-p="${x.p}" data-q="${x.q}" ${I.why ? 'disabled' : ''}>Bắc cầu<small>${I.why ? esc(I.why) : I.cost + ' vàng · ' + I.t + ' tháng'}</small></button></div></div>`; }).join('')}</div>`;
+  return h;
+}
+async function pickPerson(title, filter, statKey) {
+  const L = people().filter(filter || (() => true)).sort((a, b) => (statKey ? g.stat(b)[statKey] - g.stat(a)[statKey] : 0));
+  if (!L.length) { toast('Chưa có ai phù hợp. Chiêu hiền ở thẻ Bộ máy.'); return null; }
+  const k = await modal(`<h2>${esc(title)}</h2><div class="list" style="margin-top:8px">${L.map((x, i) => { const po = g.postOf(x), ar = g.armyOfGen(x); return `<button class="item" data-r="${i}"><div class="mid"><b>${esc(g.gd(x).vi)} <span class="sub">${zl(g.gd(x).zh, g.gd(x).py)}</span></b><span class="sub">${S.Gn[x].role === 'adv' ? 'mưu sĩ' : 'tướng'} · ${statTxt(x)}${po ? ' · đang là ' + esc(po.vi) : ar ? ' · đang cầm quân (sẽ rời quân)' : ''}</span></div></button>`; }).join('')}</div><div class="row"><button class="btn w" data-r="-1">Thôi</button></div>`);
+  return k == null || k === '-1' ? null : L[+k];
+}
+async function pickProvince(title, list) {
+  const k = await modal(`<h2>${esc(title)}</h2><div class="list" style="margin-top:8px">${list.map((p, i) => `<button class="item" data-r="${i}"><div class="mid"><b>${esc(g.pn(p))}</b><span class="sub">cấp ${S.P[p].lvl} · ${esc(g.quanOf(p) ? 'quận ' + g.quanOf(p).nm : '')}</span></div></button>`).join('')}</div><div class="row"><button class="btn w" data-r="-1">Thôi</button></div>`);
+  return k == null || k === '-1' ? null : list[+k];
 }
 function techHtml() {
   const pl = S.player, F = S.F[pl], O = g.officer(), have = g.techOf(pl), n = g.techCount(pl);
@@ -582,6 +728,8 @@ async function panelAct(a, d) {
   else if (a === 'practice') { const pool = GENS.filter(x => x.role !== 'adv' && x.id !== S.hero.gid && x.wu >= 60 && ['longthu', 'quybo', 'anhbo', 'phankhoai', 'chunglymuoi', 'chuongham', 'vuonglang', 'hangtrang'].includes(x.id));
     const k = await modal(`<h2>Luyện võ</h2><div class="sub">Chọn người đấu thử (không ảnh hưởng ván chơi).</div><div class="list" style="margin-top:8px">${pool.map((x, i) => `<button class="item" data-r="${i}"><div class="mid"><b>${esc(x.vi)} <span class="sub">${zl(x.zh, x.py)}</span></b><span class="sub">Võ ${x.wu}</span></div></button>`).join('')}<button class="item" data-r="kk"><div class="mid"><b>Kiếm khách đất Triệu</b><span class="sub">Võ 80</span></div></button></div><div class="row"><button class="btn w" data-r="-1">Thôi</button></div>`);
     if (k != null && k !== '-1') { closePanel(); await runDuel({ practice: true, foe: k === 'kk' ? 'kiemkhach' : pool[+k].id }); openPanel('hero'); return; } }
+  else if (a === 'mergeAt') { const r = g.merge(+d.p, pl); toast(r.ok ? `Đã gộp quân ở ${g.pn(+d.p)}.` : 'Không có gì để gộp.'); audio.sfx('march'); sync(); }
+  else if (a === 'mergeEvery') { let n = 0; for (const p of new Set(g.armiesOf(pl).map(x => x.p))) if (g.armiesAt(p, pl).length > 1 && g.merge(p, pl).ok) n++; toast(`Đã gộp quân ở ${n} nơi.`); audio.sfx('march'); sync(); }
   else if (a === 'goto') { closePanel(); const ar = g.army(+d.a); if (ar) { await map.focus(ar.p, Math.min(map.cam.dist, 80), 700); showArmy(ar.id); } return; }
   else if (a === 'prov') { closePanel(); await map.focus(+d.p, Math.min(map.cam.dist, 80), 700); showProvWithFar(+d.p); return; }
   else if (a === 'buy' || a === 'sell') { const r = g.market(a); toast(r.msg); if (r.ok) audio.sfx('coin'); }
@@ -593,6 +741,21 @@ async function panelAct(a, d) {
   else if (a === 'adopt') { const r = g.adopt(d.t); toast(r.ok ? `${TECHS[d.t].vi}: ${r.msg}` : r.msg); audio.sfx(r.ok ? 'tech' : 'no'); sync(); }
   else if (a === 'deliver') { const r = g.offDeliver(+d.n); toast(r.ok ? 'Đã nộp vàng vào ngân khố.' : r.msg); if (r.ok) audio.sfx('coin'); }
   else if (a === 'rebel') { if (!(await confirmDlg('Tự lập: chiếm thành nơi chủ tướng đang đóng, dựng cờ riêng và chiến tranh với chúa cũ?', 'Dựng cờ tự lập'))) return; const r = g.offRebel(); toast(r.ok ? 'Bạn đã dựng cờ tự lập!' : r.msg); sync(true); save(); }
+  else if (a === 'appoint') { const O = OFFICES[d.o], gid = await pickPerson(`Bổ nhiệm ${O.vi} ${O.zh} (${O.py})`, null, O.st); if (gid) { const r = g.appoint(d.o, gid); toast(r.msg || ''); if (r.ok) audio.sfx('promote'); } }
+  else if (a === 'dismiss') { g.dismiss(d.o); toast('Đã bãi chức.'); }
+  else if (a === 'hire') { const r = g.hire(); if (r.ok) { audio.sfx('promote'); const x = g.gd(r.gid); toast(`${x.vi} ${x.zh} (${x.py}) xin theo – ${S.Gn[r.gid].role === 'adv' ? 'hiền sĩ' : 'dũng sĩ'}.`); } else toast(r.msg); }
+  else if (a === 'noble') { let fief = null; if (NOBLE[d.n].fief) { const L = g.provsOf(pl).filter(p => p !== g.capital(pl) && !Object.keys(S.Gn).some(x => x !== d.g && S.Gn[x].fief === p)); fief = await pickProvince(`Chọn đất phong cho ${g.gd(d.g).vi}`, L); if (fief == null) return; }
+    const r = g.noble(d.g, d.n, fief); toast(r.msg || ''); if (r.ok) audio.sfx('promote'); }
+  else if (a === 'banbo') { const r = g.banbo(); toast(r.ok ? `Đã ban bố quận huyện: ${S.gov.quan.length} quận.` : r.msg); if (r.ok) audio.sfx('gong'); }
+  else if (a === 'renQ') { const q = S.gov.quan.find(x => x.id === +d.q); const nm = await askText('Đặt tên quận', q.nm, 'Ví dụ: Đông Hải, Cửu Giang, Trường Sa…'); if (nm != null) { const r = g.renameQuan(q.id, nm); if (!r.ok) toast(r.msg); } }
+  else if (a === 'govQ') { const q = S.gov.quan.find(x => x.id === +d.q); const gid = await pickPerson(`Cử Quận thủ 郡守 (jùnshǒu) quận ${q.nm}`, null, 'chinh'); if (gid) { const r = g.setGov(q.id, gid); toast(r.ok ? `${g.gd(gid).vi} nhậm chức Quận thủ.` : r.msg); } }
+  else if (a === 'renP') { const p = +d.p, nm = await askText(`Đặt tên cho ${g.pn(p)}`, g.pn(p), 'Để trống là về tên gốc ' + PROVS[p].vi); if (nm != null) { const r = g.renameProv(p, nm); if (!r.ok) toast(r.msg); sync(true); } }
+  else if (a === 'moveP') { const p = +d.p, Q = S.gov.quan; const k = await modal(`<h2>Chuyển ${esc(g.pn(p))} sang quận</h2><div class="list" style="margin-top:8px">${Q.map((q, i) => `<button class="item" data-r="${i}"><div class="mid"><b>Quận ${esc(q.nm)}</b><span class="sub">${q.ps.length} huyện</span></div></button>`).join('')}<button class="item" data-r="new"><div class="mid"><b>Lập quận mới</b><span class="sub">tên theo thành này, đổi tên sau</span></div></button></div><div class="row"><button class="btn w" data-r="-1">Thôi</button></div>`);
+    if (k != null && k !== '-1') g.moveProv(p, k === 'new' ? 'new' : Q[+k].id); }
+  else if (a === 'forge') { const r = g.forgeUp(); toast(r.ok ? `Đội rèn lên bậc ${S.F[pl].forge}: ${FORGE[S.F[pl].forge - 1].vi}.` : r.msg); if (r.ok) audio.sfx('build'); }
+  else if (a === 'arm') { const r = g.armBuy(d.l); toast(r.ok ? `Chế xong ${r.it.vi} ${r.it.zh} (${r.it.py}).` : r.msg); if (r.ok) audio.sfx(r.it.gun || r.it.siege ? 'ult' : 'build'); }
+  else if (a === 'eng') { const r = g.engHire(); toast(r.ok ? `Có ${S.F[pl].eng} đội công binh.` : r.msg); if (r.ok) audio.sfx('build'); }
+  else if (a === 'work') { const r = g.work(d.k, +d.p, d.q != null ? +d.q : undefined); toast(r.msg); if (r.ok) audio.sfx('build'); }
   else if (a === 'genrank') { const r = g.genRank(d.g); toast(r.msg || (r.ok ? 'Đã phong chức.' : 'Không phong được.')); if (r.ok) audio.sfx('gong'); }
   else if (a === 'totech') { panelView = 'cards'; panelTab = 'tech'; document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.v === 'cards')); }
   else if (a === 'tokho') { panelView = 'cities'; panelTab = 'kho'; document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.v === 'cities')); }
@@ -665,6 +828,8 @@ $('#menuBtn').onclick = async () => {
     <button class="item" data-r="help"><div class="mid"><b>Cách chơi</b></div></button>
     <button class="item" data-r="cheat"><div class="mid"><b>Mật lệnh <span lang="zh-CN">密令</span> <span class="py">mìlìng</span></b><span class="sub">Gõ mã bí mật để thử game nhanh</span></div></button>
     <button class="item" data-r="save"><div class="mid"><b>Lưu game</b><span class="sub">Game tự lưu sau mỗi tháng trên máy này</span></div></button>
+    <button class="item" data-r="bak"><div class="mid"><b>Sao lưu ván ra mã</b><span class="sub">Chép một đoạn mã để cất giữ hoặc chơi tiếp ở máy khác</span></div></button>
+    <button class="item" data-r="res"><div class="mid"><b>Khôi phục ván từ mã</b><span class="sub">Dán đoạn mã đã sao lưu</span></div></button>
     <button class="item" data-r="title"><div class="mid"><b>Về màn đầu</b></div></button></div><div class="row"><button class="btn pri w" data-r="x">Đóng</button></div>`);
   if (k === 'snd') { store.set('bk_hanso_snd', !snd); audio.setSfx(!snd); }
   else if (k === 'mus') { store.set('bk_hanso_mus', !mus); audio.setMusic(!mus); }
@@ -672,8 +837,34 @@ $('#menuBtn').onclick = async () => {
   else if (k === 'help') return openPanel('log', null, 'help');
   else if (k === 'cheat') return cheatDlg();
   else if (k === 'save') { save(); toast('Đã lưu.'); }
+  else if (k === 'bak') return backupDlg();
+  else if (k === 'res') return restoreDlg();
   else if (k === 'title') { save(); location.reload(); }
 };
+/* sao lưu / khôi phục ván: JSON nén gzip → base64 */
+async function packSave(o) { const raw = new TextEncoder().encode(JSON.stringify(o)); let bytes = raw, tag = 'HANSO-J:';
+  if (window.CompressionStream) { const st = new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); tag = 'HANSO-Z:'; }
+  let b = ''; for (let i = 0; i < bytes.length; i += 32768) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); return tag + btoa(b); }
+async function unpackSave(txt) { txt = String(txt || '').trim(); const m = txt.match(/^HANSO-([JZ]):([A-Za-z0-9+/=\s]+)$/); if (!m) return null;
+  const bin = atob(m[2].replace(/\s+/g, '')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  let raw = u; if (m[1] === 'Z') { if (!window.DecompressionStream) return null; raw = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+  try { return JSON.parse(new TextDecoder().decode(raw)); } catch (e) { return null; } }
+async function backupDlg() {
+  if (!S) return; save(); const code = await packSave(S); let copied = false;
+  try { await navigator.clipboard.writeText(code); copied = true; } catch (e) { /* khung không cho chép */ }
+  const p = modal(`<h2>Sao lưu ván</h2><div class="sub">${copied ? 'Đã chép mã vào bộ nhớ tạm – dán vào ghi chú, Zalo… để cất.' : 'Chạm vào ô, chọn tất cả rồi chép mã này để cất.'} Mã dài ${num(code.length)} ký tự, chứa toàn bộ ván (${esc(g.dateVi().s)}).</div>
+    <textarea id="bakTx" readonly style="width:100%;height:120px;margin-top:8px;font-size:12px;background:#120d0a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+    <div class="row"><button class="btn pri w" data-r="1">Xong</button></div>`);
+  const t = $('#bakTx'); t.value = code; t.onclick = () => t.select(); await p;
+}
+async function restoreDlg() {
+  const D = $('#dlg'); const p = modal(`<h2>Khôi phục ván</h2><div class="sub">Dán mã đã sao lưu (bắt đầu bằng HANSO-). Ván đang chơi sẽ được thay.</div>
+    <textarea id="resTx" style="width:100%;height:120px;margin-top:8px;font-size:12px;background:#120d0a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+    <div class="row"><button class="btn w" data-r="-">Thôi</button><button class="btn pri w" data-r="ok">Khôi phục</button></div>`);
+  const t = D.querySelector('#resTx'); let v = ''; t.oninput = () => { v = t.value; }; setTimeout(() => t.focus(), 60);
+  if ((await p) !== 'ok') return; const o = await unpackSave(v), S2 = o && migrate(o);
+  if (!S2) return toast('Mã không đúng hoặc bị thiếu.'); store.set(SAVE, S2); toast('Đã khôi phục – mở lại ván…'); setTimeout(() => location.reload(), 600);
+}
 async function cheatDlg() {
   const D = $('#dlg'); const p = modal(`<h2>Mật lệnh <span lang="zh-CN">密令</span> <span class="py">mìlìng</span></h2><div class="sub">Mã bí mật để thử game. Ván có dùng mật lệnh sẽ được ghi chú khi kết thúc.</div>
     <input type="text" id="cheatIn" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ví dụ: bao2 5000" style="margin-top:10px">
@@ -700,6 +891,8 @@ function toast(s) { const t = $('#toast'); t.innerHTML = zhw(s); t.classList.add
 const HELP = `<h3>Mục tiêu</h3><div class="sub">Gom 59 thành Trung Nguyên (như Lưu Bang năm 202 TCN) rồi tiến ra cả châu Á: thảo nguyên Hung Nô, Tây Vực, cao nguyên, Âu Lạc, Triều Tiên, Đông Doanh, Thân Độc. Thắng hẳn khi mọi nước đã bị diệt hoặc thần phục. Đây là game phụ để học lịch sử: sự kiện, thành ngữ, sáng kiến đều có chú thích sử thật.</div>
 <h3>Mỗi tháng (một lượt)</h3><div class="sub">1. Chạm đạo quân của mình → ô xanh là nơi đi được, ô đỏ là nơi đánh được.<br>2. Chạm thành của mình → chiêu binh, xây chợ, ruộng, trại lính, tường.<br>3. Bang giao, Mưu lược (mưu kế + sáng kiến).<br>4. Bấm <b>Hết tháng</b>: các nước hành động, thu thuế, nuôi quân.</div>
 <h3>Sáng kiến 创新 (chuàngxīn)</h3><div class="sub">Mỗi tháng có điểm sáng kiến. Dùng điểm để áp dụng luyện sắt, đường sá, thủy lợi, nông nghiệp, binh khí, văn minh – từ thứ có thật năm 206 TCN (luyện sắt, kênh Trịnh Quốc) tới thứ "vượt thời đại" (bàn đạp ngựa, lúa Chiêm Thành, thuốc súng). Lâu thuyền mở đường vượt eo biển sang Nhật Bản.</div>
+<h3>Điều quân (gộp, tách, quân đoàn)</h3><div class="sub">Chạm một đạo quân → mục <b>Điều quân</b>: gộp các đạo cùng chỗ, tách 1/2, 1/3 hoặc tách riêng kỵ binh, bổ sung quân thẳng vào đạo, để lại quân giữ thành. Mục <b>Quân đoàn</b>: cho đạo nhỏ theo một chủ lực có tướng (Hiệu úy 1 đạo, Tướng quân 2, Đại tướng quân 3, chủ tướng 3) – chủ lực đi đâu chúng kéo theo, đánh thì cùng đánh. Bảng Quân xếp các đạo theo nơi đóng, có nút gộp nhanh.</div>
+<h3>Triều đình 朝 (cháo)</h3><div class="sub">Lập Tam công Cửu khanh (Thừa tướng, Thái úy, Ngự sử đại phu, Thái thường…), chiêu hiền, phong chức võ và tước (Quan nội hầu, Liệt hầu, Vương) cho bất kỳ ai, ban bố quận huyện, đặt tên quận và thành, cử quận thủ. Đội rèn chế giáp, binh khí, máy công thành – cấp cao có bom chấn thiên lôi và hỏa súng (cần sáng kiến). Công binh làm đường, bắc cầu để quân đi nhanh. Xây y quán cứu thương binh, học cung thêm sáng kiến, công xưởng để có đội rèn và công binh.</div>
 <h3>Phò tá và thăng quan</h3><div class="sub">Chọn "Phò tá" ở màn đầu: bạn là quan nhỏ dưới một vị chúa. Làm quân lệnh, đánh thành, dâng sáng kiến để lập công → thăng quan → được phong vương, có nước riêng. Từ chức thứ 3 có thể tự lập. Làm chúa thì tước hiệu tăng dần: Hào kiệt → Hầu → Vương → Bá vương → Hoàng đế.</div>
 <h3>Giao chiến</h3><div class="sub">Bộ binh khắc kỵ binh, kỵ binh khắc cung nỏ, cung nỏ khắc bộ binh. Tường thành, núi, cửa ải giúp bên thủ; vượt sông lớn bị trừ sức. Nhiều nước có sở trường riêng: kỵ xạ thảo nguyên, ngựa hãn huyết Đại Uyển, nỏ thần Âu Lạc, voi chiến Thân Độc, thế trận phalanx Đại Hạ.</div>
 <h3>Đất lạ</h3><div class="sub">Quân đánh xa ở phương nam (chướng khí), sa mạc, cao nguyên sẽ hao dần mỗi tháng; thành ở vùng khác văn hóa dân khó phục. Đất quá rộng thì thu thuế bị hao.</div>

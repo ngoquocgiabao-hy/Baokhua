@@ -383,6 +383,33 @@ export async function createMap(o) {
     pathMat.uniforms.uC.value.set(attack ? 0xff7a5c : 0xffe6a0); pathMesh = new THREE.Mesh(tg, pathMat); scene.add(pathMesh); dirty = true;
   }
 
+  /* đường xá, cầu do công binh làm: dải phẳng bám địa hình */
+  let roadMesh = null, bridgeMesh = null, roadSig = '';
+  const roadMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const plankG = new THREE.BoxGeometry(1, .22, 1), plankM = new THREE.MeshLambertMaterial({ color: 0x8a5a32 });
+  function setRoads(list) {
+    const sig = list.map(r => r.join(',')).join(';'); if (sig === roadSig) return; roadSig = sig;
+    if (roadMesh) { scene.remove(roadMesh); roadMesh.geometry.dispose(); roadMesh = null; }
+    if (bridgeMesh) { scene.remove(bridgeMesh); bridgeMesh.dispose(); bridgeMesh = null; }
+    if (!list.length) { dirty = true; return; }
+    const P = [], C = [], I = [], br = [];
+    for (const [i, j, lv, b] of list) {
+      const a = site[i], c = site[j], dx = c.x - a.x, dz = c.z - a.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L, w = lv >= 2 ? .3 : .22;
+      const col = lv >= 2 ? [.52, .49, .44] : [.44, .3, .17], N = Math.max(4, Math.ceil(L / 1.2)), o = P.length / 3; let lo = 1e9, lt = .5;
+      for (let k = 0; k <= N; k++) { const t = k / N, x = a.x + dx * t, z = a.z + dz * t, y = Math.max(hAt(x, z), .12) + .16;
+        if (k > 0 && k < N && y < lo) { lo = y; lt = t; }
+        P.push(x + nx * w, y, z + nz * w, x - nx * w, y, z - nz * w); C.push(...col, ...col);
+        if (k) { const q = o + (k - 1) * 2; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } }
+      if (b) br.push({ x: a.x + dx * lt, z: a.z + dz * lt, y: Math.max(lo, .3) + .18, r: Math.atan2(dx, dz) });
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+    roadMesh = new THREE.Mesh(g, roadMat); roadMesh.renderOrder = 1; scene.add(roadMesh);
+    if (br.length) { bridgeMesh = new THREE.InstancedMesh(plankG, plankM, br.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      br.forEach((b, k) => { e.set(0, b.r, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(b.x, b.y, b.z), q, new THREE.Vector3(1.3, 1, 3.4)); bridgeMesh.setMatrixAt(k, m); });
+      scene.add(bridgeMesh); }
+    dirty = true;
+  }
+
   /* ---------- 7. hiệu ứng: bụi trận, sóng chiếm thành, khói thành bị vây, chữ nổi ---------- */
   const PN = 700, pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 4), pSz = new Float32Array(PN), parts = [];
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pCol, 4)); pg.setAttribute('size', new THREE.BufferAttribute(pSz, 1));
@@ -535,7 +562,8 @@ export async function createMap(o) {
       ownTex.needsUpdate = true; dirty = true; labelsDirty = true;
     },
     setCities(list) { cityInfo = list; provLb.forEach((el, i) => { const c = list[i]; el.classList.toggle('cap', !!c.cap); el.style.setProperty('--c', colors[c.o] || '#888'); el.classList.toggle('sg', !!c.siege); }); buildCities(); },
-    setArmies, setFactionLabels,
+    setArmies, setFactionLabels, setRoads,
+    setNames(names) { provLb.forEach((el, i) => { const b = el.querySelector('b'), v = names[i] || PROVS[i].vi; if (b.textContent !== v) b.textContent = v; }); labelsDirty = true; },
     moveArmies(list) {
       if (!list.length) return Promise.resolve();
       return Promise.all(list.map(m => new Promise(res => { const e = armies.get(m.id); if (!e) return res();

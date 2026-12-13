@@ -1,11 +1,15 @@
 /* Kiểm game Hán Sở tranh hùng (hanso/) trên khung điện thoại và máy tính:
    khởi động sa bàn châu Á, chơi Hạng Vũ (chọn quân, hành quân, đánh thành + đấu tướng tự động, mở mọi bảng, sáng kiến, mật lệnh, hết 2 tháng),
    thử 3 gia thế của Hào kiệt tự lập, chế độ Phò tá (quân lệnh, quan hàm), một nước ngoài Trung Nguyên (Âu Lạc).
+   Phần 3: mở ván lưu của bản trước (<thư mục ảnh>/hanso-old-so.json do hanso-oldsave.mjs dựng), tách/gộp quân, quân đoàn, triều đình
+   (bổ nhiệm, ban bố quận huyện, đội rèn), sao lưu ván ra mã rồi khôi phục.
    Đạt khi: không lỗi console, không gọi máy chủ ngoài, không tràn ngang.
    node tools/test/hanso.js <thư mục ảnh> <rộng> <cao>        (máy chủ tĩnh ở http://127.0.0.1:8765) */
 'use strict';
 const { chromium } = require('playwright');
+const fs = require('fs');
 const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844;
+const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/hanso-old-so.json`, 'utf8') : null;
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await b.newContext({ viewport: { width: W, height: H } }), p = await ctx.newPage();
@@ -23,6 +27,14 @@ const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H 
       await p.waitForTimeout(250);
     }
     return seen;
+  }
+  /* ván lưu của bản trước: "Chơi tiếp" mở được, nâng lên bản mới, chơi tiếp 1 tháng */
+  if (OLD) {
+    await p.goto('http://127.0.0.1:8765/404.html'); await p.evaluate(o => { localStorage.clear(); localStorage.setItem('bk_hanso_coach', '1'); localStorage.setItem('bk_hanso_v2', o); }, OLD);
+    await p.goto('http://127.0.0.1:8765/hanso/'); await p.waitForFunction(() => window.__hansoReady === true, null, { timeout: 120000 });
+    const t = JSON.parse(OLD).turn; await p.click('[data-go=cont]'); await p.waitForFunction(() => !!(window.__hanso.g && window.__hanso.g.S), null, { timeout: 30000 }); await settle('old');
+    await p.evaluate(() => __hanso.ui.endTurn()); await p.waitForTimeout(400); await settle('old-t', 150000);
+    res.oldSave = await p.evaluate(t => { const S = __hanso.g.S, L = JSON.parse(localStorage.getItem('bk_hanso_v2')); return { v: S.v, from: t, now: S.turn, saved: L.v === 3 && L.turn === S.turn, gov: !!S.gov }; }, t);
   }
   await p.goto('http://127.0.0.1:8765/404.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('bk_hanso_coach', '1'); });
   const t0 = Date.now(); await p.goto('http://127.0.0.1:8765/hanso/');
@@ -47,7 +59,7 @@ const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H 
   res.afterBattle = await settle('battle');
   /* các bảng */
   res.panels = [];
-  for (const v of ['hero', 'armies', 'cities', 'diplo', 'cards', 'log']) {
+  for (const v of ['hero', 'armies', 'court', 'cities', 'diplo', 'cards', 'log']) {
     await p.click(`#dock [data-v=${v}]`); await p.waitForTimeout(300);
     const tabs = await p.evaluate(() => [...document.querySelectorAll('#pTabs [data-tab]')].map(t => t.dataset.tab));
     for (const t of tabs.length ? tabs : [null]) { if (t) { await p.click(`#pTabs [data-tab=${t}]`); await p.waitForTimeout(200); } res.panels.push(v + (t ? ':' + t : '') + '=' + (await p.evaluate(() => document.getElementById('pBody').textContent.trim().length > 20))); }
@@ -59,6 +71,17 @@ const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H 
   /* chiêu binh + xây ở kinh đô */
   res.recruit = await p.evaluate(() => { const g = __hanso.g, c = g.capital('so'); __hanso.ui.showProv(c); const r = g.recruit(c, 'bo', 2), bb = g.build(c, 'market'); __hanso.ui.sync(); return r.ok && bb.ok; });
   await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/hanso-city-${W}.png` });
+  /* điều quân: tách Hạng Vũ làm đôi bằng nút, gộp lại, quân đoàn theo chủ lực */
+  const nA = () => p.evaluate(() => __hanso.g.armiesOf('so').length);
+  res.army3 = { n0: await nA() };
+  await p.evaluate(() => __hanso.ui.closeSheet()); await p.evaluate(() => { const g = __hanso.g, a = g.armyOfGen('hangvu'); __hanso.ui.showArmy(a.id); }); await p.waitForTimeout(300);
+  await p.click('#sheet [data-act=splitH][data-how="1/2"]'); await p.waitForTimeout(300); res.army3.split = await nA();
+  await p.evaluate(() => { const g = __hanso.g, a = g.armyOfGen('hangvu'); __hanso.ui.showArmy(a.id); }); await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/hanso-army3-${W}.png` });
+  { const sel = await p.evaluate(() => document.querySelector('#sheet [data-act=mergeAll]') ? '#sheet [data-act=mergeAll]' : document.querySelector('#sheet [data-act=mergeIn]') ? '#sheet [data-act=mergeIn]' : null); if (sel) { await p.click(sel); await p.waitForTimeout(300); } }
+  res.army3.merged = await nA();
+  res.army3.lead = await p.evaluate(() => { const g = __hanso.g, a = g.armyOfGen('hangvu'), r = g.splitArmy(a.id, '1/3'); if (!r.ok) return 'split:' + r.msg; const s = g.setLead(r.id, a.id); __hanso.ui.sync(); return s.ok ? g.followersOf(a).length : 'lead:' + s.msg; });
+  await p.evaluate(() => __hanso.ui.closeSheet()); await p.evaluate(() => __hanso.ui.openPanel('armies')); await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/hanso-armies-${W}.png` });
+  await p.evaluate(() => __hanso.ui.closePanel());
   /* hết 2 tháng */
   res.turns = [];
   for (let k = 0; k < 2; k++) { const ts = Date.now(); await p.evaluate(() => __hanso.ui.endTurn()); await p.waitForTimeout(400); const seen = await settle('turn' + k, 150000); res.turns.push({ ms: Date.now() - ts, date: await p.evaluate(() => __hanso.g.dateVi().s), modals: seen.length }); }
@@ -75,6 +98,31 @@ const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H 
   const cheat = async code => { await p.click('#menuBtn'); await p.waitForSelector('#modal.on'); await p.click('#dlg [data-r=cheat]'); await p.waitForSelector('#cheatIn'); await p.fill('#cheatIn', code); await p.click('#cheatOk'); await p.waitForTimeout(250); };
   await cheat('bao2 5000'); await cheat('bao1 80'); await cheat('bao3'); await cheat('bao4 3000');
   res.cheat = await p.evaluate(() => { const g = __hanso.g, S = g.S; return { gold: S.F.so.gold, troops: Math.round(g.troops(g.armyOfGen('hangvu'))), techs: g.techCount('so'), food: S.F.so.food }; });
+  /* triều đình: bổ nhiệm Thừa tướng, ban bố quận huyện, nâng đội rèn (sau mật lệnh: đủ vàng và sáng kiến) */
+  const pick0 = async () => { await p.waitForSelector('#modal.on'); await p.click('#dlg .item[data-r="0"]'); await p.waitForTimeout(300); };
+  await p.evaluate(() => __hanso.ui.openPanel('court', null, 'bo')); await p.waitForTimeout(300);
+  await p.click('#pBody [data-pa=appoint][data-o=thuatuong]'); await pick0();
+  await p.screenshot({ path: `${OUT}/hanso-court-${W}.png` });
+  await p.click('#pTabs [data-tab=quan]'); await p.waitForTimeout(200);
+  if (await p.evaluate(() => !!document.querySelector('#pBody [data-pa=banbo]'))) { await p.click('#pBody [data-pa=banbo]'); await p.waitForTimeout(400); }
+  if (await modalOn()) await settle('banbo');
+  await p.screenshot({ path: `${OUT}/hanso-quan-${W}.png` });
+  await p.evaluate(() => { const g = __hanso.g, c = g.capital('so'); g.build(c, 'congxuong'); __hanso.ui.openPanel('court', null, 'ren'); }); await p.waitForTimeout(300);
+  if (await p.evaluate(() => !!document.querySelector('#pBody [data-pa=forge]:not([disabled])'))) { await p.click('#pBody [data-pa=forge]:not([disabled])'); await p.waitForTimeout(300); if (await modalOn()) await settle('forge'); }
+  await p.screenshot({ path: `${OUT}/hanso-forge-${W}.png` });
+  res.court = await p.evaluate(() => { const g = __hanso.g, S = g.S; return { tt: !!g.offHolder('thuatuong'), quan: S.gov.quan.length, forge: S.F.so.forge || 0, hscroll: document.getElementById('pBody').scrollWidth > document.getElementById('pBody').clientWidth + 1 }; });
+  await p.evaluate(() => __hanso.ui.closePanel());
+  /* sao lưu ván ra mã rồi khôi phục từ mã */
+  await p.evaluate(() => __hanso.ui.sync());
+  await p.click('#menuBtn'); await p.waitForSelector('#modal.on'); await p.click('#dlg [data-r=bak]'); await p.waitForSelector('#bakTx'); await p.waitForFunction(() => document.getElementById('bakTx').value.length > 100);
+  const code = await p.evaluate(() => document.getElementById('bakTx').value); await p.click('#dlg [data-r="1"]'); await p.waitForTimeout(200);
+  const before = await p.evaluate(() => ({ turn: __hanso.g.S.turn, gold: __hanso.g.S.F.so.gold }));
+  await p.evaluate(() => { localStorage.removeItem('bk_hanso_v2'); });
+  await p.click('#menuBtn'); await p.waitForSelector('#modal.on'); await p.click('#dlg [data-r=res]'); await p.waitForSelector('#resTx'); await p.fill('#resTx', code);
+  await Promise.all([p.waitForNavigation({ timeout: 30000 }), p.click('#dlg [data-r=ok]')]);
+  await p.waitForFunction(() => window.__hansoReady === true, null, { timeout: 120000 });
+  res.backup = await p.evaluate(b => { const L = JSON.parse(localStorage.getItem('bk_hanso_v2') || 'null'); return { len: 0, ok: !!L && L.turn === b.turn && L.F.so.gold === b.gold && !!document.querySelector('[data-go=cont]') }; }, before); res.backup.len = code.length;
+  await p.click('[data-go=cont]'); await p.waitForFunction(() => !!(window.__hanso.g && window.__hanso.g.S), null, { timeout: 30000 }); await settle('restored');
   await p.click('#zoomOut'); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/hanso-asia-${W}.png` });
   /* hào kiệt tự lập: 3 gia thế */
   res.custom = {};
@@ -105,6 +153,9 @@ const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H 
   res.ok = res.title >= 4 && /Phân phong/.test(res.intro) && res.heroMoves === 2 && res.reach > 0 && res.moved && res.battleBtns.includes('duel') && res.duel && res.panels.every(x => x.endsWith('true')) && !res.hscroll && res.recruit &&
     res.turns.length === 2 && res.saved && ['thuong', 'nho', 'vo'].every(f => c[f] && c[f].fam === f && c[f].provs === 1 && c[f].armies >= 1) &&
     res.cheat.gold >= 4000 && res.cheat.troops === 80 && res.cheat.techs === 24 && res.officer.off && res.officer.lord === 'han' && res.officer.armies >= 1 && res.aulac.me === 'aulac' && res.aulac.provs >= 3 &&
+    (!OLD || (res.oldSave.v === 3 && res.oldSave.now === res.oldSave.from + 1 && res.oldSave.saved && res.oldSave.gov)) &&
+    res.army3.split === res.army3.n0 + 1 && res.army3.merged === res.army3.n0 && res.army3.lead === 1 &&
+    res.court.tt && res.court.quan >= 1 && res.court.forge >= 1 && !res.court.hscroll && res.backup.ok &&
     !errs.length && !ext.length;
   console.log(JSON.stringify(res)); await b.close(); process.exit(res.ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

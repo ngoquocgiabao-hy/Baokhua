@@ -551,12 +551,70 @@ export const RANKS = {
     { vi: 'Quan nội hầu', zh: '关内侯', py: 'guānnèi hóu', mean: 'tước bậc 19', merit: 300 },
     { vi: 'Phong vương', zh: '封王', py: 'fēngwáng', mean: 'được phong làm vua chư hầu', merit: 460 }]
 };
-/* chức cho tướng dưới trướng (người chơi phong) */
+/* chức võ cho tướng dưới trướng (người chơi phong). cmd = số đạo quân theo dưới quyền (quân đoàn) */
 export const GEN_RANKS = [
-  { vi: 'Hiệu úy', zh: '校尉', py: 'xiàowèi', cost: 80, lvl: 1, tong: 3 },
-  { vi: 'Tướng quân', zh: '将军', py: 'jiāngjūn', cost: 180, lvl: 3, tong: 6 },
-  { vi: 'Đại tướng quân', zh: '大将军', py: 'dàjiāngjūn', cost: 320, lvl: 5, tong: 10 },
-  { vi: 'Liệt hầu', zh: '列侯', py: 'lièhóu', cost: 500, lvl: 7, tong: 14 }];
+  { vi: 'Hiệu úy', zh: '校尉', py: 'xiàowèi', mean: 'quan võ cầm một bộ quân', cost: 80, lvl: 1, tong: 3, cmd: 1 },
+  { vi: 'Trung lang tướng', zh: '中郎将', py: 'zhōngláng jiàng', mean: 'tướng coi quân hầu cận', cost: 150, lvl: 2, tong: 5, cmd: 1 },
+  { vi: 'Tướng quân', zh: '将军', py: 'jiāngjūn', mean: 'tướng cầm đại quân', cost: 240, lvl: 3, tong: 8, cmd: 2 },
+  { vi: 'Đại tướng quân', zh: '大将军', py: 'dàjiāngjūn', mean: 'tướng đứng đầu toàn quân', cost: 380, lvl: 5, tong: 12, cmd: 3 }];
+
+/* ---------- phần 3: bộ máy nhà nước Tần – Hán (三公九卿 sān gōng jiǔ qīng · Tam công Cửu khanh) ---------- */
+export const OFFICES = {
+  thuatuong: { g: 'tc', vi: 'Thừa tướng', zh: '丞相', py: 'chéngxiàng', mean: 'đứng đầu trăm quan', st: 'chinh', eff: 'Vàng và lương mỗi tháng tăng tới 15%.', hist: 'Đứng đầu Tam công, lo việc chính sự cả nước. Tiêu Hà là Thừa tướng đầu tiên của nhà Hán.' },
+  thaiuy: { g: 'tc', vi: 'Thái úy', zh: '太尉', py: 'tàiwèi', mean: 'quan võ cao nhất', st: 'tong', eff: 'Mọi đạo quân mạnh hơn tới 10%; mỗi chủ lực cầm thêm 1 đạo quân theo.', hist: 'Coi việc binh trong Tam công. Chu Bột làm Thái úy thời Hán Cao Tổ.' },
+  ngusu: { g: 'tc', vi: 'Ngự sử đại phu', zh: '御史大夫', py: 'yùshǐ dàfū', mean: 'quan giám sát trăm quan', st: 'tri', eff: 'Tướng trung thành hơn mỗi tháng; đất rộng bớt hao thu.', hist: 'Thứ ba trong Tam công, giữ phép nước, xét tội quan lại. Chu Xương giữ chức này thời Lưu Bang.' },
+  thaithuong: { g: 'ck', vi: 'Thái thường', zh: '太常', py: 'tàicháng', mean: 'coi lễ nghi, học hành', st: 'tri', eff: 'Điểm sáng kiến mỗi tháng tăng tới 25%.', hist: 'Đứng đầu Cửu khanh, coi tế lễ, nhạc, trường Thái học và các bác sĩ (học quan).' },
+  langtrung: { g: 'ck', vi: 'Lang trung lệnh', zh: '郎中令', py: 'lángzhōng lìng', mean: 'coi quan hầu cận', st: 'tri', eff: 'Mưu kế đến nhanh hơn 1 tháng; chủ tướng thêm kinh nghiệm.', hist: 'Coi các lang quan hầu trong cung, về sau đổi tên là Quang lộc huân 光禄勋 (guānglù xūn).' },
+  veuy: { g: 'ck', vi: 'Vệ úy', zh: '卫尉', py: 'wèiwèi', mean: 'coi quân cấm vệ', st: 'tong', eff: 'Kinh đô thêm thủ binh, tường kinh đô vững hơn.', hist: 'Coi quân giữ cửa cung, tuần canh hoàng thành.' },
+  thaibo: { g: 'ck', vi: 'Thái bộc', zh: '太仆', py: 'tàipú', mean: 'coi xe ngựa', st: 'tong', eff: 'Chiêu kỵ binh rẻ hơn tới 15%, kỵ binh mạnh hơn 5%.', hist: 'Coi chuồng ngựa, xe của vua và ngựa nhà nước. Hạ Hầu Anh làm Thái bộc cho Lưu Bang.' },
+  dinhuy: { g: 'ck', vi: 'Đình úy', zh: '廷尉', py: 'tíngwèi', mean: 'coi hình ngục', st: 'chinh', eff: 'Dân tâm mọi thành cao hơn, ít nổi loạn.', hist: 'Quan xử án cao nhất. Lý Tư từng làm Đình úy nước Tần.' },
+  dienkhach: { g: 'ck', vi: 'Điển khách', zh: '典客', py: 'diǎnkè', mean: 'coi việc tiếp sứ các nước', st: 'chinh', eff: 'Kết minh, giảng hòa, đòi thần phục dễ hơn.', hist: 'Lo việc các nước chư hầu và man di tới chầu, về sau gọi là Đại hồng lư 大鸿胪 (dà hónglú).' },
+  tongchinh: { g: 'ck', vi: 'Tông chính', zh: '宗正', py: 'zōngzhèng', mean: 'coi việc họ hàng nhà vua', st: 'chinh', eff: 'Danh vọng tăng dần mỗi tháng.', hist: 'Giữ sổ tông thất, xét việc người trong họ vua.' },
+  trituc: { g: 'ck', vi: 'Trị túc nội sử', zh: '治粟内史', py: 'zhìsù nèishǐ', mean: 'coi thóc lúa, thuế khóa', st: 'chinh', eff: 'Lương mỗi tháng tăng tới 12%, kho lương rộng thêm 20%.', hist: 'Coi kho lúa, tiền thuế cả nước, về sau gọi là Đại tư nông 大司农 (dà sīnóng).' },
+  thieuphu: { g: 'ck', vi: 'Thiếu phủ', zh: '少府', py: 'shàofǔ', mean: 'coi kho riêng và thợ thủ công', st: 'tri', eff: 'Nâng cấp đội rèn, quân giới, công binh rẻ hơn tới 20%.', hist: 'Coi thuế núi biển, xưởng thợ của triều đình – nơi làm binh khí, đồ dùng cho cung.' }
+};
+export const GOV_TITLE = { vi: 'Quận thủ', zh: '郡守', py: 'jùnshǒu', mean: 'quan đứng đầu một quận' };
+/* tước phong cho bất kỳ ai (tướng, mưu sĩ, hiền sĩ). fief = thực ấp 食邑 (shíyì): thành phong, vàng thành đó giảm */
+export const NOBLE = {
+  quannoihau: { vi: 'Quan nội hầu', zh: '关内侯', py: 'guānnèi hóu', mean: 'tước hầu không có đất', cost: 160, loyal: 15, keep: .3, title: 0, fief: 0 },
+  liethau: { vi: 'Liệt hầu', zh: '列侯', py: 'lièhóu', mean: 'tước hầu có đất phong', cost: 320, loyal: 25, keep: .5, title: 2, fief: .6 },
+  vuong: { vi: 'Vương', zh: '王', py: 'wáng', mean: 'vua chư hầu – "dị tính vương" 异姓王 (yìxìng wáng · vua khác họ)', cost: 700, loyal: 35, keep: .8, title: 3, fief: .4, bon: { tong: 6, wu: 3 },
+    hist: 'Lưu Bang phong Hàn Tín, Anh Bố, Bành Việt làm vương để thắng Hạng Vũ, rồi lần lượt diệt họ – vua khác họ là con dao hai lưỡi.' }
+};
+/* quân giới: đội rèn (forge) nâng cấp từng dòng; cấp cao cần sáng kiến (tới bom, súng, hỏa pháo) */
+export const FORGE = [
+  { vi: 'Lò rèn', zh: '铁匠铺', py: 'tiějiàng pù', mean: 'lò rèn', cost: 150, xuong: 1 },
+  { vi: 'Xưởng binh khí', zh: '兵器坊', py: 'bīngqì fāng', mean: 'xưởng làm binh khí', cost: 260, xuong: 1, need: 'yetie' },
+  { vi: 'Xưởng luyện thép', zh: '炼钢坊', py: 'liàngāng fāng', mean: 'xưởng luyện thép', cost: 420, xuong: 2, need: 'bailian' },
+  { vi: 'Hỏa khí cục', zh: '火器局', py: 'huǒqì jú', mean: 'sở làm hỏa khí', cost: 640, xuong: 3, need: 'huoyao' }];
+export const ARMORY = {
+  bo: [{ vi: 'Giáp da', zh: '皮甲', py: 'pí jiǎ', k: .06, fg: 1, cost: 120, hist: 'Giáp da trâu sơn mài – loại giáp phổ biến của quân Sở.' },
+    { vi: 'Giáp sắt', zh: '铁甲', py: 'tiě jiǎ', k: .08, fg: 2, need: 'yetie', cost: 200, hist: 'Giáp vảy sắt; tượng binh mã Tần Thủy Hoàng mặc giáp kiểu này (bản gốc là đá, da, đồng, sắt).' },
+    { vi: 'Mạch đao', zh: '陌刀', py: 'mòdāo', k: .1, fg: 3, need: 'bailian', cost: 320, hist: 'Đao dài hai lưỡi của bộ binh nhà Đường (thế kỷ 7–8), chém được cả người lẫn ngựa.' },
+    { vi: 'Chấn thiên lôi (bom)', zh: '震天雷', py: 'zhèntiānléi', k: .14, siege: .2, fg: 4, need: 'huoyao', cost: 480, hist: 'Bom vỏ sắt nhồi thuốc súng, quân Kim dùng giữ thành Biện Kinh năm 1232 – nổ "như sấm rung trời".' }],
+  no: [{ vi: 'Lẫy nỏ đồng', zh: '铜弩机', py: 'tóng nǔjī', k: .06, fg: 1, cost: 120, hist: 'Lẫy nỏ đúc đồng có vạch ngắm – đã có từ thời Chiến Quốc.' },
+    { vi: 'Cường nỏ', zh: '强弩', py: 'qiángnǔ', k: .08, fg: 2, need: 'liannu', cost: 200, hist: 'Nỏ cứng nhiều thạch, nhà Hán dùng giữ biên chống kỵ binh Hung Nô.' },
+    { vi: 'Hỏa tiễn', zh: '火箭', py: 'huǒjiàn', k: .12, fg: 3, need: 'huoyao', cost: 340, hist: 'Mũi tên buộc ống thuốc súng, đời Tống đã dùng nhiều.' },
+    { vi: 'Hỏa súng', zh: '火铳', py: 'huǒchòng', k: .22, fg: 4, need: 'huochong', cost: 520, gun: 1, hist: 'Súng đồng đời Nguyên: khẩu súng tay tìm ở Hắc Long Giang được định niên khoảng năm 1288, khẩu có khắc niên hiệu sớm nhất là năm 1298. Từ đây cung nỏ binh thành súng thủ.' }],
+  ky: [{ vi: 'Yên ngựa cao', zh: '高桥马鞍', py: 'gāoqiáo mǎ\'ān', k: .06, fg: 1, cost: 120, hist: 'Yên có hai cầu cao giữ người ngồi vững – thời Hán đã có.' },
+    { vi: 'Giáp ngựa', zh: '马铠', py: 'mǎkǎi', k: .1, fg: 2, need: 'yetie', cost: 220, hist: 'Giáp che đầu, ngực ngựa – xuất hiện cuối thời Hán, thịnh thời Tam Quốc.' },
+    { vi: 'Trọng giáp kỵ', zh: '具装甲骑', py: 'jùzhuāng jiǎqí', k: .14, fg: 3, need: 'madeng', cost: 360, hist: 'Người và ngựa đều mặc giáp kín – kỵ binh nặng thời Nam Bắc triều (thế kỷ 4–6).' }],
+  cong: [{ vi: 'Xe phá thành', zh: '冲车', py: 'chōngchē', wall: .15, fg: 1, cost: 150, hist: 'Xe có mái che, đầu gỗ lớn để húc cổng – đã có từ thời Chiến Quốc.' },
+    { vi: 'Thang mây', zh: '云梯', py: 'yúntī', wall: .15, fg: 2, cost: 220, hist: 'Thang leo thành có bánh xe; tương truyền Công Thâu Ban chế cho nước Sở.' },
+    { vi: 'Hỏa pháo', zh: '火炮', py: 'huǒpào', wall: .35, fg: 4, need: 'huochong', cost: 600, hist: 'Pháo bắn bằng thuốc súng, phát triển mạnh thời Nguyên – Minh.' }]
+};
+export const ARMORY_LINE = { bo: 'Bộ binh', no: 'Cung nỏ', ky: 'Kỵ binh', cong: 'Công thành' };
+/* công trình của công binh 工兵 (gōngbīng) */
+export const WORKS = {
+  road1: { vi: 'Đường đất nện', zh: '夯土路', py: 'hāngtǔ lù', cost: 80, t: 2, eff: 'Quân qua lại giữa hai thành có đường đi nhanh hơn (chặng còn 0,7 bước).' },
+  road2: { vi: 'Đường lát đá', zh: '石板路', py: 'shíbǎn lù', cost: 160, t: 3, eff: 'Chặng giữa hai thành lát đá chỉ còn 0,5 bước.' },
+  bridge: { vi: 'Cầu', zh: '桥', py: 'qiáo', cost: 150, t: 3, eff: 'Vượt sông không bị trừ sức khi đánh, đi nhanh như có đường.' }
+};
+/* hiền sĩ chiêu mộ (tên tự đặt, không phải nhân vật lịch sử) */
+export const XG_SUR = [['Trương', '张', 'Zhāng'], ['Vương', '王', 'Wáng'], ['Lý', '李', 'Lǐ'], ['Triệu', '赵', 'Zhào'], ['Trần', '陈', 'Chén'], ['Lưu', '刘', 'Liú'], ['Tôn', '孙', 'Sūn'],
+  ['Chu', '周', 'Zhōu'], ['Ngô', '吴', 'Wú'], ['Hà', '何', 'Hé'], ['Mã', '马', 'Mǎ'], ['Đổng', '董', 'Dǒng'], ['Đặng', '邓', 'Dèng'], ['Tạ', '谢', 'Xiè']];
+export const XG_GIV = [['Văn', '文', 'wén'], ['Bá', '伯', 'bó'], ['Trọng', '仲', 'zhòng'], ['Khang', '康', 'kāng'], ['Bình', '平', 'píng'], ['Đức', '德', 'dé'], ['Minh', '明', 'míng'],
+  ['Tiến', '进', 'jìn'], ['Hùng', '雄', 'xióng'], ['Võ', '武', 'wǔ'], ['Nghĩa', '义', 'yì'], ['Trung', '忠', 'zhōng'], ['Hiền', '贤', 'xián'], ['Tuấn', '俊', 'jùn'], ['Lương', '良', 'liáng']];
 
 for (const f of FACTIONS) if (!f.rg) f.rg = f.neutral ? '' : 'tn';
 export const CN_COUNT = PROVS.findIndex(p => p.id === 'longthanh');   // 59 thành đầu là Trung Nguyên

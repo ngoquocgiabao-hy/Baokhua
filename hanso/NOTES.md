@@ -4,6 +4,10 @@ Làm 13/12/2026 theo yêu cầu của Bảo: game chiến lược kiểu bản �
 Thương nhân / Nho gia / Võ tướng, đánh chiếm thành và kết hợp các phe, chơi thử Hạng Vũ thời Hán Sở.
 **Phần 2** (cùng ngày, Bảo: "làm luôn phần hai… mở rộng thế giới… thăng quan, nghĩ sáng kiến… mật lệnh… quy mô châu Á… cả Nhật Bản"):
 sa bàn châu Á 126 thành / 49 nước, phò tá thăng quan, sáng kiến, tước hiệu, mật lệnh, đấu tướng và nhạc mới.
+**Phần 3** (cùng ngày, Bảo: "cải tiến thêm đoạn điều quân điều tướng… quân đội riêng lẻ quá nhiều… phong tướng phong tước cho bất kì ai…
+bộ máy nhà nước… bệnh viện, trường học… ban bố quận huyện, đặt tên… đội rèn, kĩ sư cải tiến cầu đường… chế ra súng… bom… nhớ lưu bản vừa chơi"):
+điều quân (gộp, tách, bổ sung, giữ thành, quân đoàn theo chủ lực), triều đình Tam công Cửu khanh, chức võ và tước, chiêu hiền, quận huyện,
+y quán, học cung, công xưởng, đội rèn – quân giới tới bom/súng, công binh làm đường bắc cầu, ván cũ chơi tiếp được + sao lưu ra mã.
 Đây là **game phụ để học lịch sử** (Bảo xác nhận), không thay ưu tiên game Khách sạn.
 **Chưa duyệt đăng** (Bảo: "chưa đăng vội, làm cho hoàn hảo trước") – chỉ ở nhánh làm việc và bản xem thử riêng tư trên claude.ai:
 https://claude.ai/artifact/TFaqmwqKXJj6XDN1hdKAmx (bản xem thử tải Three.js r170 từ cdn.jsdelivr.net – đúng tệp npm three@0.170.0,
@@ -69,6 +73,34 @@ Cài đặt (nút ≡) → **Mật lệnh**, gõ:
 | `bao5` | danh vọng 100, tước hiệu lên một bậc (người phò tá: đủ công để cuối tháng thăng chức) |
 Ván có dùng mật lệnh được ghi chú ở màn kết thúc (`S.cheat`).
 
+## Phần 3: điều quân, triều đình, quận huyện, đội rèn, công binh
+- **Ván cũ:** khoá lưu vẫn là `bk_hanso_v2`; `S.v = 3` (`SAVE_V`). `migrate(S)` trong `game.js` nâng ván v2 lên v3 (thêm `S.gov`, `S.xg`, `S.proj`,
+  `S.bridge`, `forge/eng/arm` mỗi nước, `road` mỗi thành, `wnd` mỗi đạo quân) – màn đầu nhận cả v2 và v3, "Chơi tiếp" mở thẳng ván đang chơi.
+  Cài đặt ☰ → **Sao lưu ván ra mã** (JSON nén gzip → base64, tiền tố `HANSO-Z:`; máy không có CompressionStream thì `HANSO-J:` không nén)
+  và **Khôi phục ván từ mã** (giải mã → `migrate` → ghi đè ván trên máy → tải lại trang). Dùng để giữ ván khi đổi máy/trình duyệt
+  hoặc khi bản xem thử đổi địa chỉ.
+- **Điều quân 调兵:** chạm một đạo quân → mục Điều quân: gộp từng đạo / gộp tất cả cùng chỗ (`mergeInto`, tướng giỏi nhất cầm quân),
+  tách 1/2, 1/3, tách riêng kỵ / bộ / nỏ (`splitArmy`), bổ sung quân thẳng vào đạo (`recruit(p, type, k, f, into)`), để lại quân giữ thành
+  (`garrison`, trần `garrisonCap`). Mục **Quân đoàn 军团**: đạo nhỏ theo một chủ lực (`setLead`, `a.lead`) – chủ lực đi đâu các đạo theo kéo tới
+  (`gather`), đánh thì cùng vào trận và cùng tiến vào thành. Số đạo theo được (`cmdCap`): Hiệu úy 1, Trung lang tướng 1, Tướng quân 2,
+  Đại tướng quân 3, chúa/nhân vật chính 3, +1 khi có Thái úy. Bảng Quân xếp đạo theo nơi đóng, có "Gộp mọi đạo đứng cùng chỗ".
+  Thương binh: 35% quân mất trong trận thành thương binh (`a.wnd`), có y quán thì chữa lại được.
+- **Triều đình 朝** (nút thứ 3 ở thanh dưới; người phò tá chỉ xem ghi chú): thẻ Bộ máy – 12 chức Tam công Cửu khanh (`OFFICES` trong `data.js`,
+  mỗi chức có chú thích sử). Hiệu lực `offK` theo chỉ số đúng việc (Chính/Trí/Thống). Người giữ chức rời quân, ở lại triều.
+  Chiêu hiền đãi sĩ 招贤: 3 tháng một lần, giá 150 + 40×số người đã chiêu, tối đa 16, người tài sinh ngẫu nhiên từ `XG_SUR`/`XG_GIV`
+  (tên hư cấu, không phải nhân vật lịch sử). Thẻ Chức tước – chức võ (`GEN_RANKS`) và tước (`NOBLE`: Quan nội hầu, Liệt hầu có đất phong,
+  Vương từ bậc Bá vương) cho bất kỳ ai. Thẻ Quận huyện – "Ban bố quận huyện" gom thành chưa có quận thành quận (tối đa 6 huyện),
+  đổi tên quận, đặt tên thành (`renameProv`, tên mới hiện trên sa bàn qua `map.setNames`), chuyển huyện sang quận khác, cử Quận thủ 郡守.
+- **Công trình mới:** Y quán 医馆 (chữa thương binh, tướng hồi nhanh), Học cung 学宫 (+sáng kiến, +dân tâm), Công xưởng 工坊 (cần cho đội rèn và công binh).
+- **Đội rèn 铁匠营:** 4 bậc (`FORGE`: Lò rèn → Xưởng binh khí → Xưởng luyện thép → Hỏa khí cục, cần số công xưởng và sáng kiến Luyện sắt, Bách luyện cương, Hỏa dược).
+  Quân giới (`ARMORY`) 4 dòng: bộ binh (tới Chấn thiên lôi 震天雷 – bom, công thành ×1,2), cung nỏ (tới Hỏa súng 火铳 – nỏ binh thành súng thủ),
+  kỵ binh (tới Trọng giáp kỵ), công thành (Xe phá thành, Thang mây, Hỏa pháo 火炮 – giảm tường địch). Bom, súng là chuyện "vượt thời đại"
+  có chú thích năm thật (hỏa tiễn đời Tống, bom chấn thiên lôi ở Biện Kinh năm 1232, hỏa súng đời Nguyên – khoảng 1288–1298).
+- **Công binh 工兵:** số đội tối đa = 1 + số công xưởng (≤ 4). Làm đường đất nện 夯土路 / lát đá 石板路 (cần sáng kiến Trì đạo), bắc cầu 桥 qua sông lớn.
+  Chặng mà hai đầu đều có đường: 0,7 bước (đường đá 0,5) – `stepCost`, `roadLv`, `reach` (Dijkstra theo chi phí). Có cầu thì vượt sông không bị trừ sức khi đánh.
+  Đường và cầu vẽ trên sa bàn (`map.setRoads`).
+- Máy cũng mua quân giới (thỉnh thoảng khi dư vàng) và vẫn tự gộp quân như trước.
+
 ## Nướng sa bàn (khi sửa `geo.js` hoặc vị trí/trọng số thành trong `data.js`)
 ```bash
 node tools/hanso/bake-run.js [--debug <thư mục>]     # ~8 giây; --debug thêm ảnh tô màu từng vùng có tên thành
@@ -78,9 +110,11 @@ Trọng số chia vùng mỗi thành: `w` (lớn thì vùng rộng), `r` (bán k
 
 ## Thông số hay chỉnh
 `game.js`: `COST`, `FOODC`, `UPG`/`UPF`, `BASE`/`CTR`, `BUILD`, `TERR`, `BLOCK`, `START_TECH` (sáng kiến có sẵn), `ERA_NEED`, `OFFICER_LORDS`,
-`skRate` (điểm sáng kiến), `offCap` (quân theo quân hàm), `newOrder` (quân lệnh), `titleCheck` (điều kiện tước hiệu), `overK` (hao thu khi đất rộng), chướng khí trong `world()`,
+`skRate` (điểm sáng kiến), `offCap` (quân theo quân hàm), `cmdCap` (số đạo theo chủ lực), `garrisonCap`, `offK` (hiệu lực chức quan), `hireCost`, `govK`,
+`forgeCost`, `armCost`, `engMax`, `engCost`, `workInfo` (giá, thời gian đường/cầu), `stepCost` (bước đi theo đường), `newOrder` (quân lệnh), `titleCheck` (điều kiện tước hiệu), `overK` (hao thu khi đất rộng), chướng khí trong `world()`,
 ngưỡng máy tấn công người chơi theo độ khó (`need` trong `aiTurn`: 1,45 / 1,2 / 1,02), `cardEvery`, `foodCap`, `hegemon`.
-`data.js`: `FACTIONS` (vàng, lương, danh vọng, `agg`, `mix`, `rg` vùng, `trait`, `culture`, `sea`), `PROVS` (`w`, `r`), `GENS`, `CARDS`, `ITEMS`, `TECHS`, `RANKS`, `GEN_RANKS`, `ROUTES`, `STRAITS`.
+`data.js`: `FACTIONS` (vàng, lương, danh vọng, `agg`, `mix`, `rg` vùng, `trait`, `culture`, `sea`), `PROVS` (`w`, `r`), `GENS`, `CARDS`, `ITEMS`, `TECHS`, `RANKS`, `GEN_RANKS` (có `cmd`), `ROUTES`, `STRAITS`,
+`OFFICES` (Tam công Cửu khanh), `NOBLE` (tước), `GOV_TITLE`, `FORGE`, `ARMORY`, `WORKS`, `XG_SUR`/`XG_GIV` (tên người tài chiêu hiền).
 `map3d.js`: `VS` (phóng đại độ cao), góc máy quay (`camApply`), `STYLE` (kiểu thành theo văn hóa), tượng lính (`figure`).
 `duel.js`: máu, sát thương (`hpMax`, `dmg`), `DUR`, AI (`aiThink`), sân đấu (`build`), võ tướng (`fighter`). `audio.js`: `SONGS` (bài nhạc), `LIST` (bài theo màn).
 
@@ -88,9 +122,14 @@ ngưỡng máy tấn công người chơi theo độ khó (`need` trong `aiTurn`
 - `node tools/test/hanso-sim.mjs 40 so 7` – máy tự chơi (không trình duyệt); chế độ: `custom:thuong|nho|vo`, `officer:<gia thế>:<chúa>`, nước bất kỳ (`30 aulac 6`), thêm `--cheat` để thử mật lệnh.
 - `node tools/test/hanso.js tools/test/out 390 844` – trình duyệt: sa bàn châu Á, hành quân, đánh thành + đấu tướng tự động, mọi bảng, sáng kiến, mật lệnh, hết 2 tháng,
   3 gia thế, phò tá (2 tháng, quân lệnh), Âu Lạc. Đạt ở 360×640, 390×844, 1280×800.
+- Phần 3: `node tools/test/hanso-oldsave.mjs tools/test/out` dựng ván lưu của bản phần 2 (lấy mã từ commit `b8d4618` bằng `git archive`),
+  rồi `node tools/test/hanso-p3.mjs tools/test/out/hanso-old-so.json tools/test/out/hanso-old-off.json` – mở ván cũ chơi tiếp 4 tháng, rồi
+  thử tách/gộp/quân đoàn/giữ thành, bổ nhiệm, ban bố quận huyện, đặt tên, chiêu hiền, phong tước, đội rèn tới bom và súng, công binh, y quán.
+  `hanso.js` (trình duyệt) có thêm: "Chơi tiếp" ván cũ, nút tách/gộp, quân đoàn, bảng Triều đình, sao lưu ra mã rồi khôi phục.
 - Móc kiểm thử: `window.__hanso` (`g`, `S`, `map`, `ui.doMove`, `ui.endTurn`, `duel._run().autoA = true` cho máy tự đấu, `duel._press('ult')`).
 - Đóng gói bản xem thử: `CDN=1 bash tools/hanso/artifact.sh <thư mục>` (chép cả `v/`).
 
 ## Còn có thể làm (chưa làm)
 - Trận đánh dàn quân 3D (nhiều đạo quân trên một bãi), giọng đọc thành ngữ, chơi nhiều người, kịch bản khác (Chiến Quốc, Tam Quốc).
 - Bản đồ nhỏ góc màn hình cho máy tính; chú thích sáng kiến bằng tranh minh hoạ.
+- Máy (AI) chưa tự lập quân đoàn, chưa làm đường; triều đình của máy chưa có người giữ chức.
