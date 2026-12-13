@@ -24,4 +24,6 @@ for sz in "360 640" "390 844"; do set -- $sz; echo "== 消消乐 nối game Khá
 for sz in "360 640" "390 844"; do set -- $sz; echo "== Khu trò chơi Suối nóng 温泉电玩城 + Ngâm chill + 消消乐 sôi sục/VIP $1×$2"; node tools/test/arcade.js "$OUT" $1 $2 > "$OUT/arcade-$1.json" || { ok=0; tail -c 600 "$OUT/arcade-$1.json"; }; done
 for sz in "360 640" "390 844"; do set -- $sz; echo "== Game Khách sạn (phục vụ, tab, sảnh, menu, sự kiện) $1×$2"; node tools/test/hotel-smoke.js "$OUT" $1 $2 > "$OUT/hotel-$1.json" || { ok=0; tail -c 600 "$OUT/hotel-$1.json"; }; done
 for sz in "360 640" "390 844" "1440 900"; do set -- $sz; echo "== Trang chủ $1×$2"; node tools/test/home.js "$OUT" $1 $2 > "$OUT/home-$1.json" || { ok=0; tail -c 600 "$OUT/home-$1.json"; }; done
+echo "== LIVE tự động: vốn từ, Vịnh Bẫy (Ā Bǎo tự chạy 5 màn)"; node tools/live/build-words.mjs --check || ok=0; node tools/test/live-troll.js | tail -1 || ok=0
+for sz in "360 640" "390 844"; do set -- $sz; echo "== LIVE tự động: 5 trò đố, người xem ảo, câu cứu, bản tự chơi $1×$2"; node tools/test/live.js "$OUT" $1 $2 > "$OUT/live-$1.json" || { ok=0; tail -c 600 "$OUT/live-$1.json"; }; done
 [ $ok = 1 ] && echo "KẾT QUẢ: ĐẠT" || { echo "KẾT QUẢ: CÓ LỖI"; exit 1; }

@@ -1,0 +1,8 @@
+{
+  "name": "bk-live-bridge",
+  "private": true,
+  "type": "module",
+  "description": "Cầu nối bình luận TikTok LIVE → màn Ā Bǎo LIVE (live/index.html). Chỉ chạy trên Mac của Bảo.",
+  "scripts": { "start": "node bridge.mjs" },
+  "dependencies": { "tiktok-live-connector": "^2.6.0" }
+}

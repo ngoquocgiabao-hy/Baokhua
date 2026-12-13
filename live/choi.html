@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Vịnh Bẫy 陷阱湾 xiànjǐng wān · Ā Bǎo · Bảo Khựa</title>
+<meta name="description" content="Trò vượt bẫy của Ā Bǎo trên vịnh: chết thì trả lời 1 câu tiếng Trung để hồi sinh.">
+<link rel="icon" href="../favicon.ico">
+<!-- Bản người xem tự chơi của Vịnh Bẫy (13/12/2026, CHƯA duyệt đăng). Cùng màn chơi với LIVE (live/troll.js).
+     Chết → 1 câu tiếng Trung (chữ Hán + pinyin + 4 nghĩa): đúng thì hồi sinh ở đèn lồng gần nhất, sai thì về đầu màn.
+     Tiến độ trên máy: localStorage bk_troll_v1 {mo: màn đã mở, chet: số lần chết mỗi màn, tot: lần chết ít nhất}. -->
+<style>
+:root{--zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--gold:#ffc94a;--red:#e2363f;--jade:#2fd3a0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#06131f;color:#eaf6ff;font-family:var(--ui);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[lang^="zh"]{font-family:var(--zh)}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 6px;display:flex;align-items:center;gap:8px;z-index:3}
+#top a,#top button{color:#eaf6ff;text-decoration:none;background:#ffffff18;border:1px solid #ffffff26;border-radius:10px;padding:6px 10px;font-size:14px}
+#top .t{font-weight:800;font-size:15px;line-height:1.15}
+#top .t small{display:block;font-weight:500;font-size:12px;color:var(--gold)}
+#dead{margin-left:auto;font-size:13px;color:#ffd0d0}
+#cv{position:absolute;left:0;width:100%;display:block;touch-action:none}
+#pad{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end}
+#pad button{height:72px;border-radius:18px;border:1px solid #ffffff33;background:#ffffff1a;color:#fff;font-size:26px;font-weight:800;touch-action:none}
+#pad .lr{width:84px}
+#pad .jp{margin-left:auto;width:120px;background:#e2363fcc;font-size:20px}
+#pad button.on{background:#ffffff40}
+.sheet{position:absolute;inset:0;background:#04101add;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.box{width:100%;max-width:420px;border-radius:20px;background:linear-gradient(180deg,#12344c,#0c2536);border:1px solid #2a5d80;padding:16px;text-align:center}
+.box h2{font-size:22px;margin-bottom:6px}
+.box p{font-size:14.5px;color:#d5e9f5;line-height:1.45}
+.box .big{font-size:56px;font-weight:900;margin-top:6px}
+.box .py{font-size:20px;color:var(--gold)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.opts button{min-height:52px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font-size:16px;padding:6px}
+.opts button.ok{background:#2fd3a055;border-color:var(--jade)}
+.opts button.no{background:#e2363f55;border-color:var(--red)}
+.go{display:block;width:100%;margin-top:12px;height:50px;border-radius:14px;border:0;background:var(--red);color:#fff;font-size:17px;font-weight:800}
+.go.alt{background:#ffffff1a;border:1px solid #ffffff33}
+.lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.lvls button{height:64px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font-size:12px;line-height:1.2}
+.lvls button b{display:block;font-size:20px}
+.lvls button[disabled]{opacity:.35}
+.lvls button.cur{border-color:var(--gold);background:#ffc94a2a}
+.note{font-size:12.5px;color:#9cc0d6;margin-top:10px}
+.note a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="top">
+  <a href="../" aria-label="Về trang chủ">🏠</a>
+  <div class="t">Vịnh Bẫy <span lang="zh-CN">陷阱湾</span><small id="lvname"></small></div>
+  <div id="dead"></div>
+  <button id="menu" aria-label="Chọn màn">☰</button>
+</div>
+<canvas id="cv"></canvas>
+<div id="pad">
+  <button class="lr" id="bl" aria-label="Sang trái">◀</button>
+  <button class="lr" id="br" aria-label="Sang phải">▶</button>
+  <button class="jp" id="bj">Nhảy</button>
+</div>
+<div class="sheet" id="sheet"></div>
+<script src="words.js"></script>
+<script src="troll.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const W = self.LIVE_WORDS || [], L = Troll.LEVELS, R = Math.random, pick = a => a[(R() * a.length) | 0];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KEY = 'bk_troll_v1';
+let SV; try { SV = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { SV = {}; }
+SV.mo = SV.mo || 1; SV.tot = SV.tot || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
+const m = location.hash.match(/man(\d)/); let li = m ? Math.min(+m[1] - 1, SV.mo - 1) : Math.min(SV.mo - 1, L.length - 1);
+let S, V, state = 'menu', input = { l: false, r: false, j: false }, last = 0, acc = 0, deadT = 0;
+
+const cv = $('cv');
+function fit() {
+  const top = $('top').offsetHeight, pad = $('pad').offsetHeight, w = innerWidth, avail = innerHeight - top - pad;
+  const h = Math.max(200, Math.min(avail, w * 2.2));   // màn cao: thêm trời phía trên, mặt đất luôn ở đáy khung
+  cv.style.top = top + Math.max(0, (avail - h) / 2) + 'px'; cv.style.height = h + 'px';
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+}
+addEventListener('resize', fit);
+
+function start(i) {
+  li = i; S = Troll.sim(li); V = Troll.view(cv, S); V.snap();
+  state = 'play'; $('sheet').style.display = 'none'; label(); location.hash = 'man' + (li + 1);
+}
+function label() { $('lvname').innerHTML = `Màn ${li + 1}: <span lang="zh-CN">${esc(L[li].zh)}</span> ${esc(L[li].py)} · ${esc(L[li].vi)}`; $('dead').textContent = S ? '✕ ' + S.deaths : ''; }
+
+function menu() {
+  state = 'menu';
+  $('sheet').innerHTML = `<div class="box"><h2>Vịnh Bẫy <span lang="zh-CN">陷阱湾</span></h2><p class="py" style="font-size:15px">xiànjǐng wān · vịnh đầy bẫy</p>
+    <p style="margin-top:8px">Đưa Ā Bǎo tới cờ <span lang="zh-CN">宝</span>. Bẫy ẩn khắp nơi: sàn sập, chông, đá rơi, cua nhảy.<br>Chết thì trả lời 1 câu tiếng Trung: đúng thì hồi sinh ở đèn lồng, sai thì về đầu màn.</p>
+    <div class="lvls">${L.map((x, i) => `<button data-i="${i}" ${i >= SV.mo ? 'disabled' : ''} class="${i === li ? 'cur' : ''}"><b>${i + 1}</b><span lang="zh-CN">${esc(x.zh)}</span>${SV.tot[i] != null ? '<br>✕' + SV.tot[i] : ''}</button>`).join('')}</div>
+    <button class="go" id="play">Chơi màn ${li + 1}</button>
+    <p class="note">Máy tính: phím ← → và Space. Điện thoại: nút dưới màn hình.<br>Xem Ā Bǎo chơi trên LIVE: <a href="https://www.tiktok.com/@baokhua" target="_blank" rel="noopener">TikTok @baokhua</a> · Học thêm: <a href="../">baokhua.com</a></p></div>`;
+  $('sheet').style.display = 'flex';
+  $('sheet').querySelectorAll('.lvls button').forEach(b => b.onclick = () => { li = +b.dataset.i; menu(); });
+  $('play').onclick = () => start(li);
+}
+$('menu').onclick = menu;
+
+function ask() {
+  state = 'ask';
+  const w = pick(W), opts = shuffle([w, ...shuffle(W.filter(x => x.v !== w.v)).slice(0, 3)]);
+  $('sheet').innerHTML = `<div class="box"><h2>Ā Bǎo chết rồi!</h2><p>Trả lời đúng để hồi sinh ở đèn lồng gần nhất</p>
+    <div class="big" lang="zh-CN">${esc(w.h)}</div><div class="py">${esc(w.p)}</div>
+    <div class="opts">${opts.map((o, i) => `<button data-i="${i}">${esc(o.v)}</button>`).join('')}</div><div id="after"></div></div>`;
+  $('sheet').style.display = 'flex';
+  $('sheet').querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+    const ok = opts[+b.dataset.i] === w;
+    $('sheet').querySelectorAll('.opts button').forEach(x => { x.disabled = true; if (opts[+x.dataset.i] === w) x.classList.add('ok'); });
+    if (!ok) b.classList.add('no');
+    const ex = w.ex ? `<p style="margin-top:8px"><span lang="zh-CN">${esc(w.ex[0])}</span><br><span style="color:var(--gold)">${esc(w.ex[1])}</span><br>${esc(w.ex[2])}</p>` : '';
+    $('after').innerHTML = `${ex}<button class="go" id="rev">${ok ? 'Đúng! Hồi sinh ở đèn lồng' : 'Sai rồi… về đầu màn'}</button>`;
+    $('rev').onclick = () => { S.revive(!ok); V.snap(); state = 'play'; $('sheet').style.display = 'none'; };
+    try { const u = new SpeechSynthesisUtterance(w.h); u.lang = 'zh-CN'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  });
+}
+function cleared() {
+  state = 'clear';
+  const d = S.deaths; if (SV.tot[li] == null || d < SV.tot[li]) SV.tot[li] = d;
+  SV.mo = Math.max(SV.mo, Math.min(L.length, li + 2)); save();
+  const last = li >= L.length - 1;
+  $('sheet').innerHTML = `<div class="box"><h2>Qua màn ${li + 1}!</h2><p><span lang="zh-CN" style="font-size:22px">${esc(L[li].zh)}</span> <span style="color:var(--gold)">${esc(L[li].py)}</span> · ${esc(L[li].vi)}</p>
+    <p style="margin-top:6px">Chết ${d} lần · kỷ lục của bạn: ${SV.tot[li]} lần</p>
+    <button class="go" id="nx">${last ? 'Chơi lại từ màn 1' : 'Sang màn ' + (li + 2)}</button><button class="go alt" id="mn">Chọn màn</button>
+    <p class="note">Khoe số lần chết dưới LIVE của <a href="https://www.tiktok.com/@baokhua" target="_blank" rel="noopener">@baokhua</a> nhé!</p></div>`;
+  $('sheet').style.display = 'flex';
+  $('nx').onclick = () => start(last ? 0 : li + 1); $('mn').onclick = menu;
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  if (!S) return;
+  if (state === 'play') {
+    acc += dt;
+    while (acc >= 1 / 60) {
+      acc -= 1 / 60; S.step(1 / 60, input); input.j = jHeld && input.j;   // giữ nút nhảy: nhảy tiếp khi chạm đất
+      for (const e of S.events.splice(0)) { if (e.e === 'die') { deadT = now; label(); } if (e.e === 'clear') cleared(); }
+      if (S.hero.dead && now - deadT > 900 && state === 'play') { ask(); break; }
+    }
+  }
+  V.draw(now);
+}
+let jHeld = false;
+function hold(id, k) {
+  const b = $(id);
+  const on = e => { e.preventDefault(); input[k] = true; if (k === 'j') jHeld = true; b.classList.add('on'); };
+  const off = e => { e.preventDefault(); input[k] = false; if (k === 'j') jHeld = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+}
+hold('bl', 'l'); hold('br', 'r'); hold('bj', 'j');
+const KEYS = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ' ': 'j', ArrowUp: 'j', w: 'j', W: 'j' };
+addEventListener('keydown', e => { const k = KEYS[e.key]; if (!k) return; e.preventDefault(); input[k] = true; if (k === 'j') jHeld = true; });
+addEventListener('keyup', e => { const k = KEYS[e.key]; if (!k) return; input[k] = false; if (k === 'j') jHeld = false; });
+fit(); S = Troll.sim(li); V = Troll.view(cv, S); V.snap(); label();
+menu(); requestAnimationFrame(frame);
+window.__troll = { get S() { return S; }, start, get state() { return state; } };
+</script>
+</body>
+</html>
