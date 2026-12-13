@@ -239,8 +239,14 @@ async function genAssign(gid, p) {
   const d = g.gd(gid); if (S.Gn[gid].role === 'adv') { await modal(`<h2>${esc(d.vi)} <span class="sub">${zl(d.zh, d.py)}</span></h2><div class="sub">Mưu sĩ · Trí ${g.stat(gid).tri} · Chính ${g.stat(gid).chinh} · lòng trung ${Math.round(S.Gn[gid].loyal)}</div><div class="txt">${zhw(d.bio || '')}</div><div class="sub">Mưu sĩ không cầm quân; mưu sĩ Trí từ 85 giúp có mưu kế nhanh hơn.</div><div class="row"><button class="btn pri w" data-r="1">Đóng</button></div>`); return; }
   if (S.Gn[gid].wound) return toast(`${d.vi} đang bị thương.`);
   const L = g.armiesAt(p, S.player);
-  if (!L.length) { const ok = await confirmDlg(`Chưa có đạo quân ở ${PROVS[p].vi}. Chiêu 2.000 bộ binh làm đạo quân mới cho ${g.gd(gid).vi}?`, 'Chiêu và giao quân'); if (!ok) return; const r = g.recruit(p, 'bo', 2); if (!r.ok) return toast(r.msg); }
-  const a = g.armiesAt(p, S.player).sort((x, y) => (!!x.gen - !!y.gen))[0], r = g.assign(gid, a.id);
+  let a = L.find(x => !x.gen);
+  if (!a && L.length) {   // mọi đạo quân đều có tướng: tách một nửa đạo quân lớn nhất giao cho tướng mới
+    const big = L.slice().sort((x, y) => g.troops(y) - g.troops(x))[0];
+    const ok = await confirmDlg(`Tách một nửa đạo quân của ${big.gen ? g.gd(big.gen).vi : 'ta'} (${fmtT(g.troops(big) / 2)}) giao cho ${d.vi}?`, 'Tách quân'); if (!ok) return;
+    const r = g.split(big.id); if (!r.ok) return toast(r.msg); a = g.army(r.id); if (a.gen && a.gen !== gid) { S.Gn[a.gen].at = p; a.gen = null; }
+  }
+  if (!a) { const ok = await confirmDlg(`Chưa có đạo quân ở ${PROVS[p].vi}. Chiêu 2.000 bộ binh làm đạo quân mới cho ${d.vi}?`, 'Chiêu và giao quân'); if (!ok) return; const r = g.recruit(p, 'bo', 2); if (!r.ok) return toast(r.msg); a = g.army(r.army); }
+  const r = g.assign(gid, a.id);
   if (!r.ok) toast(r.msg || 'Không giao được.'); else toast(`${g.gd(gid).vi} nhận ấn soái.`);
   sync(); save(); showArmy(a.id);
 }

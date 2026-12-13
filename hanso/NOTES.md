@@ -2,7 +2,8 @@
 
 Làm 13/12/2026 theo yêu cầu của Bảo: game chiến lược kiểu bản đồ thiên hạ + nhập vai võ hiệp, chọn gia thế
 Thương nhân / Nho gia / Võ tướng, trước mắt là đánh chiếm thành và kết hợp các phe, chơi thử Hạng Vũ thời Hán Sở.
-**Chưa duyệt đăng** – chỉ ở nhánh làm việc và bản xem thử riêng tư trên claude.ai.
+**Chưa duyệt đăng** – chỉ ở nhánh làm việc và bản xem thử riêng tư trên claude.ai: https://claude.ai/artifact/TFaqmwqKXJj6XDN1hdKAmx
+(bản xem thử tải Three.js r170 từ cdn.jsdelivr.net – đúng tệp npm three@0.170.0, trùng SHA-256 với `hotel/lib`; bản trong repo tự host, không gọi ngoài).
 
 Game làm theo thể loại (chiến lược bản đồ + nhập vai), luật, hình, nhạc đều tự làm; không lấy tên, nhân vật, hình,
 nhạc, màn chơi của Age of History hay Võ Lâm Truyền Kỳ. Nhân vật, địa danh là lịch sử có thật.
