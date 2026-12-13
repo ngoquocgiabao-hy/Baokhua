@@ -64,3 +64,4 @@ Câu hỏi HSK là luyện tập theo khung HSK, không phải đề thi chính 
 
 ## Nơi nhận lệnh
 Google Drive "BAO KHUA - SO CAI/01_LENH_HANG_NGAY" – tệp LENH của ngày; báo cáo ghi vào "02_BAO_CAO".
+Lượt tự động (sửa 13/12, Bảo nhờ "tối ưu các lệnh theo hiến chương mới nhất"): Xưởng 03:30 → Điều phối 04:15 (GÓI SÁNG; thứ Sáu thêm gói tuần) → Tiêu Hà 04:40 (Drive, lịch âm, cảnh báo; bản tin là Google Doc) → Tiêu Hà Chủ nhật 21:20 (KIEM_SOAT). Mọi lượt đọc Drive `00_HIEN_CHUONG/CAP_NHAT_HIEN_HANH` TRƯỚC hiến chương: khi Bảo đổi quyết định trong chat (hoãn, đổi lịch, cho phép, đã đăng, chờ duyệt đăng), Claude Code sửa dòng ở tệp đó thay vì sửa lời dặn từng lượt. Lượt Xưởng do Bảo tạo nên Claude Code không sửa được lời dặn: lời dặn đầy đủ nằm ở `00_HIEN_CHUONG/LOI_DAN_XUONG` (Claude Code sửa tệp này), lượt Xưởng chỉ giữ lời dặn ngắn trỏ tới đó. "Duyệt đăng" chỉ có hiệu lực khi Bảo gõ trong chat; lượt tự động không đưa gì lên `main`.
