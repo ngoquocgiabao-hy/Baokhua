@@ -82,15 +82,15 @@ header{position:absolute;left:14px;right:14px;top:56px;height:58px;display:flex;
 .bub.hot{background:#ffe2e2}.bub.hot::after{border-left-color:#ffe2e2}
 .bub.gold{background:#fff3c4}.bub.gold::after{border-left-color:#fff3c4}
 /* nút bình luận ngay */
-#callc{position:absolute;left:16px;top:822px;width:318px;height:48px;border-radius:24px;z-index:7;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;
-  background:linear-gradient(90deg,#ff3d6e,#ff7a4a);border:2px solid #ffffff55;overflow:hidden;font-weight:900;font-size:15px;letter-spacing:.3px;color:#fff}
+#callc{position:absolute;left:14px;top:822px;width:342px;height:48px;border-radius:24px;z-index:7;display:flex;align-items:center;gap:7px;padding:0 9px 0 7px;
+  background:linear-gradient(90deg,#ff3d6e,#ff7a4a);border:2px solid #ffffff55;overflow:hidden;font-weight:900;font-size:14.5px;letter-spacing:.2px;color:#fff}
 #callc::before{content:"";position:absolute;top:0;left:-40%;width:30%;height:100%;background:linear-gradient(90deg,transparent,#fff7,transparent);transform:skewX(-20deg);animation:sweep 2.6s ease-in-out infinite;will-change:transform}
 @keyframes sweep{0%{transform:translateX(0) skewX(-20deg)}60%,100%{transform:translateX(520%) skewX(-20deg)}}
 #callc .arrow{width:32px;height:32px;border-radius:50%;background:#fff;color:#ff3d6e;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;animation:bounce 1s ease-in-out infinite;will-change:transform}
 @keyframes bounce{50%{transform:translateY(5px)}}
 #callc .ct{white-space:nowrap}
-#keys{margin-left:auto;display:flex;gap:4px}
-#keys b{min-width:26px;height:28px;border-radius:7px;background:#fff;color:#c8102e;font-size:15px;display:flex;align-items:center;justify-content:center;padding:0 5px;
+#keys{margin-left:auto;display:flex;gap:3px;flex:none}
+#keys b{min-width:25px;height:28px;border-radius:7px;background:#fff;color:#c8102e;font-size:15px;display:flex;align-items:center;justify-content:center;padding:0 5px;
   box-shadow:0 3px 0 #b3264d;animation:key 1.4s ease-in-out infinite;will-change:transform}
 @keyframes key{0%,30%,100%{transform:none}15%{transform:translateY(3px) scale(.94)}}
 #cta{position:absolute;left:16px;top:878px;width:330px;height:40px;z-index:7;font-size:14px;line-height:40px;color:#cfe8f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px #000}
@@ -246,7 +246,7 @@ header{position:absolute;left:14px;right:14px;top:56px;height:58px;display:flex;
 #hurry.on{animation:hurry 1s ease-in-out infinite}
 @keyframes hurry{50%{opacity:1}}
 /* thông báo nổi */
-#toasts{position:absolute;left:0;right:0;top:160px;height:0;pointer-events:none;z-index:40}
+#toasts{position:absolute;left:0;right:0;top:676px;height:0;pointer-events:none;z-index:40}   /* dưới bảng tuần, không che câu hỏi */
 .toast{position:absolute;right:16px;will-change:transform,opacity;padding:6px 13px;border-radius:999px;background:linear-gradient(90deg,#2fd3a0,#22b98a);color:#032;font-weight:800;font-size:15px;white-space:nowrap;
   animation:fly 2.6s ease-out forwards;max-width:320px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 16px #0007}
 .toast.y{background:linear-gradient(90deg,#ffd76a,#ffb72e);color:#3a2600}
@@ -457,7 +457,7 @@ $('typin').addEventListener('keydown', e => { if (e.key === 'Enter' && $('typin'
 let toastN = 0;
 function toast(text, cls) {
   const el = document.createElement('div'); el.className = 'toast ' + (cls || ''); el.textContent = text;
-  el.style.top = (40 + (toastN++ % 6) * 38) + 'px'; $('toasts').appendChild(el); setTimeout(() => el.remove(), 2700);
+  el.style.top = ((toastN++ % 2) * 38) + 'px'; $('toasts').appendChild(el); setTimeout(() => el.remove(), 2700);
 }
 
 /* ---------- linh vật Ā Bǎo dẫn chương trình: phản ứng theo bình luận, luôn mời mọi người bình luận ---------- */
@@ -671,7 +671,7 @@ function QCard(host, mode, opt) {
     let pts = opt.points ? opt.points(rank) : rank === 0 ? 5 : rank === 1 ? 4 : rank === 2 ? 3 : 2;
     if (q.kind === 'text') pts = [6, 4, 2][q.stage] + (rank < 2 ? 2 - rank : 0);
     const br = Board.add(msg.id, msg.n, pts);
-    if (rank > 0 || opt.rescue) toast(`+${pts} ${short(msg.n)}`, rank === 0 ? 'y' : '');   // người nhanh nhất đã có băng rôn riêng
+    if (opt.rescue) toast(`+${pts} ${short(msg.n)}`, rank === 0 ? 'y' : '');   // câu đố thường: điểm đã bay từ tường người trả lời xuống bảng, không che câu hỏi
     if (rank < 3) Snd.fx('coin', 3 - rank);
     // điểm bay từ thẻ xuống bảng tuần
     if (!opt.rescue && rank < 6) {
