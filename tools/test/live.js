@@ -54,6 +54,15 @@ const check = (ok, what) => { if (!ok) bad.push(what); return ok; };
   await p.screenshot({ path: `${OUT}/live-demo-${W}.png` });
   res.top = await p.evaluate(() => __live.Board.top(3).length);
   check(res.top > 0, 'bảng tuần chưa có điểm sau 25 giây người xem ảo');
+  // v2: linh vật Ā Bǎo có vẽ, có nói (bong bóng lời), tường người trả lời có người, nút bình luận có phím mẫu
+  res.mascot = await p.evaluate(() => { const c = document.getElementById('mascot'), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n++; return n; });
+  check(res.mascot > 500, 'linh vật Ā Bǎo không được vẽ');
+  res.bubble = await p.evaluate(() => document.getElementById('bub').textContent.trim().length);
+  check(res.bubble > 0, 'Ā Bǎo chưa nói câu nào');
+  res.crowd = await p.evaluate(() => document.querySelectorAll('#stage .av').length);
+  res.keys = await p.evaluate(() => document.querySelectorAll('#keys b').length);
+  check(res.keys > 0, 'nút bình luận ngay không có phím mẫu');
+  res.lite = await p.evaluate(() => __live.Loop.lite);
   res.hscroll = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   check(!res.hscroll, 'tràn ngang');
   await p.goto(BASE + '?demo=1&music=0&voice=0&only=troll');

@@ -317,11 +317,21 @@
       if (hero && hero.complete && hero.naturalWidth) {
         const dh = 64, dw = dh * hero.naturalWidth / hero.naturalHeight;
         ctx.drawImage(hero, -dw / 2, -dh - bob, dw, dh);
+      } else if (G.AbaoArt) {
+        // linh vật chibi chung với màn LIVE (live/abao.js): sơ mi trắng, phao hồng, chạy thì vung tay chân
+        const run = h.on && h.vx !== 0, ph = now / 65, k = Math.sin(ph);
+        const p = { t: now / 1000, float: true, lean: run ? .1 : 0, bob: run ? -Math.abs(Math.cos(ph)) * 1.6 : 0, look: { x: 1, y: 0 }, blush: .4,
+          leg: run ? [k * .55, -k * .55] : !h.on ? [.45, -.35] : [0, 0],
+          arm: run ? [.35 - k * .6, .5, .35 + k * .6, .5] : !h.on ? [2, .5, 2, .5] : [.2, .15, .2, .15],
+          eyes: h.dead ? 'x' : !h.on ? 'wide' : 'open', mouth: h.dead ? 'O' : !h.on ? 'o' : run ? 'open' : 'smile', brows: h.dead ? 1 : 0 };
+        ctx.scale(.8, .8); G.AbaoArt.draw(ctx, p);
       } else { ctx.scale(1.3, 1.3); abao(ctx, now, h.on && h.vx !== 0, !h.on, bob); }
       ctx.restore();
       ctx.restore();
     }
-    return { draw, setSim, get cam() { return cam; }, snap() { cam = Math.max(0, Math.min(S.len - VIEW_W, S.hero.x - VIEW_W * .32)); } };
+    // vị trí Ā Bǎo trên khung vẽ (0–1), để màn LIVE bắn hiệu ứng đúng chỗ
+    function heroPt() { const sc = cv.width / VIEW_W, oy = cv.height / sc - VIEW_H; return { x: (S.hero.x + HW / 2 - cam) * sc / cv.width, y: (S.hero.y + HH + oy) * sc / cv.height }; }
+    return { draw, setSim, heroPt, get cam() { return cam; }, snap() { cam = Math.max(0, Math.min(S.len - VIEW_W, S.hero.x - VIEW_W * .32)); } };
   }
 
   G.Troll = { LEVELS, sim, bot, view, VIEW_W, VIEW_H, GROUND };

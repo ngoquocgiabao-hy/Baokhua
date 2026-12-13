@@ -20,7 +20,7 @@ for (const f of files) {
   }
 }
 // Tệp .js dùng chung giữa các trang
-if (!process.argv.slice(2).length) for (const f of ['acc.js', 'hotel/mini.js', 'hotel/bk-audio.js'].filter(f => fs.existsSync(f))) {
+if (!process.argv.slice(2).length) for (const f of ['acc.js', 'hotel/mini.js', 'hotel/bk-audio.js', 'live/troll.js', 'live/abao.js', 'live/fx.js'].filter(f => fs.existsSync(f))) {
   n++;
   try { execFileSync(process.execPath, ['--check', f], {stdio: 'pipe'}); }
   catch (e) { bad++; console.log('LỖI', f, String(e.stderr).split('\n').filter(Boolean).slice(0, 4).join('\n    ')); }

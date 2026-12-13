@@ -6,6 +6,8 @@ Bản 13/12/2026, nhánh làm việc, **chưa duyệt đăng**.
 |---|---|
 | `live/index.html` | Màn LIVE dọc 9:16. Vòng chạy: 6 câu đố → 1 màn Vịnh Bẫy → 6 câu đố → bảng vinh danh, lặp mãi |
 | `live/troll.js` | Vịnh Bẫy 陷阱湾 xiànjǐng wān: 5 màn, bẫy ẩn (sàn sập, chông, đá rơi, cua nhảy, cờ chạy) |
+| `live/abao.js` | Linh vật Ā Bǎo 2D vẽ bằng canvas theo sổ tay nhân vật (`AbaoArt.draw`) + bộ điều khiển dáng và bong bóng lời (`Mascot`). Dùng chung cho màn LIVE, Vịnh Bẫy, bản tự chơi |
+| `live/fx.js` | Một vòng vẽ chung (`Loop`), nền nhiều lớp (`Bg`), đèn lồng bay (`Lanterns`), hạt pháo giấy/pháo hoa/tim/chữ bay (`Fx`) |
 | `live/choi.html` | Bản người xem tự chơi Vịnh Bẫy trên điện thoại (chết thì trả lời 1 câu để hồi sinh) |
 | `live/words.js` | Vốn từ tự sinh từ `game/anki_hsk1-3.json` bằng `node tools/live/build-words.mjs` |
 | `tools/live/bridge.mjs` | Cầu nối: đọc bình luận TikTok LIVE, đưa vào màn LIVE qua WebSocket |
@@ -32,7 +34,15 @@ Bản 13/12/2026, nhánh làm việc, **chưa duyệt đăng**.
 4. Phát lên TikTok bằng khoá phát (stream key) của kênh, nếu TikTok cấp cho kênh đó.
 5. Thử không cần TikTok: mở `http://127.0.0.1:8790/live/`, gõ đáp án vào Terminal rồi Enter. Hoặc mở `live/?demo=1` để xem người xem ảo chơi.
 
-Tham số trang: `?demo=1` người xem ảo · `?music=0` tắt nhạc · `?voice=0` tắt giọng đọc tiếng Trung · `?q=20` giây mỗi câu · `?only=quiz|troll`. Phím `/` gõ thử bình luận, `N` sang phần sau.
+Tham số trang: `?demo=1` người xem ảo · `?music=0` tắt nhạc · `?voice=0` tắt giọng đọc tiếng Trung · `?q=20` giây mỗi câu · `?only=quiz|troll|spot` · `?lite=1` hiệu ứng nhẹ. Phím `/` gõ thử bình luận, `N` sang phần sau.
+
+## Linh vật và các lớp hiệu ứng mời bình luận (v2, 13/12 tối)
+
+- **Ā Bǎo dẫn chương trình** (góc phải dưới, đứng trên đảo đá giữa vịnh): chỉ vào câu hỏi khi câu mới hiện, vẫy gọi và nói lời mời bình luận mỗi ~7 giây, lo lắng ở 5 giây cuối, nhảy mừng khi có người đúng nhanh nhất, buồn khi không ai đúng, hoảng khi chết ở Vịnh Bẫy, nhảy múa khi qua màn và ở bảng vinh danh, cúi chào khi có người theo dõi. Gõ `chào` / `hi` / `你好` → Ā Bǎo chào đúng tên. Lời có tiếng Trung luôn kèm pinyin + nghĩa (加油 jiāyóu · cố lên, 救命 jiùmìng · cứu với, 过关 guòguān · qua màn…).
+- **Mời bình luận:** nút đỏ "💬 BÌNH LUẬN NGAY" có phím mẫu nhảy theo câu đang hỏi (A B C D, số thanh, thứ tự – ví dụ không bao giờ trùng đáp án), mũi tên chỉ xuống ô bình luận; chữ chạy; tường người trả lời (vòng tròn chữ cái đầu của từng người, lộ ✓ khi công bố); băng rôn "⚡ NHANH NHẤT"; điểm bay từ thẻ xuống bảng tuần; "📈 lên hạng"; **Nhiệt LIVE** (bình luận/phút: Ấm → Nóng → Bùng nổ, lên mức thì pháo hoa + than hồng bay); 25 giây không ai bình luận thì Ā Bǎo vẫy gọi; Vịnh Bẫy: gõ `cố lên` thì tim bay quanh Ā Bǎo.
+- **Chuyển cảnh:** vòng tròn màu + con dấu 宝 + tên phần (抢答 qiǎngdá · thi giành trả lời, 陷阱湾 xiànjǐng wān · Vịnh Bẫy, 排行榜 páihángbǎng · bảng xếp hạng); câu hỏi lật thẻ 3D; bảng vinh danh là bục 3 hạng có vương miện, mưa pháo giấy.
+- **Mượt khi LIVE:** chỉ một `requestAnimationFrame`; nền vẽ 15 khung/giây, linh vật 30; thanh thời gian chạy bằng CSS; lớp hạt tự ẩn khi không có hạt; hạt có trần. Máy chậm (dưới 26 khung/giây 5 giây liền, thường là máy không có card đồ hoạ) thì tự sang **chế độ nhẹ**: bỏ cực quang, đèn lồng, chữ chạy, viền nhấp nháy; ít hạt hơn. Trong OBS để bật "Browser Source Hardware Acceleration" (Cài đặt → Nâng cao), FPS nguồn trình duyệt 30 là đủ.
+- Đo trên máy ảo không card đồ hoạ, khung 1080×1920: lúc vắng ~40 khung/giây (bản cũ ~50), lúc đông bình luận tự sang chế độ nhẹ ~30 khung/giây. Máy có card đồ hoạ (Mac) không bị giới hạn này.
 
 ## Lưu ý
 
