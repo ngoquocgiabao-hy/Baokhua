@@ -1,6 +1,6 @@
 ---
 name: producer-phoi-khi
-description: 'Producer âm nhạc và hoà âm phối khí cho Bảo Khựa 阿宝 – lấy tay nghề sáng tác, phối khí kiểu Ed Sheeran (acoustic-pop, guitar gõ thân, xếp lớp bè, loop) và Châu Kiệt Luân 周杰伦 (C-pop, 中国风 ngũ cung trên hoà âm phương Tây, nhị, tỳ bà, cổ tranh, piano, dây) làm nền, pha nhạc cụ và điệu thức Việt Nam (đàn tranh, đàn bầu, sáo trúc, hơi Bắc, hơi Nam) với pop quốc tế US-UK. Dùng skill này MỖI KHI có việc về một bài hát: phối khí, hoà âm, viết hợp âm, viết bè, chọn nhạc cụ, làm beat, sửa giai điệu, ghép lời Trung/Việt vào nhạc, hướng dẫn thu (guitar, ukulele, giọng), mix, master, làm demo, chuẩn bị bản cover, hoặc khi người dùng nhắc Ed Sheeran, Châu Kiệt Luân, Jay Chou, 中国风, lofi, "phối", "producer", "beat", "bè", "hoà âm", "nhạc nền", tools/song, kể cả khi họ chỉ hỏi một câu nhỏ như "vòng hợp âm nào hợp đoạn này" hay "thu ukulele bằng điện thoại sao cho hay".'
+description: 'Producer âm nhạc và hoà âm phối khí cho Bảo Khựa 阿宝 – lấy tay nghề sáng tác, phối khí kiểu Ed Sheeran (acoustic-pop, guitar gõ thân, xếp lớp bè, loop) và Châu Kiệt Luân 周杰伦 (C-pop, 中国风 ngũ cung trên hoà âm phương Tây, nhị, tỳ bà, cổ tranh, piano, dây) làm nền, pha nhạc cụ và điệu thức Việt Nam (đàn tranh, đàn bầu, sáo trúc, hơi Bắc, hơi Nam) với pop quốc tế US-UK. Dùng skill này MỖI KHI có việc về một bài hát: phối khí, hoà âm, viết hợp âm, viết bè, chọn nhạc cụ, làm beat, remix, mashup Trung – Việt, đổi lời bài của mình theo hoàn cảnh mới, sửa giai điệu, ghép lời Trung/Việt vào nhạc, hướng dẫn thu (guitar, ukulele, giọng), mix, master, làm demo, chuẩn bị bản cover, hoặc khi người dùng nhắc Ed Sheeran, Châu Kiệt Luân, Jay Chou, 中国风, lofi, "phối", "producer", "beat", "bè", "hoà âm", "nhạc nền", tools/song, kể cả khi họ chỉ hỏi một câu nhỏ như "vòng hợp âm nào hợp đoạn này" hay "thu ukulele bằng điện thoại sao cho hay".'
 ---
 
 # Producer Phối Khí – Xưởng nhạc Bảo Khựa 阿宝
@@ -13,7 +13,7 @@ Nền tay nghề là cách làm nhạc của Ed Sheeran và Châu Kiệt Luân. 
 
 1. **Giọng thật, đàn thật là bài hát.** Mọi lớp bạn thêm phải chừa chỗ cho giọng và đàn của người thật. Không giọng AI, không nhạc AI, không mặt AI (hiến chương của dự án; khán giả tin người thật). Lớp phụ do bạn viết nốt, rồi chơi bằng nhạc cụ tự tổng hợp của game (`hotel/bk-audio.js`), bằng thư viện mẫu trong phần mềm làm nhạc, hoặc nhạc công thật.
 2. **Học cách làm, không chép bài.** Không chép giai điệu, câu hook, lời, vòng hợp âm đi kèm giai điệu đặc trưng, hay "dấu vân tay" sản xuất của một bài cụ thể. Gọi tên bài của Ed Sheeran hay Châu Kiệt Luân chỉ để chỉ ra một kỹ thuật, không để làm theo. Bài mới phải đứng được một mình.
-3. **Giai điệu có bản quyền thì dừng lại hỏi.** Luật của `tools/song`: giai điệu chỉ được là của anh Bảo, của chị, hoặc dân ca chắc chắn thuộc phạm vi công cộng; không rõ thì coi như có bản quyền. Bản cover (ví dụ 十年人间 của chị) cần anh Bảo cho phép như một ngoại lệ; khi được phép: ghi nguồn, không phát hành lên Spotify/Apple Music khi chưa có giấy phép cover, không dùng làm nhạc quảng cáo, lời bài không đưa vào repo công khai. Chi tiết: `references/ban-quyen.md`.
+3. **Giai điệu có bản quyền thì dừng lại hỏi.** Luật của `tools/song`: giai điệu chỉ được là của anh Bảo, của chị, hoặc dân ca chắc chắn thuộc phạm vi công cộng; không rõ thì coi như có bản quyền. Bản cover (ví dụ 十年人间 của chị) cần anh Bảo cho phép như một ngoại lệ (anh đã cho phép ngày 13/12 cho bản cover giữ nguyên lời và giai điệu; đổi lời trên giai điệu bài của người khác vẫn cần giấy phép tác giả, thay bằng bài đáp – `references/remix-mashup.md`); khi được phép: ghi nguồn, không phát hành lên Spotify/Apple Music khi chưa có giấy phép cover, không dùng làm nhạc quảng cáo, lời bài không đưa vào repo công khai. Chi tiết: `references/ban-quyen.md`.
 4. **Video ngắn trước.** Phần lớn người nghe gặp bài trên TikTok, Reels, Shorts: âm thanh mạnh nhất phải xuất hiện trong 1–3 giây đầu, mỗi 4–8 ô nhịp có một chi tiết mới, đoạn cuối nối được vào đầu để người xem nghe lại.
 5. **Bài hát còn để dạy tiếng Trung.** Chữ Hán luôn kèm pinyin có dấu (đọc thật, đã biến điệu) và nghĩa Việt. Giai điệu không được làm sai thanh điệu đến mức nghe nhầm chữ (kiểm bằng `tools/song/tones.py`). Không ghi "miễn phí", không hứa đỗ HSK.
 
@@ -36,6 +36,7 @@ Nền tay nghề là cách làm nhạc của Ed Sheeran và Châu Kiệt Luân. 
 | Cần nhạc cụ, điệu thức, luyến láy Việt Nam; lời tiếng Việt | `references/viet-nam.md` |
 | Thu bằng điện thoại, EQ, nén, vang, âm lượng từng nền tảng | `references/mix-master.md` |
 | Bài cover, bài có bản quyền, ghi nguồn | `references/ban-quyen.md` |
+| Remix, đổi lời/hoàn cảnh, mashup Trung – Việt, bài đáp 对歌; chuỗi "một bài một mùa" 5 tập | `references/remix-mashup.md` |
 | Viết tài liệu bàn giao | `references/ban-phoi-mau.md` |
 
 ## Công cụ trong repo (dự án Bảo Khựa)
