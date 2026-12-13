@@ -1,0 +1,860 @@
+/* Hán Sở tranh hùng · luật chơi: lượt theo tháng, kinh tế, chiêu binh, hành quân, giao chiến, vây thành, ngoại giao, mưu kế, AI.
+   Thuần JS (không DOM) để kiểm thử trong Node. Giao tiếp với giao diện qua `io` (hàm async). */
+import * as G from './geo.js';
+import { PROVS, FACTIONS, GENS, CARDS, CY, ITEMS, FAMILIES } from './data.js';
+import { EVENTS } from './events.js';
+
+export const TYPES = ['bo', 'ky', 'no'];
+export const TYPE_VI = { bo: 'Bộ binh', ky: 'Kỵ binh', no: 'Cung nỏ' };
+export const TYPE_ZH = { bo: ['步兵', 'bùbīng'], ky: ['骑兵', 'qíbīng'], no: ['弩兵', 'nǔbīng'] };
+const BASE = { bo: 1, ky: 1.5, no: 1.15 };
+const CTR = { bo: { bo: 1, ky: 1.25, no: .85 }, ky: { bo: .85, ky: 1, no: 1.3 }, no: { bo: 1.2, ky: .8, no: 1 } };
+export const COST = { bo: 30, ky: 70, no: 45 };          // vàng / 1.000 quân
+const UPG = { bo: 1, ky: 2.2, no: 1.5 }, UPF = { bo: 2.5, ky: 4, no: 2.5 };   // nuôi quân / 1.000 / tháng
+export const FOODC = { bo: 15, ky: 25, no: 15 };   // lương cấp khi chiêu 1.000 quân
+export const BUILD = { market: { vi: 'Chợ', zh: '市', py: 'shì', cost: 120, eff: '+vàng' }, farm: { vi: 'Ruộng', zh: '田', py: 'tián', cost: 100, eff: '+lương' },
+  barracks: { vi: 'Trại lính', zh: '营', py: 'yíng', cost: 150, eff: 'chiêu nhiều quân hơn, được chiêu kỵ binh' }, wall: { vi: 'Tường thành', zh: '城墙', py: 'chéngqiáng', cost: 160, eff: '+1 cấp tường' } };
+export const TERR = { plain: { vi: 'Đồng bằng', k: 1 }, hill: { vi: 'Đồi', k: 1.1 }, mount: { vi: 'Núi', k: 1.22 }, pass: { vi: 'Cửa ải', k: 1.35 } };
+const BLOCK = [['namtrinh', 'phekhau'], ['taythanh', 'phekhau']];   // sạn đạo đã đốt
+export const GW = 257, GH = 221;
+export const MONTH_VI = m => 'tháng ' + m;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const sum = t => t.bo + t.ky + t.no;
+
+/* ---------- thế giới tĩnh: vùng, vùng kề, địa hình, sông ---------- */
+export function buildWorld() {
+  const mask = G.landMask(G.RES_W, G.RES_H), grid = G.provinceGrid(PROVS, G.RES_W, G.RES_H, mask), A = G.adjacency(grid);
+  const idx = {}; PROVS.forEach((p, i) => { idx[p.id] = i; });
+  for (const [a, b] of BLOCK) { const i = idx[a], j = idx[b]; A.adj[i] = A.adj[i].filter(x => x !== j); A.adj[j] = A.adj[j].filter(x => x !== i); }
+  const pos = PROVS.map(p => G.proj(p.lon, p.lat)), hf = G.heightField(GW, GH);
+  const hAt = (x, z) => {
+    const fx = clamp((x - G.X0) / G.MW * (GW - 1), 0, GW - 1.001), fz = clamp((z - G.Z0) / G.MH * (GH - 1), 0, GH - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * GW + i, H = hf.H;
+    return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + GW] * (1 - u) + H[k + GW + 1] * u) * v;
+  };
+  const terr = PROVS.map((p, i) => { if (p.spec === 'pass') return 'pass'; const h = hAt(pos[i][0], pos[i][1]); return h > .72 ? 'mount' : h > .4 ? 'hill' : 'plain'; });
+  const river = {};
+  A.adj.forEach((l, i) => l.forEach(j => { if (i < j) { const r = G.riverBetween(pos[i], pos[j]); if (r) river[i + '-' + j] = r.id; } }));
+  return { mask, grid, adj: A.adj, area: A.area, bb: A.bb, idx, pos, hf, hAt, terr, river, n: PROVS.length };
+}
+
+/* ---------- số ngẫu nhiên tất định ---------- */
+function rng(S) { let t = (S.rs = (S.rs + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+
+/* ---------- tạo ván mới ---------- */
+export function newState(W, opt = {}) {
+  const S = { v: 1, rs: (opt.seed ?? (Date.now() & 0xffffff)) | 0, turn: 1, month: 4, year: 206, diff: opt.diff ?? 1, player: opt.faction || 'so', mode: opt.mode || 'hist',
+    F: {}, P: [], A: [], Gn: {}, ev: { fired: {}, flags: {} }, log: [], cy: {}, nextA: 1, stats: { won: 0, lost: 0, duels: 0, duelWon: 0, taken: 0 }, custom: null, over: null };
+  for (const f of FACTIONS) S.F[f.id] = { gold: f.gold, food: f.food, pres: f.pres, alive: true, cards: [], rel: {}, war: {}, ally: {}, truce: {}, vassalOf: null, ruler: f.ruler, cap: f.cap ? W.idx[f.cap] : -1, cardT: 0, trade: {}, lostT: 0 };
+  for (const a of FACTIONS) for (const b of FACTIONS) if (a.id !== b.id) S.F[a.id].rel[b.id] = 0;
+  /* quan hệ ban đầu: chư hầu do Bá Vương phong */
+  const R0 = { cg: 60, hs: 40, lg: 40, hanam: 30, an: 20, ts: 25, nguy: 10, ung: 30, tac: 30, dich: 25, yen: 20, tb: 15, te: 35, gd: 0, han: -35, dai: -10, tdu: -25, ld: -20, hann: 5 };
+  for (const [k, v] of Object.entries(R0)) { S.F.so.rel[k] = v; S.F[k].rel.so = v; }
+  const setRel = (a, b, v) => { S.F[a].rel[b] = v; S.F[b].rel[a] = v; };
+  setRel('han', 'ung', -30); setRel('han', 'tac', -15); setRel('han', 'dich', -15); setRel('ung', 'tac', 40); setRel('ung', 'dich', 40); setRel('tac', 'dich', 40);
+  setRel('tdu', 'ts', -50); setRel('te', 'gd', -20); setRel('te', 'tb', -20); setRel('han', 'hann', 25); setRel('ld', 'yen', -30);
+  for (const f of FACTIONS) if (f.neutral) for (const g of FACTIONS) if (g.id !== f.id) { S.F[f.id].rel[g.id] = -10; S.F[g.id].rel[f.id] = -10; }
+  PROVS.forEach((p, i) => S.P.push({ o: p.o, lvl: p.lvl, wall: p.wall, loy: p.o === 'neu' ? 55 : 68, gar: +(p.lvl * 1.1 + p.wall * .8).toFixed(1), b: {}, siege: null, buff: {}, rec: 0 }));
+  for (const g of GENS) {
+    S.Gn[g.id] = { f: g.f, lvl: 1, exp: 0, loyal: g.loyal ?? 100, wound: 0, cap: null, gone: g.role === 'hidden' || g.role === 'event', at: g.at ? W.idx[g.at] : -1, role: g.role === 'hidden' || g.role === 'event' ? 'gen' : g.role };
+    if (g.army && !S.Gn[g.id].gone) S.A.push({ id: S.nextA++, o: g.f, p: W.idx[g.at], gen: g.id, t: { ...g.army }, mor: 85, mv: 0, path: [], buff: {} });
+  }
+  if (S.mode === 'custom') setupCustom(S, W, opt);
+  const pl = S.F[S.player];
+  pl.cards = S.player === 'so' ? ['phaphu', 'ycam'] : S.player === 'han' ? ['uocphap', 'vantru'] : ['vantru'];
+  S.hero = { gid: pl.ruler, lvl: 1, exp: 0, pts: 0, sp: 2, add: { wu: 0, tong: 0, tri: 0, chinh: 0 }, duel: [1, 1, 1], cmd: { tri: 0, uy: 0, tam: 0 },
+    eq: { vk: S.player === 'so' ? 'bavuongkich' : null, giap: null, ngua: S.player === 'so' ? 'otruy' : null, bao: null }, bag: [] };
+  return S;
+}
+export const CUSTOM_START = { thuong: 'dinhdao', nho: 'khucphu', vo: 'uyen' };
+function setupCustom(S, W, opt) {
+  const fam = opt.family || 'vo', name = (opt.name || 'A Bảo').slice(0, 18), p = W.idx[CUSTOM_START[fam]];
+  const st = { vo: [84, 72, 52, 45], nho: [46, 62, 84, 78], thuong: [50, 58, 74, 86] }[fam];
+  S.custom = { fam, name, gid: 'ta_hero', fac: { id: 'ta', vi: 'Nghĩa quân ' + name, zh: '宝', py: 'bǎo', ch: '宝', chPy: 'bǎo', col: '#f4efe2', ruler: 'ta_hero', cap: CUSTOM_START[fam],
+    title: 'Hào kiệt ' + FAMILIES[fam].vi.toLowerCase(), tZh: '', tPy: '', agg: .5, mix: [5, 3, 2] },
+    gen: { id: 'ta_hero', vi: name, zh: '阿宝', py: 'Ā Bǎo', f: 'ta', fam, wu: st[0], tong: st[1], tri: st[2], chinh: st[3], role: 'ruler', ch: '宝',
+      bio: 'Con nhà ' + FAMILIES[fam].vi.toLowerCase() + ', dấy nghĩa giữa lúc thiên hạ chia năm xẻ bảy.' } };
+  const old = S.P[p].o;
+  S.A.forEach(a => { if (a.p === p && a.o !== old) return; if (a.p === p && old !== 'neu') a.p = S.F[a.o].cap; });
+  for (const g in S.Gn) if (S.Gn[g].at === p && S.Gn[g].f === old && old !== 'neu') S.Gn[g].at = S.F[old].cap;
+  S.F.ta = { gold: { vo: 650, nho: 750, thuong: 1500 }[fam], food: 900, pres: 35, alive: true, cards: [], rel: {}, war: {}, ally: {}, truce: {}, vassalOf: null, ruler: 'ta_hero', cap: p, cardT: 0, trade: {}, lostT: 0 };
+  for (const f of Object.keys(S.F)) if (f !== 'ta') { S.F.ta.rel[f] = 0; S.F[f].rel.ta = 0; }
+  for (const f of Object.keys(S.F)) if (f !== 'ta') { S.F.ta.truce[f] = 10; S.F[f].truce.ta = 10; }
+  for (const f of Object.keys(S.F)) if (f !== 'ta') { S.F.ta.truce[f] = 12; S.F[f].truce.ta = 12; }
+  S.F.ta.rel.so = S.F.so.rel.ta = 30; if (old !== 'so') S.F.ta.rel[old] = S.F[old].rel.ta = -15;
+  S.P[p].o = 'ta'; S.P[p].loy = 80; S.P[p].gar = 3; S.P[p].lvl = Math.max(4, S.P[p].lvl); S.P[p].b = { market: 1, farm: 1 };
+  S.A = S.A.filter(a => !(a.p === p && a.o === old && (a.gen === 'vuonglang')));
+  if (old === 'neu') S.Gn.vuonglang.gone = true;
+  S.Gn.ta_hero = { f: 'ta', lvl: 1, exp: 0, loyal: 100, wound: 0, cap: null, gone: false, at: p, role: 'ruler' };
+  S.A.push({ id: S.nextA++, o: 'ta', p, gen: 'ta_hero', t: fam === 'vo' ? { bo: 7, ky: 4, no: 2 } : { bo: 7, ky: 2, no: 3 }, mor: 85, mv: 0, path: [], buff: {} });
+  S.P[p].wall = Math.max(S.P[p].wall, 2); S.P[p].gar = 4;
+  const comp = { thuong: 'nhamcong', nho: 'lucgia', vo: 'vuonglang' }[fam];
+  S.Gn[comp] = { f: 'ta', lvl: 1, exp: 0, loyal: 95, wound: 0, cap: null, gone: false, at: p, role: comp === 'vuonglang' ? 'gen' : 'adv' };
+  if (comp === 'vuonglang') S.A.push({ id: S.nextA++, o: 'ta', p, gen: 'vuonglang', t: { bo: 4, ky: 0, no: 1 }, mor: 80, mv: 0, path: [], buff: {} });
+  S.player = 'ta';
+}
+
+/* =====================================================================
+   Game: mọi thao tác. io = { event, battle, captive, offer, news, anim:{moves,battle,capture,refresh} }
+   ===================================================================== */
+export class Game {
+  constructor(W, S, io) { this.W = W; this.S = S; this.io = io || headlessIO(); this.busy = false; }
+  rnd() { return rng(this.S); }
+  pick(a) { return a[(this.rnd() * a.length) | 0]; }
+
+  /* ---------- tra cứu ---------- */
+  fac(id) { return id === 'ta' && this.S.custom ? this.S.custom.fac : FACTIONS.find(f => f.id === id); }
+  gd(gid) { return gid === 'ta_hero' && this.S.custom ? this.S.custom.gen : GENS.find(g => g.id === gid); }
+  get facIds() { return Object.keys(this.S.F); }
+  alive(f) { return this.S.F[f] && this.S.F[f].alive; }
+  P(i) { return this.S.P[i]; }
+  prov(i) { return PROVS[i]; }
+  owner(i) { return this.S.P[i].o; }
+  army(id) { return this.S.A.find(a => a.id === id); }
+  armiesAt(p, f) { return this.S.A.filter(a => a.p === p && (f == null || a.o === f)); }
+  armiesOf(f) { return this.S.A.filter(a => a.o === f); }
+  provsOf(f) { const r = []; this.S.P.forEach((p, i) => { if (p.o === f) r.push(i); }); return r; }
+  armyOfGen(g) { return this.S.A.find(a => a.gen === g); }
+  gensOf(f) { return Object.keys(this.S.Gn).filter(g => { const s = this.S.Gn[g]; return s.f === f && !s.gone && !s.cap; }); }
+  isNeutral(f) { return f === 'neu'; }
+  atWar(a, b) { if (a === b) return false; if (a === 'neu' || b === 'neu') return true; return this.S.F[a].war[b] != null; }
+  allied(a, b) { return a !== b && !!this.S.F[a].ally[b]; }
+  friendly(a, b) { if (a === b) return true; if (a === 'neu' || b === 'neu') return false; const A = this.S.F[a], B = this.S.F[b]; return !!A.ally[b] || A.vassalOf === b || B.vassalOf === a || (A.vassalOf && A.vassalOf === B.vassalOf); }
+  rel(a, b) { return this.S.F[a].rel[b] ?? 0; }
+  addRel(a, b, d) { if (a === b || a === 'neu' || b === 'neu') return; const F = this.S.F; F[a].rel[b] = clamp((F[a].rel[b] ?? 0) + d, -100, 100); F[b].rel[a] = clamp((F[b].rel[a] ?? 0) + d, -100, 100); }
+  troops(a) { return sum(a.t); }
+  stat(gid) {
+    const d = this.gd(gid); if (!d) return { wu: 30, tong: 30, tri: 30, chinh: 30 };
+    const s = this.S.Gn[gid], L = (s?.lvl || 1) - 1, r = { wu: Math.min(110, d.wu + L), tong: Math.min(110, d.tong + L * 2), tri: d.tri, chinh: d.chinh };
+    if (gid === this.S.hero.gid) { const H = this.S.hero; for (const k in H.add) r[k] += H.add[k]; for (const sl in H.eq) { const it = ITEMS[H.eq[sl]]; if (it) for (const k in it.bon) if (r[k] != null) r[k] += it.bon[k]; } }
+    return r;
+  }
+  famOf(f) { const r = this.S.F[f]?.ruler; return r ? this.gd(r)?.fam || 'dan' : 'dan'; }
+  moves(a) {
+    let m = 1; const t = this.troops(a); if (t > 0 && a.t.ky / t >= .45) m++;
+    if (a.gen && a.gen === this.S.hero.gid && a.o === this.S.player) { for (const sl in this.S.hero.eq) m += ITEMS[this.S.hero.eq[sl]]?.bon.mv || 0; }
+    else if (a.gen === 'hangvu') m++;   // Ô Truy khi Hạng Vũ do máy điều khiển
+    return Math.min(3, m) + (a.buff.amdo ? 2 : 0) + (a.buff.dash || 0);
+  }
+  foodCap(f) { return 800 + this.provsOf(f).reduce((s, p) => s + 120 + (PROVS[p].spec === 'granary' ? 300 : 0) + (this.S.P[p].b.farm ? 60 : 0), 0); }
+  power(f) { let p = 0; for (const a of this.S.A) if (a.o === f) p += this.troops(a); this.S.P.forEach(q => { if (q.o === f) p += q.gar * .5; }); return p; }
+  capital(f) { const c = this.S.F[f].cap; return c >= 0 && this.S.P[c].o === f ? c : this.provsOf(f)[0] ?? -1; }
+  news(s, k = 'info', p = -1) { this.S.log.unshift({ t: this.S.turn, s, k, p }); if (this.S.log.length > 160) this.S.log.length = 160; this.io.news?.(s, k, p); }
+  dateVi(turn = this.S.turn) { const m0 = 4 + turn - 1, y = 206 - Math.floor((m0 - 1) / 12), m = ((m0 - 1) % 12) + 1; return { m, y, s: `Tháng ${m} · năm ${y} TCN` }; }
+  canEnter(f, p) { const o = this.owner(p); return o === f || this.friendly(f, o) || this.atWar(f, o); }
+  canPass(f, p) { const o = this.owner(p); if (!(o === f || this.friendly(f, o))) return false; return !this.S.A.some(a => a.p === p && this.atWar(f, a.o)); }
+  hostileAt(f, p) { const o = this.owner(p); return (this.atWar(f, o) && o !== f) || this.S.A.some(a => a.p === p && this.atWar(f, a.o)); }
+
+  /* đường đi ngắn nhất qua vùng đi được; điểm cuối có thể là vùng địch */
+  path(f, from, to) {
+    if (from === to) return [];
+    const prev = new Map([[from, -1]]), q = [from];
+    while (q.length) {
+      const c = q.shift();
+      for (const n of this.W.adj[c]) {
+        if (prev.has(n)) continue;
+        if (n === to) { if (!this.canEnter(f, n)) return null; prev.set(n, c); const r = [n]; let k = c; while (k !== from) { r.unshift(k); k = prev.get(k); } return r; }
+        if (this.canPass(f, n)) { prev.set(n, c); q.push(n); }
+      }
+    }
+    return null;
+  }
+  reach(a) {   // vùng tới được trong lượt này: {p: 'move'|'attack'}
+    const out = {}; if (!a || a.mv <= 0) return out;
+    const seen = new Map([[a.p, 0]]), q = [a.p];
+    while (q.length) {
+      const c = q.shift(), d = seen.get(c); if (d >= a.mv) continue;
+      for (const n of this.W.adj[c]) {
+        if (seen.has(n)) continue;
+        if (this.hostileAt(a.o, n)) { if (this.canEnter(a.o, n) || this.S.A.some(b => b.p === n && this.atWar(a.o, b.o))) out[n] = 'attack'; continue; }
+        if (this.canPass(a.o, n)) { seen.set(n, d + 1); out[n] = 'move'; q.push(n); }
+      }
+    }
+    return out;
+  }
+
+  /* ---------- sức đánh ---------- */
+  sideInfo(f, armies, p, def) {
+    const t = { bo: 0, ky: 0, no: 0 }; let mor = 0, n = 0, best = null, bs = -1, buf = {};
+    for (const a of armies) { for (const k of TYPES) t[k] += a.t[k]; const w = this.troops(a); mor += a.mor * w; n += w; if (a.gen) { const s = this.stat(a.gen); if (s.tong + s.wu * .4 > bs) { bs = s.tong + s.wu * .4; best = a.gen; } } Object.assign(buf, a.buff); }
+    if (def) { const P = this.S.P[p], g = P.gar; if (g > 0) { t.bo += g * .7; t.no += g * .3; mor += 70 * g; n += g; } }
+    return { f, t, t0: { ...t }, mor: n ? mor / n : 70, gen: best, buf, armies, def, p };
+  }
+  sidePower(sd, en, ctx) {
+    const etot = sum(en.t) || 1; let p = 0;
+    for (const k of TYPES) { let c = 0; for (const j of TYPES) c += en.t[j] / etot * CTR[k][j]; p += sd.t[k] * BASE[k] * c; }
+    const s = sd.gen ? this.stat(sd.gen) : { tong: 35, wu: 35 };
+    p *= 1 + s.tong * .005 + s.wu * .002;
+    const fam = this.famOf(sd.f); if (fam === 'vo') p *= 1.12; else if (fam === 'nho') p *= .95;
+    if (sd.gen === 'hangvu') p *= 1.1;
+    p *= .5 + sd.mor / 200;
+    if (sd.def) { const P = this.S.P[sd.p]; let w = P.wall * (P.siege ? Math.max(0, 1 - .2 * P.siege.t) : 1); if (ctx.noWall) w = 0; if (P.buff.batxi) w *= .5; p *= TERR[this.W.terr[sd.p]].k * (1 + .28 * w); if (P.buff.batxi) p *= .5; }
+    else { if (ctx.river) p *= .88; if (ctx.ambush) p *= .6; }
+    if (sd.buf.phaphu) p *= 1.5; if (sd.buf.boithuy) p *= 1.35; if (sd.buf.banh && this.S.turn <= sd.buf.banh) p *= 1.4; if (sd.buf.bietco && this.S.turn <= sd.buf.bietco) p *= 1.5;
+    if (ctx.duel === sd.f) p *= 1.15; else if (ctx.duel && ctx.duel !== 'none') p *= .88;
+    if (sd.f !== this.S.player && sd.f !== 'neu') p *= [.9, 1, 1.1][this.S.diff];
+    return p;
+  }
+  /* trận đánh 3 hiệp. Trả về báo cáo */
+  fight(att, def, ctx = {}) {
+    const rep = { rounds: [], aStart: sum(att.t), dStart: sum(def.t) };
+    if (ctx.uy) def.mor = Math.max(10, def.mor - ctx.uy); if (ctx.uyD) att.mor = Math.max(10, att.mor - ctx.uyD);
+    for (let r = 0; r < 3; r++) {
+      const pa = this.sidePower(att, def, ctx), pd = this.sidePower(def, att, ctx), K = .1;
+      const la = Math.min(sum(att.t), pd * K * (.85 + .3 * this.rnd())), ld = Math.min(sum(def.t), pa * K * (.85 + .3 * this.rnd()));
+      const ta = sum(att.t) || 1, td = sum(def.t) || 1;
+      lose(att.t, la); lose(def.t, ld);
+      att.mor = clamp(att.mor - la / ta * 65, 0, 100); def.mor = clamp(def.mor - ld / td * 65, 0, 100);
+      rep.rounds.push({ pa, pd, la, ld });
+      if (att.mor < 14 || def.mor < 14 || sum(att.t) < .2 || sum(def.t) < .2) break;
+    }
+    const fa = this.sidePower(att, def, ctx) * (att.mor + 10), fd = this.sidePower(def, att, ctx) * (def.mor + 10);
+    rep.win = sum(def.t) < .2 || (sum(att.t) >= .2 && fa > fd && att.mor >= 14) || def.mor < 14 && att.mor >= def.mor ? 'att' : 'def';
+    const loser = rep.win === 'att' ? def : att; lose(loser.t, sum(loser.t) * .12);
+    rep.aEnd = sum(att.t); rep.dEnd = sum(def.t);
+    return rep;
+  }
+  /* ghi kết quả trận vào các đạo quân thật */
+  applySide(sd) {
+    const r = {}; for (const x of TYPES) r[x] = sd.t0[x] > 0 ? sd.t[x] / sd.t0[x] : 1;
+    if (sd.def) { const P = this.S.P[sd.p]; P.gar = +(P.gar * (.7 * r.bo + .3 * r.no)).toFixed(2); }
+    for (const a of sd.armies) { for (const x of TYPES) a.t[x] = +(a.t[x] * r[x]).toFixed(2); a.mor = Math.round(sd.mor); }
+  }
+
+  /* ---------- hành quân của người chơi (và máy) ---------- */
+  async moveArmy(id, dest, ai = false) {
+    const a = this.army(id); if (!a || a.p === dest) return { ok: false };
+    const route = this.path(a.o, a.p, dest); if (!route) return { ok: false, msg: 'Không có đường đi.' };
+    a.path = route.slice();
+    return this.advance(a, ai);
+  }
+  async advance(a, ai) {
+    let res = { ok: true };
+    while (a.path.length && a.mv > 0 && this.army(a.id)) {
+      const nx = a.path[0];
+      if (!this.canEnter(a.o, nx)) { a.path = []; break; }
+      if (this.hostileAt(a.o, nx)) {
+        a.path = []; const from = a.p; a.mv = 0;
+        await this.io.anim.moves([{ id: a.id, from, to: nx, half: true }]);
+        res = await this.attack(a, nx, from, ai); break;
+      }
+      const from = a.p; a.p = nx; a.path.shift(); a.mv--;
+      await this.io.anim.moves([{ id: a.id, from, to: nx }]);
+    }
+    if (this.army(a.id) && !a.path.length) a.path = [];
+    return res;
+  }
+  /* đánh vào vùng nx (đang ở from) */
+  async attack(a, nx, from, ai) {
+    const S = this.S, f = a.o, P = S.P[nx], o = P.o, pl = S.player;
+    const enemies = this.S.A.filter(b => b.p === nx && this.atWar(f, b.o));
+    const own = this.atWar(f, o) && o !== f;
+    const att = this.sideInfo(f, [a, ...this.S.A.filter(b => b.p === nx && b.o === f && b !== a)], nx, false);
+    const defF = enemies[0]?.o || o;
+    const def = this.sideInfo(defF, enemies.filter(b => b.o === defF || this.friendly(b.o, defF)), nx, own);
+    if (sum(def.t) < .15) { if (own) await this.capture(nx, f, a); else { a.p = nx; } a.p = nx; this.io.anim.refresh?.(); return { ok: true, took: own }; }
+    const river = this.W.river[Math.min(from, nx) + '-' + Math.max(from, nx)];
+    const ctx = { river, ambush: P.buff.thapdien && !this.friendly(f, o), noWall: a.buff.amdo };
+    if (a.gen === S.hero.gid && f === pl) ctx.uy = S.hero.cmd.uy * 6; if (def.gen === S.hero.gid && defF === pl) ctx.uyD = S.hero.cmd.uy * 6;
+    let dec = { act: 'fight' };
+    const involve = f === pl || defF === pl;
+    const setup = { att, def, ctx, p: nx, from, attF: f, defF, walls: own ? P.wall : 0, gar: own ? P.gar : 0, canSiege: own && P.wall > 0 && f === pl, canDuel: !!(att.gen && def.gen), pre: this.preview(att, def, ctx) };
+    if (involve) dec = await this.io.battle(setup) || { act: 'fight' };
+    else if (own && P.wall >= 2 && setup.pre.ratio < 1.3 && !ai) dec = { act: 'siege' };
+    else if (own && P.wall >= 2 && setup.pre.ratio < 1.25) dec = { act: 'siege' };
+    if (dec.act === 'retreat') { a.mv = 0; await this.io.anim.moves([{ id: a.id, from: nx, to: from, back: true }]); return { ok: true, retreat: true }; }
+    if (dec.act === 'siege') { a.p = nx; P.siege = P.siege && P.siege.f === f ? P.siege : { f, t: 0 }; this.news(`${this.fac(f).vi} vây thành ${PROVS[nx].vi}.`, 'siege', nx); this.io.anim.refresh?.(); return { ok: true, siege: true }; }
+    if (dec.act === 'persuade' || dec.act === 'bribe') { const r = this.talkCity(f, nx, dec.act); if (r.ok) { a.p = nx; await this.capture(nx, f, a, true); return { ok: true, took: true, talk: r }; } this.io.anim.refresh?.(); return { ok: false, talk: r }; }
+    /* đấu tướng */
+    if (dec.act === 'duel' || (!involve && att.gen && def.gen && this.rnd() < .35)) {
+      let win = dec.duelWin;
+      if (win == null) { const sa = this.stat(att.gen), sd2 = this.stat(def.gen); win = this.rnd() < clamp(.5 + (sa.wu - sd2.wu) / 60, .08, .92); }
+      ctx.duel = win ? f : defF; S.stats.duels += involve ? 1 : 0; if (win && involve && f === pl) S.stats.duelWon++;
+      const loserSide = win ? def : att; loserSide.mor = Math.max(10, loserSide.mor - 25); (win ? att : def).mor = Math.min(100, (win ? att : def).mor + 10);
+      this.news(`Đấu tướng ở ${PROVS[nx].vi}: ${this.gd(win ? att.gen : def.gen).vi} thắng ${this.gd(win ? def.gen : att.gen).vi}.`, 'duel', nx);
+      if (dec.refused) { /* địch không dám ra: đã trừ sĩ khí ở trên */ }
+    }
+    await this.io.anim.battle?.(nx);
+    const a0 = sum(att.t), d0 = sum(def.t), rep = this.fight(att, def, ctx);
+    this.applySide(att); this.applySide(def);
+    for (const b of att.armies) delete b.buff.phaphu, delete b.buff.boithuy, delete b.buff.amdo;
+    if (P.buff.thapdien && ctx.ambush) delete P.buff.thapdien;
+    rep.p = nx; rep.att = f; rep.def = defF; rep.aLoss = a0 - rep.aEnd; rep.dLoss = d0 - rep.dEnd; rep.attGen = att.gen; rep.defGen = def.gen;
+    this.prune();
+    const name = PROVS[nx].vi;
+    if (rep.win === 'att') {
+      this.exp(att, 1); this.exp(def, .4);
+      for (const b of def.armies) if (this.army(b.id)) await this.retreat(b, nx);
+      if (own) { if (this.army(a.id)) { await this.capture(nx, f, a); } }
+      else if (this.army(a.id)) { a.p = nx; }
+      this.news(`${this.fac(f).vi} thắng trận ở ${name}${own ? ', chiếm thành' : ''}.`, 'battle', nx);
+      this.pres(f, 2); this.pres(defF, -1);
+    } else {
+      this.exp(def, 1); this.exp(att, .4);
+      if (this.army(a.id)) { if (a.buff.phaphu) { this.S.A = this.S.A.filter(b => b !== a); } else await this.retreatTo(a, from, nx); }
+      this.news(`${this.fac(defF).vi} giữ vững ${name}, quân ${this.fac(f).vi} rút lui.`, 'battle', nx);
+      this.pres(defF, 2); this.pres(f, -1);
+    }
+    if (f === pl || defF === pl) { (rep.win === 'att') === (f === pl) ? S.stats.won++ : S.stats.lost++; }
+    await this.captures(rep, att, def);
+    this.prune(); this.io.anim.refresh?.();
+    rep.result = true; if (involve) await this.io.report?.(rep);
+    return { ok: true, rep };
+  }
+  preview(att, def, ctx) {
+    const pa = this.sidePower(att, def, ctx), pd = this.sidePower(def, att, ctx);
+    return { pa, pd, ratio: pa / Math.max(.01, pd) };
+  }
+  exp(sd, k) {
+    const fam = this.famOf(sd.f);
+    for (const a of sd.armies) if (a.gen && this.S.Gn[a.gen]) { const g = this.S.Gn[a.gen]; g.exp += Math.round(30 * k * (fam === 'vo' ? 1.5 : 1)); while (g.exp >= 60 + g.lvl * 40 && g.lvl < 10) { g.exp -= 60 + g.lvl * 40; g.lvl++; } }
+    if (sd.f === this.S.player && sd.armies.some(a => a.gen === this.S.hero.gid)) this.heroExp(Math.round(30 * k));
+  }
+  heroExp(n) { const H = this.S.hero; H.exp += n; while (H.exp >= 80 + H.lvl * 50 && H.lvl < 30) { H.exp -= 80 + H.lvl * 50; H.lvl++; H.pts += 2; H.sp += 1; this.news(`${this.gd(H.gid).vi} lên cấp ${H.lvl}! Có thêm điểm thuộc tính và điểm võ công.`, 'hero'); } }
+  pres(f, d) { const F = this.S.F[f]; if (!F || f === 'neu') return; F.pres = clamp(F.pres + d, 0, 100); }
+  async retreat(b, p) {
+    const opts = this.W.adj[p].filter(q => this.canPass(b.o, q)).sort((x, y) => (this.S.P[y].o === b.o) - (this.S.P[x].o === b.o));
+    if (!opts.length || this.troops(b) < .3) { this.S.A = this.S.A.filter(x => x !== b); if (b.gen) this.genHome(b.gen); return; }
+    const q = opts[0]; b.p = q; b.path = []; b.mv = 0; b.mor = Math.max(25, b.mor);
+    await this.io.anim.moves([{ id: b.id, from: p, to: q, back: true }]);
+  }
+  async retreatTo(a, from, nx) {
+    if (this.canPass(a.o, from) || this.S.P[from].o === a.o) { a.p = from; a.mv = 0; await this.io.anim.moves([{ id: a.id, from: nx, to: from, back: true }]); }
+    else await this.retreat(a, nx);
+  }
+  genHome(gid) {
+    const s = this.S.Gn[gid]; if (!s) return; const c = this.capital(s.f); s.at = c; if (c < 0) { s.gone = true; return; }
+    if (gid === this.S.F[s.f]?.ruler) { s.wound = 2; this.news(`${this.gd(gid).vi} bị thương, chạy về ${PROVS[c].vi}.`, 'hero', c); }
+  }
+  prune() {
+    this.S.A = this.S.A.filter(a => { if (this.troops(a) >= .2) return true; if (a.gen) this.genHome(a.gen); return false; });
+  }
+  async captures(rep, att, def) {
+    const loser = rep.win === 'att' ? def : att, winner = rep.win === 'att' ? att : def;
+    const g = loser.gen; if (!g || this.S.F[loser.f]?.ruler === g) return;
+    const dead = !loser.armies.some(b => this.army(b.id));
+    if (this.rnd() > (dead ? .45 : .14)) return;
+    const s = this.S.Gn[g]; const arm = this.armyOfGen(g); if (arm) arm.gen = null;
+    s.cap = winner.f; s.at = -1;
+    if (winner.f === this.S.player) {
+      const ch = await this.io.captive?.(g) || 'release';
+      if (ch === 'recruit') { const ok = this.recruitChance(g) > this.rnd(); if (ok) { s.f = this.S.player; s.cap = null; s.loyal = 55; s.at = rep.p; this.news(`${this.gd(g).vi} quy hàng, theo về dưới trướng!`, 'gen', rep.p); return { recruited: true }; } this.news(`${this.gd(g).vi} không chịu hàng. Đành thả về.`, 'gen'); }
+      s.cap = null; this.genHome(g); this.pres(this.S.player, 3); this.addRel(this.S.player, s.f, 10); this.news(`Thả ${this.gd(g).vi} về nước – thiên hạ khen là nhân nghĩa.`, 'gen');
+    } else { this.news(`${this.gd(g).vi} bị ${this.fac(winner.f).vi} bắt.`, 'gen', rep.p); s.capT = 5; }
+  }
+  recruitChance(g) {
+    const s = this.S.Gn[g], fam = this.famOf(this.S.player); let c = .25 + this.S.F[this.S.player].pres / 250 - (s.loyal - 50) / 200;
+    if (fam === 'nho') c += .12; if (fam === 'thuong') c += .08; if (fam === 'dan') c += .1; return clamp(c, .05, .85);
+  }
+  /* chiếm thành */
+  async capture(p, f, a, peaceful) {
+    const S = this.S, P = S.P[p], old = P.o, pl = S.player;
+    P.o = f; P.siege = null; P.gar = Math.max(.6, P.lvl * .4); P.buff = {}; if (old !== 'neu') P.prev = old;
+    let loy = 38; const fam = this.famOf(f); if (fam === 'dan') loy += 15; if (fam === 'nho') loy += 10; if (f === 'so' && this.S.F.so.ruler === 'hangvu') loy -= 14; if (peaceful) loy += 15;
+    P.loy = clamp(loy, 10, 80);
+    if (a && this.army(a.id)) a.p = p;
+    S.A.filter(b => b.p === p && this.atWar(f, b.o)).forEach(b => this.retreat(b, p));
+    for (const g in S.Gn) { const s = S.Gn[g]; if (s.at === p && s.f === old && !this.armyOfGen(g)) s.at = this.capital(old); }
+    if (old !== 'neu') { this.pres(f, PROVS[p].id === this.fac(old)?.cap ? 6 : 2); this.pres(old, -3); S.F[old].lostT = S.turn; }
+    if (f === pl) S.stats.taken++;
+    this.news(`${this.fac(f).vi} chiếm ${PROVS[p].vi}${old !== 'neu' ? ' của ' + this.fac(old).vi : ''}.`, 'capture', p);
+    if (PROVS[p].spec === 'horse' && f === pl && !S.hero.bag.includes('lungmax') && !Object.values(S.hero.eq).includes('lungmax')) { S.hero.bag.push('lungmax'); this.news('Thu được ngựa Lũng Tây 陇西马 (Lǒngxī mǎ · ngựa đất Lũng Tây) – lắp trong mục Tướng.', 'item'); }
+    if (PROVS[p].id === 'uyen' && f === pl && !S.hero.bag.includes('kiemthep')) { S.hero.bag.push('kiemthep'); }
+    await this.io.anim.capture?.(p, f);
+    if (f === pl && !peaceful) { const ch = await this.io.conquer?.(p) || 'calm'; if (ch === 'loot') { const g = P.lvl * 45; S.F[pl].gold += g; P.loy = Math.max(5, P.loy - 20); this.pres(pl, -3); this.news(`Thu kho ${PROVS[p].vi}: +${g} vàng, dân oán thán.`, 'gold', p); } else if (S.F[pl].gold >= 40) { S.F[pl].gold -= 40; P.loy = Math.min(85, P.loy + 18); } }
+    if (old !== 'neu' && old !== f) this.checkDead(old, f);
+  }
+  checkDead(f, by) {
+    const S = this.S; if (!S.F[f].alive) return;
+    if (this.provsOf(f).length) { if (S.F[f].cap >= 0 && S.P[S.F[f].cap].o !== f) { const ps = this.provsOf(f).sort((x, y) => S.P[y].lvl - S.P[x].lvl); S.F[f].cap = ps[0]; } return; }
+    S.F[f].alive = false; S.A = S.A.filter(a => a.o !== f);
+    for (const g in S.Gn) { const s = S.Gn[g]; if (s.f === f) { s.gone = true; } }
+    for (const k in S.F) { delete S.F[k].war[f]; delete S.F[k].ally[f]; if (S.F[k].vassalOf === f) S.F[k].vassalOf = null; }
+    this.news(`${this.fac(f).vi} đã mất hết thành trì – ${this.fac(by)?.vi || ''} diệt ${this.fac(f).vi}!`, 'dead');
+    this.io.anim.dead?.(f);
+  }
+
+  /* ---------- du thuyết (Nho) / mua chuộc (Thương) ---------- */
+  talkCost(f, p) { return Math.round(60 + this.S.P[p].lvl * 45 + this.S.P[p].gar * 18); }
+  talkChance(f, p, kind) {
+    const P = this.S.P[p], o = P.o, F = this.S.F[f]; let c = .18 + F.pres / 300 - P.wall * .05 - P.lvl * .03 + (55 - P.loy) / 180;
+    if (o !== 'neu') c += (this.power(f) / Math.max(1, this.power(o)) - 1) * .08;
+    const ad = this.gensOf(f).map(g => this.stat(g).tri).sort((x, y) => y - x)[0] || 50; c += (ad - 60) / 250;
+    if (kind === 'persuade' && this.famOf(f) === 'nho') c += .15;
+    if (kind === 'bribe') c += .12;
+    if (P.siege && P.siege.f === f) c += .1 * P.siege.t;
+    return clamp(c, .05, .85);
+  }
+  talkCity(f, p, kind) {
+    const F = this.S.F[f], cost = kind === 'bribe' ? this.talkCost(f, p) : 0;
+    if (kind === 'bribe' && F.gold < cost) return { ok: false, msg: 'Không đủ vàng.' };
+    if (kind === 'persuade' && this.S.P[p].talked === this.S.turn) return { ok: false, msg: 'Tháng này đã cử thuyết khách rồi.' };
+    F.gold -= cost; this.S.P[p].talked = this.S.turn;
+    const ok = this.rnd() < this.talkChance(f, p, kind);
+    this.news(ok ? `${PROVS[p].vi} mở cổng quy thuận ${this.fac(f).vi}!` : `${kind === 'bribe' ? 'Mua chuộc' : 'Du thuyết'} ${PROVS[p].vi} không thành.`, ok ? 'capture' : 'info', p);
+    if (!ok && kind === 'persuade') this.addRel(f, this.S.P[p].o, -5);
+    return { ok, cost };
+  }
+  bribeGenCost(g) { return Math.round(150 + this.stat(g).tong * 3 + this.S.Gn[g].loyal * 2); }
+  bribeGen(g) {
+    const pl = this.S.player, F = this.S.F[pl], c = this.bribeGenCost(g), s = this.S.Gn[g];
+    if (F.gold < c) return { ok: false, msg: 'Không đủ vàng.' };
+    if (this.S.F[s.f]?.ruler === g) return { ok: false, msg: 'Không thể mua chuộc vua một nước.' };
+    F.gold -= c; const ok = this.rnd() < clamp(.75 - s.loyal / 140 + F.pres / 400, .08, .8);
+    if (ok) {
+      const a = this.armyOfGen(g); const old = s.f; s.f = pl; s.loyal = 50;
+      if (a) { a.o = pl; a.path = []; if (!this.canPass(pl, a.p) && this.S.P[a.p].o !== pl) { const c2 = this.capital(pl); a.p = c2; } }
+      this.addRel(pl, old, -20); this.news(`${this.gd(g).vi} nhận vàng, quy hàng ${this.fac(pl).vi}${a ? ' cùng cả đạo quân' : ''}!`, 'gen');
+    } else { s.loyal = Math.min(100, s.loyal + 5); this.news(`${this.gd(g).vi} từ chối vàng, mắng sứ giả.`, 'gen'); }
+    return { ok, cost: c };
+  }
+
+  /* ---------- chợ lương: đổi vàng ↔ lương (nhà buôn được giá tốt) ---------- */
+  rate(kind, f = this.S.player) { const th = this.famOf(f) === 'thuong'; return kind === 'buy' ? (th ? 2.2 : 1.5) : (th ? .75 : .5); }
+  market(kind, f = this.S.player) {
+    const F = this.S.F[f];
+    if (kind === 'buy') { if (F.gold < 100) return { ok: false, msg: 'Cần 100 vàng.' }; const n = Math.round(100 * this.rate('buy', f)); if (F.food + n > this.foodCap(f)) return { ok: false, msg: 'Kho lương đã đầy.' }; F.gold -= 100; F.food += n; return { ok: true, msg: `Mua ${n} lương.` }; }
+    if (F.food < 100) return { ok: false, msg: 'Cần 100 lương.' }; const n = Math.round(100 * this.rate('sell', f)); F.food -= 100; F.gold += n; return { ok: true, msg: `Bán lương được ${n} vàng.` };
+  }
+
+  /* ---------- chiêu binh, xây dựng, quản quân ---------- */
+  recCap(p) { const P = this.S.P[p]; return P.lvl * 2 + (P.b.barracks ? 3 : 0); }
+  canRecruit(p, type) {
+    const P = this.S.P[p], pr = PROVS[p];
+    if (type === 'ky' && !(pr.spec === 'horse' || P.lvl >= 3 || P.b.barracks)) return 'Cần trại lính, thành cấp 3 hoặc đất nuôi ngựa.';
+    if (type === 'no' && P.lvl < 2) return 'Thành cấp 1 chưa có thợ làm nỏ.';
+    if (P.siege) return 'Thành đang bị vây.';
+    if (P.rec >= this.recCap(p)) return 'Tháng này đã chiêu đủ quân ở thành này.';
+    return '';
+  }
+  recruit(p, type, k = 1, f = this.S.P[p].o) {
+    const F = this.S.F[f], P = this.S.P[p]; k = Math.min(k, this.recCap(p) - P.rec);
+    if (k <= 0) return { ok: false, msg: 'Đã chiêu đủ quân tháng này.' };
+    const why = this.canRecruit(p, type); if (why) return { ok: false, msg: why };
+    let cost = COST[type] * k; if (this.famOf(f) === 'vo' && type === 'ky') cost *= .9; cost = Math.round(cost);
+    const fc = FOODC[type] * k;
+    if (F.gold < cost) return { ok: false, msg: 'Không đủ vàng.' };
+    if (F.food < fc) return { ok: false, msg: 'Không đủ lương.' };
+    F.gold -= cost; F.food -= fc; P.rec += k;
+    let a = this.armiesAt(p, f).sort((x, y) => (y.gen === this.S.hero.gid) - (x.gen === this.S.hero.gid) || this.troops(y) - this.troops(x))[0];
+    if (!a) { a = { id: this.S.nextA++, o: f, p, gen: null, t: { bo: 0, ky: 0, no: 0 }, mor: 70, mv: 0, path: [], buff: {} }; this.S.A.push(a); }
+    const before = this.troops(a); a.t[type] += k; a.mor = Math.round((a.mor * before + 70 * k) / (before + k));
+    return { ok: true, cost, food: fc, army: a.id };
+  }
+  build(p, kind) {
+    const P = this.S.P[p], f = P.o, F = this.S.F[f], B = BUILD[kind]; let cost = B.cost;
+    if (kind === 'market' && this.famOf(f) === 'thuong') cost = Math.round(cost / 2);
+    if (kind === 'wall') { if (P.wall >= 3) return { ok: false, msg: 'Tường đã cao nhất.' }; cost = B.cost + P.wall * 60; }
+    else if (P.b[kind]) return { ok: false, msg: 'Đã xây rồi.' };
+    if (P.built === this.S.turn) return { ok: false, msg: 'Mỗi tháng chỉ xây một công trình ở một thành.' };
+    if (F.gold < cost) return { ok: false, msg: 'Không đủ vàng.' };
+    F.gold -= cost; P.built = this.S.turn; if (kind === 'wall') P.wall++; else P.b[kind] = 1;
+    return { ok: true, cost };
+  }
+  buildCost(p, kind) { const P = this.S.P[p]; let c = BUILD[kind].cost; if (kind === 'market' && this.famOf(P.o) === 'thuong') c = Math.round(c / 2); if (kind === 'wall') c += P.wall * 60; return c; }
+  split(id) {
+    const a = this.army(id); if (!a || this.troops(a) < 2) return { ok: false, msg: 'Quân quá ít để tách.' };
+    const b = { id: this.S.nextA++, o: a.o, p: a.p, gen: null, t: {}, mor: a.mor, mv: a.mv, path: [], buff: {} };
+    for (const k of TYPES) { const h = Math.floor(a.t[k] / 2 * 10) / 10; b.t[k] = h; a.t[k] = +(a.t[k] - h).toFixed(2); }
+    const g = this.gensOf(a.o).find(x => this.S.Gn[x].at === a.p && !this.armyOfGen(x) && this.S.Gn[x].role !== 'adv' && !this.S.Gn[x].wound); if (g) b.gen = g;
+    this.S.A.push(b); return { ok: true, id: b.id };
+  }
+  merge(p, f) {
+    const L = this.armiesAt(p, f); if (L.length < 2) return { ok: false };
+    L.sort((x, y) => (y.gen ? this.stat(y.gen).tong : 0) - (x.gen ? this.stat(x.gen).tong : 0));
+    const m = L[0]; let tot = this.troops(m), mor = m.mor * tot;
+    for (const b of L.slice(1)) { for (const k of TYPES) m.t[k] += b.t[k]; const w = this.troops(b); mor += b.mor * w; tot += w; m.mv = Math.min(m.mv, b.mv); if (b.gen) this.S.Gn[b.gen].at = p; Object.assign(m.buff, b.buff); }
+    m.mor = Math.round(mor / tot); this.S.A = this.S.A.filter(b => !L.slice(1).includes(b)); return { ok: true, id: m.id };
+  }
+  assign(gid, id) {
+    const a = this.army(id), s = this.S.Gn[gid]; if (!a || !s || s.f !== a.o) return { ok: false };
+    if (s.wound) return { ok: false, msg: 'Tướng đang bị thương.' };
+    const cur = this.armyOfGen(gid); if (cur) { if (cur.p !== a.p) return { ok: false, msg: 'Tướng đang ở nơi khác.' }; cur.gen = null; }
+    else if (s.at !== a.p) return { ok: false, msg: 'Tướng không ở thành này.' };
+    if (a.gen) this.S.Gn[a.gen].at = a.p;
+    a.gen = gid; return { ok: true };
+  }
+  reward(gid) { const F = this.S.F[this.S.player], s = this.S.Gn[gid]; if (F.gold < 100) return { ok: false, msg: 'Cần 100 vàng.' }; F.gold -= 100; s.loyal = Math.min(100, s.loyal + 20); return { ok: true }; }
+
+  /* ---------- ngoại giao (người chơi → nước khác) ---------- */
+  diploScore(f, t) {
+    const F = this.S.F[f]; let s = this.rel(f, t) + F.pres * .25; const fam = this.famOf(f);
+    if (fam === 'nho') s += 18; else if (fam === 'vo') s -= 8; else if (fam === 'thuong') s += 6;
+    const commonEnemy = this.facIds.some(x => x !== f && x !== t && this.atWar(f, x) && this.atWar(t, x) && x !== 'neu'); if (commonEnemy) s += 15;
+    return s;
+  }
+  diplo(t, act) {
+    const S = this.S, f = S.player, F = S.F[f], T = S.F[t], name = this.fac(t).vi;
+    if (!T?.alive || t === 'neu') return { ok: false, msg: 'Không thể.' };
+    const pw = this.power(f) / Math.max(1, this.power(t));
+    switch (act) {
+      case 'gift': { if (F.gold < 100) return { ok: false, msg: 'Cần 100 vàng.' }; F.gold -= 100; this.addRel(f, t, 14 + (this.famOf(f) === 'nho' ? 5 : 0)); return { ok: true, msg: `${name} nhận lễ vật, quan hệ tốt lên.` }; }
+      case 'ally': {
+        if (this.atWar(f, t)) return { ok: false, msg: 'Đang có chiến tranh.' };
+        if (this.facIds.some(x => this.allied(t, x) && this.atWar(f, x))) return { ok: false, msg: `${name} đang là đồng minh của kẻ thù ta.` };
+        const ok = this.diploScore(f, t) >= 55; if (ok) { F.ally[t] = T.ally[f] = true; this.addRel(f, t, 10); }
+        else this.addRel(f, t, -3);
+        return { ok, msg: ok ? `${name} đồng ý kết đồng minh!` : `${name} từ chối kết đồng minh.` };
+      }
+      case 'peace': {
+        if (!this.atWar(f, t)) return { ok: false, msg: 'Hai nước không đánh nhau.' };
+        const len = S.turn - F.war[t]; if (len < 2) return { ok: false, msg: 'Vừa tuyên chiến, chưa thể giảng hòa.' };
+        const sc = this.rel(f, t) + 45 * (pw - 1) + len * 3 + F.pres * .2 + (S.turn - T.lostT < 3 ? 15 : 0) + (this.famOf(f) === 'nho' ? 12 : 0);
+        const ok = sc >= 18; if (ok) this.makePeace(f, t); else this.addRel(f, t, -2);
+        return { ok, msg: ok ? `${name} đồng ý giảng hòa (hưu chiến 8 tháng).` : `${name} không chịu giảng hòa.` };
+      }
+      case 'vassal': {
+        if (this.provsOf(t).length > 5) return { ok: false, msg: `${name} còn quá mạnh để chịu thần phục.` };
+        const ok = pw >= 2.4 && this.rel(f, t) >= -25 && this.rnd() < clamp(.25 + (pw - 2.4) * .2 + F.pres / 300, .1, .95);
+        if (ok) { if (this.atWar(f, t)) this.makePeace(f, t); T.vassalOf = f; for (const x in T.war) if (x !== f) { delete T.war[x]; delete S.F[x].war[t]; } this.addRel(f, t, 15); this.pres(f, 4); }
+        else this.addRel(f, t, -8);
+        return { ok, msg: ok ? `${name} chịu thần phục, thành chư hầu của ta!` : `${name} không chịu thần phục.` };
+      }
+      case 'annex': {
+        if (T.vassalOf !== f) return { ok: false, msg: 'Chỉ sáp nhập được chư hầu.' };
+        const cost = 120 * this.provsOf(t).length; if (F.gold < cost) return { ok: false, msg: `Cần ${cost} vàng.` };
+        if (this.rel(f, t) < 50) return { ok: false, msg: 'Quan hệ phải từ 50 trở lên.' };
+        F.gold -= cost; for (const p of this.provsOf(t)) { S.P[p].o = f; S.P[p].loy = Math.max(S.P[p].loy - 5, 50); } for (const a of this.armiesOf(t)) a.o = f;
+        for (const g of this.gensOf(t)) { S.Gn[g].f = f; S.Gn[g].loyal = 60; S.Gn[g].role = S.Gn[g].role === 'ruler' ? 'gen' : S.Gn[g].role; }
+        T.alive = false; this.news(`${name} sáp nhập vào ${this.fac(f).vi}.`, 'capture'); this.io.anim.refresh?.(); return { ok: true, msg: `Đã sáp nhập ${name}.` };
+      }
+      case 'trade': {
+        if (this.famOf(f) !== 'thuong') return { ok: false, msg: 'Chỉ nhà buôn mới mở thương lộ.' };
+        if (this.atWar(f, t)) return { ok: false, msg: 'Đang có chiến tranh.' };
+        if (F.trade[t]) return { ok: false, msg: 'Đã có thương lộ.' };
+        const ok = this.rel(f, t) >= 10; if (ok) { F.trade[t] = T.trade[f] = 1; this.addRel(f, t, 8); }
+        return { ok, msg: ok ? `Mở thương lộ với ${name}: mỗi tháng thêm vàng cho cả hai.` : `${name} chưa đủ tin để buôn bán (cần quan hệ từ 10).` };
+      }
+      case 'war': {
+        if (this.atWar(f, t)) return { ok: false, msg: 'Đã có chiến tranh.' };
+        if (T.vassalOf === f) return { ok: false, msg: 'Không thể đánh chư hầu của mình.' };
+        this.declare(f, t); return { ok: true, msg: `Tuyên chiến với ${name}!` };
+      }
+    }
+    return { ok: false };
+  }
+  declare(f, t, why) {
+    const S = this.S, F = S.F[f], T = S.F[t]; if (f === t || this.atWar(f, t) || t === 'neu' || !T.alive) return;
+    if ((F.truce[t] || 0) > S.turn || F.ally[t]) { this.pres(f, -12); for (const x of this.facIds) if (x !== f) this.addRel(f, x, -6); this.news(`${this.fac(f).vi} bội ước, tuyên chiến với ${this.fac(t).vi}!`, 'war'); }
+    else this.news(`${this.fac(f).vi} tuyên chiến với ${this.fac(t).vi}${why ? ' – ' + why : ''}.`, 'war');
+    delete F.ally[t]; delete T.ally[f]; F.war[t] = T.war[f] = S.turn; delete F.trade[t]; delete T.trade[f];
+    if (T.vassalOf === f) T.vassalOf = null; if (F.vassalOf === t) F.vassalOf = null;
+    this.addRel(f, t, -40);
+    /* đồng minh và chủ của bên bị đánh vào cuộc */
+    for (const x of this.facIds) { if (x === f || x === t || !S.F[x].alive) continue; if ((S.F[x].ally[t] || S.F[t].vassalOf === x || S.F[x].vassalOf === t) && !this.atWar(x, f) && !S.F[x].ally[f]) { S.F[x].war[f] = S.F[f].war[x] = S.turn; this.addRel(x, f, -20); } }
+  }
+  makePeace(a, b) { const S = this.S; delete S.F[a].war[b]; delete S.F[b].war[a]; S.F[a].truce[b] = S.F[b].truce[a] = S.turn + 8; this.addRel(a, b, 20); for (const p of S.P) if (p.siege && ((p.siege.f === a && p.o === b) || (p.siege.f === b && p.o === a))) p.siege = null;
+    for (const x of S.A) if ((x.o === a && S.P[x.p].o === b) || (x.o === b && S.P[x.p].o === a)) { const c = this.capital(x.o); if (c >= 0) x.p = c; }
+    this.news(`${this.fac(a).vi} và ${this.fac(b).vi} giảng hòa.`, 'diplo'); }
+
+  /* ---------- mưu kế ---------- */
+  async useCard(cid, target) {
+    const S = this.S, f = S.player, F = S.F[f], i = F.cards.indexOf(cid); if (i < 0) return { ok: false };
+    const C = CARDS[cid], cy = CY[C.cy]; let msg = '';
+    switch (cid) {
+      case 'phaphu': case 'boithuy': case 'amdo': { const a = this.army(target); if (!a || a.o !== f) return { ok: false, msg: 'Chọn một đạo quân của ta.' }; a.buff[cid] = 1; a.mor = 100; if (cid === 'amdo') a.mv += 2; msg = 'Đạo quân đã nhận lệnh.'; break; }
+      case 'tudien': case 'batxi': { const p = target, P = S.P[p]; if (p == null || P.o === f || this.friendly(f, P.o)) return { ok: false, msg: 'Chọn một thành địch.' };
+        if (cid === 'tudien') { P.gar *= .7; for (const a of this.armiesAt(p)) if (a.o !== f) { for (const k of TYPES) a.t[k] *= .7; a.mor = Math.max(5, a.mor - 35); } msg = `Quân ở ${PROVS[p].vi} nghe tiếng ca quê nhà, bỏ trốn rất nhiều.`; }
+        else { P.buff.batxi = S.turn; msg = `Quân giữ ${PROVS[p].vi} hoảng loạn, tháng này sức thủ chỉ còn một nửa.`; } break; }
+      case 'thapdien': case 'dada': case 'quyentho': { const p = target, P = S.P[p]; if (p == null || P.o !== f) return { ok: false, msg: 'Chọn một thành của ta.' };
+        if (cid === 'thapdien') { P.buff.thapdien = 1; msg = `Phục binh đã giăng quanh ${PROVS[p].vi}.`; }
+        else { const add = cid === 'dada' ? { bo: 5, ky: 0, no: 2 } : { bo: 8, ky: 2, no: 0 }; let a = this.armiesAt(p, f)[0]; if (!a || cid === 'quyentho') { a = { id: S.nextA++, o: f, p, gen: null, t: { bo: 0, ky: 0, no: 0 }, mor: 80, mv: 0, path: [], buff: {} }; S.A.push(a); } for (const k of TYPES) a.t[k] += add[k]; msg = `Quân mới tụ về ${PROVS[p].vi}.`; } break; }
+      case 'uocphap': this.provsOf(f).forEach(p => { S.P[p].loy = Math.min(100, S.P[p].loy + 25); }); msg = 'Dân các thành vui mừng.'; break;
+      case 'vantru': F.cards.splice(i, 1); this.drawCard(f); this.drawCard(f); this.seen(C.cy); return { ok: true, msg: 'Rút thêm 2 mưu kế.', cy };
+      case 'ycam': { this.pres(f, 15); const c = this.capital(f); if (c >= 0) [c, ...this.W.adj[c]].forEach(p => { if (S.P[p].o === f) S.P[p].loy = Math.min(100, S.P[p].loy + 20); }); msg = 'Danh vọng vang xa, quê nhà vui mừng.'; break; }
+      case 'nhatnac': { const t = target; if (!S.F[t]?.alive || t === f) return { ok: false, msg: 'Chọn một nước.' }; this.addRel(f, t, 40); msg = `${this.fac(t).vi} tin lời hứa của ta.`; break; }
+      case 'lygian': { const t = target; if (!S.F[t]?.alive || t === f) return { ok: false, msg: 'Chọn một nước.' }; for (const g of this.gensOf(t)) S.Gn[g].loyal = Math.max(0, S.Gn[g].loyal - 30); for (const x of this.facIds) if (S.F[t].ally[x]) { this.addRel(t, x, -40); if (this.rnd() < .5) { delete S.F[t].ally[x]; delete S.F[x].ally[t]; } } msg = `Trong triều ${this.fac(t).vi} nghi kỵ lẫn nhau.`; break; }
+      case 'vaynguy': { const t = target; if (!S.F[t]?.alive || t === f) return { ok: false, msg: 'Chọn một nước.' }; const c = this.capital(t); for (const a of this.armiesOf(t)) { if (S.P[a.p].siege) S.P[a.p].siege = null; a.path = []; if (c >= 0) a.p = c; } msg = `Quân ${this.fac(t).vi} bỏ vây, kéo về giữ kinh đô.`; break; }
+      case 'bachien': { const p = target, P = S.P[p]; if (p == null || P.o === f) return { ok: false, msg: 'Chọn một thành địch.' }; if (!this.W.adj[p].some(q => this.armiesAt(q, f).length) && !this.armiesAt(p, f).length) return { ok: false, msg: 'Phải có quân ta đóng sát thành đó.' };
+        const near = this.W.adj[p].concat(p).reduce((s, q) => s + this.armiesAt(q, f).reduce((t, a) => t + this.troops(a), 0), 0), defv = P.gar + this.armiesAt(p).filter(a => a.o !== f).reduce((t, a) => t + this.troops(a), 0);
+        const ch = clamp(.2 + (near / Math.max(1, defv) - 1) * .15 + F.pres / 250, .1, .9); F.cards.splice(i, 1); this.seen(C.cy);
+        if (this.rnd() < ch) { const o = P.o; if (o !== 'neu' && !this.atWar(f, o)) this.declare(f, o); await this.capture(p, f, null, true); return { ok: true, msg: `${PROVS[p].vi} mở cổng đầu hàng!`, cy }; }
+        return { ok: true, msg: `${PROVS[p].vi} vẫn cố thủ.`, cy }; }
+      case 'hangtrang': { const a = this.army(target); if (!a || a.o === f) return { ok: false, msg: 'Chọn một đạo quân địch.' }; a.mor = Math.max(5, a.mor - 40); for (const k of TYPES) a.t[k] *= .9; msg = 'Quân địch hoảng sợ.'; break; }
+    }
+    F.cards.splice(F.cards.indexOf(cid), 1); this.seen(C.cy); this.io.anim.refresh?.();
+    return { ok: true, msg, cy };
+  }
+  seen(k) { if (k) this.S.cy[k] = this.S.cy[k] || this.S.turn; }
+  drawCard(f) {
+    const F = this.S.F[f]; if (F.cards.length >= 5) return null;
+    const fam = this.famOf(f), deck = Object.keys(CARDS).filter(c => !(c === 'ycam' && f !== 'so'));
+    const w = deck.map(c => 1 + ((fam === 'vo' && ['phaphu', 'boithuy', 'batxi'].includes(c)) || (fam === 'nho' && ['bachien', 'uocphap', 'nhatnac', 'lygian'].includes(c)) || (fam === 'thuong' && ['nhatnac', 'vantru', 'dada'].includes(c)) ? 1.2 : 0));
+    let r = this.rnd() * w.reduce((a, b) => a + b, 0), c = deck[0];
+    for (let k = 0; k < deck.length; k++) { r -= w[k]; if (r <= 0) { c = deck[k]; break; } }
+    F.cards.push(c); return c;
+  }
+  cardEvery(f) {
+    let n = 5; const fam = this.famOf(f); if (fam === 'nho') n -= 1;
+    const advs = this.gensOf(f).filter(g => this.S.Gn[g].role === 'adv' && this.gd(g).tri >= 85).length; n -= Math.min(2, advs);
+    return Math.max(2, n);
+  }
+
+  /* ---------- kết thúc lượt ---------- */
+  async endTurn() {
+    if (this.S.over) return;
+    const S = this.S; this.busy = true;
+    const order = this.facIds.filter(f => f !== S.player && S.F[f].alive && f !== 'neu');
+    for (let i = order.length - 1; i > 0; i--) { const j = (this.rnd() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; }
+    for (const a of S.A) if (a.o !== S.player) a.mv = this.moves(a);
+    for (const f of order) { if (!S.F[f].alive) continue; await this.aiTurn(f); if (S.F[S.player].alive === false) break; }
+    this.world();
+    S.turn++;
+    const d = this.dateVi(); this.io.anim.refresh?.();
+    await this.runEvents();
+    for (const a of S.A) { a.mv = this.moves(a); delete a.buff.dash; }
+    for (const p of S.P) { p.rec = 0; if (p.buff.batxi && p.buff.batxi < S.turn) delete p.buff.batxi; }
+    /* lệnh hành quân dài hạn của người chơi */
+    for (const a of this.armiesOf(S.player)) if (a.path.length) await this.advance(a, false);
+    this.checkEnd();
+    this.busy = false; this.io.anim.refresh?.();
+    return d;
+  }
+  world() {
+    const S = this.S, harvest = this.dateVi(S.turn).m === 9;
+    for (const f of this.facIds) {
+      const F = S.F[f]; if (!F.alive || f === 'neu') continue;
+      let g = 0, fo = 0; const fam = this.famOf(f);
+      this.provsOf(f).forEach(p => { const P = S.P[p], pr = PROVS[p], k = (.55 + P.loy / 220) * (P.siege ? .3 : 1);
+        g += (P.lvl * 9 + (P.b.market ? P.lvl * 6 : 0) + (pr.spec === 'market' ? 25 : 0) + (pr.spec === 'salt' ? 15 : 0)) * k;
+        fo += (P.lvl * 10 + (P.b.farm ? P.lvl * 7 : 0) + (pr.spec === 'granary' ? 45 : 0)) * k; });
+      if (fam === 'thuong') g *= 1.3;
+      if (this.gensOf(f).includes('tieuha') || this.gensOf(f).includes('nhamcong')) { g *= 1.15; fo *= 1.15; }
+      g += Object.keys(F.trade).filter(t => S.F[t]?.alive && !this.atWar(f, t)).length * 18;
+      if (harvest) fo *= 1.6;
+      if (f !== S.player) { g *= [.9, 1.05, 1.2][S.diff]; fo *= [.9, 1.05, 1.2][S.diff]; }
+      let ug = 0, uf = 0; for (const a of S.A) if (a.o === f) for (const k of TYPES) { ug += a.t[k] * UPG[k]; uf += a.t[k] * UPF[k]; }
+      if (f === S.player) ug *= 1 - .1 * S.hero.cmd.tri;
+      F.gold += Math.round(g - ug); F.food += Math.round(fo - uf); F.food = Math.min(F.food, this.foodCap(f));
+      if (F.vassalOf && S.F[F.vassalOf]?.alive) { const tr = Math.round(Math.max(0, g) * .2); F.gold -= tr; S.F[F.vassalOf].gold += tr; }
+      if (F.food < 0) { F.food = 0; for (const a of S.A) if (a.o === f) { for (const k of TYPES) a.t[k] *= .94; a.mor = Math.max(10, a.mor - 10); } if (f === S.player) this.news('Hết lương! Quân lính đói, bỏ trốn dần.', 'bad'); }
+      if (F.gold < 0) { F.gold = 0; for (const a of S.A) if (a.o === f) a.mor = Math.max(10, a.mor - 8); if (f === S.player) this.news('Hết vàng! Quân không được trả lương, sĩ khí giảm.', 'bad'); }
+      /* mưu kế */
+      if (f === S.player) { F.cardT++; if (F.cardT >= this.cardEvery(f)) { F.cardT = 0; const c = this.drawCard(f); if (c) this.news(`Mưu sĩ dâng kế mới: ${CY[CARDS[c].cy].vi}.`, 'card'); } }
+    }
+    if (harvest) this.news('Tháng 9 được mùa – 丰收 (fēngshōu · được mùa): lương thu gấp rưỡi.', 'gold');
+    /* thành trì: dân tâm, quân giữ thành, vây thành, nổi loạn */
+    S.P.forEach((P, p) => {
+      const f = P.o, fam = this.famOf(f); let tgt = 72 + (fam === 'nho' ? 10 : 0), inc = 3 + (fam === 'nho' ? 2 : fam === 'vo' ? -1 : 0) + (f === S.player ? S.hero.cmd.tam * 2 : 0);
+      if (PROVS[p].spec === 'school' && fam === 'nho') tgt += 8;
+      if (P.loy < tgt) P.loy = Math.min(tgt, P.loy + inc); else if (P.loy > tgt) P.loy -= 1;
+      const cap = P.lvl * 1.1 + P.wall * .8; if (!P.siege && P.gar < cap) P.gar = Math.min(cap, +(P.gar + .25 + (P.b.barracks ? .15 : 0)).toFixed(2));
+      if (P.siege) {
+        const by = S.A.filter(a => a.p === p && a.o === P.siege.f);
+        if (!by.length || !this.atWar(P.siege.f, f)) { P.siege = null; return; }
+        P.siege.t++; P.gar *= .86; P.loy = Math.max(0, P.loy - 4);
+        for (const a of S.A) if (a.p === p && a.o === f) a.mor = Math.max(10, a.mor - 8);
+        const attP = by.reduce((s, a) => s + this.troops(a), 0), defP = P.gar + S.A.filter(a => a.p === p && a.o === f).reduce((s, a) => s + this.troops(a), 0);
+        if (P.siege.t >= 3 && defP < attP * .55) { const sf = P.siege.f; this.news(`${PROVS[p].vi} cạn lương, mở cổng đầu hàng ${this.fac(sf).vi}.`, 'capture', p); this.captureSync(p, sf); }
+      }
+      if (f !== 'neu' && P.loy < 25 && P.gar < P.lvl * .9 && !S.A.some(a => a.p === p && a.o === f) && this.rnd() < (P.loy < 15 ? .16 : .07)) {
+        const back = P.prev && P.prev !== f && S.F[P.prev]?.alive && this.W.adj[p].some(q => S.P[q].o === P.prev) ? P.prev : 'neu';
+        this.news(`Dân ${PROVS[p].vi} nổi dậy, bỏ ${this.fac(f).vi}${back !== 'neu' ? ', mở cổng đón ' + this.fac(back).vi : ''}!`, 'bad', p);
+        P.o = back; P.loy = 62; P.gar = Math.max(2.5, P.lvl * .8); P.siege = null; P.prev = f; this.io.anim.capture?.(p, back); this.checkDead(f, back);
+      }
+    });
+    /* tướng: thương, tù, lòng trung */
+    for (const g in S.Gn) {
+      const s = S.Gn[g]; if (s.gone) continue; if (s.wound > 0) s.wound--;
+      if (s.cap && --s.capT <= 0) { if (this.rnd() < .35 && s.loyal < 55 && S.F[s.cap]?.alive) { const old = s.f; s.f = s.cap; s.cap = null; s.at = this.capital(s.f); this.news(`${this.gd(g).vi} bỏ ${this.fac(old)?.vi || ''}, theo ${this.fac(s.f).vi}.`, 'gen'); } else { s.cap = null; this.genHome(g); } }
+      if (s.f && s.f !== 'neu' && S.F[s.f]?.alive && s.role !== 'ruler' && S.F[s.f].ruler !== g) {
+        const F = S.F[s.f]; s.loyal = clamp(s.loyal + (F.pres >= 55 ? .5 : F.pres < 25 ? -1 : 0), 0, 100);
+        if (s.loyal < 12 && this.rnd() < .25) {
+          const to = this.facIds.filter(x => x !== s.f && S.F[x].alive && x !== 'neu').sort((x, y) => S.F[y].pres - S.F[x].pres)[0];
+          if (to) { const a = this.armyOfGen(g); if (a) a.gen = null; const old = s.f; s.f = to; s.loyal = 60; s.at = this.capital(to); this.news(`${this.gd(g).vi} bỏ ${this.fac(old).vi}, chạy sang ${this.fac(to).vi}!`, 'gen'); }
+        }
+      }
+    }
+    /* quan hệ trôi dần về 0, hết hưu chiến */
+    for (const a of this.facIds) for (const b of this.facIds) if (a < b && S.F[a].alive && S.F[b].alive) {
+      if (this.atWar(a, b)) { if (this.rel(a, b) > -60) this.addRel(a, b, -1); }
+      else { const r = this.rel(a, b); if (r > 5) this.addRel(a, b, -.5); else if (r < -5) this.addRel(a, b, .5); }
+    }
+  }
+  captureSync(p, f) {   // chiếm thành không cần giao diện (đầu hàng khi bị vây)
+    const S = this.S, P = S.P[p], old = P.o; P.o = f; P.siege = null; P.gar = Math.max(.6, P.lvl * .4); P.loy = 35; P.buff = {}; if (old !== 'neu') P.prev = old;
+    S.A.filter(b => b.p === p && b.o === old).forEach(b => { b.p = -1; }); S.A = S.A.filter(b => b.p >= 0);
+    if (old !== 'neu') { this.pres(f, 2); this.pres(old, -3); S.F[old].lostT = S.turn; this.checkDead(old, f); }
+    if (f === S.player) S.stats.taken++;
+    this.io.anim.capture?.(p, f);
+  }
+
+  /* ---------- AI ---------- */
+  async aiTurn(f) {
+    const S = this.S, F = S.F[f], me = this.fac(f); if (!F.alive) return;
+    const my = this.provsOf(f); if (!my.length) { this.checkDead(f, 'neu'); return; }
+    const pw = this.power(f);
+    /* ngoại giao */
+    const neigh = new Set(); my.forEach(p => this.W.adj[p].forEach(q => { const o = S.P[q].o; if (o !== f && o !== 'neu') neigh.add(o); }));
+    const wars = Object.keys(F.war).filter(x => S.F[x]?.alive);
+    if (!F.vassalOf) {
+      for (const t of wars) {   // muốn hòa khi yếu
+        const r = this.power(t) / Math.max(1, pw), len = S.turn - F.war[t];
+        if (len >= 4 && r > 1.6 && this.rnd() < .25) {
+          if (t === S.player) { const gift = Math.round(Math.min(F.gold * .4, 80 + my.length * 20)); const ok = await this.io.offer?.(f, 'peace', { gift }); if (ok) { this.makePeace(f, t); F.gold -= gift; S.F[t].gold += gift; } }
+          else if (this.rnd() < .5 + (r - 1.6) * .3) this.makePeace(f, t);
+        }
+      }
+      const top = this.hegemon();
+      if (top && top !== f && !this.friendly(f, top) && !this.atWar(f, top) && (F.truce[top] || 0) <= S.turn) {   // chống kẻ quá mạnh
+        this.addRel(f, top, -1.5);
+        if (neigh.has(top) && this.rel(f, top) < -20 && wars.length < 2 && this.rnd() < .06 + me.agg * .06) this.declare(f, top, 'không chịu nổi thế lấn át');
+      }
+      if (wars.length < 2 && this.rnd() < me.agg * .18) {   // gây chiến với láng giềng yếu
+        const c = [...neigh].filter(t => !this.atWar(f, t) && !this.friendly(f, t) && (S.F[f].truce[t] || 0) <= S.turn && S.F[t].alive)
+          .map(t => ({ t, s: pw / Math.max(1, this.power(t)) - this.rel(f, t) / 60 + (t === S.player ? .15 : 0) })).sort((a, b) => b.s - a.s)[0];
+        if (c && c.s > 1.35 && this.rel(f, c.t) < 15) this.declare(f, c.t);
+      }
+      if (this.rnd() < .12) {   // kết đồng minh với nước có chung kẻ thù
+        const c = this.facIds.filter(t => t !== f && t !== 'neu' && S.F[t].alive && !this.friendly(f, t) && !this.atWar(f, t) && wars.some(w => this.atWar(t, w)) && this.rel(f, t) > 15)[0];
+        if (c) { if (c === S.player) { if (this.rel(f, c) > 35) { const ok = await this.io.offer?.(f, 'ally', {}); if (ok) { F.ally[c] = S.F[c].ally[f] = true; this.addRel(f, c, 10); this.news(`${me.vi} và ${this.fac(c).vi} kết đồng minh.`, 'diplo'); } } }
+        else { F.ally[c] = S.F[c].ally[f] = true; this.news(`${me.vi} và ${this.fac(c).vi} kết đồng minh.`, 'diplo'); } }
+      }
+    }
+    /* chiêu binh */
+    const want = my.length * 6 + 10, have = this.armiesOf(f).reduce((s, a) => s + this.troops(a), 0);
+    const front = my.filter(p => this.W.adj[p].some(q => this.atWar(f, S.P[q].o) && S.P[q].o !== 'neu'));
+    const rp = [this.capital(f), ...front].filter(p => p >= 0);
+    let guard = 0;
+    while (F.gold > 90 + my.length * 8 && have < want * 1.3 && guard++ < 8) {
+      const p = this.pick(rp), mix = me.mix || [5, 2, 3], tot = mix[0] + mix[1] + mix[2]; let r = this.rnd() * tot;
+      const type = (r -= mix[0]) < 0 ? 'bo' : (r -= mix[1]) < 0 ? 'ky' : 'no';
+      const res = this.recruit(p, this.canRecruit(p, type) ? 'bo' : type, 2, f); if (!res.ok && !this.recruit(p, 'bo', 2, f).ok) break;
+    }
+    if (F.gold > 400 && this.rnd() < .3) { const p = this.pick(my); for (const k of ['market', 'farm', 'wall', 'barracks']) if (this.build(p, k).ok) break; }
+    /* tướng rảnh lấy quân */
+    for (const g of this.gensOf(f)) { const s = S.Gn[g]; if (s.role === 'adv' || s.wound || this.armyOfGen(g) || s.at < 0) continue; const a = this.armiesAt(s.at, f).find(x => !x.gen); if (a) a.gen = g; }
+    /* gộp quân cùng chỗ */
+    for (const p of new Set(this.armiesOf(f).map(a => a.p))) if (this.armiesAt(p, f).length > 1 && !S.P[p].siege) this.merge(p, f);
+    /* hành quân */
+    const armies = this.armiesOf(f).sort((a, b) => this.troops(b) - this.troops(a));
+    for (const a of armies) {
+      if (!this.army(a.id) || a.mv <= 0) continue;
+      const P = S.P[a.p];
+      if (P.o !== f && this.atWar(f, P.o)) {   // đang vây
+        const def = this.sideInfo(P.o, this.S.A.filter(b => b.p === a.p && b.o === P.o), a.p, true), att = this.sideInfo(f, this.armiesAt(a.p, f), a.p, false);
+        const r = this.sidePower(att, def, {}) / Math.max(.01, this.sidePower(def, att, {}));
+        if (r > 1.25 || (P.siege && P.siege.t >= 4 && r > .9)) { a.mv = 0; await this.siegeAssault(a, a.p); }
+        continue;
+      }
+      if ((a.buff.rest || 0) >= S.turn) continue;
+      const tgt = this.aiTarget(a); if (!tgt) continue;
+      const route = this.path(f, a.p, tgt.p); if (!route) continue;
+      if (route.length === 1) {
+        const vsPl = S.P[tgt.p].o === S.player || S.A.some(b => b.p === tgt.p && b.o === S.player), need = vsPl ? [1.45, 1.2, 1.02][S.diff] : 1.12 - me.agg * .2;
+        if (tgt.r < need && this.rnd() < .85) continue;
+      }
+      a.path = route; await this.advance(a, true);
+    }
+    /* phòng thủ: kinh đô bị đe doạ thì kéo quân về */
+    const c = this.capital(f);
+    if (c >= 0) { const thr = this.W.adj[c].reduce((s, q) => s + S.A.filter(b => b.p === q && this.atWar(f, b.o)).reduce((t, b) => t + this.troops(b), 0), 0);
+      const hold = S.P[c].gar + this.armiesAt(c, f).reduce((t, b) => t + this.troops(b), 0);
+      if (thr > hold * 1.2) { const helper = this.armiesOf(f).filter(b => b.p !== c && b.mv > 0 && this.path(f, b.p, c)?.length <= 2)[0]; if (helper) { helper.path = this.path(f, helper.p, c) || []; await this.advance(helper, true); } } }
+  }
+  hegemon() {   // nước chiếm từ 30% thiên hạ trở lên
+    const c = {}; this.S.P.forEach(p => { c[p.o] = (c[p.o] || 0) + 1; });
+    let best = null, n = 0; for (const f in c) if (f !== 'neu' && c[f] > n) { n = c[f]; best = f; }
+    return n >= this.S.P.length * .3 ? best : null;
+  }
+  aiTarget(a) {
+    const S = this.S, f = a.o, me = this.fac(f), at = this.troops(a);
+    const seen = new Map([[a.p, 0]]), q = [a.p], cands = [];
+    while (q.length) {
+      const c = q.shift(), d = seen.get(c); if (d >= 6) continue;
+      for (const n of this.W.adj[c]) {
+        if (seen.has(n)) continue; seen.set(n, d + 1);
+        if (this.hostileAt(f, n)) { if (this.canEnter(f, n) || S.A.some(b => b.p === n && this.atWar(f, b.o))) cands.push({ p: n, d: d + 1 }); continue; }
+        if (this.canPass(f, n)) q.push(n);
+      }
+    }
+    if (!cands.length) {
+      /* không có mục tiêu: dồn về biên giới với kẻ thù gần nhất */
+      return null;
+    }
+    let best = null;
+    for (const c of cands) {
+      const P = S.P[c.p], o = P.o, en = S.A.filter(b => b.p === c.p && this.atWar(f, b.o));
+      const dv = (this.atWar(f, o) && o !== f ? P.gar * (1 + .28 * P.wall) * TERR[this.W.terr[c.p]].k : 0) + en.reduce((s, b) => s + this.troops(b) * (.5 + b.mor / 200), 0);
+      const r = at * (.5 + a.mor / 200) * (a.gen ? 1 + this.stat(a.gen).tong * .005 : 1.15) / Math.max(.3, dv);
+      let val = P.lvl * 2 + (this.fac(o)?.cap && PROVS[c.p].id === this.fac(o).cap ? 6 : 0) + (PROVS[c.p].spec ? 1.5 : 0) + (o === 'neu' ? -2.5 : 0) + (o === S.player ? 1.5 : 0) + en.length * 1.5;
+      if (f === 'han' && ['ung', 'tac', 'dich'].includes(o)) val += 3;
+      const s = val * Math.min(2.2, r) / Math.pow(c.d, .75);
+      if (r > .7 - me.agg * .2 && (!best || s > best.s)) best = { p: c.p, s, r };
+    }
+    return best;
+  }
+  async siegeAssault(a, p) {   // máy công thành khi đã vây sẵn trong vùng địch
+    const S = this.S, f = a.o, P = S.P[p], o = P.o;
+    const att = this.sideInfo(f, this.armiesAt(p, f), p, false), defA = S.A.filter(b => b.p === p && b.o === o), def = this.sideInfo(o, defA, p, true);
+    const involve = o === S.player; let dec = { act: 'fight' };
+    const ctx = {};
+    if (involve) dec = await this.io.battle({ att, def, ctx, p, from: p, attF: f, defF: o, walls: P.wall, gar: P.gar, canSiege: false, canDuel: !!(att.gen && def.gen), pre: this.preview(att, def, ctx) }) || dec;
+    if (dec.act === 'duel') { ctx.duel = dec.duelWin ? f : o; }
+    await this.io.anim.battle?.(p);
+    const a0 = sum(att.t), d0 = sum(def.t), rep = this.fight(att, def, ctx); this.applySide(att); this.applySide(def); this.prune();
+    rep.p = p; rep.att = f; rep.def = o; rep.aLoss = a0 - rep.aEnd; rep.dLoss = d0 - rep.dEnd; rep.attGen = att.gen; rep.defGen = def.gen;
+    if (rep.win === 'att' && this.army(a.id)) { for (const b of def.armies) if (this.army(b.id)) await this.retreat(b, p); await this.capture(p, f, a); this.news(`${this.fac(f).vi} công phá ${PROVS[p].vi}.`, 'capture', p); }
+    else this.news(`${PROVS[p].vi} đẩy lui đợt công thành của ${this.fac(f).vi}.`, 'battle', p);
+    if (involve) { (rep.win === 'att') ? S.stats.lost++ : S.stats.won++; rep.result = true; await this.io.report?.(rep); }
+    this.prune(); this.io.anim.refresh?.();
+  }
+  /* người chơi công thành khi đang vây */
+  async storm(id) { const a = this.army(id); if (!a) return; const P = this.S.P[a.p]; if (P.o === a.o) return; a.mv = 0;
+    const att = this.sideInfo(a.o, this.armiesAt(a.p, a.o), a.p, false), def = this.sideInfo(P.o, this.S.A.filter(b => b.p === a.p && b.o === P.o), a.p, true);
+    const ctx = { noWall: a.buff.amdo };
+    const dec = await this.io.battle({ att, def, ctx, p: a.p, from: a.p, attF: a.o, defF: P.o, walls: P.wall, gar: P.gar, canSiege: false, canDuel: !!(att.gen && def.gen), pre: this.preview(att, def, ctx), storm: true }) || { act: 'fight' };
+    if (dec.act === 'retreat' || dec.act === 'siege') return;
+    if (dec.act === 'duel') ctx.duel = dec.duelWin ? a.o : P.o;
+    await this.io.anim.battle?.(a.p);
+    const a0 = sum(att.t), d0 = sum(def.t), rep = this.fight(att, def, ctx); this.applySide(att); this.applySide(def); this.prune();
+    rep.p = a.p; rep.att = a.o; rep.def = P.o; rep.aLoss = a0 - rep.aEnd; rep.dLoss = d0 - rep.dEnd; rep.attGen = att.gen; rep.defGen = def.gen;
+    const p = a.p;
+    if (rep.win === 'att' && this.army(a.id)) { for (const b of def.armies) if (this.army(b.id)) await this.retreat(b, p); await this.capture(p, a.o, a); this.S.stats.won++; }
+    else { this.S.stats.lost++; this.news(`Công thành ${PROVS[p].vi} thất bại.`, 'battle', p); }
+    for (const b of att.armies) delete b.buff.phaphu, delete b.buff.boithuy, delete b.buff.amdo;
+    rep.result = true; await this.io.report?.(rep); this.prune(); this.io.anim.refresh?.();
+  }
+
+  /* ---------- sự kiện ---------- */
+  async runEvents() {
+    for (const ev of EVENTS) {
+      if (this.S.ev.fired[ev.id] && ev.once !== false) continue;
+      let ok = false; try { ok = ev.when(this); } catch (e) { ok = false; }
+      if (!ok) continue;
+      this.S.ev.fired[ev.id] = this.S.turn;
+      const actor = typeof ev.actor === 'function' ? ev.actor(this) : ev.actor;
+      const mine = actor === this.S.player || actor === 'player';
+      const choices = ev.choices(this), cy = typeof ev.cy === 'function' ? ev.cy(this) : ev.cy;
+      const view = { id: ev.id, title: ev.title, zh: ev.zh, py: ev.py, mean: ev.mean, cy, text: ev.text(this), actor };
+      let k = 0;
+      if (mine || ev.show?.(this)) { k = await this.io.event(view, choices, mine); if (!mine) k = ev.aiPick ? ev.aiPick(this) : 0; }
+      else k = ev.aiPick ? ev.aiPick(this) : 0;
+      if (cy) this.seen(cy);
+      try { await choices[k]?.act?.(this); } catch (e) { console.error('event', ev.id, e); }
+      this.io.anim.refresh?.();
+    }
+  }
+  /* ---------- thắng / thua ---------- */
+  checkEnd() {
+    const S = this.S, pl = S.player;
+    if (!S.F[pl].alive || !this.provsOf(pl).length) { S.over = { win: false, turn: S.turn }; return; }
+    const rivals = this.facIds.filter(f => f !== pl && f !== 'neu' && S.F[f].alive && S.F[f].vassalOf !== pl);
+    if (!rivals.length) S.over = { win: true, turn: S.turn };
+  }
+  /* chủ tướng (RPG) */
+  heroAdd(k) { const H = this.S.hero; if (H.pts <= 0) return false; H.pts--; H.add[k]++; return true; }
+  heroSkill(kind, i) { const H = this.S.hero; if (H.sp <= 0) return false; if (kind === 'duel') { if (H.duel[i] >= 5) return false; H.duel[i]++; } else { if (H.cmd[i] >= 3) return false; H.cmd[i]++; } H.sp--; return true; }
+  equip(id) { const H = this.S.hero, it = ITEMS[id]; if (!it) return; const i = H.bag.indexOf(id); if (i < 0) return; H.bag.splice(i, 1); if (H.eq[it.slot]) H.bag.push(H.eq[it.slot]); H.eq[it.slot] = id; }
+  giveItem(id) { const H = this.S.hero; if (H.bag.includes(id) || Object.values(H.eq).includes(id)) return false; H.bag.push(id); return true; }
+}
+
+function lose(t, n) {   // chia thương vong theo tỉ lệ binh chủng (kỵ binh mất ít hơn)
+  const w = { bo: t.bo, ky: t.ky * .8, no: t.no }, W2 = w.bo + w.ky + w.no; if (W2 <= 0) return;
+  for (const k of TYPES) t[k] = Math.max(0, t[k] - n * w[k] / W2);
+}
+export function headlessIO() {
+  const nop = async () => {};
+  return { event: async () => 0, battle: async () => ({ act: 'fight' }), captive: async () => 'release', offer: async () => false, conquer: async () => 'calm', news: () => {}, report: nop,
+    anim: { moves: nop, battle: nop, capture: nop, refresh: () => {}, dead: () => {} } };
+}
+export const fmtT = t => { const n = Math.round(t * 1000 / 100) * 100; return n >= 10000 ? (n / 10000).toFixed(1).replace('.', ',').replace(',0', '') + ' vạn' : n.toLocaleString('vi-VN'); };
