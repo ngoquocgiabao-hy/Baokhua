@@ -328,17 +328,18 @@ export function createDuel({ renderer, root, onStart, onEnd, sfx = () => {} }) {
 
   /* ---------- tư thế ---------- */
   const POSE = {
-    idle: t => ({ aR: -.3, eR: -1.05, w: .15, aL: -.45, eL: -1.15, tx: .06, ty: .3, lR: .28, lL: -.28, sR: .3, sL: .2, by: Math.sin(t * 2.4) * .02 }),
+    idle: t => { const b = Math.sin(t * 1.35), sw = Math.sin(t * .72); return { aR: -.3 + b * .04, eR: -1.05 - b * .03, w: .15, aL: -.45 + Math.sin(t * 1.35 + 1) * .05, eL: -1.15, tx: .06 + b * .025, ty: .3 + sw * .07, lR: .28 + sw * .04, lL: -.28 + sw * .04, sR: .3 + Math.max(0, sw) * .1, sL: .2 + Math.max(0, -sw) * .1, by: Math.sin(t * 2.4) * .02 - Math.abs(sw) * .015 }; },
     run: t => { const s = Math.sin(t * 11), c = Math.cos(t * 11); return { aR: -.55, eR: -1.0, w: .95, aL: s * .7, eL: -.6, tx: .28, ty: 0, lR: s * .85, lL: -s * .85, sR: Math.max(0, -c) * 1.1 + .1, sL: Math.max(0, c) * 1.1 + .1, by: Math.abs(c) * .08 }; },
-    a1: k => k < .35 ? { aR: -1.35, eR: -.25, w: 1.45, aL: -.4, eL: -.9, tx: .05, ty: 1.1, lR: .3, lL: -.35, sR: .35, sL: .2, by: -.04 } : { aR: -1.45, eR: -.05, w: 1.55, aL: .3, eL: -.4, tx: .2, ty: -1.05, lR: .45, lL: -.5, sR: .2, sL: .5, by: -.08 },
-    a2: k => k < .35 ? { aR: -1.4, eR: -.2, w: 1.5, aL: .2, eL: -.6, tx: .1, ty: -1.1, lR: -.3, lL: .35, sR: .2, sL: .35, by: -.04 } : { aR: -1.4, eR: -.1, w: 1.5, aL: -.8, eL: -1.0, tx: .25, ty: 1.0, lR: -.5, lL: .45, sR: .45, sL: .25, by: -.08 },
-    a3: k => k < .4 ? { aR: -.55, eR: -1.85, w: 1.55, aL: -1.0, eL: -.8, tx: -.12, ty: .5, lR: .5, lL: -.5, sR: .5, sL: .1, by: -.1 } : { aR: -1.55, eR: 0, w: 1.6, aL: .4, eL: -.3, tx: .35, ty: -.2, lR: .7, lL: -.8, sR: .15, sL: .6, by: -.16 },
+    a1o: k => k < .35 ? { aR: -1.35, eR: -.25, w: 1.45, aL: -.4, eL: -.9, tx: .05, ty: 1.1, lR: .3, lL: -.35, sR: .35, sL: .2, by: -.04 } : { aR: -1.45, eR: -.05, w: 1.55, aL: .3, eL: -.4, tx: .2, ty: -1.05, lR: .45, lL: -.5, sR: .2, sL: .5, by: -.08 },
+    a2o: k => k < .35 ? { aR: -1.4, eR: -.2, w: 1.5, aL: .2, eL: -.6, tx: .1, ty: -1.1, lR: -.3, lL: .35, sR: .2, sL: .35, by: -.04 } : { aR: -1.4, eR: -.1, w: 1.5, aL: -.8, eL: -1.0, tx: .25, ty: 1.0, lR: -.5, lL: .45, sR: .45, sL: .25, by: -.08 },
+    a3o: k => k < .4 ? { aR: -.55, eR: -1.85, w: 1.55, aL: -1.0, eL: -.8, tx: -.12, ty: .5, lR: .5, lL: -.5, sR: .5, sL: .1, by: -.1 } : { aR: -1.55, eR: 0, w: 1.6, aL: .4, eL: -.3, tx: .35, ty: -.2, lR: .7, lL: -.8, sR: .15, sL: .6, by: -.16 },
+    walk: (ph, L) => { const s = Math.sin(ph), c = Math.cos(ph), a = .3 + .25 * L; return { aR: -.4, eR: -1.05, w: .3, aL: -.5 + s * .12, eL: -1.1, tx: .12, ty: .3 + s * .05, lR: s * a, lL: -s * a, sR: Math.max(0, -c) * .7 + .18, sL: Math.max(0, c) * .7 + .18, by: Math.abs(c) * .035 - .02 }; },
     dash: () => ({ aR: -1.55, eR: 0, w: 1.6, aL: .6, eL: -.3, tx: .45, ty: -.25, lR: .9, lL: -.9, sR: .2, sL: .9, by: -.12 }),
     spin: () => ({ aR: -1.5, eR: -.05, w: 1.55, aL: -1.4, eL: -.1, tx: .12, ty: 0, lR: .4, lL: -.4, sR: .4, sL: .4, by: -.06 }),
     slamUp: () => ({ aR: -2.95, eR: -.2, w: -.5, aL: -2.6, eL: -.4, tx: -.25, ty: 0, lR: -.6, lL: .4, sR: 1.2, sL: .8, by: 0 }),
     slamDown: () => ({ aR: -.8, eR: -.1, w: 2.4, aL: -.6, eL: -.5, tx: .55, ty: 0, lR: .9, lL: -.6, sR: .6, sL: 1.0, by: -.25 }),
-    palm: k => k < .4 ? { aR: -.3, eR: -1.0, w: .2, aL: -.6, eL: -1.9, tx: -.1, ty: .5, lR: .35, lL: -.35, sR: .35, sL: .2, by: -.06 } : { aR: -.3, eR: -1.0, w: .2, aL: -1.55, eL: 0, tx: .3, ty: -.3, lR: .6, lL: -.7, sR: .2, sL: .6, by: -.12 },
-    throw: k => k < .4 ? { aR: -.3, eR: -1.0, w: .2, aL: -2.6, eL: -.6, tx: -.2, ty: .6, lR: .3, lL: -.3, sR: .3, sL: .2, by: 0 } : { aR: -.3, eR: -1.0, w: .2, aL: -.9, eL: -.2, tx: .3, ty: -.4, lR: .5, lL: -.6, sR: .2, sL: .5, by: -.1 },
+    palmo: k => k < .4 ? { aR: -.3, eR: -1.0, w: .2, aL: -.6, eL: -1.9, tx: -.1, ty: .5, lR: .35, lL: -.35, sR: .35, sL: .2, by: -.06 } : { aR: -.3, eR: -1.0, w: .2, aL: -1.55, eL: 0, tx: .3, ty: -.3, lR: .6, lL: -.7, sR: .2, sL: .6, by: -.12 },
+    throwo: k => k < .4 ? { aR: -.3, eR: -1.0, w: .2, aL: -2.6, eL: -.6, tx: -.2, ty: .6, lR: .3, lL: -.3, sR: .3, sL: .2, by: 0 } : { aR: -.3, eR: -1.0, w: .2, aL: -.9, eL: -.2, tx: .3, ty: -.4, lR: .5, lL: -.6, sR: .2, sL: .5, by: -.1 },
     raise: () => ({ aR: -2.9, eR: -.3, w: 0, aL: -2.9, eL: -.3, tx: -.15, ty: 0, lR: .2, lL: -.2, sR: .3, sL: .3, by: .04 }),
     parry: () => ({ aR: -1.05, eR: -1.25, w: .1, aL: -1.1, eL: -1.2, tx: .1, ty: .1, lR: .45, lL: -.45, sR: .5, sL: .4, by: -.08 }),
     hit: () => ({ aR: -.2, eR: -.6, w: -.2, aL: .4, eL: -.4, tx: -.4, ty: .3, lR: -.2, lL: .3, sR: .2, sL: .3, by: -.04 }),
@@ -346,8 +347,21 @@ export function createDuel({ renderer, root, onStart, onEnd, sfx = () => {} }) {
     down: () => ({ aR: .4, eR: -.2, w: -.6, aL: .5, eL: -.3, tx: -.2, ty: 0, lR: -.2, lL: .3, sR: .3, sL: .2, by: 0 }),
     win: t => ({ aR: -2.95, eR: -.2, w: -.05, aL: -.2, eL: -.4, tx: -.1, ty: 0, lR: .25, lL: -.25, sR: .2, sL: .2, by: Math.sin(t * 4) * .03 })
   };
+  /* chiêu thức thành chuỗi tư thế: thủ → lấy đà → ra đòn (nhanh) → giữ thế → thu về thế thủ; giữa các mốc nội suy mượt */
+  const mixP = (a, b, t) => { const o = {}; for (const key in a) o[key] = a[key] + (b[key] - a[key]) * t; return o; };
+  const sm01 = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const seq = (k, fr) => { for (let i = 1; i < fr.length; i++) if (k <= fr[i][0]) { const [t0, a] = fr[i - 1], [t1, b] = fr[i]; return mixP(a, b, sm01((k - t0) / Math.max(1e-3, t1 - t0))); } return fr[fr.length - 1][1]; };
+  const GUARD = POSE.idle(0);
+  for (const [nm, cut] of [['a1', .35], ['a2', .35], ['a3', .4], ['palm', .4], ['throw', .4]]) {
+    const W = POSE[nm + 'o'](0), Sk = POSE[nm + 'o'](1);
+    POSE[nm] = k => seq(k, [[0, GUARD], [cut * .85, W], [cut + .1, Sk], [.74, Sk], [1, GUARD]]);
+  }
+  /* khớp chuyển động như lò xo có giảm chấn: tay vung quá đà một chút rồi về (theo đà), thân và chân chắc hơn */
+  const DAMP = { aR: .58, eR: .62, w: .6, aL: .6, eL: .64, tx: .78, ty: .74, lR: .86, lL: .86, sR: .86, sL: .86, by: .95 };
   function applyPose(F, p, dt, rate = 18) {
-    const A = F.anim, k = 1 - Math.exp(-dt * rate), sm = (key, v) => { A[key] = A[key] == null ? v : lerp(A[key], v, k); return A[key]; };
+    const A = F.anim, V = F.av || (F.av = {}), n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, w0 = rate * .85;
+    const sm = (key, v) => { if (A[key] == null || !isFinite(A[key])) { A[key] = v; V[key] = 0; return v; } let x = A[key], vel = V[key] || 0; const z = DAMP[key] ?? .8;
+      for (let i = 0; i < n; i++) { vel += (w0 * w0 * (v - x) - 2 * z * w0 * vel) * h; x += vel * h; } A[key] = x; V[key] = vel; return x; };
     const aR = sm('aR', p.aR), eR = sm('eR', p.eR), w = sm('w', p.w);
     F.R.a.rotation.set(aR, 0, -.12); F.R.f.rotation.x = eR; F.R.h.rotation.x = w - aR - eR;
     F.L.a.rotation.set(sm('aL', p.aL), 0, .12); F.L.f.rotation.x = sm('eL', p.eL);
@@ -429,7 +443,7 @@ export function createDuel({ renderer, root, onStart, onEnd, sfx = () => {} }) {
     if (i === 2) cutIn(F, c); else if (F === run.A) banner(c.zh, c.py, c.vi + ' – ' + c.mean);
     sfx(i === 2 ? 'ult' : 'skill'); P.glow(F.x, 1.2, F.z, new THREE.Color(F.o.col).lerp(new THREE.Color(1, .9, .6), .5), i === 2 ? 6 : 3.5, i === 2 ? .45 : .25);
   }
-  function start(F, st) { F.st = st; F.t = 0; F.hitDone = 0; F.queued = false; if (st === 'dodge') { F.cd.dodge = .55; F.inv = .32; sfx('swing'); } if (st === 'parry') F.parry = 1.1; }
+  function start(F, st) { F.st = st; F.t = 0; if (st === 'hit') F.hitTw = Math.random() < .5 ? -1 : 1; F.hitDone = 0; F.queued = false; if (st === 'dodge') { F.cd.dodge = .55; F.inv = .32; sfx('swing'); } if (st === 'parry') F.parry = 1.1; }
   let cutT = 0;
   function cutIn(F, c) {   /* tuyệt kỹ: dải chữ lớn cắt ngang màn hình + quay chậm */
     const el = q('.dcut'); el.style.setProperty('--c', F.o.col); el.querySelector('.cz').textContent = c.zh; el.querySelector('b').textContent = `${F.o.name} · ${c.vi}`; el.querySelector('i').textContent = `${c.py} – ${c.mean}`;
@@ -460,9 +474,12 @@ export function createDuel({ renderer, root, onStart, onEnd, sfx = () => {} }) {
         if (F === R.A && !R.ended && !R.autoA) { const kx = (R.keys.r ? 1 : 0) - (R.keys.l ? 1 : 0), kz = (R.keys.d ? 1 : 0) - (R.keys.u ? 1 : 0); let ix = R.move.x + kx, iz = R.move.z + kz; const L0 = Math.hypot(ix, iz); if (L0 > 1) { ix /= L0; iz /= L0; }
           const cf = camFwd(), rx = -cf.z, rz = cf.x; mx = rx * ix - cf.x * iz; mz = rz * ix - cf.z * iz; }   /* đổi hướng theo máy quay */
         else if ((F === R.B || R.autoA) && !R.ended) { const m = aiMove(R, F, E, dt); mx = m.x; mz = m.z; }
+        { const k = 1 - Math.exp(-dt * 13); F.vmx = (F.vmx || 0) + (mx - (F.vmx || 0)) * k; F.vmz = (F.vmz || 0) + (mz - (F.vmz || 0)) * k; mx = F.vmx; mz = F.vmz; }   /* tăng tốc, hãm lại mượt */
         const sp = 5.2, L = Math.hypot(mx, mz);
-        if (L > .12) { F.st = 'run'; F.x += mx * sp * dt; F.z += mz * sp * dt; const want = Math.atan2(mx, mz); F.face += angDiff(F.face, want) * Math.min(1, dt * 12); } else { F.st = 'idle'; face(F, E, dt, 6); }
-        pose = F.st === 'run' ? POSE.run(R.t + F.side) : POSE.idle(R.t + F.side * 2);
+        const near = dist(F, E) < 4.6 && L < .75;   /* gần địch, bước chậm: vờn quanh, mắt luôn nhìn địch (không quay lưng chạy) */
+        if (L > .12) { F.st = 'run'; F.x += mx * sp * dt; F.z += mz * sp * dt; if (near) face(F, E, dt, 9); else { const want = Math.atan2(mx, mz); F.face += angDiff(F.face, want) * Math.min(1, dt * 12); }
+          F.ph = (F.ph || 0) + dt * 11 * Math.max(.45, Math.min(1, L)); } else { F.st = 'idle'; face(F, E, dt, 6); }
+        pose = F.st === 'run' ? (near ? POSE.walk(F.ph, L) : POSE.run(F.ph / 11)) : POSE.idle(R.t + F.side * 2);
       } else {
         face(F, E, dt, st === 'dodge' || st === 'hit' || st === 'down' || st === 'win' ? 0 : 14);
         const fx = Math.sin(F.face), fz = Math.cos(F.face);
@@ -494,7 +511,7 @@ export function createDuel({ renderer, root, onStart, onEnd, sfx = () => {} }) {
           pose = POSE.raise(); if (F.hitDone < 9 && k > .12 + F.hitDone * .08) { F.hitDone++; const ex = E.x + (Math.random() - .5) * 2, ez = E.z + (Math.random() - .5) * 2; P.burst(ex, 3.5, ez, 8, [1, .85, .3], 3, .5, .3, -20); if (Math.hypot(ex - E.x, ez - E.z) < 1.4) hit(R, F, E, .62 * F.lvK, .5); }
           if (k >= 1) start(F, 'idle');
         } else if (st === 'parry') { pose = POSE.parry(); F.parry = Math.max(0, 1.1 - F.t); if (k >= 1) { F.parry = 0; start(F, 'idle'); } }
-        else if (st === 'hit') { pose = POSE.hit(); F.x += F.vx * dt; F.z += F.vz * dt; F.vx *= .86; F.vz *= .86; if (k >= 1) start(F, 'idle'); }
+        else if (st === 'hit') { pose = POSE.hit(); pose.ty *= F.hitTw || 1; pose.tx -= k < .3 ? .15 : 0; F.x += F.vx * dt; F.z += F.vz * dt; F.vx *= .86; F.vz *= .86; if (k >= 1) start(F, 'idle'); }
         else if (st === 'dodge') { pose = POSE.dodge(); const dx = F.dodgeV || { x: -fx, z: -fz }; F.x += dx.x * dt * 13 * (1 - k); F.z += dx.z * dt * 13 * (1 - k); F.y = Math.sin(Math.min(1, k) * Math.PI) * .45; if (k >= 1) { F.y = 0; start(F, 'idle'); } }
         else if (st === 'down') { pose = POSE.down(); F.body.rotation.x = -Math.min(1, F.t * 2.2) * 1.45; F.body.position.z = -Math.min(1, F.t * 2.2) * .5; }
         else if (st === 'win') pose = POSE.win(R.t);
@@ -573,7 +590,9 @@ export function createDuel({ renderer, root, onStart, onEnd, sfx = () => {} }) {
     const d = dist(F, E), want = F.aiRange || 1.8;
     if (d > want + .3) { const x = (E.x - F.x) / d, z = (E.z - F.z) / d, s = Math.sin(R.t * 1.3) * .35; return { x: x - z * s, z: z + x * s }; }
     if (F.backoff > 0) return { x: -(E.x - F.x) / d * .8, z: -(E.z - F.z) / d * .8 };
-    return { x: 0, z: 0 };
+    /* trong tầm: bước vờn ngang, giữ khoảng cách – trông như đang dò thế đối phương */
+    const x = (E.x - F.x) / d, z = (E.z - F.z) / d, side = Math.sin(R.t * .55 + F.side * 1.7) > 0 ? 1 : -1, k = Math.sin(R.t * 1.9 + F.side) > -.35 ? .42 : 0;
+    return { x: -z * side * k + x * (d - want) * .35, z: x * side * k + z * (d - want) * .35 };
   }
   function aiThink(R, dt, F, E, o, key) {
     const skill = clamp((o.wu - 40) / 60, 0, 1.1); F.backoff = Math.max(0, (F.backoff || 0) - dt);

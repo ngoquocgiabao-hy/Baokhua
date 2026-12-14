@@ -11,7 +11,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b
 const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const RM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FAC_KEY = {}; FACTIONS.forEach((f, i) => { FAC_KEY[f.id] = f.neutral ? 255 : i + 1; }); FAC_KEY.ta = 120;
+let FAC_KEY = {}; const keyFacs = list => { FAC_KEY = {}; list.forEach((f, i) => { FAC_KEY[f.id] = f.neutral ? 255 : (i % 250) + 1; }); FAC_KEY.ta = 252; }; keyFacs(FACTIONS);
 const RG_CUL = { tn: 'han', bac: 'steppe', tay: 'oasis', tang: 'tibet', tnam: 'yi', nam: 'viet', dong: 'han', oa: 'wa', an: 'india' };
 
 async function rawImage(url) {   // giải mã PNG thành byte thô (không đổi màu) để đọc đúng mã vùng
@@ -58,7 +58,7 @@ export async function createMap(o) {
   await step(1);
 
   /* ---------- 2. lưới địa hình + lãnh thổ bằng shader ---------- */
-  const SX = lowPower ? 420 : 640, SZ = Math.round(SX * G.MH / G.MW);
+  const SX = lowPower ? 600 : 960, SZ = Math.round(SX * G.MH / G.MW);
   const geo = new THREE.PlaneGeometry(G.MW, G.MH, SX, SZ); geo.rotateX(-Math.PI / 2); geo.translate(G.CX, 0, G.CZ);
   const pos = geo.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, hRawAt(pos.getX(k), pos.getZ(k)) * VS);
   geo.computeVertexNormals();
@@ -235,7 +235,7 @@ export async function createMap(o) {
   const flag = (x, y, z, s, ch, color, ph) => { if (flagN >= FN) return; const i = flagN++; Qt.identity(); M4.compose(V3.set(x, y, z), Qt, S3.set(s, s, s)); flags.setMatrixAt(i, M4); aCh.setX(i, chIdx[ch] ?? chIdx['义']); const c = hex(color); aCo.setXYZ(i, Math.pow(c[0] / 255, 2.2), Math.pow(c[1] / 255, 2.2), Math.pow(c[2] / 255, 2.2)); aPh.setX(i, ph); };
 
   /* ---------- 5. thành trì theo văn hóa ---------- */
-  const facCul = Object.fromEntries(FACTIONS.map(f => [f.id, f.culture || '']));
+  let facCul = Object.fromEntries(FACTIONS.map(f => [f.id, f.culture || '']));
   const CUL = PROVS.map((p, i) => p.id === 'coloa' ? 'coloa' : p.id === 'phiennung' ? 'han' : facCul[p.o] || RG_CUL[W.rg?.[i] || (i < 59 ? 'tn' : '')] || 'han');
   const site = PROVS.map((p, i) => { const [x, z] = W.pos[i]; let y = 0; for (const [dx, dz] of [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) y = Math.max(y, hAt(x + dx, z + dz)); return { x, z, y: y + .05 }; });
   let cityInfo = PROVS.map(p => ({ lvl: p.lvl, wall: p.wall, o: p.o, cap: false, siege: false, ch: '' })), cityFlagN = 0, cityPoleN = 0, colors = {};
@@ -306,6 +306,45 @@ export async function createMap(o) {
       put(B.cyl, s.x - a * .35, s.y, s.z - a * .2, a * .34, .08, a * .34, '#ddd2bc'); put(B.dome, s.x - a * .35, s.y + .08, s.z - a * .2, a * .3, a * .3, a * .3, '#efe8d8'); put(B.cone, s.x - a * .35, s.y + .08 + a * .3, s.z - a * .2, .04, .22, .04, '#d8a43c');
       put(B.hall, s.x + a * .3, s.y, s.z - a * .1, a * .7, .3 + .04 * c.lvl, a * .5, '#c8785a'); for (const dx of [-.22, .22]) put(B.dome, s.x + a * .3 + dx * a, s.y + .3 + .04 * c.lvl, s.z - a * .1, .12, .14, .12, c.cap ? '#d8a43c' : '#e0c8a8');
       for (let k = 0; k < c.lvl * 2; k++) { const u = (rnd(i, k) - .5) * a * 1.5, v = a * .3 + rnd(i, k + 50) * a * .5; put(B.house, s.x + u, s.y, s.z + v, .16, .14, .14, '#d8b89a'); }
+    },
+    persia(i, s, c, a) {   // thành Ba Tư – Lưỡng Hà: tường gạch bùn, tháp vuông, cung điện cột, vòm xanh ngọc
+      const wh = .26 + .05 * c.wall, wc = '#c8a070';
+      for (const [dx, dz, w, d] of [[0, -a, 2 * a, .15], [0, a, 2 * a, .15], [-a, 0, .15, 2 * a], [a, 0, .15, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .15, wh, d + .15, wc);
+      for (const [dx, dz] of [[-a, -a], [a, -a], [-a, a], [a, a]]) put(B.tower, s.x + dx, s.y, s.z + dz, .24, wh * 1.6, .24, '#b88c5c');
+      const hw = a * .7, hd = a * .45; put(B.hall, s.x, s.y, s.z - a * .12, hw, .1, hd, '#d8c098');
+      for (let k = 0; k < 5; k++) put(B.cyl, s.x - hw * .4 + k * hw * .2, s.y + .1, s.z - a * .12 + hd * .4, .03, .26, .03, '#e8dcc0');
+      put(B.hall, s.x, s.y + .1, s.z - a * .2, hw * .9, .3 + .04 * c.lvl, hd * .6, '#c9a878'); put(B.dome, s.x, s.y + .4 + .04 * c.lvl, s.z - a * .2, a * .24, a * .26, a * .24, c.cap ? '#d8a43c' : '#3aa0a8');
+      for (let k = 0; k < c.lvl * 2; k++) { const u = (rnd(i, k) - .5) * a * 1.5, v = a * .3 + rnd(i, k + 50) * a * .5; put(B.house, s.x + u, s.y, s.z + v, .17, .12, .15, '#d8bc94'); }
+    },
+    arab(i, s, c, a) {   // thành Ả Rập: nhà đất nhiều tầng mái bằng, tháp canh, giếng, cây chà là
+      const wh = .2 + .05 * c.wall;
+      for (const [dx, dz, w, d] of [[0, -a, 2 * a, .13], [0, a, 2 * a, .13], [-a, 0, .13, 2 * a], [a, 0, .13, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .13, wh, d + .13, '#d4b088');
+      put(B.cyl, s.x + a * .55, s.y, s.z - a * .55, .1, wh * 2.4, .1, '#c89c6c'); put(B.dome, s.x + a * .55, s.y + wh * 2.4, s.z - a * .55, .1, .08, .1, '#e8d8b8');
+      for (let k = 0; k < 3 + c.lvl * 2; k++) { const u = (rnd(i, k) - .5) * a * 1.5, v = (rnd(i, k + 50) - .5) * a * 1.5, h = .14 + rnd(i, k + 9) * .18; put(B.house, s.x + u, s.y, s.z + v, .17, h, .17, k % 3 ? '#e0c49c' : '#cfa878'); }
+      for (let k = 0; k < 4; k++) { const u = (rnd(i, k + 70) - .5) * a * 2.4, v = a * 1.15 + rnd(i, k + 80) * .3; put(B.pole, s.x + u, s.y, s.z + v, 1.4, .42, 1.4, null); put(B.cone, s.x + u, s.y + .42, s.z + v, .14, .08, .14, '#5a7a3a'); }
+      if (c.cap) put(B.hall, s.x, s.y, s.z, a * .5, .34, a * .4, '#c8a070');
+    },
+    seasia(i, s, c, a) {   // thành Đông Nam Á: nhà sàn mái cong, đền tháp (prang/stupa), tường gỗ – gạch
+      const wh = .18 + .05 * c.wall;
+      for (const [dx, dz, w, d] of [[0, -a, 2 * a, .12], [0, a, 2 * a, .12], [-a, 0, .12, 2 * a], [a, 0, .12, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .12, wh, d + .12, '#9a6a48');
+      put(B.hall, s.x, s.y, s.z - a * .25, a * .34, .12, a * .34, '#a86a4a'); put(B.hall, s.x, s.y + .12, s.z - a * .25, a * .24, .12, a * .24, '#b8784e');
+      put(B.cone, s.x, s.y + .24, s.z - a * .25, a * .16, .36 + .05 * c.lvl, a * .16, c.cap ? '#d8a43c' : '#c08a5a');
+      for (let k = 0; k < 2 + c.lvl * 2; k++) { const u = (rnd(i, k) - .5) * a * 1.5, v = a * .15 + rnd(i, k + 50) * a * .6; put(B.house, s.x + u, s.y + .06, s.z + v, .16, .1, .14, '#8a6040'); put(B.roof, s.x + u, s.y + .16, s.z + v, .12, .1, .1, '#6a3a2a'); }
+      for (let k = 0; k < 3; k++) { const an = rnd(i, k + 90) * 6.28; put(B.pole, s.x + Math.cos(an) * a * 1.3, s.y, s.z + Math.sin(an) * a * 1.3, 1.2, .5, 1.2, null); put(B.cone, s.x + Math.cos(an) * a * 1.3, s.y + .5, s.z + Math.sin(an) * a * 1.3, .16, .1, .16, '#3f7a3a'); }
+    },
+    forest(i, s, c, a) {   // làng rừng taiga – đài nguyên: lều da, nhà gỗ, hàng rào cọc
+      const r = a * .95;
+      for (let k = 0; k < 3 + c.lvl; k++) { const an = k / (3 + c.lvl) * 6.283 + rnd(i, k) * .5, rr = r * (.4 + rnd(i, k + 3) * .5); put(B.cone, s.x + Math.cos(an) * rr, s.y, s.z + Math.sin(an) * rr, .16, .36, .16, k % 2 ? '#8a7258' : '#a08a6a'); }
+      put(B.house, s.x, s.y, s.z, .38, .2 + .03 * c.lvl, .3, '#6a4a30'); put(B.prism, s.x, s.y + .2 + .03 * c.lvl, s.z, .42, .14, .34, c.cap ? '#d8a43c' : '#4a3424');
+      for (let k = 0; k < 12; k++) { const an = k / 12 * 6.283; put(B.pole, s.x + Math.cos(an) * r * 1.3, s.y, s.z + Math.sin(an) * r * 1.3, 1.2, .26, 1.2, null); }
+      for (let k = 0; k < 5; k++) { const u = (rnd(i, k + 40) - .5) * a * 3, v = (rnd(i, k + 60) - .5) * a * 3; if (Math.hypot(u, v) < r * 1.4) continue; put(B.cone, s.x + u, s.y, s.z + v, .14, .5, .14, '#2f4a30'); }
+    },
+    roman(i, s, c, a) {   // thành châu Âu (La Mã, Byzantine, pháo đài thực dân): tường đá xám, tháp tròn, nhà thờ mái vòm
+      const wh = .3 + .05 * c.wall;
+      for (const [dx, dz, w, d] of [[0, -a, 2 * a, .16], [0, a, 2 * a, .16], [-a, 0, .16, 2 * a], [a, 0, .16, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .16, wh, d + .16, '#a8a49a');
+      for (const [dx, dz] of [[-a, -a], [a, -a], [-a, a], [a, a]]) { put(B.cyl, s.x + dx, s.y, s.z + dz, .16, wh * 1.5, .16, '#9a968c'); put(B.cone, s.x + dx, s.y + wh * 1.5, s.z + dz, .17, .2, .17, '#7a4a3a'); }
+      put(B.hall, s.x, s.y, s.z - a * .15, a * .6, .34 + .04 * c.lvl, a * .4, '#d8d0c0'); put(B.dome, s.x, s.y + .34 + .04 * c.lvl, s.z - a * .15, a * .2, a * .2, a * .2, c.cap ? '#d8a43c' : '#8a9aa8');
+      for (let k = 0; k < c.lvl * 2; k++) { const u = (rnd(i, k) - .5) * a * 1.5, v = a * .3 + rnd(i, k + 50) * a * .5; put(B.house, s.x + u, s.y, s.z + v, .16, .16, .15, '#e0d8c8'); put(B.prism, s.x + u, s.y + .16, s.z + v, .18, .09, .17, '#9a4a32'); }
     },
     greek(i, s, c, a) {   // thành Hy Lạp (Đại Hạ): tường đá, đền cột, nhà mái ngói đỏ
       const wh = .28 + .05 * c.wall;
@@ -439,30 +478,33 @@ export async function createMap(o) {
   let facLb = [];
   function mkArmyLabel(a) { const el = document.createElement('div'); el.className = 'lb army'; el.dataset.a = a.id; el.innerHTML = '<s></s><b></b><em></em>'; labels.appendChild(el); return el; }
   function updArmyLabel(e) { const a = e.a, el = e.label; el.style.setProperty('--c', a.color); el.querySelector('b').textContent = a.label; el.querySelector('em').textContent = a.gen || ''; el.classList.toggle('sel', !!a.sel); el.classList.toggle('me', !!a.mine); el.classList.toggle('sg', !!a.siege); }
-  function setFactionLabels(list) { facLb.forEach(f => f.el.remove()); facLb = list.map(f => { const el = document.createElement('div'); el.className = 'lb fac'; el.textContent = f.vi; el.style.setProperty('--c', f.color); el.style.setProperty('--s', String(clamp(.8 + (f.n || 2) * .05, .8, 2.1))); labels.appendChild(el); return { el, x: f.x, z: f.z, y: 3 }; }); labelsDirty = true; }
+  function setFactionLabels(list) { facLb.forEach(f => f.el.remove()); facLb = list.map(f => { const el = document.createElement('div'); el.className = 'lb fac'; el.textContent = f.vi; el.style.setProperty('--c', f.color); el.style.setProperty('--s', String(clamp(.8 + (f.n || 2) * .05, .8, 2.1))); labels.appendChild(el); return { el, x: f.x, z: f.z, y: 3, n: f.n || 1, w: [...f.vi].length, sc: clamp(.8 + (f.n || 2) * .05, .8, 2.1) }; }).sort((a, b) => b.n - a.n); labelsDirty = true; }
   const PV = new THREE.Vector3();
   let VW = 1, VH = 1;
   function proj3(x, y, z) { PV.set(x, y, z).project(camera); return { x: (PV.x + 1) / 2 * VW, y: (1 - PV.y) / 2 * VH, vis: PV.z < 1 && PV.x > -1.15 && PV.x < 1.15 && PV.y > -1.15 && PV.y < 1.15 }; }
   const hide = el => { if (el._v !== 0) { el.style.visibility = 'hidden'; el._v = 0; } };
   const tf = (el, s, show) => { if (!show || !s.vis) return hide(el); if (el._v !== 1) { el.style.visibility = 'visible'; el._v = 1; } el.style.transform = `translate3d(${s.x | 0}px,${s.y | 0}px,0)`; };
   function placeLabels() {
-    const d = cam.dist;
-    PROVS.forEach((p, i) => { const c = cityInfo[i], show = d < 90 || (c.cap && d < 300) || (d < 170 && c.lvl >= 4); if (!show) return hide(provLb[i]); const s = site[i]; tf(provLb[i], proj3(s.x, s.y - .2, s.z + .62 + .15 * c.lvl), true); provLb[i].classList.toggle('small', d > 130); });
+    const d = cam.dist, R = [], far = d >= 90;   /* nhìn xa: nhãn nào chồng lên nhãn đã đặt thì ẩn (nước lớn được ưu tiên) */
+    const fits = (x, y, w, h) => { for (const r of R) if (x < r[2] && x + w > r[0] && y < r[3] && y + h > r[1]) return false; R.push([x, y, x + w, y + h]); return true; };
+    facLb.forEach(f => { if (d <= 150) return hide(f.el); const s = proj3(f.x, f.y, f.z); const w = f.w * 9.5 * f.sc + 8, h = 22 * f.sc; if (!s.vis || !fits(s.x - w / 2, s.y - h / 2, w, h)) return hide(f.el); tf(f.el, s, true); });
+    PROVS.forEach((p, i) => { const c = cityInfo[i], show = d < 90 || (c.cap && d < 300) || (d < 170 && c.lvl >= 4); if (!show) return hide(provLb[i]); const st = site[i], q = proj3(st.x, st.y - .2, st.z + .62 + .15 * c.lvl);
+      if (far) { const w = (provLb[i]._w || (provLb[i]._w = [...provLb[i].textContent].length)) * 6.6 + 14; if (!q.vis || !fits(q.x - w / 2, q.y - 9, w, 18)) return hide(provLb[i]); }
+      tf(provLb[i], q, true); provLb[i].classList.toggle('small', d > 130); });
     for (const [, e] of armies) { if (d >= 230) { hide(e.label); continue; } tf(e.label, proj3(e.pos.x, e.pos.y + 2.8, e.pos.z), true); }
-    geoLb.forEach(g => { if (d < g.min || d > g.max) return hide(g.el); tf(g.el, proj3(g.x, g.y, g.z), true); });
-    facLb.forEach(f => { if (d <= 150) return hide(f.el); tf(f.el, proj3(f.x, f.y, f.z), true); });
+    geoLb.forEach(g => { if (d < g.min || d > g.max) return hide(g.el); const s = proj3(g.x, g.y, g.z), w = [...g.el.textContent].length * 6.5 + 10; if (far && (!s.vis || !fits(s.x - w / 2, s.y - 8, w, 16))) return hide(g.el); tf(g.el, s, true); });
     labels.classList.toggle('near', d < 90); labels.classList.toggle('far', d > 170);
   }
 
   /* ---------- 9. máy quay: kéo, chụm hai ngón, cuộn chuột, xoay ---------- */
   const cam = { tx: 30, tz: 0, dist: 120, az: 0 }, DMIN = 16;
-  let DMAX = 560, TY = 1.5;
+  let DMAX = 1150, TY = 1.5;
   function camApply() {
     cam.tx = clamp(cam.tx, G.X0 + 8, G.X1 - 8); cam.tz = clamp(cam.tz, G.Z0 + 6, G.Z1 - 6);
     let hs = 0; for (const [dx, dz] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]]) hs += hAt(cam.tx + dx, cam.tz + dz);   // nhìn theo độ cao đất (cao nguyên, núi)
     TY = Math.max(1.5, hs / 5 * .9); plane.constant = -TY;
     const t = clamp((cam.dist - DMIN) / (300 - DMIN), 0, 1), el = Math.min(1.25, lerp(.6, 1.16, Math.pow(t, .9)) + clamp((TY - 2) / 12, 0, .32)), ce = Math.cos(el), se = Math.sin(el);
-    camera.position.set(cam.tx + Math.sin(cam.az) * ce * cam.dist, TY + se * cam.dist, cam.tz + Math.cos(cam.az) * ce * cam.dist); camera.lookAt(cam.tx, TY, cam.tz);
+    camera.position.set(cam.tx + Math.sin(cam.az) * ce * cam.dist, TY + se * cam.dist, cam.tz + Math.cos(cam.az) * ce * cam.dist); camera.lookAt(cam.tx, TY, cam.tz); camera.updateMatrixWorld();   /* nhãn tính ngay theo máy quay mới, không trễ một khung */
     scene.fog.near = cam.dist * 1.5 + 60; scene.fog.far = cam.dist * 3.6 + 260; camera.far = cam.dist * 5 + 600; camera.updateProjectionMatrix();
     dirty = true; labelsDirty = true;
   }
@@ -486,7 +528,7 @@ export async function createMap(o) {
     if (!ptrs.has(e.pointerId)) return; const p0 = ptrs.get(e.pointerId), r = canvas.getBoundingClientRect();
     if (ptrs.size === 1) {
       const g0 = ground(p0.x - r.left, p0.y - r.top), g1 = ground(e.clientX - r.left, e.clientY - r.top);
-      if (g0 && g1) { const dx = g0.x - g1.x, dz = g0.z - g1.z; cam.tx += dx; cam.tz += dz; const now = performance.now(), dt = Math.max(8, now - lastMove); vel = { x: dx / dt * 16, z: dz / dt * 16 }; lastMove = now; camApply(); }
+      if (g0 && g1) { const dx = g0.x - g1.x, dz = g0.z - g1.z; cam.tx += dx; cam.tz += dz; const now = performance.now(), dt = Math.max(8, now - lastMove); vel = { x: vel.x * .45 + dx / dt * 16 * .55, z: vel.z * .45 + dz / dt * 16 * .55 }; lastMove = now; zoomT = null; camApply(); }
       if (down) down.moved += Math.hypot(e.clientX - p0.x, e.clientY - p0.y);
     } else if (ptrs.size === 2 && pinch) {
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
@@ -501,8 +543,9 @@ export async function createMap(o) {
     if (down && ptrs.size === 0) { const r = canvas.getBoundingClientRect(); if (down.moved < 9 && performance.now() - down.t < 450) tap(e.clientX - r.left, e.clientY - r.top); else if (performance.now() - lastMove > 60) vel = { x: 0, z: 0 }; down = null; }
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); const r = canvas.getBoundingClientRect(), g0 = ground(e.clientX - r.left, e.clientY - r.top); const k = Math.exp(e.deltaY * .0013);
-    const nd = clamp(cam.dist * k, DMIN, DMAX), f = 1 - nd / cam.dist; if (g0) { cam.tx += (g0.x - cam.tx) * f; cam.tz += (g0.z - cam.tz) * f; } cam.dist = nd; stopTween(); camApply(); }, { passive: false });
+  let zoomT = null;   /* thu phóng bằng con lăn: tiến dần tới đích, giữ điểm dưới con trỏ */
+  canvas.addEventListener('wheel', e => { e.preventDefault(); const r = canvas.getBoundingClientRect(), g0 = ground(e.clientX - r.left, e.clientY - r.top); const k = Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * .0016);
+    stopTween(); zoomT = { d: clamp((zoomT ? zoomT.d : cam.dist) * k, DMIN, DMAX), g: g0 ? { x: g0.x, z: g0.z } : null }; dirty = true; }, { passive: false });
   canvas.addEventListener('dblclick', e => { const r = canvas.getBoundingClientRect(), g0 = ground(e.clientX - r.left, e.clientY - r.top); if (g0) focus({ x: g0.x, z: g0.z }, Math.max(DMIN, cam.dist * .55)); });
   const inRect = (el, x, y) => { if (el._v !== 1) return false; const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect(); const X = x + c.left, Y = y + c.top; return X >= r.left - 4 && X <= r.right + 4 && Y >= r.top - 4 && Y <= r.bottom + 4; };
   function tap(x, y) {
@@ -517,19 +560,21 @@ export async function createMap(o) {
     const t0 = { tx: cam.tx, tz: cam.tz, dist: cam.dist, az: cam.az }, x = typeof tg === 'number' ? site[tg].x : tg.x, z = typeof tg === 'number' ? site[tg].z : tg.z;
     let az = cam.az % (Math.PI * 2); if (az > Math.PI) az -= Math.PI * 2; if (az < -Math.PI) az += Math.PI * 2; t0.az = az;
     const t1 = { tx: x, tz: z, dist: clamp(dist ?? cam.dist, DMIN, DMAX), az: tg.keepAz ? az : 0 };
-    if (RM) ms = 1; stopTween(); return new Promise(res => { tween = { t0, t1, t: 0, ms, res }; dirty = true; });
+    if (ms === 900) { const far = Math.hypot(t1.tx - t0.tx, t1.tz - t0.tz) + Math.abs(t1.dist - t0.dist) * .5; ms = clamp(520 + far * 1.1, 520, 1500); }
+    if (RM) ms = 1; stopTween(); zoomT = null; return new Promise(res => { tween = { t0, t1, t: 0, ms, res }; dirty = true; });
   }
 
   /* ---------- 10. vòng vẽ ---------- */
   let dirty = true, labelsDirty = true, last = performance.now(), time = 0;
-  function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; VW = w; VH = h; renderer.setSize(w, h, false); camera.aspect = w / h; DMAX = w < h ? 640 : 520; camApply(); }
+  function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; VW = w; VH = h; renderer.setSize(w, h, false); camera.aspect = w / h; DMAX = w < h ? 1300 : 1150; camApply(); }
   addEventListener('resize', resize);
   function frame(now) {
     requestAnimationFrame(frame); if (paused) { last = now; return; }
     const rdt = Math.min(.25, (now - last) / 1000), dt = Math.min(.05, rdt); last = now;
     if (tween) { tween.t += rdt * 1000 / tween.ms; const k = ease(Math.min(1, tween.t)), A = tween.t0, Bb = tween.t1; cam.tx = lerp(A.tx, Bb.tx, k); cam.tz = lerp(A.tz, Bb.tz, k); cam.dist = lerp(A.dist, Bb.dist, k); cam.az = lerp(A.az, Bb.az, k); camApply(); if (tween.t >= 1) { const r = tween.res; tween = null; r(); } }
     else if (orbitOn) { cam.az += dt * .05; camApply(); }
-    else if (!ptrs.size && (Math.abs(vel.x) + Math.abs(vel.z) > .01)) { cam.tx += vel.x; cam.tz += vel.z; vel.x *= .9; vel.z *= .9; camApply(); }
+    else if (!ptrs.size && (Math.abs(vel.x) + Math.abs(vel.z) > .01)) { const f = rdt * 60; cam.tx += vel.x * f; cam.tz += vel.z * f; const d = Math.exp(-rdt * 6); vel.x *= d; vel.z *= d; camApply(); }
+    if (zoomT && !tween) { const nd = lerp(cam.dist, zoomT.d, 1 - Math.exp(-rdt * 14)), f = 1 - nd / cam.dist; if (zoomT.g) { cam.tx += (zoomT.g.x - cam.tx) * f; cam.tz += (zoomT.g.z - cam.tz) * f; } cam.dist = nd; if (Math.abs(nd - zoomT.d) < .05) zoomT = null; camApply(); }
     let moving = false;
     for (const [, e] of armies) { const d = e.pos.distanceTo(e.tgt); if (d > .01) { moving = true; const dx = e.tgt.x - e.pos.x, dz = e.tgt.z - e.pos.z; if (dx * dx + dz * dz > .04) e.face = Math.atan2(dx, dz);
         if (e.anim) { e.anim.t += rdt / e.anim.dur; const k = ease(Math.min(1, e.anim.t)); e.pos.lerpVectors(e.anim.from, e.tgt, k); e.pos.y += Math.sin(k * Math.PI) * 1.2; if (e.anim.t >= 1) { e.pos.copy(e.tgt); const r = e.anim.res; e.anim = null; r && r(); } } else e.pos.lerp(e.tgt, Math.min(1, dt * 6)); }
@@ -563,7 +608,8 @@ export async function createMap(o) {
     },
     setCities(list) { cityInfo = list; provLb.forEach((el, i) => { const c = list[i]; el.classList.toggle('cap', !!c.cap); el.style.setProperty('--c', colors[c.o] || '#888'); el.classList.toggle('sg', !!c.siege); }); buildCities(); },
     setArmies, setFactionLabels, setRoads,
-    setNames(names) { provLb.forEach((el, i) => { const b = el.querySelector('b'), v = names[i] || PROVS[i].vi; if (b.textContent !== v) b.textContent = v; }); labelsDirty = true; },
+    setFactions(list) { keyFacs(list); facCul = Object.fromEntries(list.map(f => [f.id, f.culture || ''])); },
+    setNames(names) { provLb.forEach((el, i) => { const b = el.querySelector('b'), v = names[i] || PROVS[i].vi; if (b.textContent !== v) { b.textContent = v; el._w = 0; } }); labelsDirty = true; },
     moveArmies(list) {
       if (!list.length) return Promise.resolve();
       return Promise.all(list.map(m => new Promise(res => { const e = armies.get(m.id); if (!e) return res();

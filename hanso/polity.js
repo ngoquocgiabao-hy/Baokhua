@@ -1,0 +1,93 @@
+/* Thể chế, phân quyền, chính sách, đảng phái (phần 4). Hiệu ứng ghi bằng số để luật chơi cộng dồn (Game.gk):
+   gold, food (tỉ lệ thu), upk (tỉ lệ nuôi quân), loy (dân tâm mục tiêu, điểm), revolt (tỉ lệ nổi loạn), sk (điểm sáng kiến/tháng),
+   army (sức đánh), rec (giá chiêu binh), cap (số quân chiêu được/tháng), pres (danh vọng/tháng), diplo (điểm ngoại giao),
+   office (hiệu lực quan triều), gov (hiệu lực quận thủ), hire (giá chiêu hiền), works (giá công trình, đội rèn), dis (sức tàn phá thiên tai),
+   relAll (quan hệ với mọi nước mỗi tháng), warPres (danh vọng mất khi tuyên chiến).
+   Thể chế hiện đại là phần "vượt thời đại" tưởng tượng: chỉ mở khi đã có đủ sáng kiến, chú thích ghi sử thật. */
+export const REGIMES = {
+  phongkien: { vi: 'Phong kiến phân phong', zh: '分封制', py: 'fēnfēng zhì', mean: 'chia đất phong cho chư hầu', grp: 'cu', fx: { gold: -.05, loy: 4, gov: .3, revolt: -.15 },
+    hist: 'Nhà Chu chia đất cho họ hàng, công thần làm chư hầu; chư hầu mạnh dần rồi đánh nhau suốt Xuân Thu – Chiến Quốc. Hạng Vũ năm 206 TCN cũng phân phong 18 vương.' },
+  quanchu: { vi: 'Quân chủ tập quyền – quận huyện', zh: '郡县制', py: 'jùnxiàn zhì', mean: 'vua cai trị qua quận huyện', grp: 'cu', fx: { gold: .1, loy: -3, office: .1 },
+    hist: 'Tần Thủy Hoàng bỏ phân phong, chia nước thành quận huyện do quan triều đình bổ nhiệm (221 TCN). Các triều đại Trung Hoa, Việt Nam về sau đều theo khuôn này.' },
+  quanquoc: { vi: 'Quận quốc song hành', zh: '郡国并行', py: 'jùn guó bìngxíng', mean: 'quận huyện xen nước chư hầu', grp: 'cu', fx: { gold: .05, loy: 2, gov: .15 },
+    hist: 'Hán Cao Tổ vừa đặt quận huyện, vừa phong vương cho con em – dung hòa hai lối Tần và Chu; về sau gây loạn Bảy nước (154 TCN).' },
+  tamtinh: { vi: 'Tam tỉnh lục bộ', zh: '三省六部', py: 'sān shěng liù bù', mean: 'ba sảnh sáu bộ', grp: 'cu', need: 4, fx: { office: .25, sk: 1, gold: .03 },
+    hist: 'Nhà Tùy, Đường chia việc nước cho Trung thư (soạn chiếu), Môn hạ (thẩm tra), Thượng thư (thi hành) với sáu bộ Lại, Hộ, Lễ, Binh, Hình, Công – Đại Việt thời Lê cũng dùng.' },
+  bolac: { vi: 'Liên minh bộ lạc', zh: '部落联盟', py: 'bùluò liánméng', mean: 'các bộ lạc cùng tôn một thủ lĩnh', grp: 'cu', fx: { army: .08, gold: -.1, rec: -.1, office: -.2 },
+    hist: 'Hung Nô, Tiên Ti, Mông Cổ: các bộ lạc du mục họp lại dưới một Thiền Vu hay Khả Hãn; mạnh khi có thủ lĩnh giỏi, tan rã khi tranh ngôi.' },
+  thanquyen: { vi: 'Thần quyền', zh: '神权政治', py: 'shénquán zhèngzhì', mean: 'cai trị nhân danh thần linh', grp: 'cu', fx: { loy: 8, sk: -1, revolt: -.2 },
+    hist: 'Vua là con trời hay giáo sĩ nắm quyền: Ai Cập cổ, Tây Tạng thời Đạt Lai Lạt Ma. Dân tin phục nhưng khó đổi mới.' },
+  conghoaqt: { vi: 'Cộng hòa quý tộc', zh: '贵族共和', py: 'guìzú gònghé', mean: 'hội đồng quý tộc cùng cầm quyền', grp: 'cu', fx: { gold: .06, diplo: 8, pres: .3, army: -.03 },
+    hist: 'La Mã (509–27 TCN) do Viện Nguyên lão và hai quan chấp chính cai trị; ở Ấn Độ cổ có các "gaṇa-saṅgha" như Vajji, quê của Đức Phật.' },
+  laphien: { vi: 'Quân chủ lập hiến', zh: '君主立宪', py: 'jūnzhǔ lìxiàn', mean: 'vua trị theo hiến pháp', grp: 'moi', need: 14, fx: { gold: .08, loy: 4, sk: 1, office: .1 },
+    hist: 'Anh sau Cách mạng 1688–1689, Nhật Bản thời Minh Trị (Hiến pháp 1889): vua vẫn ở ngôi nhưng quyền theo hiến pháp và nghị viện.' },
+  danchu: { vi: 'Cộng hòa dân chủ', zh: '民主共和', py: 'mínzhǔ gònghé', mean: 'dân bầu người cầm quyền', grp: 'moi', need: 16, fx: { gold: .12, sk: 2, loy: 5, pres: .4, warPres: 6, army: -.03 },
+    hist: 'Hợp chúng quốc Hoa Kỳ (Hiến pháp 1787), Cộng hòa Pháp (1792). Ở châu Á: Trung Hoa Dân Quốc (1912), Việt Nam Dân chủ Cộng hòa (1945).' },
+  xhcn: { vi: 'Xã hội chủ nghĩa', zh: '社会主义', py: 'shèhuì zhǔyì', mean: 'của cải chung, phân phối công bằng', grp: 'moi', need: 16, fx: { food: .15, loy: 6, rec: -.1, works: -.15, gold: -.05, cap: .2 },
+    hist: 'Học thuyết của Marx và Engels (Tuyên ngôn của Đảng Cộng sản, 1848). Liên Xô (1922), Trung Quốc (1949), Việt Nam… xây dựng theo con đường xã hội chủ nghĩa.' },
+  phatxit: { vi: 'Phát xít', zh: '法西斯', py: 'fǎxīsī', mean: 'độc tài, đề cao quân đội, đàn áp', grp: 'moi', need: 16, warn: true, fx: { army: .15, rec: -.15, loy: -10, revolt: .5, diplo: -30, relAll: -1.5, pres: -.4 },
+    hist: 'Ý của Mussolini (1922), Đức Quốc xã (1933), quân phiệt Nhật: gây Thế chiến II với hàng chục triệu người chết, bị phe Đồng minh đánh bại năm 1945. Trong game: quân mạnh lên nhưng dân oán, cả thế giới thù ghét.' },
+  dangta: { vi: 'Đảng tự soạn', zh: '自创党', py: 'zìchuàng dǎng', mean: 'đường lối do bạn đặt', grp: 'moi', need: 12, party: true, fx: {},
+    hist: 'Bạn đặt tên đảng, chọn 3 điều trong cương lĩnh. Lịch sử có rất nhiều đảng tự lập cương lĩnh, như Tam dân chủ nghĩa của Tôn Trung Sơn (dân tộc, dân quyền, dân sinh, 1905).' }
+};
+/* cương lĩnh cho đảng tự soạn: chọn 3 */
+export const PLANKS = {
+  dansinh: { vi: 'Dân sinh', zh: '民生', py: 'mínshēng', fx: { food: .12, loy: 3 } },
+  phuquoc: { vi: 'Phú quốc', zh: '富国', py: 'fùguó', fx: { gold: .12 } },
+  cuongbinh: { vi: 'Cường binh', zh: '强兵', py: 'qiángbīng', fx: { army: .08, rec: -.05 } },
+  khaitri: { vi: 'Khai trí', zh: '开智', py: 'kāizhì', fx: { sk: 2 } },
+  doanket: { vi: 'Đoàn kết dân tộc', zh: '民族团结', py: 'mínzú tuánjié', fx: { loy: 6, revolt: -.25 } },
+  hoabinh: { vi: 'Hòa bình hữu nghị', zh: '和平友好', py: 'hépíng yǒuhǎo', fx: { diplo: 12, relAll: .5 } },
+  kycuong: { vi: 'Kỷ cương liêm chính', zh: '廉政', py: 'liánzhèng', fx: { office: .15, gov: .2 } },
+  khaimo: { vi: 'Công nghiệp hóa', zh: '工业化', py: 'gōngyèhuà', fx: { works: -.2, gold: .05 } }
+};
+export const POWERS = {
+  taptrung: { vi: 'Tập quyền trung ương', zh: '中央集权', py: 'zhōngyāng jíquán', mean: 'mọi quyền ở triều đình', fx: { gold: .05, office: .1, loy: -2 },
+    hist: 'Lối của Tần, Hán Vũ Đế, Minh Thái Tổ (bỏ chức Thừa tướng năm 1380, vua nắm thẳng sáu bộ).' },
+  phanquyen: { vi: 'Phân quyền địa phương', zh: '地方分权', py: 'dìfāng fēnquán', mean: 'giao bớt quyền cho quận thủ', fx: { gov: .5, loy: 4, gold: -.04, revolt: -.1 },
+    hist: 'Nhà Đường giao binh quyền cho Tiết độ sứ ở biên ải – quản biên giỏi nhưng sinh loạn An Sử (755).' },
+  tamquyen: { vi: 'Tam quyền phân lập', zh: '三权分立', py: 'sān quán fēnlì', mean: 'lập pháp, hành pháp, tư pháp tách riêng', need: 14, fx: { revolt: -.3, gold: .03, office: .05, warPres: 4 },
+    hist: 'Montesquieu nêu trong "Tinh thần pháp luật" (1748); Hiến pháp Hoa Kỳ 1787 áp dụng: quốc hội làm luật, tổng thống thi hành, tòa án xét xử.' }
+};
+export const POLICIES = {
+  trongnong: { vi: 'Trọng nông ức thương', zh: '重农抑商', py: 'zhòng nóng yì shāng', mean: 'coi trọng nghề nông', g: 'kt', fx: { food: .15, gold: -.08 },
+    hist: 'Thương Ưởng nước Tần (thế kỷ 4 TCN) đề cao nghề nông và đánh trận, hạn chế buôn bán.' },
+  trongthuong: { vi: 'Trọng thương', zh: '重商', py: 'zhòng shāng', mean: 'mở mang buôn bán', g: 'kt', fx: { gold: .14, food: -.05 },
+    hist: 'Quản Trọng giúp Tề Hoàn Công làm giàu nhờ muối, cá, buôn bán (thế kỷ 7 TCN).' },
+  muoisat: { vi: 'Muối sắt quốc doanh', zh: '盐铁专卖', py: 'yán tiě zhuānmài', mean: 'nhà nước giữ độc quyền muối và sắt', g: 'kt', fx: { gold: .12, loy: -3 },
+    hist: 'Hán Vũ Đế giao Tang Hoằng Dương lập độc quyền muối sắt (119 TCN) để có tiền đánh Hung Nô; năm 81 TCN triều đình còn họp bàn tranh luận (Diêm thiết luận).' },
+  khinhdao: { vi: 'Khinh dao bạc phú', zh: '轻徭薄赋', py: 'qīng yáo bó fù', mean: 'nhẹ lao dịch, ít thuế', g: 'kt', fx: { loy: 7, gold: -.1 },
+    hist: 'Văn Đế, Cảnh Đế nhà Hán giảm thuế ruộng còn 1/30, dân giàu lên – sử gọi "Văn Cảnh chi trị".' },
+  dondien: { vi: 'Đồn điền', zh: '屯田', py: 'túntián', mean: 'lính vừa cày ruộng vừa giữ đất', g: 'kt', fx: { food: .1, upk: -.08 },
+    hist: 'Tào Tháo lập đồn điền ở Hứa Hạ (196), nhờ đó đủ lương thống nhất phương Bắc; nhà Lê, nhà Nguyễn ở Việt Nam cũng lập đồn điền khai hoang.' },
+  quandien: { vi: 'Quân điền', zh: '均田制', py: 'jūntián zhì', mean: 'chia ruộng đều theo đầu người', g: 'kt', fx: { food: .08, loy: 3 },
+    hist: 'Bắc Ngụy Hiếu Văn Đế ban phép quân điền (485), các triều Tùy, Đường dùng tiếp; Việt Nam có phép quân điền thời Lê Thánh Tông (1477).' },
+  thongthuong: { vi: 'Mở cửa thông thương', zh: '通商', py: 'tōngshāng', mean: 'cho thuyền buôn nước ngoài vào', g: 'kt', fx: { gold: .1, diplo: 5, loy: -2 },
+    hist: 'Hội An, Phố Hiến thế kỷ 17 đón thuyền Nhật, Hoa, Hà Lan; nhà Thanh chỉ mở một cửa Quảng Châu (1757).' },
+  haicam: { vi: 'Hải cấm', zh: '海禁', py: 'hǎijìn', mean: 'cấm ra biển buôn bán', g: 'kt', fx: { loy: 2, gold: -.08, revolt: -.05 },
+    hist: 'Minh Thái Tổ cấm dân ra biển (1371) để chặn giặc Oa; buôn lậu và hải tặc lại tăng.' },
+  phubinh: { vi: 'Phủ binh', zh: '府兵制', py: 'fǔbīng zhì', mean: 'nông dân thay phiên làm lính', g: 'qs', fx: { upk: -.15, army: -.03 },
+    hist: 'Tây Ngụy – Tùy – Đường: lính được cấp ruộng, lúc nhàn cày cấy, lúc có việc ra trận. Nhà Lý, Trần ở Việt Nam có phép "ngụ binh ư nông".' },
+  mobinh: { vi: 'Mộ binh', zh: '募兵制', py: 'mùbīng zhì', mean: 'thuê lính chuyên nghiệp', g: 'qs', fx: { cap: .3, upk: .1, army: .04 },
+    hist: 'Nhà Đường từ giữa thế kỷ 8, nhà Tống: lính ăn lương nhà nước, giỏi nghề nhưng tốn kém.' },
+  nghiavu: { vi: 'Nghĩa vụ quân sự', zh: '义务兵役', py: 'yìwù bīngyì', mean: 'trai tráng đều phải đi lính', g: 'qs', need: 14, fx: { cap: .5, loy: -3 },
+    hist: 'Pháp ban lệnh "tổng động viên" (levée en masse, 1793); Nhật Minh Trị ban luật trưng binh năm 1873.' },
+  baogiap: { vi: 'Bảo giáp', zh: '保甲法', py: 'bǎojiǎ fǎ', mean: 'dân các xóm tự canh giữ', g: 'qs', fx: { revolt: -.25, loy: -1 },
+    hist: 'Vương An Thạch đời Tống (1070) lập phép bảo giáp: mười nhà một bảo, cùng giữ trật tự, luyện võ.' },
+  khoacu: { vi: 'Khoa cử', zh: '科举', py: 'kējǔ', mean: 'thi chọn người tài', g: 'xh', fx: { hire: -.25, office: .1, sk: .5 },
+    hist: 'Nhà Tùy mở khoa thi (605); Việt Nam có khoa thi đầu tiên năm 1075 đời Lý Nhân Tông, khoa cuối năm 1919.' },
+  hocduong: { vi: 'Mở trường dạy chữ', zh: '兴学', py: 'xīngxué', mean: 'mở mang việc học', g: 'xh', fx: { sk: 1.5, gold: -.04 },
+    hist: 'Hán Vũ Đế lập Thái học (124 TCN); Lý Thánh Tông lập Văn Miếu (1070), Lý Nhân Tông lập Quốc Tử Giám (1076).' },
+  phatchan: { vi: 'Thường bình – phát chẩn', zh: '常平赈济', py: 'chángpíng zhènjì', mean: 'trữ lúa lúc được mùa, phát cho dân lúc đói', g: 'xh', fx: { dis: -.4, gold: -.03 },
+    hist: 'Kho thường bình có từ Hán Tuyên Đế (54 TCN): mua lúa khi rẻ, bán ra khi đói kém để giữ giá.' },
+  yte: { vi: 'Y tế cộng đồng', zh: '公共卫生', py: 'gōnggòng wèishēng', mean: 'thầy thuốc chữa dịch, giữ sạch nước', g: 'xh', fx: { dis: -.3, loy: 2, gold: -.03 },
+    hist: 'Trương Trọng Cảnh soạn "Thương hàn tạp bệnh luận" sau các trận dịch cuối Hán; Tuệ Tĩnh, Hải Thượng Lãn Ông là danh y Việt Nam.' },
+  hoathan: { vi: 'Hòa thân', zh: '和亲', py: 'héqīn', mean: 'gả công chúa để giữ hòa hiếu', g: 'ng', fx: { diplo: 10, pres: -.2 },
+    hist: 'Sau trận Bạch Đăng (200 TCN), Hán Cao Tổ gả công chúa cho Thiền Vu Mặc Đốn để giữ hòa với Hung Nô.' },
+  viengiao: { vi: 'Viễn giao cận công', zh: '远交近攻', py: 'yuǎn jiāo jìn gōng', mean: 'thân nước xa, đánh nước gần', g: 'ng', fx: { diplo: 6, army: .03 },
+    hist: 'Phạm Thư hiến kế cho Tần Chiêu Tương Vương (270 TCN) – nền móng để Tần lần lượt diệt sáu nước.' }
+};
+export const POL_GRP = { kt: 'Kinh tế', qs: 'Quân sự', xh: 'Xã hội', ng: 'Ngoại giao' };
+export const REG_COST = 300, POL_COST = 60;   // vàng đổi thể chế / đổi chính sách
+/* thể chế mặc định của máy theo văn hóa */
+export const regOfCulture = c => ['steppe', 'forest'].includes(c) ? 'bolac' : c === 'tibet' ? 'thanquyen' : 'quanchu';

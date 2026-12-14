@@ -618,3 +618,17 @@ export const XG_GIV = [['Văn', '文', 'wén'], ['Bá', '伯', 'bó'], ['Trọng
 
 for (const f of FACTIONS) if (!f.rg) f.rg = f.neutral ? '' : 'tn';
 export const CN_COUNT = PROVS.findIndex(p => p.id === 'longthanh');   // 59 thành đầu là Trung Nguyên
+
+/* ---------- phần 4: khoa học vượt thời đại, đội rèn 5–6, quân giới mới, tài nguyên, công trình mới ---------- */
+import { TECHS_ADD, ERA_ADD, FORGE_ADD, ARMORY_ADD, LINE_ADD, RESOURCES, BUILD_ADD } from './data-modern.js';
+Object.assign(TECHS, TECHS_ADD); ERA_VI.push(...ERA_ADD); FORGE.push(...FORGE_ADD);
+for (const k in ARMORY_ADD) (ARMORY[k] = ARMORY[k] || []).push(...ARMORY_ADD[k]);
+Object.assign(ARMORY_LINE, LINE_ADD);
+export { RESOURCES, BUILD_ADD };
+
+/* ---------- phần 4: thành, nước, nhân vật của toàn châu Á năm 206 TCN (nối đuôi: thứ tự 126 thành cũ giữ nguyên để ván cũ vẫn đúng) ---------- */
+import { PROVS_ASIA, FACTIONS_ASIA, GENS_ASIA, REGIONS_ASIA, RES, ROUTES_ASIA, STRAITS_ASIA, TRAITS_ASIA } from './data-asia.js';
+PROVS.push(...PROVS_ASIA); GENS.push(...GENS_ASIA);
+FACTIONS.splice(FACTIONS.findIndex(f => f.neutral), 0, ...FACTIONS_ASIA);
+Object.assign(REGIONS, REGIONS_ASIA); Object.assign(TRAITS, TRAITS_ASIA); ROUTES.push(...ROUTES_ASIA); STRAITS.push(...STRAITS_ASIA);
+for (const p of PROVS) p.res = RES[p.id] || [];

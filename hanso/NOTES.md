@@ -8,6 +8,8 @@ sa bàn châu Á 126 thành / 49 nước, phò tá thăng quan, sáng kiến, t�
 bộ máy nhà nước… bệnh viện, trường học… ban bố quận huyện, đặt tên… đội rèn, kĩ sư cải tiến cầu đường… chế ra súng… bom… nhớ lưu bản vừa chơi"):
 điều quân (gộp, tách, bổ sung, giữ thành, quân đoàn theo chủ lực), triều đình Tam công Cửu khanh, chức võ và tước, chiêu hiền, quận huyện,
 y quán, học cung, công xưởng, đội rèn – quân giới tới bom/súng, công binh làm đường bắc cầu, ván cũ chơi tiếp được + sao lưu ra mã.
+**Phần 4** (14/12, Bảo: "theo tư liệu lịch sử có thật… thiên tai, hạn hán, dịch bệnh… thay được chế độ nhà nước (XHCN, dân chủ, phát xít, hoặc đảng tự soạn)… phân quyền… tướng vừa cầm quân vừa giữ chức… khoa học… súng, máy bay, thuyền, khoáng sản… thời Minh, Tam Quốc, Càn Long… mở rộng map… Việt Nam, Ấn Độ, Nga… toàn vẹn châu lục… người đánh nhau tự nhiên hơn, cảnh chuyển mượt… nhớ cho tôi chơi tiếp tiến trình cũ"):
+sa bàn toàn châu Á (bờ biển thật), bốn thời đại, thể chế – đảng – phân quyền – chính sách, thiên tai theo ghi chép thật, khoa học vượt thời đại, tài nguyên – mỏ, đấu tướng và chuyển cảnh mượt hơn.
 Đây là **game phụ để học lịch sử** (Bảo xác nhận), không thay ưu tiên game Khách sạn.
 **Chưa duyệt đăng** (Bảo: "chưa đăng vội, làm cho hoàn hảo trước") – chỉ ở nhánh làm việc và bản xem thử riêng tư trên claude.ai:
 https://claude.ai/artifact/TFaqmwqKXJj6XDN1hdKAmx (bản xem thử tải Three.js r170 từ cdn.jsdelivr.net – đúng tệp npm three@0.170.0,
@@ -101,6 +103,29 @@ Ván có dùng mật lệnh được ghi chú ở màn kết thúc (`S.cheat`).
   Đường và cầu vẽ trên sa bàn (`map.setRoads`).
 - Máy cũng mua quân giới (thỉnh thoảng khi dư vàng) và vẫn tự gộp quân như trước.
 
+## Phần 4: toàn châu Á, bốn thời đại, thể chế, thiên tai, khoa học vượt thời đại
+- **Sa bàn:** kinh độ 26–170°Đ, vĩ độ −11–75°B (`geo.js`). Bờ biển lấy từ Natural Earth land 50m (phạm vi công cộng, gói npm `world-atlas`), chuyển bằng
+  `tools/hanso/coast.cjs` (cách tải dữ liệu ghi ở đầu tệp) thành `tools/hanso/land.json` (chỉ dùng lúc nướng). Chukotka vắt qua kinh tuyến 180° nên kinh độ âm phải cộng 360.
+  Sông núi sa mạc hồ của vùng mới thêm ở cuối `geo.js`. Châu Phi, châu Âu ở mép bản đồ tô mờ (`outsideK` trong `bake.js`), không có thành.
+  Ảnh: địa hình 4096 px (máy tính) / 2560 px (điện thoại), lưới độ cao 1024. Thành mới nối đuôi `PROVS` (thứ tự 126 thành cũ giữ nguyên để ván cũ vẫn đúng).
+- **Ván cũ:** `S.v = 4`, khoá vẫn `bk_hanso_v2`. `migrate()` thêm thành, nước, nhân vật mới (chủ năm 206 TCN) vào ván đang chơi, đặt thể chế mặc định.
+  Màn đầu có nút "Mở ván từ mã sao lưu". Đã thử bằng mã sao lưu Bảo gửi 14/12 (Hào kiệt tự lập, tháng thứ 22, 104 thành) – mã không đưa vào repo.
+- **Thời đại** (`scen.js`, `scen-*.js`, `story.js`): `S.scen`; Hán Sở dùng dữ liệu gốc; Tam Quốc (200), Nguyên mạt – Minh sơ (1363), Càn Long (1771) nạp khi chọn.
+  Mỗi thời đại: phe, tướng, chủ thành (`own`), tên thành theo thời (`names`), quan hệ, sáng kiến có sẵn (`tech`, viết tắt `all0`…`all3`),
+  sự kiện cốt truyện dạng khai báo (`events`, hiệu ứng `fx` như `['gold','actor',100]`, xem đầu `story.js`), mỗi sự kiện có `hist` hiện thành mục **Sử thật**.
+- **Thể chế** (`polity.js`, Triều đình → thẻ Thể chế): 7 thể chế truyền thống + 5 hiện đại (cần 12–16 sáng kiến; Phát xít có cảnh báo và cái giá lớn),
+  đảng tự soạn (tên, chữ, 3 điều cương lĩnh `PLANKS`), 3 kiểu phân quyền, 18 chính sách (3 chỗ, thêm chỗ với Tam tỉnh lục bộ / Dân chủ / Lập hiến / Thừa tướng giỏi).
+  Hiệu ứng cộng dồn ở `Game.gk(f)`. Đổi thể chế 300 vàng, dân tâm −10, 12 tháng mới đổi tiếp. Tướng giữ chức vẫn cầm quân.
+- **Thiên tai** (`history.js` do trợ lý soạn: 78 ghi chép có nguồn, 41 vùng rủi ro; `disaster.js` luật chơi): hạn, lũ, dịch (lây sang thành bên), châu chấu,
+  động đất (phá tường), bão, rét hại, nạn đói. Cứu tế 6 cách (`ACTS`), máy tự cứu tế. Giảm nhẹ: chính sách Thường bình / Y tế, sáng kiến Thường bình thương, Chủng đậu, Vắc-xin, y quán.
+- **Khoa học vượt thời đại** (`data-modern.js`): 17 sáng kiến thời Cận đại – Hiện đại (đại bác, súng hỏa mai, bảo thuyền, chủng đậu, than, vận hà, ngô khoai,
+  máy hơi nước, đường sắt 0,3 bước/chặng, tàu hơi nước, điện báo, máy bay +1 bước, súng máy, phân bón, dầu mỏ, xe tăng, vắc-xin), đội rèn bậc 5–6,
+  quân giới mới + dòng Không quân. Tài nguyên 17 loại (`RESOURCES`, `PROVS[i].res`), công trình Khai mỏ / Bến cảng (thành ven biển, `WD.coast`) / Nhà máy.
+  Mật lệnh `bao3` giờ mở cả sáng kiến hiện đại.
+- **Đồ hoạ:** đấu tướng dùng khớp lò xo có giảm chấn (tay vung quá đà rồi về), chiêu có lấy đà – ra đòn – giữ thế – thu thế, đứng thở và dồn trọng tâm,
+  trúng đòn giật đầu ngẫu nhiên; vào trận có vòng tròn mở dần, về bản đồ có lóe sáng; hộp thoại/bảng trượt vào; kéo bản đồ có quán tính, con lăn thu phóng êm,
+  bay máy quay theo quãng đường; nhãn tên tự tránh chồng nhau khi nhìn xa. Thêm 5 kiểu thành: Ba Tư, Ả Rập, Đông Nam Á, rừng phương Bắc, châu Âu.
+
 ## Nướng sa bàn (khi sửa `geo.js` hoặc vị trí/trọng số thành trong `data.js`)
 ```bash
 node tools/hanso/bake-run.js [--debug <thư mục>]     # ~8 giây; --debug thêm ảnh tô màu từng vùng có tên thành
@@ -122,6 +147,7 @@ ngưỡng máy tấn công người chơi theo độ khó (`need` trong `aiTurn`
 - `node tools/test/hanso-sim.mjs 40 so 7` – máy tự chơi (không trình duyệt); chế độ: `custom:thuong|nho|vo`, `officer:<gia thế>:<chúa>`, nước bất kỳ (`30 aulac 6`), thêm `--cheat` để thử mật lệnh.
 - `node tools/test/hanso.js tools/test/out 390 844` – trình duyệt: sa bàn châu Á, hành quân, đánh thành + đấu tướng tự động, mọi bảng, sáng kiến, mật lệnh, hết 2 tháng,
   3 gia thế, phò tá (2 tháng, quân lệnh), Âu Lạc. Đạt ở 360×640, 390×844, 1280×800.
+- Phần 4: `node tools/test/hanso-p4.mjs tools/test/out/hanso-old-so.json` – ván cũ lên v4, bốn thời đại máy tự chơi, thể chế, khoa học, tài nguyên, thiên tai, cứu tế.
 - Phần 3: `node tools/test/hanso-oldsave.mjs tools/test/out` dựng ván lưu của bản phần 2 (lấy mã từ commit `b8d4618` bằng `git archive`),
   rồi `node tools/test/hanso-p3.mjs tools/test/out/hanso-old-so.json tools/test/out/hanso-old-off.json` – mở ván cũ chơi tiếp 4 tháng, rồi
   thử tách/gộp/quân đoàn/giữ thành, bổ nhiệm, ban bố quận huyện, đặt tên, chiêu hiền, phong tước, đội rèn tới bom và súng, công binh, y quán.

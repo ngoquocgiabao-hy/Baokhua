@@ -1,9 +1,14 @@
 /* Hán Sở tranh hùng · giao diện và nối các phần: sa bàn 3D (map3d), luật chơi (game), đấu tướng (duel), âm thanh (audio) */
+import { useScen } from './game.js';
 import { buildWorld, newState, Game, TYPES, TYPE_VI, TYPE_ZH, COST, FOODC, BUILD, TERR, fmtT, OFFICER_LORDS, ERA_NEED, migrate } from './game.js';
 import { createMap } from './map3d.js';
+import { SCEN_LIST, loadScen, scenSync, ownerAt } from './scen.js';
 import { CX, CZ } from './geo.js';
 import { PROVS, FACTIONS, GENS, CY, CARDS, ITEMS, SLOTS, FAMILIES, DUEL_SKILLS, CMD_SKILLS, POEM, BOOT_STEPS, TECHS, TECH_BRANCH, ERA_VI, RANKS, GEN_RANKS, REGIONS, TRAITS, CN_COUNT, OFFICES, NOBLE, FORGE, ARMORY, ARMORY_LINE, WORKS, GOV_TITLE, XG_SUR } from './data.js';
 import { createDuel } from './duel.js';
+import { RESOURCES } from './data.js';
+import { REGIMES, POWERS, POLICIES, PLANKS, POL_GRP, REG_COST, POL_COST } from './polity.js';
+import { DIS_TYPES, actsFor, relief } from './disaster.js';
 import { createAudio } from './audio.js';
 
 const $ = s => document.querySelector(s);
@@ -30,7 +35,7 @@ async function boot() {
     const chars = [...new Set(FACTIONS.map(f => f.ch).concat(XG_SUR.map(x => x[1]), GENS.map(x => [...x.zh][0])))];
     map = await createMap({ canvas: $('#gl'), labels: $('#labels'), world: W, chars, geo: GEO, base: 'v/', step: k => bootStep(2 + k, ['Nạp địa hình…', 'Tô màu lãnh thổ…', 'Dựng khung sa bàn…', 'Đặt thành trì…'][k]) });
     map.onTap(onTap);
-    duel = createDuel({ renderer: map.renderer, root: $('#duel'), onStart: () => map.pause(), onEnd: () => map.resume(), sfx: k => audio?.sfx(k) });
+    duel = createDuel({ renderer: map.renderer, root: $('#duel'), onStart: () => map.pause(), onEnd: () => { map.resume(); document.body.classList.remove('map-in'); void document.body.offsetWidth; document.body.classList.add('map-in'); setTimeout(() => document.body.classList.remove('map-in'), 600); }, sfx: k => audio?.sfx(k) });
     audio = createAudio();
     /* sa bàn ban đầu theo năm 206 TCN */
     const S0 = newState(W, { seed: 1 }); const g0 = new Game(W, S0); syncWith(g0, S0);
@@ -42,29 +47,46 @@ async function boot() {
 
 /* ---------- màn đầu: chọn nhân vật / gia thế ---------- */
 let diff = store.get('bk_hanso_diff', 1);
-function showTitle() {
+let scen = store.get('bk_hanso_scen', 'hanso');
+async function showTitle() {
   const T = $('#title'), save = store.get(SAVE, null) || window.claude?.hot?.data?.save || null;
-  const so = FACTIONS[0], han = FACTIONS[1];
+  if (save?.scen && save.scen !== 'hanso') await loadScen(save.scen).catch(() => {});
+  if (scen !== 'hanso') { try { await loadScen(scen); } catch (e) { scen = 'hanso'; } }
+  const so = FACTIONS[0], han = FACTIONS[1], SCx = scenSync(scen);
+  const scenSeg = `<div class="scen">${SCEN_LIST.map(x => `<button data-sc="${x.id}" class="${x.id === scen ? 'on' : ''}"><span class="z" lang="zh-CN">${x.zh}</span><b>${esc(x.vi)}</b><small>${esc(x.y)}</small></button>`).join('')}</div>`;
   T.classList.add('on'); ['#hud', '#dock', '#endBtn', '#tools'].forEach(s => { $(s).hidden = true; });
   $('#menu').innerHTML = `
-    ${save && (save.v === 2 || save.v === 3) && !save.over ? `<button class="mcard" data-go="cont"><div class="seal" style="--c:${esc(colorOf(save.player, save))}" lang="zh-CN">${esc(chOf(save.player, save))}</div><div><b>Chơi tiếp</b><small>${esc(saveLabel(save))}</small></div></button>` : ''}
+    ${save && save.v >= 2 && !save.over ? `<button class="mcard" data-go="cont"><div class="seal" style="--c:${esc(colorOf(save.player, save))}" lang="zh-CN">${esc(chOf(save.player, save))}</div><div><b>Chơi tiếp</b><small>${esc(saveLabel(save))}</small></div></button>` : ''}
+    ${scenSeg}${scen !== 'hanso' ? scenMenu(SCx) : `
     <button class="mcard hero" data-go="so"><div class="seal" style="--c:${so.col}" lang="zh-CN">楚</div><div><b>Hạng Vũ · Tây Sở Bá Vương</b><small>${zl('西楚霸王', 'Xī Chǔ Bàwáng')} · gia thế Võ tướng · ngựa Ô Truy, đi 2 bước mỗi tháng</small></div></button>
     <button class="mcard" data-go="han"><div class="seal" style="--c:${han.col}" lang="zh-CN">汉</div><div><b>Lưu Bang · Hán vương</b><small>${zl('汉王', 'Hàn wáng')} · áo vải đất Bái, bị dồn vào Hán Trung</small></div></button>
     <button class="mcard" data-go="officer"><div class="seal" style="--c:#4a6a3a" lang="zh-CN">辅</div><div><b>Phò tá · làm quan, làm tướng</b><small>${zl('辅佐', 'fǔzuǒ', 'giúp chúa')} · theo một vị chúa, lập công, thăng quan, được phong vương</small></div></button>
     <button class="mcard" data-go="custom"><div class="seal" style="--c:#7a6a55" lang="zh-CN">宝</div><div><b>Hào kiệt tự lập</b><small>Chọn gia thế: Thương nhân, Nho gia hoặc Võ tướng – tự gây dựng cơ đồ</small></div></button>
-    <button class="mcard" data-go="other"><div class="seal" style="--c:#2a78c0" lang="zh-CN">王</div><div><b>Nước khác ở châu Á</b><small>18 chư hầu Trung Nguyên, Hung Nô, Âu Lạc, Nam Việt, Triều Tiên, Đông Doanh, Thân Độc…</small></div></button>
+    <button class="mcard" data-go="other"><div class="seal" style="--c:#2a78c0" lang="zh-CN">王</div><div><b>Nước khác ở châu Á</b><small>18 chư hầu Trung Nguyên, Hung Nô, Âu Lạc, Nam Việt, Triều Tiên, Đông Doanh, Thân Độc, Ba Tư, Tây Á, Đông Nam Á, Siberia…</small></div></button>`}
+    <button class="btn w" data-go="restore" style="margin-top:2px">Mở ván từ mã sao lưu<small>Dán mã HANSO-… đã cất để chơi tiếp</small></button>
     <div class="seg" id="diffSeg">${['Dễ', 'Thường', 'Khó'].map((t, i) => `<button data-d="${i}" class="${i === diff ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   $('#title').addEventListener('pointerdown', () => { audio.wake(); if (!g) audio.music(true, 'title'); }, { once: true });
   $('#menu').onclick = async e => {
+    const sc = e.target.closest('[data-sc]'); if (sc) { scen = sc.dataset.sc; store.set('bk_hanso_scen', scen); audio.sfx('ui'); return showTitle(); }
     const d = e.target.closest('[data-d]'); if (d) { diff = +d.dataset.d; store.set('bk_hanso_diff', diff); $('#diffSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.d === diff)); return; }
     const b = e.target.closest('[data-go]'); if (!b) return; audio.wake(); audio.sfx('ui');
     const k = b.dataset.go;
     if (k === 'cont') return start({ load: save });
+    if (k === 'restore') return restoreDlg();
+    if (scen !== 'hanso' && k.startsWith('f:')) return start({ scen, faction: k.slice(2) });
     if (k === 'custom') return pickFamily();
     if (k === 'officer') return pickOfficer();
     if (k === 'other') return pickFaction();
-    start({ faction: k });
+    start({ scen, faction: k });
   };
+}
+function scenMenu(SCx) {
+  const fc = id => SCx.facMap[id], gr = id => SCx.genMap[fc(id)?.ruler];
+  const hero = id => { const f = fc(id), r = gr(id); if (!f) return ''; return `<button class="mcard ${id === SCx.heroes?.[0] ? 'hero' : ''}" data-go="f:${id}"><div class="seal" style="--c:${f.col}" lang="zh-CN">${esc(f.ch)}</div><div><b>${esc(r ? r.vi + ' · ' : '')}${esc(f.vi)}</b><small>${zl(f.zh, f.py)}${r?.bio ? ' · ' + esc(r.bio.slice(0, 90)) + (r.bio.length > 90 ? '…' : '') : ''}</small></div></button>`; };
+  return `<div class="note" style="margin:0">${zl(SCx.zh, SCx.py, SCx.mean)} · ${zhw(SCx.blurb || '')}</div>${(SCx.heroes || []).map(hero).join('')}
+    <button class="mcard" data-go="officer"><div class="seal" style="--c:#4a6a3a" lang="zh-CN">辅</div><div><b>Phò tá · làm quan, làm tướng</b><small>${zl('辅佐', 'fǔzuǒ', 'giúp chúa')} · theo một vị chúa, lập công, thăng quan</small></div></button>
+    <button class="mcard" data-go="custom"><div class="seal" style="--c:#7a6a55" lang="zh-CN">宝</div><div><b>Hào kiệt tự lập</b><small>Chọn gia thế: Thương nhân, Nho gia hoặc Võ tướng</small></div></button>
+    <button class="mcard" data-go="other"><div class="seal" style="--c:#2a78c0" lang="zh-CN">王</div><div><b>Nước khác ở châu Á</b><small>Chọn bất kỳ nước nào của thời này</small></div></button>`;
 }
 function pickFamily() {
   let fam = 'vo';
@@ -72,45 +94,48 @@ function pickFamily() {
     $('#menu').innerHTML = `<h3 style="text-align:center;margin:0">Chọn gia thế · ${zl('家世', 'jiāshì', 'dòng dõi')}</h3>
     <div class="fams">${['thuong', 'nho', 'vo'].map(k => { const F = FAMILIES[k]; return `<button class="fam ${k === fam ? 'on' : ''}" data-f="${k}"><div class="fz" style="color:${F.col}" lang="zh-CN">${F.zh}</div><b>${F.vi}</b> <span class="py">${F.py}</span><ul>${F.pros.map(x => `<li>${esc(x)}</li>`).join('')}${F.cons.map(x => `<li style="color:#e8a89a">${esc(x)}</li>`).join('')}</ul></button>`; }).join('')}</div>
     <div class="note">${zhw(FAMILIES[fam].uniq)}</div>
-    <div class="note">Nơi dấy nghĩa: <b>${esc(PROVS[W.idx[{ thuong: 'dinhdao', nho: 'khucphu', vo: 'uyen' }[fam]]].vi)}</b> – ${esc({ thuong: 'chợ lớn nhất thiên hạ', nho: 'quê Khổng Tử, đất Lỗ', vo: 'đất luyện sắt Nam Dương, cùng hào kiệt Vương Lăng' }[fam])}.</div>
+    <div class="note">Nơi dấy nghĩa: <b>${esc(scenSync(scen).names?.[(scenSync(scen).customStart || {})[fam]]?.[0] || PROVS[W.idx[(scenSync(scen).customStart || { thuong: 'dinhdao', nho: 'khucphu', vo: 'uyen' })[fam]]]?.vi || '')}</b>${scen === 'hanso' ? ' – ' + esc({ thuong: 'chợ lớn nhất thiên hạ', nho: 'quê Khổng Tử, đất Lỗ', vo: 'đất luyện sắt Nam Dương, cùng hào kiệt Vương Lăng' }[fam]) : ''}.</div>
     <label class="sub" for="heroName">Tên nhân vật</label><input type="text" id="heroName" maxlength="18" value="A Bảo" autocomplete="off">
     <div class="row"><button class="btn w" data-b="back">Quay lại</button><button class="btn pri w" data-b="go">Dấy nghĩa</button></div>`;
   };
   draw();
   $('#menu').onclick = e => { const f = e.target.closest('[data-f]'); if (f) { const nm = $('#heroName')?.value; fam = f.dataset.f; draw(); if (nm) $('#heroName').value = nm; return; }
-    const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'back') return showTitle(); start({ mode: 'custom', family: fam, name: ($('#heroName').value || 'A Bảo').trim() || 'A Bảo' }); };
+    const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'back') return showTitle(); start({ scen, mode: 'custom', family: fam, name: ($('#heroName').value || 'A Bảo').trim() || 'A Bảo' }); };
 }
 function pickFaction() {
-  const one = f => { const r = GENS.find(x => x.id === f.ruler); const n = PROVS.filter(p => p.o === f.id).length, tr = f.trait ? TRAITS[f.trait] : null;
+  const SCx = scenSync(scen), one = f => { const r = SCx.genMap[f.ruler] || { vi: '', fam: 'vo' }; const n = PROVS.filter((p, i) => ownerAt(SCx, i) === f.id).length, tr = f.trait ? TRAITS[f.trait] : null;
     return `<button class="item" data-f="${f.id}"><div class="seal" style="--c:${f.col}" lang="zh-CN">${f.ch}</div><div class="mid"><b>${esc(f.vi)} · ${esc(r.vi)}</b><span class="sub">${zl(f.zh, f.py)} · ${n} thành · ${esc(FAMILIES[r.fam].vi)}${tr ? ` · ${esc(tr.vi)}` : ''}</span></div></button>`; };
-  $('#menu').innerHTML = Object.entries(REGIONS).map(([rg, vi]) => { const L = FACTIONS.filter(f => !f.neutral && f.rg === rg && f.id !== 'so' && f.id !== 'han'); return L.length ? `<div class="rgh">${esc(vi)}</div><div class="list">${L.map(one).join('')}</div>` : ''; }).join('') +
+  const RG = { ...REGIONS }; for (const f of SCx.factions) if (f.rg && !RG[f.rg]) RG[f.rg] = f.rg;
+  $('#menu').innerHTML = Object.entries(RG).map(([rg, vi]) => { const L = SCx.factions.filter(f => !f.neutral && f.rg === rg && !(scen === 'hanso' && (f.id === 'so' || f.id === 'han')) && PROVS.some((p, i) => ownerAt(SCx, i) === f.id)); return L.length ? `<div class="rgh">${esc(vi)}</div><div class="list">${L.map(one).join('')}</div>` : ''; }).join('') +
     `<div class="row"><button class="btn w" data-b="back">Quay lại</button></div>`;
-  $('#menu').onclick = e => { const f = e.target.closest('[data-f]'); if (f) return start({ faction: f.dataset.f }); if (e.target.closest('[data-b]')) showTitle(); };
+  $('#menu').onclick = e => { const f = e.target.closest('[data-f]'); if (f) return start({ scen, faction: f.dataset.f }); if (e.target.closest('[data-b]')) showTitle(); };
 }
 function pickOfficer() {
-  let fam = 'vo', lord = 'han';
+  const SCx = scenSync(scen), LORDS = SCx.officerLords || OFFICER_LORDS; let fam = 'vo', lord = LORDS[0];
   const draw = () => {
     $('#menu').innerHTML = `<h3 style="text-align:center;margin:0">Phò tá · ${zl('辅佐', 'fǔzuǒ', 'giúp chúa')}</h3>
     <div class="sub" style="text-align:center">Bắt đầu là quan nhỏ cầm vài nghìn bộ khúc. Làm theo quân lệnh, đánh thành, dâng sáng kiến để lập công – đủ công thì thăng quan, cao nhất được phong vương.</div>
     <div class="fams">${['thuong', 'nho', 'vo'].map(k => { const F = FAMILIES[k], R = RANKS[k]; return `<button class="fam ${k === fam ? 'on' : ''}" data-f="${k}"><div class="fz" style="color:${F.col}" lang="zh-CN">${F.zh}</div><b>${F.vi}</b> <span class="py">${F.py}</span><ul><li>${esc(R[0].vi)} → ${esc(R[3].vi)} → ${esc(R[5].vi)}</li><li>${esc({ vo: 'Quân lệnh: đánh thành, luyện quân', nho: 'Quân lệnh: dâng sáng kiến, đánh thành', thuong: 'Quân lệnh: nộp vàng, đánh thành' }[k])}</li></ul></button>`; }).join('')}</div>
-    <h3>Theo phò</h3><div class="list">${OFFICER_LORDS.map(id => { const f = FACTIONS.find(x => x.id === id), r = GENS.find(x => x.id === f.ruler); return `<button class="item ${id === lord ? 'on' : ''}" data-l="${id}" style="${id === lord ? 'border-color:var(--gold);background:#2b1f17' : ''}"><div class="seal" style="--c:${f.col}" lang="zh-CN">${f.ch}</div><div class="mid"><b>${esc(r.vi)} · ${esc(f.title)}</b><span class="sub">${esc(f.vi)} · ${zl(f.zh, f.py)} · ${PROVS.filter(p => p.o === id).length} thành</span></div></button>`; }).join('')}</div>
+    <h3>Theo phò</h3><div class="list">${LORDS.filter(id => SCx.facMap[id]).map(id => { const f = SCx.facMap[id], r = SCx.genMap[f.ruler] || { vi: '' }; return `<button class="item ${id === lord ? 'on' : ''}" data-l="${id}" style="${id === lord ? 'border-color:var(--gold);background:#2b1f17' : ''}"><div class="seal" style="--c:${f.col}" lang="zh-CN">${f.ch}</div><div class="mid"><b>${esc(r.vi)} · ${esc(f.title)}</b><span class="sub">${esc(f.vi)} · ${zl(f.zh, f.py)} · ${PROVS.filter(p => p.o === id).length} thành</span></div></button>`; }).join('')}</div>
     <label class="sub" for="heroName">Tên nhân vật</label><input type="text" id="heroName" maxlength="18" value="A Bảo" autocomplete="off">
     <div class="row"><button class="btn w" data-b="back">Quay lại</button><button class="btn pri w" data-b="go">Xin theo phò</button></div>`;
   };
   draw();
   $('#menu').onclick = e => { const nm = $('#heroName')?.value; const f = e.target.closest('[data-f]'), l = e.target.closest('[data-l]');
     if (f || l) { if (f) fam = f.dataset.f; if (l) lord = l.dataset.l; draw(); if (nm) $('#heroName').value = nm; return; }
-    const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'back') return showTitle(); start({ mode: 'officer', family: fam, lord, name: ($('#heroName').value || 'A Bảo').trim() || 'A Bảo' }); };
+    const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'back') return showTitle(); start({ scen, mode: 'officer', family: fam, lord, name: ($('#heroName').value || 'A Bảo').trim() || 'A Bảo' }); };
 }
-function saveLabel(s) { const m0 = 4 + s.turn - 1, y = 206 - Math.floor((m0 - 1) / 12), m = ((m0 - 1) % 12) + 1; const n = s.P.filter(p => p.o === s.player).length; return `${facName(s.player, s)} · tháng ${m} năm ${y} TCN · ${n} thành`; }
-const facName = (id, s) => id === 'ta' && s?.custom ? s.custom.fac.vi : FACTIONS.find(f => f.id === id)?.vi || id;
-const colorOf = (id, s) => id === 'ta' ? (s?.custom?.fac.col || '#f4efe2') : FACTIONS.find(f => f.id === id)?.col || '#888';
-const chOf = (id, s) => id === 'ta' ? '宝' : FACTIONS.find(f => f.id === id)?.ch || '?';
+function saveLabel(s) { const sc = scenSync(s.scen), m0 = sc.m0 + s.turn - 1, k = Math.floor((m0 - 1) / 12), y = sc.bc ? sc.y0 - k : sc.y0 + k, m = ((m0 - 1) % 12) + 1; const n = s.P.filter(p => p.o === s.player).length; return `${sc.id !== 'hanso' ? sc.vi + ' · ' : ''}${facName(s.player, s)} · tháng ${m} năm ${y}${sc.bc ? ' TCN' : ''} · ${n} thành`; }
+const facDef = (id, s) => scenSync(s?.scen).facMap[id] || FACTIONS.find(f => f.id === id);
+const facName = (id, s) => id === 'ta' && s?.custom ? s.custom.fac.vi : facDef(id, s)?.vi || id;
+const colorOf = (id, s) => id === 'ta' ? (s?.custom?.fac.col || '#f4efe2') : facDef(id, s)?.col || '#888';
+const chOf = (id, s) => id === 'ta' ? '宝' : facDef(id, s)?.ch || '?';
 
 /* ---------- bắt đầu ván ---------- */
 async function start(opt) {
   $('#title').classList.remove('on'); map.orbit(false); map.showLabels(true);
-  if (opt.load) { S = migrate(opt.load); if (!S) { toast('Ván lưu hỏng, không mở được.'); return showTitle(); } } else { S = newState(W, { ...opt, diff, seed: (Date.now() & 0xfffffff) }); }
+  let sc; try { sc = await loadScen(opt.load?.scen || opt.scen || 'hanso'); } catch (e) { toast('Chưa nạp được thời đại này.'); return showTitle(); } useScen(sc); map.setFactions(sc.factions);
+  if (opt.load) { S = migrate(opt.load); if (!S) { toast('Ván lưu hỏng, không mở được.'); return showTitle(); } } else { S = newState(W, { ...opt, scen: sc.id, diff, seed: (Date.now() & 0xfffffff) }); }
   $('#ribbon').hidden = false;
   g = new Game(W, S, io);
   window.__hanso.g = g; window.__hanso.S = S;
@@ -133,7 +158,7 @@ function syncWith(G2, S2) {
   map.setColors(cols);
   const own = S2.P.map(p => p.o), key = own.join();
   if (key !== lastOwners) { lastOwners = key; map.setOwners(own); factionLabels(G2, S2); }
-  map.setNames?.(S2.P.map((p, i) => p.nm || PROVS[i].vi));
+  map.setNames?.(S2.P.map((p, i) => G2.pn(i)));
   const rd = []; for (let i = 0; i < S2.P.length; i++) for (const j of W.adj[i]) if (j > i) { const k = W.key(i, j), br = !!S2.bridge?.[k], lv = Math.min(S2.P[i].road || 0, S2.P[j].road || 0); if (br || (lv && !W.river[k])) rd.push([i, j, Math.max(lv, br ? 1 : 0), br ? 1 : 0]); }
   map.setRoads?.(rd);
   map.setCities(S2.P.map((p, i) => ({ lvl: p.lvl, wall: p.wall, o: p.o, cap: p.o !== 'neu' && S2.F[p.o]?.cap === i, siege: !!p.siege, ch: G2.fac(p.o)?.ch || '豪' })));
@@ -180,6 +205,7 @@ function setBadge(b, n) { let e = b.querySelector('.badge'); if (!n) { e && e.re
 /* ---------- giao tiếp với luật chơi ---------- */
 const AN = () => speed === 'nhanh' || RM;
 const io = {
+  async disaster(d, mine) { audio.sfx('gong'); await dlgRelief(d, true); },
   async event(ev, choices, mine) { audio.sfx(['promote', 'title', 'crown', 'xungde', 'cnuni'].includes(ev.id) ? 'promote' : 'gong'); return dlgEvent(ev, choices, mine); },
   async battle(setup) { return dlgBattle(setup); },
   async report(rep) { return dlgReport(rep); },
@@ -239,14 +265,14 @@ function showProv(p) {
   const SPEC = { pass: 'Cửa ải hiểm', horse: 'Đất nuôi ngựa (chiêu được kỵ binh)', granary: 'Kho lương lớn', market: 'Chợ lớn', salt: 'Hồ muối', school: 'Đất Nho học', jiangdong: 'Đất Giang Đông' };
   let bd = `<div class="stats"><div class="st"><small>Cấp thành</small><b>${P.lvl}</b></div><div class="st"><small>Tường</small><b>${P.wall}</b></div><div class="st"><small>Thủ binh</small><b>${fmtT(P.gar)}</b></div><div class="st"><small>Dân tâm</small><b>${Math.round(P.loy)}</b><div class="bar"><i style="width:${P.loy}%;background:${P.loy < 25 ? '#e0533f' : P.loy < 50 ? '#d9b45c' : '#4fa38a'}"></i></div></div></div>
     <div class="sub">${TERR[W.terr[p]].vi}${pr.spec ? ' · ' + SPEC[pr.spec] : ''}${mine ? ` · Thu mỗi tháng ≈ ${num(gold)} vàng, ${num(food)} lương` : ''}${P.siege ? ` · <b style="color:#ff9a7a">Đang bị ${esc(g.fac(P.siege.f).vi)} vây (${P.siege.t} tháng)</b>` : ''}</div>
-    ${pr.note ? `<div class="note">${zhw(pr.note)}</div>` : ''}`;
+    ${pr.note ? `<div class="note">${zhw(pr.note)}</div>` : ''}${resHtml(p)}${disHtml(p)}`;
   if (here.length) bd += `<h3>Quân trong thành</h3><div class="chips">${here.map(a => `<button class="ach" data-act="army" data-id="${a.id}">${sealHtml(a.o, a.gen ? (a.gen === 'ta_hero' ? '宝' : [...g.gd(a.gen).zh][0]) : null)}${esc(a.gen ? g.gd(a.gen).vi : 'Đạo quân')} · ${fmtT(g.troops(a))}</button>`).join('')}</div>`;
   if (mine && idle.length) bd += `<h3>Tướng đang ở đây</h3><div class="chips">${idle.map(x => { const d = g.gd(x), s = S.Gn[x]; return `<button class="ach" data-act="gen" data-id="${x}">${esc(d.vi)} <span class="sub">${s.role === 'adv' ? 'mưu sĩ' : 'Thống ' + g.stat(x).tong}${s.wound ? ' · bị thương' : ''}</span></button>`; }).join('')}</div>`;
   if (mine) {
     const left = g.recCap(p) - P.rec;
     bd += `<h3>Chiêu binh · còn ${left * 1000 > 0 ? fmtT(left) : 0} tháng này</h3><div class="row">${TYPES.map(t => { const why = g.canRecruit(p, t); const c = Math.round(COST[t] * 2 * (g.famOf(S.player) === 'vo' && t === 'ky' ? .9 : 1));
       return `<button class="btn w" data-act="rec" data-t="${t}" ${why || left < 2 ? 'disabled' : ''}>+2.000 ${TYPE_VI[t]} <span lang="zh-CN">${TYPE_ZH[t][0]}</span><small>${why ? esc(why) : `${c} vàng · ${FOODC[t] * 2} lương`}</small></button>`; }).join('')}</div>
-      <h3>Xây dựng</h3><div class="row">${Object.entries(BUILD).map(([k, B]) => { const done = k === 'wall' ? P.wall >= 3 : P.b[k]; return `<button class="btn w" data-act="build" data-k="${k}" ${done || P.built === S.turn ? 'disabled' : ''}>${B.vi} <span lang="zh-CN">${B.zh}</span> <span class="py">${B.py}</span><small>${done ? 'đã có' : `${g.buildCost(p, k)} vàng · ${B.eff}`}</small></button>`; }).join('')}</div>`;
+      <h3>Xây dựng</h3><div class="row">${Object.entries(BUILD).map(([k, B]) => { const done = k === 'wall' ? P.wall >= 3 : P.b[k]; if (!done && g.buildWhy?.(p, k)) return ''; return `<button class="btn w" data-act="build" data-k="${k}" ${done || P.built === S.turn ? 'disabled' : ''}>${B.vi} <span lang="zh-CN">${B.zh}</span> <span class="py">${B.py}</span><small>${done ? 'đã có' : `${g.buildCost(p, k)} vàng · ${B.eff}`}</small></button>`; }).join('')}</div>`;
     if (here.filter(a => a.o === S.player).length > 1) bd += `<div class="row"><button class="btn w" data-act="merge">Gộp các đạo quân ở đây</button></div>`;
     if (g.isRuler()) {
       const rv = W.adj[p].filter(q => W.river[W.key(p, q)]), road = P.road || 0, ri = g.workInfo('road', p), jobs = S.proj.filter(j => j.p === p || j.q === p);
@@ -265,6 +291,7 @@ function showProv(p) {
   openSheet(hd, bd); keepVisible(p);
 }
 async function sheetAct(act, d) {
+  if (act === 'relief') { const D = (S.dis || []).find(x => x.id === +d.d); if (!D) return; await dlgRelief(D); sync(); save(); if (selP != null) showProv(selP); return; }
   if (busy) return;
   const p = selP;
   if (act === 'army') return showArmy(+d.id);
@@ -391,8 +418,22 @@ async function askText(title, val, hint) {
 }
 const confirmDlg = async (msg, yes = 'Đồng ý', no = 'Thôi') => (await modal(`<div class="txt">${zhw(msg)}</div><div class="row"><button class="btn w" data-r="0">${esc(no)}</button><button class="btn pri w" data-r="1">${esc(yes)}</button></div>`)) === '1';
 function cyBox(k) { const c = CY[k]; if (!c) return ''; return `<div class="cy"><div class="cz" lang="zh-CN">${esc(c.zh)}</div><div class="cp">${esc(c.py)}</div><div class="cv">${esc(c.vi)} – ${esc(c.mean)}</div><p>${zhw(c.story)}</p></div>`; }
+/* ---------- tài nguyên, thiên tai ---------- */
+function resHtml(p) { const L = PROVS[p].res || []; if (!L.length) return ''; const mo = S.P[p].b.mo;
+  return `<div class="chips" style="margin-top:6px">${L.map(r => { const R = RESOURCES[r]; return R ? `<span class="tag ${mo ? 'ally' : ''}" title="${esc(R.eff)}">${R.ico} ${esc(R.vi)} <span lang="zh-CN">${R.zh}</span></span>` : ''; }).join('')}${mo ? '<span class="sub"> · đang khai mỏ (×2)</span>' : '<span class="sub"> · xây Khai mỏ để lấy gấp đôi</span>'}</div>`; }
+function disHtml(p) { const L = (S.dis || []).filter(d => d.ps.includes(p)); if (!L.length) return '';
+  return L.map(d => { const T = DIS_TYPES[d.k] || { vi: d.k }; const mine = S.P[p].o === (g.officer() ? S.off.lord : S.player);
+    return `<div class="note" style="border-color:#b0553a">${T.icon || '⚠️'} <b>${esc(d.real ? d.real.vi : T.vi)}</b> · cấp ${d.sev} · còn ${d.t} tháng${d.real ? `<br><span class="sub">${zhw(d.real.text)} (${esc(d.real.src || '')})</span>` : ''}${mine && g.isRuler() ? `<div class="row"><button class="btn w" data-act="relief" data-d="${d.id}">Cứu tế 赈 (zhèn · cứu giúp)</button></div>` : ''}</div>`; }).join(''); }
+async function dlgRelief(d, first) {
+  const T = DIS_TYPES[d.k] || { vi: d.k }, me = g.officer() ? S.off.lord : S.player, mine = d.ps.filter(p => S.P[p].o === me), acts = g.isRuler() ? actsFor(g, d) : [];
+  const html = `<h2>${T.icon || '⚠️'} ${esc(d.real ? d.real.vi : T.vi)}</h2>${T.zh ? `<div class="zhh">${zl(T.zh, T.py, T.mean)}</div>` : ''}
+    <div class="txt">${d.real ? zhw(d.real.text) : zhw(T.text || '')}</div>${d.real?.src ? `<div class="sub">Ghi chép: ${esc(d.real.src)}</div>` : '<div class="sub">Tai họa ngẫu nhiên theo vùng khí hậu (không phải ghi chép sử).</div>'}
+    <div class="note" style="margin-top:8px">Vùng bị nạn: <b>${esc(mine.map(p => g.pn(p)).join(', ') || 'không thuộc ta')}</b>${d.ps.length > mine.length ? ` (và ${d.ps.length - mine.length} thành nước khác)` : ''} · cấp ${d.sev} · còn ${d.t} tháng.</div>
+    <div class="ch">${acts.map(a => `<button class="btn ${a.why ? '' : 'pri'}" data-r="${a.id}" ${a.why ? 'disabled' : ''}><b>${esc(a.vi)} <span lang="zh-CN">${a.zh}</span></b><small>${a.why ? esc(a.why) : `${a.cg ? a.cg + ' vàng' : ''}${a.cg && a.cf ? ' · ' : ''}${a.cf ? a.cf + ' lương' : ''}${!a.cg && !a.cf ? 'không tốn ngay' : ''} – ${zhw(a.hist)}`}</small></button>`).join('')}<button class="btn" data-r="-">${first ? 'Để xem đã' : 'Đóng'}</button></div>`;
+  const k = await modal(html); if (k && k !== '-') { const r = relief(g, d, k); toast(r.msg || ''); if (r.ok) audio.sfx('build'); }
+}
 async function dlgEvent(ev, choices, mine) {
-  const html = `<h2>${esc(ev.title)}</h2>${ev.zh ? `<div class="zhh">${zl(ev.zh, ev.py, ev.mean)}</div>` : ''}${ev.cy ? cyBox(ev.cy) : ''}<div class="txt">${zhw(ev.text)}</div>
+  const html = `<h2>${esc(ev.title)}</h2>${ev.zh ? `<div class="zhh">${zl(ev.zh, ev.py, ev.mean)}</div>` : ''}${ev.cy ? cyBox(ev.cy) : ''}<div class="txt">${zhw(ev.text)}</div>${ev.hist ? `<div class="note" style="margin-top:8px"><b>Sử thật:</b> ${zhw(ev.hist)}</div>` : ''}
     <div class="ch">${mine ? choices.map((c, i) => `<button class="btn ${i === 0 ? 'pri' : ''}" data-r="${i}"><b>${esc(c.t)}</b>${c.d ? `<small>${zhw(c.d)}</small>` : ''}</button>`).join('') : `<button class="btn pri" data-r="0">Đã rõ</button>`}</div>`;
   return +(await modal(html));
 }
@@ -573,7 +614,7 @@ function renderPanel() {
       <div class="grid2" style="margin-top:8px">${F.cards.map((c, i) => { const C = CARDS[c], y = CY[C.cy]; return `<button class="card" data-pa="card" data-i="${i}"><div class="cz" lang="zh-CN">${esc(y.zh)}</div><div class="cp">${esc(y.py)}</div><div class="cv">${esc(y.vi)}</div><p>${esc(C.eff)}</p></button>`; }).join('')}</div>`;
   } else if (panelView === 'court') {
     $('#pTitle').innerHTML = `${zl('朝', 'cháo', 'triều')} · Triều đình`; panelTab = panelTab || 'bo';
-    tabs([['bo', 'Bộ máy'], ['tuoc', 'Chức tước'], ['quan', 'Quận huyện'], ['ren', 'Đội rèn'], ['cong', 'Công binh']], panelTab);
+    tabs([['bo', 'Bộ máy'], ['the', 'Thể chế'], ['tuoc', 'Chức tước'], ['quan', 'Quận huyện'], ['ren', 'Đội rèn'], ['cong', 'Công binh']], panelTab);
     if (!g.isRuler()) { B.innerHTML = `<div class="note">Bạn đang phò tá ${esc(g.fac(S.off.lord).title)}: triều đình, quận huyện, đội rèn, công binh do chúa điều hành. Được phong vương hoặc tự lập thì bạn có triều đình riêng.</div>`; return; }
     B.innerHTML = courtHtml(panelTab);
   } else if (panelView === 'log') {
@@ -587,8 +628,37 @@ function renderPanel() {
 const people = () => g.gensOf(S.player).filter(x => x !== S.F[S.player].ruler && x !== S.hero.gid);
 const statTxt = x => { const t = g.stat(x); return `Võ ${t.wu} · Thống ${t.tong} · Trí ${t.tri} · Chính ${t.chinh}`; };
 const pct = k => Math.round(k * 100) + '%';
+const FXL = { gold: ['Vàng', '%'], food: ['Lương', '%'], upk: ['Nuôi quân', '%'], loy: ['Dân tâm', ''], revolt: ['Nổi loạn', '%'], sk: ['Sáng kiến/tháng', ''], army: ['Sức đánh', '%'], rec: ['Giá chiêu binh', '%'], cap: ['Quân chiêu được', '%'],
+  pres: ['Danh vọng/tháng', ''], diplo: ['Ngoại giao', ''], office: ['Hiệu lực quan triều', '%'], gov: ['Hiệu lực quận thủ', '%'], hire: ['Giá chiêu hiền', '%'], works: ['Giá công trình', '%'], dis: ['Thiên tai', '%'], relAll: ['Quan hệ mọi nước/tháng', ''], warPres: ['Mất danh vọng khi tuyên chiến', ''] };
+const fxTxt = fx => Object.entries(fx || {}).filter(([, v]) => v).map(([k, v]) => { const [l, u] = FXL[k] || [k, '']; const n = u === '%' ? Math.round(v * 100) : +v.toFixed(1); return `${l} ${n > 0 ? '+' : '−'}${Math.abs(n)}${u}`; }).join(' · ');
+function polityHtml() {
+  const F = S.F[S.player], R = REGIMES[F.reg] || REGIMES.quanchu, Pw = POWERS[F.pow] || POWERS.taptrung, tc = g.techCount(S.player);
+  const card = (id, X, cur, act) => { const why = cur ? '' : g.regWhy(id); return `<div class="tk ${cur ? 'have' : X.need && tc < X.need ? 'lock' : ''}"><div class="tz" lang="zh-CN">${esc(X.zh)}</div><div><span class="py">${esc(X.py)}</span>${X.warn ? ' <span class="tag war">cảnh báo</span>' : ''}</div><div class="tv">${esc(X.vi)}</div><div class="sub">${esc(X.mean || '')}</div><div class="te">${esc(fxTxt(X.fx)) || 'tùy cương lĩnh'}</div><div class="th">${zhw(X.hist)}</div>
+    ${cur ? '<div class="sub" style="color:#8fe39a">✓ Đang theo</div>' : `<button class="btn ${why ? '' : 'pri'}" data-pa="${act}" data-id="${id}" ${why ? 'disabled' : ''}>Cải cách<small>${why ? esc(why) : REG_COST + ' vàng · dân tâm −10 lúc đầu'}</small></button>`}</div>`; };
+  let h = `<div class="note">Đang theo <b>${esc(R.vi)}</b> ${zl(R.zh, R.py)} · ${esc(Pw.vi)}. Tổng hiệu ứng: ${esc(fxTxt(g.gk(S.player))) || 'không'}. Đổi thể chế tốn ${REG_COST} vàng, dân xáo trộn (dân tâm −10), 12 tháng mới đổi tiếp. Thể chế hiện đại là phần "vượt thời đại" tưởng tượng – cần nhiều sáng kiến.</div>`;
+  if (F.reg === 'dangta') { const pt = F.party || {}; h += `<h3>Đảng của bạn</h3><div class="item"><div class="mid"><b><span lang="zh-CN">${esc(pt.ch || '宝')}</span> ${esc(pt.nm || 'Đảng Ā Bǎo')}</b><span class="sub">Cương lĩnh: ${(pt.planks || []).map(k => PLANKS[k] ? `${PLANKS[k].vi} ${PLANKS[k].zh} (${PLANKS[k].py})` : '').join(' · ')}</span></div><div class="r"><button class="btn" data-pa="party">Sửa</button></div></div>`; }
+  for (const [grp, nm] of [['cu', 'Thể chế truyền thống'], ['moi', 'Thể chế hiện đại (vượt thời đại)']]) h += `<h3>${nm}</h3><div class="grid2">${Object.entries(REGIMES).filter(([, X]) => X.grp === grp).map(([id, X]) => card(id, X, F.reg === id, 'reg')).join('')}</div>`;
+  h += `<h3>Phân quyền</h3><div class="grid2">${Object.entries(POWERS).map(([id, X]) => card(id, X, F.pow === id, 'pow')).join('')}</div>`;
+  h += `<h3>Chính sách · ${F.pol.length}/${g.polSlots()} ${zl('政策', 'zhèngcè', 'chính sách')}</h3><div class="sub">Mỗi chính sách ${POL_COST} vàng khi ban hành; bãi bỏ không tốn. Có Tam tỉnh lục bộ, Dân chủ, Lập hiến hoặc Thừa tướng giỏi thì thêm chỗ.</div>`;
+  for (const [gk, gn] of Object.entries(POL_GRP)) h += `<div class="rgh">${esc(gn)}</div><div class="grid2">${Object.entries(POLICIES).filter(([, X]) => X.g === gk).map(([id, X]) => { const on = F.pol.includes(id), why = on ? '' : g.polWhy(id);
+    return `<div class="tk ${on ? 'have' : ''}"><div class="tz" lang="zh-CN">${esc(X.zh)}</div><div><span class="py">${esc(X.py)}</span></div><div class="tv">${esc(X.vi)}</div><div class="sub">${esc(X.mean)}</div><div class="te">${esc(fxTxt(X.fx))}</div><div class="th">${zhw(X.hist)}</div>
+      <button class="btn ${on ? '' : why ? '' : 'pri'}" data-pa="pol" data-id="${id}" ${!on && why ? 'disabled' : ''}>${on ? 'Bãi bỏ' : 'Ban hành'}<small>${on ? 'đang áp dụng' : why ? esc(why) : POL_COST + ' vàng'}</small></button></div>`; }).join('')}</div>`;
+  return h;
+}
+async function partyDlg() {
+  const F = S.F[S.player], pt = F.party || { nm: 'Đảng Ā Bǎo', ch: '宝', planks: ['dansinh', 'phuquoc', 'khaitri'] }; const sel = new Set(pt.planks || []);
+  const D = $('#dlg'); const p = modal(`<h2>Đảng tự soạn</h2><div class="sub">Đặt tên đảng, một chữ Hán làm biểu tượng, chọn đúng 3 điều cương lĩnh.</div>
+    <div class="row"><input id="ptNm" maxlength="30" style="flex:2;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:#120d0a;color:var(--ink)"><input id="ptCh" maxlength="2" lang="zh-CN" style="width:64px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#120d0a;color:var(--ink);text-align:center"></div>
+    <div class="list" id="ptPk" style="margin-top:8px">${Object.entries(PLANKS).map(([k, X]) => `<label class="item"><input type="checkbox" value="${k}" ${sel.has(k) ? 'checked' : ''}><div class="mid"><b>${esc(X.vi)} <span lang="zh-CN">${X.zh}</span> <span class="py">${X.py}</span></b><span class="sub">${esc(fxTxt(X.fx))}</span></div></label>`).join('')}</div>
+    <div class="row"><button class="btn w" data-r="-">Thôi</button><button class="btn pri w" data-r="ok">Lưu</button></div>`);
+  const nm = D.querySelector('#ptNm'), ch = D.querySelector('#ptCh'); nm.value = pt.nm; ch.value = pt.ch; let val = { nm: pt.nm, ch: pt.ch, planks: [...sel] };
+  nm.oninput = () => { val.nm = nm.value; }; ch.oninput = () => { val.ch = ch.value; };
+  D.querySelectorAll('#ptPk input').forEach(c => { c.onchange = () => { const on = [...D.querySelectorAll('#ptPk input:checked')].map(x => x.value); if (on.length > 3) { c.checked = false; return toast('Chỉ chọn 3 điều.'); } val.planks = on; }; });
+  if ((await p) !== 'ok') return null; if (val.planks.length !== 3) { toast('Cần chọn đúng 3 điều cương lĩnh.'); return null; } return val;
+}
 function courtHtml(tab) {
   const pl = S.player, F = S.F[pl], G = S.gov;
+  if (tab === 'the') return polityHtml();
   if (tab === 'bo') {
     const one = id => { const O = OFFICES[id], h = g.offHolder(id), k = g.offK(id);
       return `<div class="item"><div class="mid"><b><span lang="zh-CN">${O.zh}</span> ${esc(O.vi)} <span class="py">${esc(O.py)}</span></b><span class="sub">${esc(O.mean)} · ${esc(O.eff)}</span>
@@ -741,6 +811,12 @@ async function panelAct(a, d) {
   else if (a === 'adopt') { const r = g.adopt(d.t); toast(r.ok ? `${TECHS[d.t].vi}: ${r.msg}` : r.msg); audio.sfx(r.ok ? 'tech' : 'no'); sync(); }
   else if (a === 'deliver') { const r = g.offDeliver(+d.n); toast(r.ok ? 'Đã nộp vàng vào ngân khố.' : r.msg); if (r.ok) audio.sfx('coin'); }
   else if (a === 'rebel') { if (!(await confirmDlg('Tự lập: chiếm thành nơi chủ tướng đang đóng, dựng cờ riêng và chiến tranh với chúa cũ?', 'Dựng cờ tự lập'))) return; const r = g.offRebel(); toast(r.ok ? 'Bạn đã dựng cờ tự lập!' : r.msg); sync(true); save(); }
+  else if (a === 'reg') { let party = null; if (d.id === 'dangta') { party = await partyDlg(); if (!party) return; }
+    if (REGIMES[d.id]?.warn && (await modal(`<h2>Chọn chế độ phát xít?</h2><div class="txt">${zhw(REGIMES[d.id].hist)}</div><div class="row"><button class="btn w" data-r="-">Thôi</button><button class="btn w" data-r="ok">Vẫn thử (trong game)</button></div>`)) !== 'ok') return;
+    const r = g.setRegime(d.id, party); toast(r.msg); if (r.ok) audio.sfx('promote'); }
+  else if (a === 'pow') { const r = g.setRegime(d.id); toast(r.msg); if (r.ok) audio.sfx('promote'); }
+  else if (a === 'pol') { const r = g.togglePolicy(d.id); toast(r.msg); if (r.ok) audio.sfx('build'); }
+  else if (a === 'party') { const v = await partyDlg(); if (v) { g.setParty(v); toast('Đã sửa cương lĩnh.'); } }
   else if (a === 'appoint') { const O = OFFICES[d.o], gid = await pickPerson(`Bổ nhiệm ${O.vi} ${O.zh} (${O.py})`, null, O.st); if (gid) { const r = g.appoint(d.o, gid); toast(r.msg || ''); if (r.ok) audio.sfx('promote'); } }
   else if (a === 'dismiss') { g.dismiss(d.o); toast('Đã bãi chức.'); }
   else if (a === 'hire') { const r = g.hire(); if (r.ok) { audio.sfx('promote'); const x = g.gd(r.gid); toast(`${x.vi} ${x.zh} (${x.py}) xin theo – ${S.Gn[r.gid].role === 'adv' ? 'hiền sĩ' : 'dũng sĩ'}.`); } else toast(r.msg); }
@@ -862,7 +938,7 @@ async function restoreDlg() {
     <textarea id="resTx" style="width:100%;height:120px;margin-top:8px;font-size:12px;background:#120d0a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
     <div class="row"><button class="btn w" data-r="-">Thôi</button><button class="btn pri w" data-r="ok">Khôi phục</button></div>`);
   const t = D.querySelector('#resTx'); let v = ''; t.oninput = () => { v = t.value; }; setTimeout(() => t.focus(), 60);
-  if ((await p) !== 'ok') return; const o = await unpackSave(v), S2 = o && migrate(o);
+  if ((await p) !== 'ok') return; const o = await unpackSave(v); if (o?.scen) await loadScen(o.scen).catch(() => {}); const S2 = o && migrate(o);
   if (!S2) return toast('Mã không đúng hoặc bị thiếu.'); store.set(SAVE, S2); toast('Đã khôi phục – mở lại ván…'); setTimeout(() => location.reload(), 600);
 }
 async function cheatDlg() {
@@ -888,11 +964,15 @@ let toT = 0;
 function toast(s) { const t = $('#toast'); t.innerHTML = zhw(s); t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 2600); }
 
 /* ---------- hướng dẫn nhanh ---------- */
-const HELP = `<h3>Mục tiêu</h3><div class="sub">Gom 59 thành Trung Nguyên (như Lưu Bang năm 202 TCN) rồi tiến ra cả châu Á: thảo nguyên Hung Nô, Tây Vực, cao nguyên, Âu Lạc, Triều Tiên, Đông Doanh, Thân Độc. Thắng hẳn khi mọi nước đã bị diệt hoặc thần phục. Đây là game phụ để học lịch sử: sự kiện, thành ngữ, sáng kiến đều có chú thích sử thật.</div>
+const HELP = `<h3>Mục tiêu</h3><div class="sub">Gom 59 thành Trung Nguyên (như Lưu Bang năm 202 TCN) rồi tiến ra cả châu Á: thảo nguyên Hung Nô, Tây Vực, cao nguyên, Âu Lạc, Đông Nam Á, Triều Tiên, Đông Doanh, Thân Độc, Ba Tư, Tây Á, Siberia. Thắng hẳn khi mọi nước đã bị diệt hoặc thần phục. Đây là game phụ để học lịch sử: sự kiện, thành ngữ, sáng kiến đều có chú thích sử thật.</div>
 <h3>Mỗi tháng (một lượt)</h3><div class="sub">1. Chạm đạo quân của mình → ô xanh là nơi đi được, ô đỏ là nơi đánh được.<br>2. Chạm thành của mình → chiêu binh, xây chợ, ruộng, trại lính, tường.<br>3. Bang giao, Mưu lược (mưu kế + sáng kiến).<br>4. Bấm <b>Hết tháng</b>: các nước hành động, thu thuế, nuôi quân.</div>
 <h3>Sáng kiến 创新 (chuàngxīn)</h3><div class="sub">Mỗi tháng có điểm sáng kiến. Dùng điểm để áp dụng luyện sắt, đường sá, thủy lợi, nông nghiệp, binh khí, văn minh – từ thứ có thật năm 206 TCN (luyện sắt, kênh Trịnh Quốc) tới thứ "vượt thời đại" (bàn đạp ngựa, lúa Chiêm Thành, thuốc súng). Lâu thuyền mở đường vượt eo biển sang Nhật Bản.</div>
 <h3>Điều quân (gộp, tách, quân đoàn)</h3><div class="sub">Chạm một đạo quân → mục <b>Điều quân</b>: gộp các đạo cùng chỗ, tách 1/2, 1/3 hoặc tách riêng kỵ binh, bổ sung quân thẳng vào đạo, để lại quân giữ thành. Mục <b>Quân đoàn</b>: cho đạo nhỏ theo một chủ lực có tướng (Hiệu úy 1 đạo, Tướng quân 2, Đại tướng quân 3, chủ tướng 3) – chủ lực đi đâu chúng kéo theo, đánh thì cùng đánh. Bảng Quân xếp các đạo theo nơi đóng, có nút gộp nhanh.</div>
 <h3>Triều đình 朝 (cháo)</h3><div class="sub">Lập Tam công Cửu khanh (Thừa tướng, Thái úy, Ngự sử đại phu, Thái thường…), chiêu hiền, phong chức võ và tước (Quan nội hầu, Liệt hầu, Vương) cho bất kỳ ai, ban bố quận huyện, đặt tên quận và thành, cử quận thủ. Đội rèn chế giáp, binh khí, máy công thành – cấp cao có bom chấn thiên lôi và hỏa súng (cần sáng kiến). Công binh làm đường, bắc cầu để quân đi nhanh. Xây y quán cứu thương binh, học cung thêm sáng kiến, công xưởng để có đội rèn và công binh.</div>
+<h3>Thời đại</h3><div class="sub">Màn đầu chọn thời đại: Hán Sở (206 TCN), Tam Quốc (200), Nguyên mạt – Minh sơ (1363), Càn Long (1771). Cùng sa bàn toàn châu Á, khác phe, tướng, tên thành và sự kiện; mỗi sự kiện có mục <b>Sử thật</b> ghi điều đã xảy ra.</div>
+<h3>Thể chế, đảng phái, chính sách</h3><div class="sub">Triều đình → thẻ <b>Thể chế</b>: chọn thể chế (phong kiến, quận huyện, tam tỉnh lục bộ… và các thể chế hiện đại "vượt thời đại" khi đủ sáng kiến, kể cả đảng tự đặt tên, tự chọn cương lĩnh), cách phân quyền (tập quyền, phân quyền, tam quyền phân lập) và 3–5 chính sách. Mỗi lựa chọn có được có mất, kèm chú thích sử. Tướng giữ chức trong triều vẫn cầm quân được (như bộ trưởng quốc phòng).</div>
+<h3>Thiên tai, dịch bệnh</h3><div class="sub">Hạn hán, lũ, dịch, châu chấu, động đất, bão, rét hại, nạn đói xảy ra đúng năm tháng sử chép (ghi nguồn) và ngẫu nhiên theo vùng khí hậu. Thành bị nạn mất lương, vàng, dân tâm; dịch làm quân hao. Cứu tế: mở kho phát chẩn, miễn thuế, cho dân đi nơi khác kiếm ăn, đắp đê, cầu mưa, chữa dịch. Y quán, kho thường bình, chủng đậu, vắc-xin làm nhẹ tai họa.</div>
+<h3>Khoa học vượt thời đại, tài nguyên</h3><div class="sub">Có đủ sáng kiến thì nghĩ tới thời Cận đại, Hiện đại: đại bác, súng hỏa mai, bảo thuyền, máy hơi nước, đường sắt, tàu hơi nước, điện báo, máy bay, súng máy, xe tăng, phân bón, vắc-xin. Mỗi thành có tài nguyên (sắt, đồng, than, muối, ngựa, vàng, tơ lụa, trà, hương liệu, dầu mỏ…): xây <b>Khai mỏ</b> để lấy gấp đôi; sắt, ngựa, dầu làm quân mạnh hơn. Thành ven biển xây Bến cảng; có máy hơi nước thì xây Nhà máy. Đội rèn lên tới Nhà máy quân khí (súng trường, súng máy, xe tăng, máy bay).</div>
 <h3>Phò tá và thăng quan</h3><div class="sub">Chọn "Phò tá" ở màn đầu: bạn là quan nhỏ dưới một vị chúa. Làm quân lệnh, đánh thành, dâng sáng kiến để lập công → thăng quan → được phong vương, có nước riêng. Từ chức thứ 3 có thể tự lập. Làm chúa thì tước hiệu tăng dần: Hào kiệt → Hầu → Vương → Bá vương → Hoàng đế.</div>
 <h3>Giao chiến</h3><div class="sub">Bộ binh khắc kỵ binh, kỵ binh khắc cung nỏ, cung nỏ khắc bộ binh. Tường thành, núi, cửa ải giúp bên thủ; vượt sông lớn bị trừ sức. Nhiều nước có sở trường riêng: kỵ xạ thảo nguyên, ngựa hãn huyết Đại Uyển, nỏ thần Âu Lạc, voi chiến Thân Độc, thế trận phalanx Đại Hạ.</div>
 <h3>Đất lạ</h3><div class="sub">Quân đánh xa ở phương nam (chướng khí), sa mạc, cao nguyên sẽ hao dần mỗi tháng; thành ở vùng khác văn hóa dân khó phục. Đất quá rộng thì thu thuế bị hao.</div>
@@ -939,6 +1019,19 @@ const GEO = [
   { vi: 'Thảo nguyên Mông Cổ', lon: 103.5, lat: 46.8, k: 'land', min: 140 }, { vi: 'Thảo nguyên Kazakh', lon: 72.5, lat: 47.5, k: 'land', min: 140 }, { vi: 'Tây Vực', lon: 85.0, lat: 41.3, k: 'land', min: 180 },
   { vi: 'Thân Độc (Ấn Độ)', lon: 79.0, lat: 23.0, k: 'land', min: 160 }, { vi: 'Đông Doanh (Nhật Bản)', lon: 136.5, lat: 36.8, k: 'land', min: 160 }, { vi: 'Bách Việt', lon: 114.5, lat: 26.0, k: 'land', min: 120 },
   { vi: 'Cai Hạ', lon: 117.62, lat: 33.4, k: 'riv', max: 70 }, { vi: 'Ô Giang', lon: 118.35, lat: 31.85, k: 'riv', max: 70 }, { vi: 'Hồng Môn', lon: 109.25, lat: 34.42, k: 'riv', max: 70 },
+  /* phần 4: toàn châu Á */
+  { vi: 'Biển Caspi (Lý Hải)', lon: 50.8, lat: 41.8, k: 'sea', min: 120 }, { vi: 'Biển Đen (Hắc Hải)', lon: 34.0, lat: 43.3, k: 'sea', min: 120 }, { vi: 'Địa Trung Hải', lon: 30.5, lat: 34.0, k: 'sea', min: 160 },
+  { vi: 'Biển Đỏ (Hồng Hải)', lon: 38.4, lat: 20.8, k: 'sea', min: 140 }, { vi: 'Vịnh Ba Tư', lon: 51.2, lat: 27.2, k: 'sea', min: 120 }, { vi: 'Ấn Độ Dương', lon: 80.0, lat: 2.0, k: 'sea', min: 200 },
+  { vi: 'Thái Bình Dương', lon: 152.0, lat: 26.0, k: 'sea', min: 200 }, { vi: 'Biển Okhotsk', lon: 149.0, lat: 54.0, k: 'sea', min: 140 }, { vi: 'Bắc Băng Dương', lon: 100.0, lat: 74.2, k: 'sea', min: 200 },
+  { vi: 'Biển Java', lon: 111.0, lat: -5.2, k: 'sea', min: 140 }, { vi: 'Biển Aral (Hàm Hải)', lon: 60.0, lat: 45.2, k: 'sea', min: 150 }, { vi: 'Vịnh Thái Lan', lon: 102.0, lat: 10.2, k: 'sea', min: 120 },
+  { vi: 'Biển Andaman', lon: 96.0, lat: 11.0, k: 'sea', min: 140 }, { vi: 'Biển Philippines', lon: 130.0, lat: 15.0, k: 'sea', min: 200 },
+  { vi: 'Sông Ob', lon: 76.5, lat: 60.4, k: 'riv', min: 150 }, { vi: 'Sông Yenisei', lon: 89.5, lat: 65.0, k: 'riv', min: 150 }, { vi: 'Sông Lena', lon: 123.5, lat: 60.9, k: 'riv', min: 150 },
+  { vi: 'Lưỡng Hà', lon: 44.6, lat: 32.6, k: 'riv', max: 300 }, { vi: 'Mê Kông', lon: 105.9, lat: 13.5, k: 'riv', max: 200 }, { vi: 'Godavari', lon: 78.2, lat: 18.9, k: 'riv', max: 200 },
+  { vi: 'Ural', lon: 59.5, lat: 60.5, k: 'mtn', min: 120 }, { vi: 'Kavkaz', lon: 43.5, lat: 42.9, k: 'mtn', min: 90 }, { vi: 'Zagros', lon: 48.0, lat: 33.6, k: 'mtn', min: 90 },
+  { vi: 'Taurus', lon: 34.0, lat: 37.2, k: 'mtn', min: 90 }, { vi: 'Verkhoyansk', lon: 130.4, lat: 66.0, k: 'mtn', min: 140 }, { vi: 'Kamchatka', lon: 159.0, lat: 55.8, k: 'mtn', min: 110 },
+  { vi: 'Tiểu Á', lon: 33.0, lat: 39.2, k: 'land', min: 160 }, { vi: 'Bán đảo Ả Rập', lon: 45.0, lat: 22.5, k: 'land', min: 160 }, { vi: 'Cao nguyên Iran', lon: 56.0, lat: 32.0, k: 'land', min: 160 },
+  { vi: 'Siberia', lon: 100.0, lat: 62.0, k: 'land', min: 220 }, { vi: 'Đông Nam Á', lon: 102.5, lat: 15.5, k: 'land', min: 220 }, { vi: 'Quần đảo Mã Lai', lon: 113.0, lat: -1.0, k: 'land', min: 220 },
+  { vi: 'Nam Ấn (Deccan)', lon: 77.4, lat: 15.0, k: 'land', min: 180 }, { vi: 'Tích Lan', lon: 80.7, lat: 7.6, k: 'land', min: 140 },
   { vi: 'Hàm Dương cũ', lon: 108.82, lat: 34.42, k: 'riv', max: 70 }, { vi: 'Tỉnh Hình', lon: 113.95, lat: 38.05, k: 'riv', max: 70 }, { vi: 'Bạch Đăng (Bình Thành)', lon: 113.3, lat: 40.1, k: 'riv', max: 80 }
 ];
 
