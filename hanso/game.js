@@ -125,7 +125,7 @@ export function newState(W, opt = {}) {
   if (S.mode === 'officer') setupOfficer(S, W, opt);
   S.title = S.custom ? 0 : S.player === 'so' && H ? 3 : 2;
   const pl = S.F[S.player]; pl.sk = 10;
-  pl.cards = H ? (S.player === 'so' ? ['phaphu', 'ycam'] : S.player === 'han' ? ['uocphap', 'vantru'] : ['vantru']) : (SC.cards?.[S.player] || ['vantru']);
+  pl.cards = H ? (S.player === 'so' ? ['phaphu', 'ycam'] : S.player === 'han' ? ['uocphap', 'vantru'] : ['vantru']) : [...(SC.cards?.[S.player] || ['vantru'])];
   S.hero = { gid: pl.ruler, lvl: 1, exp: 0, pts: 0, sp: 2, add: { wu: 0, tong: 0, tri: 0, chinh: 0 }, duel: [1, 1, 1], cmd: { tri: 0, uy: 0, tam: 0 },
     eq: { vk: H && S.player === 'so' ? 'bavuongkich' : null, giap: null, ngua: H && S.player === 'so' ? 'otruy' : null, bao: null }, bag: [] };
   if (S.off) pl.cards = ['vantru'];

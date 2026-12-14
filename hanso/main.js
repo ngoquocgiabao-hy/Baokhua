@@ -134,7 +134,7 @@ const chOf = (id, s) => id === 'ta' ? '宝' : facDef(id, s)?.ch || '?';
 /* ---------- bắt đầu ván ---------- */
 async function start(opt) {
   $('#title').classList.remove('on'); map.orbit(false); map.showLabels(true);
-  let sc; try { sc = await loadScen(opt.load?.scen || opt.scen || 'hanso'); } catch (e) { toast('Chưa nạp được thời đại này.'); return showTitle(); } useScen(sc); map.setFactions(sc.factions);
+  let sc; try { sc = await loadScen(opt.load?.scen || opt.scen || 'hanso'); } catch (e) { toast('Chưa nạp được thời đại này.'); return showTitle(); } useScen(sc); map.setFactions(sc.factions, [...sc.factions.map(f => f.ch), ...XG_SUR.map(x => x[1]), ...sc.gens.map(x => [...(x.zh || '?')][0])]);
   if (opt.load) { S = migrate(opt.load); if (!S) { toast('Ván lưu hỏng, không mở được.'); return showTitle(); } } else { S = newState(W, { ...opt, scen: sc.id, diff, seed: (Date.now() & 0xfffffff) }); }
   $('#ribbon').hidden = false;
   g = new Game(W, S, io);

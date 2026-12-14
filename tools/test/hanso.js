@@ -161,7 +161,8 @@ const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/
     await p.click(`[data-sc=${sc}]`); await p.waitForTimeout(800);
     if (!(await p.evaluate(() => !!document.querySelector('[data-go^="f:"]')))) { res.eras[sc] = 'không có'; continue; }
     await p.click('[data-go^="f:"]'); await p.waitForFunction(() => !!(window.__hanso.g && window.__hanso.g.S), null, { timeout: 30000 }); await settle('era-' + sc);
-    await p.evaluate(() => __hanso.ui.endTurn()); await p.waitForTimeout(400); await settle('era-t-' + sc, 150000);
+    { const t1 = await p.evaluate(() => __hanso.S.turn); await p.evaluate(() => __hanso.ui.endTurn()); const tq = Date.now();
+      while (Date.now() - tq < 200000 && (await p.evaluate(() => __hanso.S.turn)) === t1) { await settle('era-t-' + sc, 4000); await p.waitForTimeout(300); } await settle('era-t2-' + sc, 30000); }
     await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/hanso-${sc}-${W}.png` });
     res.eras[sc] = await p.evaluate(() => { const g = __hanso.g, S = g.S; return { scen: S.scen, me: S.player, provs: g.provsOf(S.player).length, date: g.dateVi().s, turn: S.turn }; });
   }

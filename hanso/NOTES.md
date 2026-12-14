@@ -113,6 +113,12 @@ Ván có dùng mật lệnh được ghi chú ở màn kết thúc (`S.cheat`).
 - **Thời đại** (`scen.js`, `scen-*.js`, `story.js`): `S.scen`; Hán Sở dùng dữ liệu gốc; Tam Quốc (200), Nguyên mạt – Minh sơ (1363), Càn Long (1771) nạp khi chọn.
   Mỗi thời đại: phe, tướng, chủ thành (`own`), tên thành theo thời (`names`), quan hệ, sáng kiến có sẵn (`tech`, viết tắt `all0`…`all3`),
   sự kiện cốt truyện dạng khai báo (`events`, hiệu ứng `fx` như `['gold','actor',100]`, xem đầu `story.js`), mỗi sự kiện có `hist` hiện thành mục **Sử thật**.
+  Chủ đất ngoài 126 thành cũ ghi theo ô kinh–vĩ độ (`ownBox`), thủ đô/vị trí tướng/tên thành có thể ghi bằng toạ độ (`nearProv` trong `scen.js`).
+  Số liệu (14/12, trợ lý soạn, đã kiểm mọi lựa chọn sự kiện): **Tam Quốc** 33 phe, 96 nhân vật, 25 sự kiện (Quan Độ → Xích Bích → Di Lăng → Bắc phạt, Sĩ Nhiếp ở Giao Chỉ);
+  **Minh** 33 phe, 78 nhân vật, 25 sự kiện (Bà Dương hồ, Hồng Vũ, Chế Bồng Nga đánh Thăng Long, Đồ Bàn, nhà Hồ, Tĩnh Nạn, Trịnh Hòa);
+  **Càn Long** 30 phe, 55 nhân vật, 25 sự kiện (Tây Sơn dựng cờ, Rạch Gầm – Xoài Mút, Quang Trung đại phá quân Thanh, Thổ Nhĩ Hỗ Đặc trở về, Macartney).
+  Hán Sở toàn châu Á: 235 thành, 81 nước (32 nước mới: Seleukos/Điều Chi, An Tức, Armenia, Pergamon, Saba, Sa Huỳnh, Phiêu, Sư Tử quốc…), 123 nhân vật.
+  Bảng chữ cờ hiệu 256 chữ, dựng lại theo thời đại (`map.setFactions(list, chars)`).
 - **Thể chế** (`polity.js`, Triều đình → thẻ Thể chế): 7 thể chế truyền thống + 5 hiện đại (cần 12–16 sáng kiến; Phát xít có cảnh báo và cái giá lớn),
   đảng tự soạn (tên, chữ, 3 điều cương lĩnh `PLANKS`), 3 kiểu phân quyền, 18 chính sách (3 chỗ, thêm chỗ với Tam tỉnh lục bộ / Dân chủ / Lập hiến / Thừa tướng giỏi).
   Hiệu ứng cộng dồn ở `Game.gk(f)`. Đổi thể chế 300 vàng, dân tâm −10, 12 tháng mới đổi tiếp. Tướng giữ chức vẫn cầm quân.

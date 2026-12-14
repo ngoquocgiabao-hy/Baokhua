@@ -21,7 +21,7 @@ export const SCEN = {
     { id: 'haminh', rg: 'tn', vi: 'Đại Hạ', zh: '大夏', py: 'Dà Xià', ch: '夏', chPy: 'Xià', col: '#8a55c9', ruler: 'minhngoctran', cap: 'giangchau', title: 'Hạ đế', tZh: '夏帝', tPy: 'Xià dì', agg: .5, gold: 500, food: 900, pres: 40, mix: [6, 1, 3], culture: 'han',
       note: 'Minh Ngọc Trân xưng đế ở Trùng Khánh năm 1362, giữ đất Thục, cai trị khoan hòa.' },
     /* nhà Nguyên và các tướng quân phiệt */
-    { id: 'nguyen', rg: 'tn', vi: 'Nguyên', zh: '元', py: 'Yuán', ch: '元', chPy: 'Yuán', col: '#b89b5e', ruler: 'thoahoan', cap: 'ke', title: 'Hoàng đế', tZh: '皇帝', tPy: 'huángdì', agg: .35, gold: 900, food: 700, pres: 50, mix: [3, 5, 2], trait: 'kyxa', culture: 'han',
+    { id: 'nguyen', rg: 'tn', vi: 'Nguyên', zh: '元', py: 'Yuán', ch: '元', chPy: 'Yuán', col: '#b89b5e', ruler: 'thoahoan', cap: 'ke', title: 'Hoàng đế', tZh: '皇帝', tPy: 'huángdì', agg: .2, gold: 900, food: 700, pres: 50, mix: [3, 5, 2], trait: 'kyxa', culture: 'han',
       note: 'Triều đình Nguyên ở Đại Đô chỉ còn nắm phương bắc và thảo nguyên, trông vào các tướng quân phiệt; trong cung, phe thái tử và phe vua tranh quyền.' },
     { id: 'khoach', rg: 'tn', vi: 'Hà Nam', zh: '河南', py: 'Hénán', ch: '扩', chPy: 'Kuò', col: '#7a4e2d', ruler: 'khoachkhuech', cap: 'dailuong', title: 'Thái úy', tZh: '太尉', tPy: 'tàiwèi', agg: .55, gold: 700, food: 1000, pres: 50, mix: [4, 4, 2], culture: 'han',
       note: 'Đạo quân mạnh nhất của nhà Nguyên do Sát Hãn Thiếp Mộc Nhi (察罕帖木儿 Cháhǎn Tiēmù\'ér) dựng; ông bị hàng tướng ám sát năm 1362, con nuôi Khoách Khuếch Thiếp Mộc Nhi cầm quân, giữ Hà Nam, Sơn Đông, nam Sơn Tây.' },
@@ -99,7 +99,7 @@ export const SCEN = {
     { id: 'lythientruong', vi: 'Lý Thiện Trường', zh: '李善长', py: 'Lǐ Shàncháng', f: 'tayngo', fam: 'nho', wu: 25, tong: 55, tri: 86, chinh: 95, role: 'adv', at: 'quanglang', loyal: 90,
       bio: 'Lo lương thảo, luật lệ cho quân Chu từ năm 1354, được ví như Tiêu Hà đời Hán; làm Tả thừa tướng đầu tiên của nhà Minh, năm 1390 bị giết trong vụ án Hồ Duy Dung.' },
     { id: 'dangdu', vi: 'Đặng Dũ', zh: '邓愈', py: 'Dèng Yù', f: 'tayngo', fam: 'vo', wu: 80, tong: 82, tri: 66, chinh: 62, role: 'gen', at: 'baduong', army: { bo: 6, ky: 1, no: 3 }, loyal: 95,
-      bio: 'Theo Chu Nguyên Chương từ năm 16 tuổi; năm 1363 cùng Chu Văn Chính giữ Hồng Đô 85 ngày trước đại quân nhà Hán.' },
+      bio: 'Cầm quân từ năm 16 tuổi, về theo Chu Nguyên Chương năm 1355; năm 1363 cùng Chu Văn Chính giữ Hồng Đô 85 ngày trước đại quân nhà Hán.' },
     { id: 'chuvanchinh', vi: 'Chu Văn Chính', zh: '朱文正', py: 'Zhū Wénzhèng', f: 'tayngo', fam: 'vo', wu: 82, tong: 85, tri: 72, chinh: 48, role: 'gen', at: 'baduong', army: { bo: 9, ky: 1, no: 4 }, loyal: 80,
       bio: 'Cháu ruột Chu Nguyên Chương, trấn thủ Hồng Đô; tường thành vỡ thì vừa đánh vừa dựng rào gỗ chặn lại. Về sau kiêu căng, bị chú giam đến chết (1365).' },
     { id: 'lamngoc', vi: 'Lam Ngọc', zh: '蓝玉', py: 'Lán Yù', f: 'tayngo', fam: 'vo', wu: 92, tong: 85, tri: 55, chinh: 40, role: 'gen', at: 'quanglang', army: { bo: 2, ky: 2, no: 0 }, loyal: 85,
@@ -133,7 +133,7 @@ export const SCEN = {
     { id: 'truongsithanh', vi: 'Trương Sĩ Thành', zh: '张士诚', py: 'Zhāng Shìchéng', f: 'dongngo', fam: 'thuong', wu: 66, tong: 70, tri: 60, chinh: 80, role: 'ruler', at: 'ngo', army: { bo: 18, ky: 2, no: 8 },
       bio: 'Dân chở muối ở Thái Châu, năm 1353 cùng mười tám người dấy binh, năm 1354 giữ được Cao Bưu trước đại quân nhà Nguyên. Hậu đãi dân và văn sĩ Giang Nam nhưng ham an nhàn, không có chí lớn.' },
     { id: 'truongsitin', vi: 'Trương Sĩ Tín', zh: '张士信', py: 'Zhāng Shìxìn', f: 'dongngo', fam: 'vo', wu: 55, tong: 48, tri: 42, chinh: 38, role: 'gen', at: 'coike', army: { bo: 8, ky: 0, no: 3 }, loyal: 100,
-      bio: 'Em Trương Sĩ Thành, làm thừa tướng nhưng chỉ lo yến tiệc, ra trận còn mang theo đàn ca; năm 1367 trúng đạn pháo chết trên mặt thành Bình Giang.' },
+      bio: 'Em Trương Sĩ Thành, làm thừa tướng nhưng chỉ lo yến tiệc, ra trận còn mang theo đàn ca; năm 1367 trúng pháo của quân vây, chết trên mặt thành Bình Giang.' },
     { id: 'latran', vi: 'Lã Trân', zh: '吕珍', py: 'Lǚ Zhēn', f: 'dongngo', fam: 'vo', wu: 82, tong: 78, tri: 62, chinh: 45, role: 'gen', at: 'thoxuan', army: { bo: 8, ky: 2, no: 3 }, loyal: 90,
       bio: 'Danh tướng của Trương Sĩ Thành; đầu năm 1363 phá thành An Phong, nơi Tiểu Minh Vương của Khăn Đỏ đóng.' },
     { id: 'taquanbat', vi: 'Tả Quân Bật', zh: '左君弼', py: 'Zuǒ Jūnbì', f: 'dongngo', fam: 'vo', wu: 74, tong: 70, tri: 56, chinh: 50, role: 'gen', at: 'thoxuan', army: { bo: 6, ky: 1, no: 2 }, loyal: 55,
@@ -175,7 +175,7 @@ export const SCEN = {
       bio: 'Người Đông Hoản, dựng nghĩa binh dẹp giặc, giữ yên Quảng Đông cho nhà Nguyên. Năm 1368 dâng sổ đinh, sổ ruộng hàng nhà Minh, không để dân chịu binh lửa.' },
     /* Đại Việt */
     { id: 'trandutong', vi: 'Trần Dụ Tông', zh: '陈裕宗', py: 'Chén Yùzōng', f: 'daiviet', fam: 'nho', wu: 30, tong: 40, tri: 58, chinh: 38, role: 'ruler', at: 'coloa', army: { bo: 14, ky: 0, no: 8 },
-      bio: 'Vua thứ bảy nhà Trần (1341–1369). Khi Thượng hoàng Minh Tông còn sống, triều chính còn yên; về sau vua ham rượu chè, cờ bạc, cho nhà giàu nộp tiền lấy quan tước, nhà Trần suy dần.' },
+      bio: 'Vua thứ bảy nhà Trần (1341–1369). Khi Thượng hoàng Minh Tông còn sống, triều chính còn yên; về sau vua ham rượu chè, cờ bạc, cho nhà giàu nộp thóc lấy tước, nhà Trần suy dần.' },
     { id: 'tranphu', vi: 'Trần Nghệ Tông', zh: '陈艺宗', py: 'Chén Yìzōng', f: 'daiviet', fam: 'nho', wu: 45, tong: 60, tri: 72, chinh: 72, role: 'adv', at: 'coloa', loyal: 95,
       bio: 'Tên Trần Phủ, tước Cung Định vương, anh của Dụ Tông. Năm 1370 dẹp Dương Nhật Lễ, lên ngôi; làm Thái thượng hoàng hơn hai mươi năm, tin dùng Lê Quý Ly (Hồ Quý Ly).' },
     { id: 'trankinh', vi: 'Trần Duệ Tông', zh: '陈睿宗', py: 'Chén Ruìzōng', f: 'daiviet', fam: 'vo', wu: 74, tong: 64, tri: 50, chinh: 56, role: 'gen', at: 'lacviet', army: { bo: 8, ky: 0, no: 4 }, loyal: 95,
@@ -446,7 +446,7 @@ export const SCEN = {
     [29.06, 40.18, 'Bursa', '布尔萨', 'Bù\'ěrsà', 'Kinh đô đầu tiên của nhà Osman.'],
     [37.16, 36.2, 'Aleppo', '阿勒颇', 'Ālèpō', 'Thành lớn phía bắc Syria của vương triều Mamluk (Ai Cập).'],
     [36.29, 33.51, 'Damascus', '大马士革', 'Dàmǎshìgé', 'Thành lớn nhất Syria, thuộc vương triều Mamluk (Ai Cập).'],
-    [35.48, 38.72, 'Kayseri', '开塞利', 'Kāisàilì', 'Kinh đô nhà Eretna ở trung Tiểu Á.'],
+    [35.48, 38.72, 'Kayseri', '开塞利', 'Kāisàilì', 'Thành lớn của nhà Eretna ở trung Tiểu Á.'],
     [51.53, 47.48, 'Saraychik', '萨莱奇克', 'Sàláiqíkè', 'Thành buôn của Kim Trướng bên sông Ural.'],
     [88.15, 25.13, 'Pandua', '潘杜阿', 'Pāndù\'ā', 'Kinh đô vương quốc Bengal, có thánh đường Adina.'],
     [75.21, 19.94, 'Daulatabad', '道拉塔巴德', 'Dàolātǎbādé', 'Thành đá Devagiri, nơi nhà Bahmani dấy nghiệp năm 1347.'],
@@ -465,22 +465,25 @@ export const SCEN = {
     [112.38, -7.56, 'Majapahit', '满者伯夷', 'Mǎnzhěbóyí', 'Kinh thành Majapahit (Trowulan) ở Đông Java.'],
     [100.6, -0.47, 'Malayu', '木剌由', 'Mùlàyóu', 'Vương quốc Malayu của vua Adityawarman ở cao nguyên Sumatra.']
   ],
-  lvl: { ke: 5, quanglang: 5, ngo: 5, coike: 5, chau: 4, baduong: 4, dailuong: 4, phekhau: 4, thanhdo: 4, giangchau: 3, coloa: 4, chanphien: 4, daihoa: 4, mathaula: 5, phiennung: 4,
-    lamtruy: 4, tanduong: 4, tuongbinh: 3, longthanh: 3, dien: 3, ailao: 3, dongda: 3, nhanmon: 3, lacviet: 3, vuonghiem: 3, noquoc: 3, nhalung: 2, lamthi: 3, yle: 3, soluc: 3 },
+  /* cấp thành theo thời Nguyên mạt: Giang Nam giàu nhất; đồng bằng Hoàng Hà tan hoang sau lũ năm 1344, nạn đói và chiến tranh Khăn Đỏ (các chợ lớn đời Hán như Định Đào, Hàm Đan đã suy) */
+  lvl: { ke: 5, quanglang: 5, ngo: 5, coike: 5, chau: 4, baduong: 4, gianglang: 4, truongsa: 4, luc: 3, dongau: 3, vudi: 3, dongda: 4, yetduong: 3, phiennung: 4,
+    dailuong: 4, phekhau: 4, thanhdo: 4, giangchau: 3, lamtruy: 4, tanduong: 4, dinhdao: 2, hamdan: 3, huynhduong: 2, tran: 2, bocduong: 2, thoxuan: 2, habi: 2,
+    coloa: 4, chanphien: 4, daihoa: 4, mathaula: 5, tuongbinh: 3, longthanh: 3, dien: 3, ailao: 3, nhanmon: 3, lacviet: 3, vuonghiem: 3, noquoc: 3, nhalung: 2, lamthi: 3, yle: 3, soluc: 3 },
   wall: { ke: 3, quanglang: 3, ngo: 3, chau: 3, baduong: 3, dailuong: 3, phekhau: 3, nhanmon: 3, tanduong: 3, lamtruy: 3, giangchau: 3, coike: 2, thanhdo: 2, coloa: 2, lacviet: 2, chanphien: 2, mathaula: 3, daihoa: 0 },
 
   /* ---------- quan hệ, chiến tranh, chư hầu lúc đầu ---------- */
   rel: [
     ['tayngo', 'tranhan', -80], ['tayngo', 'dongngo', -30], ['tranhan', 'dongngo', 10], ['tranhan', 'haminh', -40], ['tayngo', 'haminh', 20], ['tayngo', 'phuongqt', 20],
     ['dongngo', 'nguyen', 40], ['phuongqt', 'nguyen', 30], ['dongngo', 'phuongqt', 0], ['tayngo', 'nguyen', -30], ['tranhan', 'nguyen', -40], ['haminh', 'nguyen', -40],
-    ['khoach', 'daidong', -60], ['khoach', 'quantrung', -30], ['nguyen', 'caoly', -30], ['nguyen', 'phachu', 30], ['tayngo', 'caoly', 10],
+    ['khoach', 'daidong', -60], ['khoach', 'quantrung', -30], ['nguyen', 'khoach', 50], ['nguyen', 'daidong', 40], ['nguyen', 'quantrung', 40], ['nguyen', 'caoly', -30], ['nguyen', 'phachu', 30], ['tayngo', 'caoly', 10],
     ['daiviet', 'chiemthanh', -60], ['tucloi', 'chinhtay', -70], ['caoly', 'tucloi', -20], ['caoly', 'chinhtay', -20], ['moghul', 'taysat', -70], ['moghul', 'nguyen', -10],
     ['delhi', 'bangcatla', -30], ['bahmani', 'vijaya', -70], ['delhi', 'bahmani', -20], ['ayutthaya', 'chanlap', -40], ['ayutthaya', 'sukhothai', -20], ['lanxang', 'chanlap', 40],
     ['jalayir', 'kimtruong', -20], ['haminh', 'luongvuong', -60]
   ],
-  war: [['tayngo', 'tranhan'], ['tucloi', 'chinhtay']],
+  /* ba tướng quân phiệt phương bắc chỉ thần phục nhà Nguyên trên danh nghĩa và đánh lẫn nhau (Khoách Khuếch – Bột La tranh Sơn Tây 1362–1365), nên không ghi là chư hầu */
+  war: [['tayngo', 'tranhan'], ['tucloi', 'chinhtay'], ['khoach', 'daidong']],
   ally: [],
-  vassal: [['khoach', 'nguyen'], ['daidong', 'nguyen'], ['quantrung', 'nguyen'], ['luongvuong', 'nguyen'], ['phuckien', 'nguyen'], ['quangdong', 'nguyen']],
+  vassal: [['luongvuong', 'nguyen'], ['phuckien', 'nguyen'], ['quangdong', 'nguyen']],
 
   /* ---------- sáng kiến có sẵn (Trung Hoa đã có thuốc súng, hỏa súng, la bàn, in ấn, lúa Chiêm) ---------- */
   startTech: [],
@@ -504,8 +507,7 @@ export const SCEN = {
   officerLords: ['tayngo', 'tranhan', 'dongngo', 'nguyen', 'khoach', 'daiviet', 'chiemthanh', 'caoly', 'taysat'],
   customStart: { thuong: 'hoppho', nho: 'quelam', vo: 'namtrinh' },
   companions: { thuong: 'thamvantam', nho: 'chuthang', vo: 'phohuuduc' },
-  cards: { tayngo: ['vantru', 'bachien'], tranhan: ['phaphu', 'boithuy'], dongngo: ['dada', 'nhatnac'], daiviet: ['uocphap', 'thapdien'], chiemthanh: ['amdo', 'hangtrang'],
-    nguyen: ['vaynguy', 'lygian'], khoach: ['quyentho', 'boithuy'], caoly: ['thapdien', 'nhatnac'], taysat: ['lygian', 'phaphu'], tucloi: ['lygian', 'dada'] },
+  /* không ghi `cards`: game.js (newState) gán thẳng mảng SC.cards[phe] cho người chơi nên ván sau bị dính mưu kế của ván trước; khi game.js chép mảng thì có thể thêm lại */
 
   /* ---------- sự kiện cốt truyện 1363–1405 (máy chọn theo sử; người chơi đổi được lịch sử) ---------- */
   events: [
