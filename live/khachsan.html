@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Khách sạn LIVE · 直播酒店 zhíbō jiǔdiàn · Vịnh Ā Bǎo</title>
+<link rel="icon" href="../favicon.ico">
+<!-- Khách sạn LIVE (14/12/2026, nhánh làm việc, CHƯA duyệt đăng). Bảo: "giống các live stream bây giờ, đột phá hơn, kết hợp với dự án baokhua".
+     Màn LIVE chạy ngay trong thế giới 3D của game Khách sạn Vịnh Ā Bǎo (hotel/world.js), cùng phố Bãi Cháy, cùng Ā Bǎo sơ mi trắng, cùng giáo trình:
+       · Ai bình luận là thành một vị KHÁCH 3D mang tên mình, xếp hàng trước khách sạn.
+       · Tới lượt, khách nói một câu tiếng Trung lấy từ giáo trình khách sạn của game (live/ks-data.js tự sinh từ hotel/index.html).
+         Cả LIVE làm lễ tân: bình luận đáp án. Đúng đầu tiên +5, đúng sau +2. Khách được phục vụ thì vào ở, tên sáng trên cửa sổ phòng.
+         Không ai đáp kịp: khách của người xem bỏ đi; khách vãng lai thì Ā Bǎo tự làm mẫu (không tính vào mùa).
+       · Mùa khách sạn (lưu trên máy phát, khoá bk_live_ks_v1): mỗi lượt phục vụ của cả LIVE cộng dồn qua mọi buổi, tới mốc thì
+         khách sạn thêm tầng, thêm sao, mở công trình (đúng các công trình trong game, có chữ Hán + pinyin + nghĩa). Sao càng cao câu càng khó (HSK0 → HSK4).
+       · Vài lượt khách một lần: người xem bỏ phiếu 1/2/3 cho Na dẫn tour tới một khu phố, máy quay bay tới, đố 1 từ của khu.
+     Điểm chỉ để xếp hạng (bảng tuần chung với màn đố từ, khoá bk_live_v1), không đổi tiền hay quà. Quà TikTok chỉ được cảm ơn.
+     Tham số: ?demo=1 người xem ảo · ?ws=ws://máy:cổng (mặc định tự nối khi mở từ cầu, cổng 8790) · ?q=giây mỗi khách (mặc định 16)
+              ?low=1 đồ hoạ nhẹ · ?fps=60 vẽ phố 60 khung/giây (mặc định 30, đủ cho LIVE) · ?music=0 · ?voice=0 · ?reset=1 xoá mùa khách sạn trên máy này · ?fast=1 (kiểm thử: nhịp nhanh)
+     Phím: / gõ thử một bình luận (tên "Bảo") · N khách tiếp theo · T tour ngay.  Kiểm thử: node tools/test/live-ks.js tools/test/out 390 844 -->
+<style>
+:root{--ink:#16202c;--mut:#5c6b7a;--gold:#ffc94a;--red:#e2363f;--jade:#14a37a;--blue:#1e7fe0;--pink:#ff4f9a;--k:1;
+  --zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","Source Han Sans SC","WenQuanYi Zen Hei",sans-serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0a1622;overflow:hidden;font-family:var(--ui);color:var(--ink)}
+[lang^="zh"]{font-family:var(--zh)}
+/* thế giới 3D: đúng khung 9:16 của màn, vẽ ở độ phân giải thật (không phóng ảnh) */
+#w{position:fixed;left:0;top:0;width:540px;height:960px;overflow:hidden;background:#9fd8f0}
+#c{width:100%;height:100%;display:block}
+#w .w-qt{display:none!important}
+#w .w-ov::before{background:radial-gradient(ellipse 90% 75% at 50% 52%,rgba(0,0,0,0) 60%,rgba(10,20,40,.28) 100%)}
+#w .w-say{font-size:calc(var(--k)*13px);border-width:calc(var(--k)*2.5px);border-radius:calc(var(--k)*12px);padding:calc(var(--k)*3px) calc(var(--k)*9px);box-shadow:0 calc(var(--k)*3px) 0 #2b2233}
+#w .w-say .zh{font-size:calc(var(--k)*20px)}#w .w-say em{font-size:calc(var(--k)*12px)}
+#app{position:fixed;left:50%;top:50%;width:540px;height:960px;transform-origin:center center;pointer-events:none;contain:layout}
+.lay{position:absolute;inset:0}
+#fx{position:absolute;left:0;top:0;width:540px;height:960px;z-index:60}
+/* nhãn tên khách và tên phòng (đặt theo toạ độ 3D) */
+#tags,#plq{position:absolute;inset:0;z-index:4}
+.tg{position:absolute;left:0;top:0;white-space:nowrap;font:800 11.5px/1 var(--ui);color:#24202c;background:#fff;border:2px solid #2b2233;border-radius:9px;padding:3px 6px;box-shadow:0 2px 0 #2b2233;will-change:transform;transition:opacity .25s}
+.tg.npc{background:#eef3f7;color:#4a5866}
+.tg.me{background:var(--gold);font-size:14px;padding:4px 8px;border-radius:11px;z-index:2}
+.tg.me::before{content:"🛎️ ";}
+.tg.more{background:#2b2233;color:#fff}
+.pq{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font:900 10px/1.15 var(--ui);color:#3a2600;background:#ffe9a8;border:1.5px solid #b07a10;border-radius:6px;padding:2px 5px;text-align:center;box-shadow:0 0 10px #ffd34d99;will-change:transform;transition:opacity .3s}
+.pq b{display:block;font-size:8.5px;color:#9a5a00;letter-spacing:.3px}
+.pq.new{animation:pqin 1.6s ease-out}
+@keyframes pqin{0%{transform:translate(-50%,-50%) scale(.2);background:#fff}40%{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 30px #ffd34d}100%{transform:translate(-50%,-50%) scale(1)}}
+/* đầu màn */
+header{position:absolute;left:12px;right:12px;top:52px;height:46px;display:flex;align-items:center;gap:8px;z-index:20}
+.seal{width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#ff5a5f,#c8102e);color:#fff;font:900 27px/42px var(--zh);text-align:center;box-shadow:0 3px 12px #c8102e66,inset 0 -3px 0 #0003;flex:none}
+.brand{background:#ffffffe8;border-radius:12px;padding:4px 10px 5px;box-shadow:0 2px 10px #0002}
+.brand b{display:flex;align-items:center;gap:6px;font-size:16.5px;letter-spacing:.2px}
+.brand b i{font-style:normal;font-size:9.5px;font-weight:900;color:#fff;background:var(--red);border-radius:5px;padding:2px 5px;animation:lp 1.6s ease-in-out infinite}
+@keyframes lp{50%{opacity:.55}}
+.brand span{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.hr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pill{background:#ffffffe8;border-radius:10px;padding:3px 8px;font-size:11.5px;font-weight:800;box-shadow:0 2px 8px #0002;white-space:nowrap}
+#conn{font-size:10px;color:#fff;text-shadow:0 1px 3px #000a;position:absolute;right:14px;top:34px;z-index:21}
+/* mùa khách sạn */
+#season{position:absolute;left:12px;right:12px;top:102px;height:38px;z-index:20;background:#16202ce0;color:#fff;border-radius:12px;padding:5px 10px;display:flex;align-items:center;gap:9px;box-shadow:0 3px 12px #0003}
+#season .st{color:var(--gold);font-size:15px;letter-spacing:-1px;flex:none}
+#season .mid{flex:1;min-width:0}
+#season .t{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#cfe2f2;white-space:nowrap;gap:6px}
+#season .t b{color:#fff}
+#season .t span{overflow:hidden;text-overflow:ellipsis}
+#season .bar{height:7px;border-radius:4px;background:#ffffff26;margin-top:4px;overflow:hidden}
+#season .bar i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.9,.3,1.2);background:linear-gradient(90deg,#ffc94a,#ff7a4a)}
+#season.pop{animation:spop .8s ease-out}
+@keyframes spop{30%{transform:scale(1.05)}}
+/* thẻ khách hỏi */
+#card{position:absolute;left:12px;right:12px;top:146px;z-index:20;background:#fffffff2;border-radius:18px;box-shadow:0 8px 30px #0003,0 0 0 3px #ffffff80;padding:10px 12px 10px;transition:transform .45s cubic-bezier(.2,.9,.3,1.15),opacity .3s;transform-origin:50% 0}
+#card.off{transform:translateY(-14px) scale(.96);opacity:0}
+#card .who{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--mut)}
+#card .who .av{width:24px;height:24px;border-radius:50%;color:#fff;font:900 12px/24px var(--ui);text-align:center;flex:none}
+#card .who b{color:var(--ink);font-size:13.5px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#card .who .ty{margin-left:auto;background:#eef4fa;color:#1E5AA8;border-radius:8px;padding:2px 7px;font-size:10.5px;white-space:nowrap}
+#card .say{margin:6px 0 2px;padding:7px 10px;border-radius:12px;background:#f5f8fb;border:2px solid #e3ebf2;text-align:center}
+#card .say .z{font-size:25px;font-weight:700;line-height:1.25}
+#card .say .z u{text-decoration:none;display:inline-block;min-width:2.2em;border-bottom:3px solid var(--pink);color:var(--pink)}
+#card .say .p{font-size:13px;color:#1E5AA8;font-weight:700;margin-top:1px}
+#card .say .v{font-size:12px;color:var(--mut);font-weight:700;margin-top:1px}
+#card .ask{font-size:13px;font-weight:900;margin:6px 2px 5px;display:flex;justify-content:space-between;gap:8px}
+#card .ask em{font-style:normal;color:var(--pink);white-space:nowrap}
+#card .ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#card .op{display:flex;align-items:center;gap:7px;border-radius:11px;border:2px solid #dfe7ef;background:#fff;padding:5px 7px;min-height:38px;font-size:12.5px;font-weight:700;line-height:1.2;transition:background .3s,border-color .3s,transform .3s}
+#card .op b{flex:none;width:23px;height:23px;border-radius:7px;background:#16202c;color:#fff;font:900 13px/23px var(--ui);text-align:center}
+#card .op .oz{font-size:16px;font-weight:700}
+#card .op small{display:block;font-size:10.5px;color:#1E5AA8;font-weight:700}
+#card .op.ok{background:#dcf7ea;border-color:var(--jade);transform:scale(1.03)}
+#card .op.ok b{background:var(--jade)}
+#card .op.dim{opacity:.45}
+#card .typ{border-radius:11px;border:2px dashed #b9c7d4;padding:8px;text-align:center;font-size:13px;font-weight:800;color:var(--mut)}
+#card .typ b{color:var(--ink);font-size:16px;letter-spacing:.5px}
+#card .typ.ok{border-style:solid;border-color:var(--jade);background:#dcf7ea;color:var(--ink)}
+#card .tm{height:6px;border-radius:4px;background:#e6edf3;margin-top:8px;overflow:hidden}
+#card .tm i{display:block;height:100%;width:100%;transform-origin:0 0;background:linear-gradient(90deg,#14a37a,#ffc94a,#ff4f4f)}
+#card .crowd{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:22px;align-items:center}
+#card .crowd .c{height:22px;border-radius:11px;color:#fff;font:800 10.5px/22px var(--ui);padding:0 7px;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:cin .35s cubic-bezier(.2,.9,.3,1.4)}
+#card .crowd .c.ok{box-shadow:0 0 0 2px var(--jade)}#card .crowd .c.no{opacity:.4}
+#card .crowd .hint{font-size:11px;color:var(--mut);font-weight:700}
+@keyframes cin{from{transform:scale(.3);opacity:0}}
+#card .res{margin-top:6px;border-radius:11px;padding:6px 9px;font-size:12.5px;font-weight:800;text-align:center}
+#card .res.good{background:#dcf7ea;color:#0b5e45}#card .res.bad{background:#ffe5e5;color:#9a1c1c}#card .res.demo{background:#eef4fa;color:#1E5AA8}
+#card .res .rz{font-size:15px}
+#card.hurry{box-shadow:0 8px 30px #0003,0 0 0 3px #ff4f4f;animation:hb .6s ease-in-out infinite alternate}
+@keyframes hb{to{box-shadow:0 8px 30px #0003,0 0 0 6px #ff4f4f88}}
+/* lời mời bình luận + bảng tuần (bên phải, tránh khung bình luận TikTok ở góc trái dưới) */
+#join{position:absolute;left:50%;top:410px;transform:translateX(-50%);z-index:20;white-space:nowrap;background:linear-gradient(90deg,#ff4f9a,#ff7a4a);color:#fff;font-size:13.5px;font-weight:900;border-radius:20px;padding:6px 14px;box-shadow:0 5px 18px #ff4f9a66,inset 0 -3px 0 #0002;animation:jb 2.4s ease-in-out infinite}
+#join small{font-weight:700;font-size:11px;opacity:.95;margin-left:4px}
+@keyframes jb{50%{transform:translateX(-50%) translateY(-3px) scale(1.03)}}
+#join{transition:opacity .3s}#card:not(.off)~#join{opacity:0;animation:none}
+#side{position:absolute;right:10px;top:712px;width:178px;z-index:20;background:#16202ce6;color:#fff;border-radius:14px;padding:8px 9px;box-shadow:0 4px 14px #0004}
+#side h3{font-size:11.5px;color:var(--gold);display:flex;justify-content:space-between;margin-bottom:3px}
+#side h3 small{color:#9fb6c8;font-size:9.5px;font-weight:700}
+#side ol{list-style:none}
+#side li{display:flex;gap:6px;font-size:12px;font-weight:700;padding:2px 0;align-items:center}
+#side li b{width:16px;color:var(--gold);flex:none}
+#side li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side li em{font-style:normal;color:#9fe0c4}
+#side li.up{animation:liup 1.2s ease-out}
+@keyframes liup{30%{background:#ffc94a44}}
+#side li.empty{font-size:10.5px;color:#9fb6c8;line-height:1.3}
+#side .rm{border-top:1px solid #ffffff22;margin-top:5px;padding-top:5px;font-size:10.5px;color:#cfe2f2;line-height:1.35}
+#side .rm b{color:#fff}
+#cta{border-top:1px solid #ffffff22;margin-top:5px;padding-top:5px;font-size:10.5px;font-weight:800;line-height:1.3;color:#e6f0f8}
+#cta b{color:var(--gold)}
+#cta.sw{animation:ctain .5s ease-out}
+@keyframes ctain{from{opacity:0;transform:translateY(6px)}}
+/* thông báo */
+#toasts{position:absolute;left:12px;top:712px;width:330px;z-index:30}
+.toast{position:absolute;left:0;max-width:340px;background:#16202ce8;color:#fff;font-size:12.5px;font-weight:800;border-radius:12px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:tin .35s ease-out,tout .4s ease-in 2.6s forwards}
+.toast.y{background:linear-gradient(90deg,#c8102e,#ff7a4a)}.toast.g{background:linear-gradient(90deg,#0b7a5a,#14a37a)}
+@keyframes tin{from{transform:translateX(-30px);opacity:0}}@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
+/* màn lớn: mở khoá công trình, tour, vinh danh */
+#big{position:absolute;left:24px;right:24px;top:300px;z-index:40;background:#fffffff5;border-radius:22px;padding:14px 16px 16px;text-align:center;box-shadow:0 18px 60px #0006,0 0 0 4px var(--gold);transition:transform .5s cubic-bezier(.2,.9,.3,1.25),opacity .35s;transform:scale(.7);opacity:0}
+#big.on{transform:scale(1);opacity:1}
+#big .k{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.8px;border-radius:8px;padding:3px 9px}
+#big .ico{font-size:54px;line-height:1.1;margin-top:6px}
+#big .z{font-size:40px;font-weight:700;line-height:1.15}
+#big .p{font-size:17px;color:#1E5AA8;font-weight:800}
+#big .v{font-size:17px;font-weight:900;margin-top:2px}
+#big .s{font-size:12.5px;color:var(--mut);font-weight:700;margin-top:8px;line-height:1.4}
+#big .vote{display:grid;gap:7px;margin-top:10px;text-align:left}
+#big .vote div{position:relative;border-radius:12px;border:2px solid #dfe7ef;padding:7px 10px;font-size:13px;font-weight:800;overflow:hidden;display:flex;align-items:center;gap:8px}
+#big .vote div i{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 0;transform:scaleX(0);background:#ffc94a55;transition:transform .5s ease;z-index:0}
+#big .vote div>*:not(i){position:relative;z-index:1}
+#big .vote div b{width:24px;height:24px;border-radius:7px;background:#16202c;color:#fff;text-align:center;line-height:24px;flex:none}
+#big .vote div .vz{font-size:17px}
+#big .vote div em{margin-left:auto;font-style:normal;color:var(--pink)}
+#big .vote div.win{border-color:var(--gold);background:#fff7dd}
+#big .vote.g2{grid-template-columns:1fr 1fr}#big .vote div.x{opacity:.45}
+#big ol{list-style:none;text-align:left;margin-top:8px}
+#big ol li{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:800;padding:5px 4px;border-bottom:1px dashed #e3ebf2}
+#big ol li b{width:26px;font-size:18px;text-align:center}
+#big ol li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#big ol li em{font-style:normal;color:var(--jade)}
+#big .tm{height:6px;border-radius:4px;background:#e6edf3;margin-top:10px;overflow:hidden}
+#big .tm i{display:block;height:100%;width:100%;transform-origin:0 0;background:var(--gold)}
+/* màn chờ dựng phố */
+#boot{position:fixed;inset:0;z-index:100;background:#0a1622;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:800;transition:opacity .6s}
+#boot .seal{width:64px;height:64px;font-size:40px;line-height:64px;border-radius:16px}
+#boot .bb{width:200px;height:6px;border-radius:4px;background:#ffffff22;overflow:hidden}
+#boot .bb i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#boot.off{opacity:0;pointer-events:none}
+#typer{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:200;display:none}
+#typer input{width:300px;font-size:15px;padding:8px 12px;border-radius:10px;border:2px solid var(--gold)}
+.low #card,.low #side,.low #season{box-shadow:none}
+</style>
+</head>
+<body>
+<div id="w"><canvas id="c"></canvas></div>
+<div id="app">
+  <div id="plq"></div>
+  <div id="tags"></div>
+  <div id="conn">○</div>
+  <header>
+    <div class="seal" lang="zh-CN">宝</div>
+    <div class="brand"><b>Khách sạn LIVE <i>● LIVE</i></b><span><span lang="zh-CN">直播酒店</span> zhíbō jiǔdiàn</span></div>
+    <div class="hr"><div class="pill" id="clock">--:--</div><div class="pill" id="heat">💬 0 bình luận/phút</div></div>
+  </header>
+  <div id="season"><div class="st" id="stars">★☆☆☆☆</div><div class="mid"><div class="t"><span id="sN">0 lượt phục vụ</span><span id="sNext"></span></div><div class="bar"><i id="sBar"></i></div></div></div>
+  <div id="card" class="off"></div>
+  <div id="join">💬 Bình luận bất kỳ<small>→ bạn thành khách trong phố 3D</small></div>
+  <div id="toasts"></div>
+  <div id="side"><h3>🛎️ Lễ tân tuần <small>làm mới thứ Hai</small></h3><ol id="topw"></ol><div class="rm" id="rmInfo"></div><div id="cta"></div></div>
+  <div id="big"></div>
+  <canvas id="fx"></canvas>
+</div>
+<div id="boot"><div class="seal" lang="zh-CN">宝</div><div>Đang dựng phố Bãi Cháy…</div><div class="bb"><i id="bootBar"></i></div></div>
+<div id="typer"><input id="typin" placeholder="Gõ bình luận thử, Enter để gửi"></div>
+<script src="ks-data.js"></script>
+<script src="core.js"></script>
+<script src="fx.js"></script>
+<script src="../hotel/bk-audio.js"></script>
+<script type="importmap">{ "imports": { "three": "../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+import '../hotel/world.js';
+import { abao, guide, tick as castTick } from '../hotel/w-cast.js';
+
+const { QS, R, pick, shuffle, esc, zh, fold, short, avColor, initial, LETTERS, letterOf, vnNow } = LiveCore;
+const $ = id => document.getElementById(id);
+const D = self.KS_DATA;
+const FAST = QS.get('fast') === '1';
+const CFG = {
+  qSec: +QS.get('q') || (FAST ? 7 : 16),   // giây mỗi khách
+  grace: FAST ? 1.2 : 2.6,                  // giây chờ thêm sau người đúng đầu tiên (người khác vẫn được +2)
+  showSec: FAST ? 1.6 : 4.2,                // giây hiện kết quả
+  tourEvery: +QS.get('tour') || 7,          // mấy lượt khách thì có một tour
+  spotEvery: 12,                            // mấy lượt khách thì vinh danh
+  maxQ: 6,                                  // khách đứng hàng (người đến sau chờ ở "đang tới")
+  demo: QS.get('demo') === '1',
+  low: QS.get('low') === '1',
+  music: QS.get('music') !== '0',
+  voice: QS.get('voice') !== '0' && !FAST,
+  PLAY: 'baokhua.com/hotel'
+};
+if (QS.get('reset') === '1') try { localStorage.removeItem('bk_live_ks_v1'); } catch (e) {}
+
+/* ---------- khung 540×960 co giãn; thế giới 3D vẽ đúng kích thước thật ---------- */
+let SC = 1;
+function fit() {
+  SC = Math.min(innerWidth / 540, innerHeight / 960);
+  $('app').style.transform = `translate(-50%,-50%) scale(${SC})`;
+  const w = $('w'); w.style.width = 540 * SC + 'px'; w.style.height = 960 * SC + 'px'; w.style.left = (innerWidth - 540 * SC) / 2 + 'px'; w.style.top = (innerHeight - 960 * SC) / 2 + 'px';
+  w.style.setProperty('--k', SC);
+  FX.resize(Math.min(2, SC * (devicePixelRatio || 1)));
+}
+const FX = LiveFx.Fx($('fx'));
+const SKY = { x: 40, y: 430, w: 460, h: 260 };   // vùng phố dưới thẻ câu hỏi
+/** mừng: mưa giấy màu + chùm sao trên phố (không dùng pháo hoa phát sáng: trên nền phố ban ngày nó thành chấm xám) */
+function celebrate(n) {
+  FX.rain(28 * n);
+  for (let i = 0; i < n; i++) setTimeout(() => { const x = SKY.x + R() * SKY.w, y = SKY.y + R() * SKY.h; FX.burst(x, y, { n: 18, kind: 'star', speed: 190, colors: ['#ffc94a', '#ff4f9a', '#ffffff', '#2fd3a0', '#4fb3ff'] }); FX.ring(x, y, { col: '#ffc94a', r1: 60 }); }, i * 260);
+}
+fit(); addEventListener('resize', fit);
+/** toạ độ màn (viewport) → khung 540×960 */
+const wrapRect = () => $('w').getBoundingClientRect();
+function toApp(p) { const r = wrapRect(); return { x: (p.x - r.left) / SC, y: (p.y - r.top) / SC, vis: p.vis }; }
+
+/* ---------- đồ nghề chung ---------- */
+const Board = LiveCore.Board(renderBoard);
+const Snd = LiveCore.Snd({ music: CFG.music, voice: CFG.voice });
+const Chat = LiveCore.Chat({ demo: CFG.demo, status: (t, on) => { $('conn').textContent = t; $('conn').style.color = on ? '#9ff5cf' : '#fff'; } });
+const Heat = LiveCore.Heat((l, n, up) => {
+  $('heat').textContent = `💬 ${n} bình luận/phút`;
+  if (up && l >= 2) { celebrate(3); Snd.fx('star', 0, 4000); toast(l >= 3 ? '🔥 LIVE bùng nổ! 好热 hǎo rè · nóng quá!' : '🔥 LIVE đang nóng lên, bình luận tiếp nào!', 'y'); }
+});
+function renderBoard(hot) {
+  const t = Board.top(3);
+  $('topw').innerHTML = t.length ? t.map((x, i) => `<li${x.id === hot ? ' class="up"' : ''}><b>${i + 1}</b><span>${esc(short(x.n, 13))}</span><em>${x.s}</em></li>`).join('') : '<li class="empty">Chưa ai phục vụ tuần này · bình luận đáp án để lên bảng</li>';
+}
+const clock = () => { $('clock').textContent = '🕒 ' + vnNow().toISOString().slice(11, 16); }; clock(); setInterval(clock, 5000);
+let toastN = 0;
+function toast(text, cls) {
+  const el = document.createElement('div'); el.className = 'toast ' + (cls || ''); el.textContent = text;
+  el.style.top = ((toastN++ % 3) * 34) + 'px'; $('toasts').appendChild(el); setTimeout(() => el.remove(), 3100);
+}
+const CTAS = [`🏨 Xây khách sạn của riêng bạn:<br><b>${CFG.PLAY}</b>`, `📚 Học tiếng Trung qua game:<br><b>baokhua.com</b>`, `🛎️ Đúng đầu tiên <b>+5</b>, đúng sau <b>+2</b><br>Điểm chỉ để xếp hạng`, `🏆 Gõ <b>điểm</b> xem hạng tuần của bạn`];
+let ctaI = 0; const cta = () => { const c = $('cta'); c.innerHTML = CTAS[ctaI++ % CTAS.length]; c.classList.remove('sw'); void c.offsetWidth; c.classList.add('sw'); }; cta(); setInterval(cta, 8000);
+
+/* ---------- mùa khách sạn: lượt phục vụ của cả LIVE cộng dồn qua mọi buổi ---------- */
+const ITEM = Object.fromEntries(D.items.map(t => [t.id, t]));
+const HSK = ['', 'HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4'];
+const BASE = { star: 1, floors: 2, own: {}, staff: 0 };
+const LADDER = [
+  { n: 4, own: 'palm' }, { n: 10, own: 'umbrella' }, { n: 18, own: 'lights' }, { n: 28, floors: 3 },
+  { n: 40, star: 2, own: 'sign' }, { n: 55, own: 'lantern' }, { n: 72, staff: 1 }, { n: 90, own: 'lift' },
+  { n: 110, floors: 4 }, { n: 135, star: 3, own: 'pool' }, { n: 165, own: 'restaurant' }, { n: 200, star: 4, own: 'garden' },
+  { n: 240, own: 'boat' }, { n: 285, floors: 5 }, { n: 335, own: 'wheel' }, { n: 400, star: 5, own: 'fireworks' }
+];
+function stepInfo(L) {
+  const it = L.own ? ITEM[L.own] : L.floors ? ITEM.floor : L.staff ? ITEM.staff : null;
+  const sub = L.floors ? `Thêm tầng ${L.floors}: ${L.floors * 3} phòng cho người xem` : L.staff ? 'Nhân viên đứng cửa đón khách' : L.own === 'lift' ? 'Thang kính đưa khách lên phòng' : '';
+  return { ico: it ? it.ico : '⭐', zh: it ? it.zh : '星级', py: it ? it.py : 'xīngjí', vi: it ? it.vi : 'Hạng sao', sub, star: L.star };
+}
+function stateFor(n) {
+  const s = { star: BASE.star, floors: BASE.floors, own: {}, staff: BASE.staff };
+  for (const L of LADDER) { if (n < L.n) break; if (L.own) s.own[L.own] = 1; if (L.floors) s.floors = L.floors; if (L.star) s.star = L.star; if (L.staff) s.staff = L.staff; }
+  return s;
+}
+const Season = (() => {
+  const KEY = 'bk_live_ks_v1';
+  let d; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { d = {}; }
+  d = Object.assign({ n: 0, lost: 0, rooms: {}, t0: Date.now() }, d);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
+  return {
+    get n() { return d.n; }, get lost() { return d.lost; }, get rooms() { return d.rooms; },
+    st() { return stateFor(d.n); },
+    /** +1 lượt phục vụ; trả về mốc vừa mở (nếu có) */
+    add() { d.n++; save(); return LADDER.find(L => L.n === d.n) || null; },
+    lose() { d.lost++; save(); },
+    room(idx, v) { if (v === undefined) return d.rooms[idx]; if (v) d.rooms[idx] = v; else delete d.rooms[idx]; save(); },
+    set n(v) { d.n = v; save(); }
+  };
+})();
+function renderSeason(pop) {
+  const st = Season.st(), n = Season.n, nx = LADDER.find(L => L.n > n), pv = [...LADDER].reverse().find(L => L.n <= n);
+  $('stars').textContent = '★'.repeat(st.star) + '☆'.repeat(5 - st.star);
+  $('sN').innerHTML = `<b>${n}</b> lượt phục vụ của cả LIVE`;
+  if (nx) { const I = stepInfo(nx), a = pv ? pv.n : 0; $('sNext').innerHTML = `còn <b>${nx.n - n}</b> → ${I.ico} ${zh(I.zh)} ${esc(I.vi)}`; $('sBar').style.transform = `scaleX(${Math.max(.02, (n - a) / (nx.n - a))})`; }
+  else { $('sNext').innerHTML = `${zh('五星')} wǔxīng · đủ 5★`; $('sBar').style.transform = 'scaleX(1)'; }
+  if (pop) { const s = $('season'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+}
+
+/* ---------- câu hỏi: lấy từ giáo trình khách sạn của game, khó dần theo sao ---------- */
+const ALL = D.course.flatMap(u => u.cards.map(c => Object.assign({ u }, c)));
+function unitsFor(star) { const us = D.course.filter(u => u.star <= star); return us.length ? us : D.course.slice(0, 1); }
+function pickCard(star) {
+  const us = unitsFor(star), w = us.map((u, i) => i === us.length - 1 ? 2.2 : 1), tot = w.reduce((a, b) => a + b, 0);
+  let r = R() * tot, u = us[0]; for (let i = 0; i < us.length; i++) { r -= w[i]; if (r <= 0) { u = us[i]; break; } }
+  return Object.assign({ u }, pick(u.cards));
+}
+const goKey = c => fold(c.py).replace(/[^a-z]/g, '');
+function others(c, n, field, star) {
+  const pool = shuffle(ALL.filter(x => x.id !== c.id && x[field] !== c[field] && (field !== 'ex' || x.ex[2] !== c.ex[2])));
+  const near = pool.filter(x => x.u.star <= Math.max(1, star)), far = pool.filter(x => x.u.star > Math.max(1, star));
+  const out = [], seen = new Set([field === 'ex' ? c.ex[2] : c[field]]);
+  for (const x of near.concat(far)) { const k = field === 'ex' ? x.ex[2] : x[field]; if (seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= n) break; }
+  return out;
+}
+const TYPES = [['nghe', 3.2], ['dien', 2.4], ['tu', 2.4], ['go', 1.4]];
+function makeQ(star, force) {
+  const c = pickCard(star);
+  let ty = force; if (!ty) { let r = R() * TYPES.reduce((a, t) => a + t[1], 0); for (const t of TYPES) { r -= t[1]; if (r <= 0) { ty = t[0]; break; } } ty = ty || 'nghe'; }
+  if (ty === 'go' && !/^[a-z]{2,14}$/.test(goKey(c))) ty = 'tu';
+  if (ty === 'dien' && !c.blank) ty = 'nghe';
+  const q = { ty, c, u: c.u };
+  if (ty === 'go') { q.key = goKey(c); return q; }
+  const field = ty === 'nghe' ? 'ex' : ty === 'dien' ? 'zh' : 'vi';
+  const opts = shuffle([c, ...others(c, 3, field, star)]);
+  q.opts = opts.map(x => ty === 'nghe' ? { t: x.ex[2] } : ty === 'dien' ? { z: x.zh, p: x.py } : { t: x.vi });
+  q.a = opts.indexOf(c);
+  return q;
+}
+/** 1 đúng · 0 sai · null không phải câu trả lời (tán gẫu) */
+function judge(q, text) {
+  const t = String(text || '').trim();
+  if (q.ty === 'go') {
+    if (t.includes(q.c.zh)) return 1;
+    const f = fold(t).replace(/[^a-z]/g, ''); if (!f) return null;
+    if (f === q.key) return 1;
+    return /^[a-z]{2,16}$/.test(fold(t).replace(/[\s']/g, '')) && f.length >= 2 ? 0 : null;
+  }
+  const i = letterOf(t); return i < 0 ? null : i === q.a ? 1 : 0;
+}
+const rightAnswer = q => q.ty === 'go' ? (R() < .7 ? q.key : q.c.zh) : LETTERS[q.a];
+const wrongAnswer = q => q.ty === 'go' ? pick(['nihao', 'xiexie', 'fangjian', 'kafei', 'zaijian'].filter(x => x !== q.key)) : LETTERS[(q.a + 1 + (R() * 3 | 0)) % 4];
+
+/* ---------- thế giới 3D ---------- */
+const W = window.BKWorld;
+const vnHour = () => { const d = vnNow(); return d.getUTCHours() + d.getUTCMinutes() / 60; };
+let ready = false, lowNow = CFG.low;
+await W.initAsync({ canvas: $('c'), wrap: $('w'), low: CFG.low, hooks: { hour: vnHour } }, (k, f) => { $('bootBar').style.width = Math.round(f * 100) + '%'; });
+const scene = W._scene;
+W._film(true);
+if (QS.get('seed')) Season.n = +QS.get('seed');   // kiểm thử: đặt sẵn số lượt phục vụ của mùa
+let st0 = Season.st();
+W.setState(Object.assign({ furn: ['table', 'flower', 'chair', 'desk', 'bell'], open: true }, st0));
+const Q = []; W.queue = Q;
+// Ā Bǎo sơ mi trắng đứng cửa đón khách · cô Na trượt patin dọc bờ biển
+const DOOR_X = 9.25;
+const bao = abao('somi', scene); bao.root.position.set(8.25, .06, 10.05); bao.face = Math.PI / 2 + .25; bao.root.rotation.y = bao.face;
+const na = guide(scene); na.skate = 1; na.root.position.set(-4, 0, 17.05); let naDir = 1;
+const BEACH_Z = 17.05;
+function castFrame(dt) {
+  // Na lượn qua lại trên đường dạo bờ biển
+  const p = na.root.position; p.x += naDir * 2.4 * dt;
+  if (p.x > 24 && naDir > 0) naDir = -1; else if (p.x < -10 && naDir < 0) naDir = 1;
+  na.face = naDir > 0 ? Math.PI / 2 : -Math.PI / 2; na.root.rotation.y += (na.face - na.root.rotation.y) * Math.min(1, dt * 6); p.z = BEACH_Z;
+  castTick(bao, dt); castTick(na, dt);
+}
+const baoSay = (txt, s) => W.say(bao, txt, s || 3);
+
+/* máy quay: điểm nhìn + độ rộng + góc xoay, đi mượt tới cảnh đích; khi đứng yên thì "thở" rất nhẹ */
+const CAM = { at: [8.6, 0, 9.6], S: 11.8, yaw: -.45, tilt: -.1 };
+const cam = { at: CAM.at.slice(), S: CAM.S, yaw: CAM.yaw, tilt: CAM.tilt };
+let camTo = null;
+const CAMQ = (QS.get('cam') || '').split(',').map(Number);   // chỉnh khung khi thử: ?cam=dx,dz,S,yaw,tilt
+function homeShot() { const F = Season.st().floors, c = CAMQ.length === 5 ? CAMQ : [-4, -10, 11.8, -.45, -.1]; return { at: [8.4 + c[0] - (F - 2) * 1.2, 0, 9.4 + c[1] - (F - 2) * 2.4], S: c[2] + (F - 2) * 1.6, yaw: c[3], tilt: c[4] }; }
+function shot(s, d = 1.4) { camTo = { a: { at: cam.at.slice(), S: cam.S, yaw: cam.yaw, tilt: cam.tilt }, b: s, t: 0, d: FAST ? .2 : d }; return new Promise(r => { camTo.cb = r; }); }
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, lerp = (a, b, t) => a + (b - a) * t;
+function camStep(dt, T) {
+  if (camTo) {
+    camTo.t += dt / camTo.d; const k = ease(Math.min(1, camTo.t)), a = camTo.a, b = camTo.b;
+    for (let i = 0; i < 3; i++) cam.at[i] = lerp(a.at[i], b.at[i], k);
+    cam.S = Math.exp(lerp(Math.log(a.S), Math.log(b.S), k)); cam.yaw = lerp(a.yaw, b.yaw, k); cam.tilt = lerp(a.tilt, b.tilt, k);
+    if (camTo.t >= 1) { const cb = camTo.cb; camTo = null; cb && cb(); }
+  }
+  return { yaw: cam.yaw + Math.sin(T * .11) * .035, tilt: cam.tilt + Math.sin(T * .07) * .012 };
+}
+cam.at = homeShot().at; cam.S = homeShot().S;
+
+const LOG = []; const log = (k, x) => { LOG.push({ k, x, t: Math.round(performance.now()) }); if (LOG.length > 300) LOG.shift(); };
+
+/* ---------- vòng vẽ: thế giới (tự bước từng khung) + nhãn tên + hạt ---------- */
+let T = 0, lastF = 0, fpsAcc = 0, fpsN = 0, slowS = 0, frameGap = QS.get('fps') === '60' ? 0 : 1 / 31;   // LIVE phát 30 khung/giây: vẽ phố 30 khung là đủ, đỡ nửa sức máy (?fps=60 để vẽ 60)
+function loop(now) {
+  requestAnimationFrame(loop);
+  const raw = lastF ? (now - lastF) / 1000 : 1 / 60;
+  if (lastF && raw < frameGap - .002) return;   // vẽ 30 khung/giây (mặc định)
+  lastF = now; const dt = Math.min(.05, raw); T += dt;
+  fpsAcc += raw; fpsN++;
+  if (fpsAcc >= 1) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (!lowNow && fps < 22 && !document.hidden) { if (++slowS >= 4) setLow(true, 'máy chậm'); } else slowS = 0; }
+  const o = camStep(dt, T);
+  castFrame(dt); deskTick(dt);
+  W._frame(dt, cam.at, cam.S, { hour: vnHour(), yaw: o.yaw, tilt: o.tilt });
+  drawTags();
+  FX.draw(now, dt);
+}
+function setLow(v, why) {
+  if (lowNow === v) return; lowNow = v; W.setLow(v); document.body.classList.toggle('low', v);
+  if (why) console.info('Khách sạn LIVE: bật đồ hoạ nhẹ (' + why + ')');
+}
+if (CFG.low) setLow(true);
+
+/* nhãn tên: khách trong hàng (so le cao thấp cho khỏi chồng) + tên trên cửa sổ phòng */
+const tagEls = [], plqEls = {};
+function drawTags() {
+  const show = cam.S < 22 && !camTo, vis = Q.filter(g => g._v), F = Season.st().floors;
+  // 1) đọc hết toạ độ trước, 2) rồi mới ghi (tránh bắt trình duyệt tính lại bố cục nhiều lần mỗi khung)
+  const pos = vis.map((g, i) => { const v = g._v.root.position; return toApp(W.toScreen({ x: v.x, y: i === 0 ? -.15 : 2.2 + [0, .75, 1.5][(i - 1) % 3], z: v.z + (i === 0 ? .35 : 0) })); });   // khách đầu: biển tên dưới chân · còn lại: 3 tầng so le trên đầu
+  let more = null;
+  if (Desk.pending.length && vis.length) { const last = vis[vis.length - 1]._v.root.position; more = toApp(W.toScreen({ x: last.x + 1.3, y: 1.2, z: last.z })); }
+  const rp = {}; for (const idx in Season.rooms) { const k = Math.floor(idx / 3), j = idx % 3; rp[idx] = k > F ? null : toApp(W.toScreen({ x: 1.75 + j * 3.25, y: 3.8 + (k - 1) * 3 + 1.55, z: 8.55 })); }
+  while (tagEls.length < vis.length + 1) { const e = document.createElement('div'); e.className = 'tg'; e.style.opacity = 0; $('tags').appendChild(e); tagEls.push(e); }
+  tagEls.forEach((e, i) => {
+    const g = vis[i];
+    if (!g && i === vis.length && more && show) {
+      e.className = 'tg more'; e.textContent = `+${Desk.pending.length} đang tới`; e.style.opacity = 1; e.style.transform = `translate(${more.x}px,${more.y}px) translate(-50%,-100%)`; return;
+    }
+    if (!g || !show) { e.style.opacity = 0; return; }
+    const p = pos[i], cls = 'tg' + (i === 0 && Desk.cur && Desk.cur.g === g ? ' me' : '') + (g.npc ? ' npc' : '');
+    if (e.className !== cls) e.className = cls;
+    const txt = g.npc ? '🧳 ' + (i ? short(g.nick, 9) : g.nick) : short(g.nick, i ? 9 : 14); if (e.textContent !== txt) e.textContent = txt;
+    e.style.opacity = p.vis ? 1 : 0; e.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,${i === 0 ? '0' : '-100%'})`;
+  });
+  for (const idx in Season.rooms) {
+    const r = Season.rooms[idx], k = Math.floor(idx / 3), j = idx % 3, p = rp[idx];
+    let e = plqEls[idx]; if (!e) { e = plqEls[idx] = document.createElement('div'); e.className = 'pq'; e.style.opacity = 0; $('plq').appendChild(e); }
+    const key = r.n + '|' + r.nick; if (e.dataset.k !== key) { e.dataset.k = key; e.innerHTML = `<b>${k}0${j + 1}${r.lt ? ' · lễ tân' : ''}</b>${esc(short(r.nick, 9))}`; if (r.fresh) { e.classList.remove('new'); void e.offsetWidth; e.classList.add('new'); r.fresh = 0; } }
+    if (!p || !show) { e.style.opacity = 0; continue; }
+    e.style.opacity = p.vis ? 1 : 0; e.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`;
+  }
+  for (const idx in plqEls) if (!Season.rooms[idx]) { plqEls[idx].remove(); delete plqEls[idx]; }
+}
+
+/* phòng: sáng đèn cửa sổ phòng có khách; hết phòng thì khách ở lâu nhất trả phòng */
+function pushRooms() { W.setRooms(Object.keys(Season.rooms).map(i => ({ idx: +i, occ: true }))); }
+function roomFor(g, by) {
+  const F = Season.st().floors, free = [];
+  for (let k = 1; k <= F; k++) for (let j = 0; j < 3; j++) if (!Season.room(k * 3 + j)) free.push(k * 3 + j);
+  let idx = free[0], out = null;
+  if (idx == null) { const occ = Object.entries(Season.rooms).sort((a, b) => a[1].t - b[1].t)[0]; idx = +occ[0]; out = occ[1]; }
+  Season.room(idx, by ? { id: by.id, nick: by.n, lt: 1, t: Date.now(), n: Season.n, fresh: 1 } : { id: g.id, nick: g.nick, t: Date.now(), n: Season.n, fresh: 1 });
+  return { idx, out, no: `${Math.floor(idx / 3)}0${idx % 3 + 1}` };
+}
+pushRooms(); renderSeason(); renderBoard();
+{ const n = Object.keys(Season.rooms).length; $('rmInfo').innerHTML = n ? `🔑 <b>${n}</b> phòng đang sáng đèn tên người xem` : '🔑 Phục vụ đúng: tên bạn sáng trên cửa sổ phòng'; }
+
+/* ---------- quầy lễ tân: hàng khách, câu hỏi, phục vụ ---------- */
+const NPC = ['Khách du lịch Quảng Tây', 'Cặp đôi Nam Ninh', 'Gia đình Thượng Hải', 'Anh Lý doanh nhân', 'Chị Vương blogger du lịch', 'Bạn sinh viên học tiếng Trung', 'Kỹ sư nhà máy Cẩm Phả', 'Đoàn khách Quảng Châu'];
+const BAGS = ['#ff9a3d', '#3a86ff', '#e63946', '#2a9d8f', '#8a5cff', '#ffd34d', '#ff4f9a'];
+const sleep = ms => new Promise(r => setTimeout(r, FAST ? Math.min(ms, 400) : ms));
+const Desk = (() => {
+  const pending = [], seen = new Map();   // seen: id → lúc vào hàng gần nhất (không vào lại trong 6 phút)
+  let cur = null, served = 0, npcI = (R() * NPC.length) | 0, skipNow = false, tourNow = false;
+  const mk = (id, nick, npc) => ({ id, nick, npc, here: false, wait: 0, pat: 1e9, bub: '', bagC: npc ? pick(BAGS) : avColor(id) });
+  function join(id, nick) {
+    if (Q.some(g => g.id === id) || pending.some(g => g.id === id) || (cur && cur.g.id === id)) return false;
+    const t = seen.get(id); if (t && performance.now() - t < (FAST ? 5e3 : 360e3)) return false;
+    seen.set(id, performance.now());
+    const g = mk(id, nick, false);
+    // người xem đứng trước khách vãng lai chưa tới lượt
+    const vi = Q.findIndex((x, i) => i > 0 && x.npc);
+    if (Q.length < CFG.maxQ) { if (vi > 0) Q.splice(vi, 0, g); else Q.push(g); }
+    else if (vi > 0) { const out = Q.splice(Q.length - 1, 1)[0]; Q.splice(vi, 0, g); if (out.npc) W.leave(out); }
+    else pending.push(g);
+    toast(`🧳 ${short(nick)} vào hàng khách`, 'g'); Snd.fx('pop', 0, 300);
+    return true;
+  }
+  function refill() {
+    while (Q.length < CFG.maxQ && pending.length) Q.push(pending.shift());
+    if (Q.length < 2 && !pending.length) Q.push(mk('npc_' + npcI, NPC[npcI++ % NPC.length], true));
+  }
+  function deskTick(dt) { if (cur && cur.g.wait != null) cur.g.wait += dt; }
+  async function waitFront(ms) { const t0 = performance.now(); while (!(Q[0] && Q[0].here) && performance.now() - t0 < ms) await sleep(150); }
+  async function run() {
+    for (;;) {
+      refill(); await waitFront(FAST ? 1500 : 9000);
+      const g = Q[0]; if (!g) { await sleep(500); continue; }
+      await serveOne(g);
+      served++;
+      if (tourNow || served % CFG.tourEvery === 0) { tourNow = false; await Tour.run(); }
+      else if (served % CFG.spotEvery === 0) await Spot.run();
+    }
+  }
+  async function serveOne(g) {
+    const st = Season.st(), q = makeQ(st.star);
+    cur = { g, q, ans: new Map(), right: [], first: null, t0: performance.now(), done: false };
+    g.wait = 0; g.pat = CFG.qSec;
+    if (CFG.demo) Demo.set(q);
+    baoSay(pick(['欢迎光临 huānyíng guānglín · kính chào quý khách', '您好 nín hǎo · xin chào quý khách', '请问需要什么 qǐngwèn xūyào shénme · quý khách cần gì ạ']), 2.2);
+    g._v && (g._v.wave = 1.2); bao.bow = 1;
+    await sleep(900);
+    renderCard(cur);
+    Snd.say(q.c.ex[0]); Snd.fx('ui');
+    if (!g.npc) toast(`🛎️ ${short(g.nick)} ơi, tới lượt bạn! Bạn hoặc mọi người bình luận đáp án`, 'y');
+    const total = CFG.qSec * 1000; let hurry = false;
+    while (!cur.done) {
+      const el = performance.now() - cur.t0, left = total - el;
+      const bar = $('card').querySelector('.tm i'); if (bar) bar.style.transform = `scaleX(${Math.max(0, left / total)})`;
+      if (!hurry && left < 5000) { hurry = true; $('card').classList.add('hurry'); Snd.fx('tick'); }
+      if (skipNow || left <= 0 || (cur.first && performance.now() - cur.first > CFG.grace * 1000)) break;
+      await sleep(100);
+    }
+    skipNow = false; cur.done = true; $('card').classList.remove('hurry'); if (CFG.demo) Demo.set(null);
+    await resolve(cur);
+    cur = null;
+  }
+  async function resolve(c) {
+    const { g, q } = c, ok = c.right.length > 0;
+    renderCard(c, true);
+    Q.splice(Q.indexOf(g), 1);
+    if (ok || g.npc) {
+      W.serve(g, () => {}); bao.joy = 1.1; g._v = null; log('serve', { id: g.id, ok, ty: q.ty });
+      baoSay(q.u.reply[0] + ' ' + q.u.reply[1] + ' · ' + q.u.reply[2], 3);
+      Snd.fx(ok ? 'win' : 'ok');
+      if (ok) {
+        const L = Season.add(); renderSeason(true);
+        const rm = roomFor(g, g.npc ? c.right[0] : null); pushRooms();   // khách vãng lai: phòng ghi tên lễ tân đúng đầu tiên
+        setTimeout(() => { W.arrive(rm.idx); const p = toApp(W.toScreen({ x: 1.75 + (rm.idx % 3) * 3.25, y: 3.8 + (Math.floor(rm.idx / 3) - 1) * 3 + 1.6, z: 8.6 })); FX.burst(p.x, p.y, { n: 22, kind: 'star', speed: 160, colors: ['#ffc94a', '#ffe9a8', '#ffffff'] }); Snd.fx('coin', 2); }, FAST ? 100 : 1400);
+        if (rm.out) setTimeout(() => W.checkout(), FAST ? 50 : 900);
+        const who = g.npc ? c.right[0].n : g.nick;
+        toast(g.npc ? `🔑 Phòng ${rm.no} sáng tên lễ tân ${short(who)}` : `🔑 Phòng ${rm.no}: ${short(who)} nhận phòng`, 'g');
+        $('rmInfo').innerHTML = `🔑 Phòng <b>${rm.no}</b> vừa sáng đèn tên <b>${esc(short(who, 12))}</b>`;
+        await sleep(CFG.showSec * 1000);
+        if (L) { $('card').classList.add('off'); await Unlock.run(L); }
+      } else { await sleep(CFG.showSec * 1000); }
+    } else {
+      W.leave(g); bao.sad = 1.5; Season.lose(); Snd.fx('lose'); log('leave', g.id);
+      baoSay('对不起 duìbuqǐ · xin lỗi quý khách…', 2.5);
+      toast(`😢 Khách ${short(g.nick)} bỏ đi vì chưa ai hiểu kịp`, 'y');
+      await sleep(CFG.showSec * 1000);
+    }
+    $('card').classList.add('off');
+  }
+  /** bình luận trong lúc khách đang hỏi */
+  function answer(m) {
+    const c = cur; if (!c || c.done) return false;
+    const v = judge(c.q, m.c); if (v == null) return false;
+    if (c.q.ty === 'go' && v === 0) return false;   // gõ pinyin: sai thì đoán tiếp, không hiện là trả lời (tán gẫu cũng ra chữ Latinh)
+    if (c.ans.has(m.id)) return true;               // A–D: chỉ tính lần trả lời đầu
+    c.ans.set(m.id, v);
+    addChip(m, v, c);
+    if (v === 1) {
+      const first = !c.first, own = m.id === c.g.id, pts = first ? 5 : 2;
+      c.right.push({ id: m.id, n: m.n, pts }); if (first) c.first = performance.now();
+      const rk = Board.add(m.id, m.n, pts + (own ? 1 : 0));
+      if (first) {
+        Snd.fx('star'); const gv = c.g._v && c.g._v.root.position, p = gv ? toApp(W.toScreen({ x: gv.x, y: 1.6, z: gv.z })) : { x: 270, y: 560 };
+        FX.burst(p.x, p.y, { n: 26, kind: 'star', speed: 200, colors: ['#ffc94a', '#ff4f9a', '#ffffff', '#2fd3a0'] }); FX.ring(p.x, p.y, { col: '#ffc94a', r1: 70 }); log('first');
+        toast(own ? `⭐ ${short(m.n)} tự hiểu câu của mình! +${pts + 1}` : `⭐ ${short(m.n)} hiểu khách nhanh nhất! +${pts}`, 'y');
+        bao.joy = .9;
+      } else Snd.fx('coin', 1, 250);
+      if (rk.after && (!rk.before || rk.after < rk.before) && rk.after <= 3) setTimeout(() => toast(`🏆 ${short(m.n)} lên hạng ${rk.after} tuần!`, 'y'), 1500);
+    } else Snd.fx('tap', 0, 250);
+    return true;
+  }
+  function addChip(m, v, c) {
+    const box = $('card').querySelector('.crowd'); if (!box) return;
+    const h = box.querySelector('.hint'); if (h) h.remove();
+    if (box.children.length >= 9) { if (!box.querySelector('.more')) { const e = document.createElement('span'); e.className = 'hint more'; box.appendChild(e); } box.querySelector('.more').textContent = `+${c.ans.size - 8} người`; return; }
+    const e = document.createElement('span'); e.className = 'c'; e.dataset.v = v; e.style.background = avColor(m.id); e.textContent = short(m.n, 11); box.appendChild(e);
+  }
+  return {
+    pending, join, answer, run, deskTick, get cur() { return cur; }, get served() { return served; },
+    skip() { skipNow = true; }, tour() { tourNow = true; skipNow = true; }
+  };
+})();
+const deskTick = Desk.deskTick;
+
+function renderCard(c, reveal) {
+  const { g, q } = c, el = $('card'), C = q.c;
+  const TY = { nghe: 'Khách nói gì?', dien: 'Điền từ còn thiếu', tu: 'Khách cần gì?', go: 'Gõ pinyin, không cần dấu' };
+  let say;
+  if (q.ty === 'nghe') say = `<div class="z" lang="zh-CN">${esc(C.ex[0])}</div><div class="p">${esc(C.ex[1])}</div>`;
+  else if (q.ty === 'dien') { const i = C.ex[0].indexOf(C.zh); say = `<div class="z" lang="zh-CN">${esc(C.ex[0].slice(0, i))}<u>${reveal ? esc(C.zh) : '？'}</u>${esc(C.ex[0].slice(i + C.zh.length))}</div><div class="v">${esc(C.ex[2])}</div>`; }
+  else if (q.ty === 'tu') say = `<div class="v">Khách nói: <span lang="zh-CN">${esc(C.ex[0])}</span></div><div class="z" lang="zh-CN">${esc(C.zh)}</div><div class="p">${esc(C.py)}</div>`;
+  else say = `<div class="v">${esc(C.vi)} · khách cần</div><div class="z" lang="zh-CN">${esc(C.zh)}</div>${reveal ? `<div class="p">${esc(C.py)}</div>` : ''}`;
+  let body;
+  if (q.ty === 'go') body = `<div class="typ${reveal && c.right.length ? ' ok' : ''}">${reveal ? `Đáp án: <b>${esc(q.key)}</b> · ${esc(C.py)}` : `Ví dụ gõ: <b>${'?'.repeat(Math.min(8, q.key.length))}</b> · gõ chữ Hán cũng được`}</div>`;
+  else body = `<div class="ops">${q.opts.map((o, i) => `<div class="op${reveal ? (i === q.a ? ' ok' : ' dim') : ''}"><b>${LETTERS[i]}</b><span>${o.z ? `<span class="oz" lang="zh-CN">${esc(o.z)}</span><small>${esc(o.p)}</small>` : esc(o.t)}</span></div>`).join('')}</div>`;
+  let res = '';
+  if (reveal) {
+    const n = c.right.length, line = `<div class="rz"><span lang="zh-CN">${esc(C.ex[0])}</span> ${esc(C.ex[1])}</div>${esc(C.ex[2])}`;
+    if (n) res = `<div class="res good">✅ ${n} lễ tân đúng · nhanh nhất <b>${esc(short(c.right[0].n))}</b> +5<br>${line}</div>`;
+    else if (g.npc) res = `<div class="res demo">Ā Bǎo làm mẫu cho khách vãng lai (không tính vào mùa)<br>${line}</div>`;
+    else res = `<div class="res bad">Chưa ai hiểu kịp, khách bỏ đi 😢<br>${line}</div>`;
+  }
+  el.innerHTML = `<div class="who"><span class="av" style="background:${g.npc ? '#8a99a8' : avColor(g.id)}">${esc(g.npc ? '🧳' : initial(g.nick))}</span><span>${g.npc ? 'Khách vãng lai' : 'Khách'}</span><b>${esc(short(g.nick, 20))}</b><span class="ty">${esc(q.u.lv)} · ${esc(q.u.title)}</span></div>
+    <div class="say">${say}</div>
+    <div class="ask"><span>${TY[q.ty]}</span><em>${q.ty === 'go' ? '💬 gõ vào bình luận' : '💬 bình luận A · B · C · D'}</em></div>
+    ${body}${reveal ? res : `<div class="tm"><i></i></div><div class="crowd"><span class="hint">💬 Ai bình luận cũng thành khách · đúng đầu tiên +5, đúng sau +2</span></div>`}`;
+  if (reveal) { el.querySelectorAll('.crowd .c').forEach(e => e.classList.add(e.dataset.v === '1' ? 'ok' : 'no')); }
+  el.classList.remove('off');
+}
+
+/* ---------- mở khoá công trình: cả LIVE cùng xây ---------- */
+const Unlock = {
+  async run(L) {
+    const I = stepInfo(L), st = Season.st(); log('unlock', L.n);
+    const h = homeShot(); await shot({ at: [h.at[0] - 1.5, 0, h.at[1] - 2.5], S: h.S * 1.12, yaw: -.66, tilt: -.06 }, 1.6);
+    W.setState(Object.assign({ open: true }, st)); W.cheer(); pushRooms();
+    const big = $('big');
+    big.innerHTML = `<span class="k">${L.star ? `KHÁCH SẠN LÊN ${L.star}★` : 'CẢ LIVE VỪA MỞ'}</span><div class="ico">${I.ico}</div><div class="z" lang="zh-CN">${esc(I.zh)}</div><div class="p">${esc(I.py)}</div><div class="v">${esc(I.vi)}</div>
+      <div class="s">Nhờ <b>${L.n}</b> lượt phục vụ của mọi người qua các buổi LIVE${I.sub ? '<br>' + esc(I.sub) : ''}${L.star ? `<br>Từ giờ khách hỏi câu khó hơn: tới <b>${HSK[L.star]}</b>` : ''}</div>`;
+    big.style.top = '146px'; big.classList.add('on'); celebrate(5); Snd.fx('build'); setTimeout(() => Snd.fx('star'), 500); Snd.say(I.zh);
+    baoSay('太棒了 tài bàng le · tuyệt quá!', 3);
+    renderSeason(true);
+    await sleep(6500); big.classList.remove('on'); setTimeout(() => { big.style.top = ''; }, 450);
+    await shot(homeShot(), 1.4);
+  }
+};
+
+/* ---------- tour: người xem bỏ phiếu, Na dẫn máy quay bay tới một khu phố ---------- */
+const TOUR_WORDS = { market: ['market', 'seafood', 'bbq', 'noodle'], park: ['park', 'coaster', 'carousel'], wheel: ['wheel', 'cablecar', 'mountain'], beach: ['beach', 'palm', 'volleyball', 'kite'], bridge: ['bridge', 'junk', 'cruise', 'island'], hgmarket: ['seafood', 'bike', 'moto'], museum: ['museum', 'book'], square: ['square', 'dance', 'kite'], spa: ['swim', 'pool'] };
+const Tour = (() => {
+  let vote = null;
+  return {
+    get voting() { return !!vote; },
+    cast(m) { if (!vote) return false; const k = String(m.c || '').trim().match(/^([123])(?!\d)/); if (!k) return false; if (vote.who.has(m.id)) return true; vote.who.add(m.id); vote.n[+k[1] - 1]++; drawVote(); return true; },
+    async run() {
+      const places = shuffle(W.places.filter(p => p.id !== 'hotel' && TOUR_WORDS[p.id])).slice(0, 3);
+      vote = { places, n: [0, 0, 0], who: new Set() }; log('tour');
+      const big = $('big');
+      big.innerHTML = `<span class="k">TOUR CÙNG CÔ NA · <span lang="zh-CN">导游</span> dǎoyóu</span><div class="s" style="margin-top:6px;font-size:14px;color:#16202c">Đi đâu tiếp? Bình luận <b>1</b>, <b>2</b> hoặc <b>3</b></div><div class="vote">${places.map((p, i) => `<div><i></i><b>${i + 1}</b><span>${p.ico}</span><span class="vz" lang="zh-CN">${esc(p.zh)}</span><span>${esc(p.py)} · ${esc(p.name)}</span><em>0</em></div>`).join('')}</div><div class="tm"><i></i></div>`;
+      big.classList.add('on'); Snd.fx('discover'); baoSay('我们去哪儿 wǒmen qù nǎr · mình đi đâu nhỉ?', 3);
+      if (CFG.demo) Demo.vote(true);
+      const sec = FAST ? 1.5 : 9; const t0 = performance.now();
+      while (performance.now() - t0 < sec * 1000) { const b = big.querySelector('.tm i'); if (b) b.style.transform = `scaleX(${1 - (performance.now() - t0) / (sec * 1000)})`; await sleep(100); }
+      if (CFG.demo) Demo.vote(false);
+      const mx = Math.max(...vote.n), wi = mx ? vote.n.indexOf(mx) : (R() * 3) | 0, P = places[wi];
+      big.querySelectorAll('.vote div')[wi].classList.add('win'); vote = null;
+      await sleep(900); big.classList.remove('on');
+      const TS = Math.max(13, P.S * .9), kk = TS / 11.8;   // khu phố nằm dưới thẻ câu hỏi (cùng độ lệch với khung khách sạn)
+      await shot({ at: [P.x - 4 * kk, 0, P.z - 10 * kk], S: TS, yaw: -.45 + (R() - .5) * .4, tilt: -.1 }, 2.4);
+      // đố 1 từ của khu
+      const keys = TOUR_WORDS[P.id], wk = pick(keys), w = D.words[wk];
+      const pool = shuffle(Object.entries(D.words).filter(([k, x]) => k !== wk && x[2] !== w[2])).slice(0, 3).map(([, x]) => x);
+      const opts = shuffle([w, ...pool]), a = opts.indexOf(w);
+      const q = { ty: 'tour', a, c: { zh: w[0] } };
+      const c = { q, ans: new Map(), right: [] };
+      big.innerHTML = `<span class="k">${P.ico} ${esc(P.name)} · <span lang="zh-CN">${esc(P.zh)}</span> ${esc(P.py)}</span><div class="z" lang="zh-CN" style="margin-top:6px">${esc(w[0])}</div><div class="p">${esc(w[1])}</div><div class="s" style="color:#16202c">Nghĩa là gì? Bình luận <b>A B C D</b> · đúng đầu tiên +3</div><div class="vote g2">${opts.map((o, i) => `<div data-i="${i}"><i></i><b>${LETTERS[i]}</b><span>${esc(o[2])}</span></div>`).join('')}</div><div class="tm"><i></i></div>`;
+      big.style.top = '146px'; big.classList.add('on'); Snd.say(w[0]);
+      const onAns = m => { if (m.t !== 'chat') return; const i = letterOf(m.c); if (i < 0 || c.ans.has(m.id)) return; c.ans.set(m.id, i === a); if (i === a) { const pts = c.right.length ? 1 : 3; c.right.push(m); Board.add(m.id, m.n, pts); if (pts === 3) { toast(`⭐ ${short(m.n)} đúng đầu tiên +3`, 'y'); Snd.fx('star'); } } };
+      Chat.on(onAns); if (CFG.demo) Demo.set({ ty: 'tour', a });
+      const t1 = performance.now(), qs = FAST ? 1.5 : 11;
+      while (performance.now() - t1 < qs * 1000 && !(c.right.length && performance.now() - t1 > 2500 + (FAST ? 0 : 2500))) { const b = big.querySelector('.tm i'); if (b) b.style.transform = `scaleX(${1 - (performance.now() - t1) / (qs * 1000)})`; await sleep(100); }
+      Chat.off(onAns); if (CFG.demo) Demo.set(null);
+      big.querySelectorAll('.vote div').forEach((e, i) => e.classList.add(i === a ? 'win' : 'x'));
+      big.querySelector('.s').innerHTML = c.right.length ? `✅ ${c.right.length} bạn đúng · nhanh nhất <b>${esc(short(c.right[0].n))}</b>` : `Đáp án: <b>${esc(w[2])}</b>`;
+      baoSay(w[0] + ' ' + w[1] + ' · ' + w[2], 3);
+      await sleep(FAST ? 300 : 3200); big.classList.remove('on'); setTimeout(() => { big.style.top = ''; }, 450);
+      await shot(homeShot(), 2.2);
+    }
+  };
+  function drawVote() { const t = Math.max(1, vote.n.reduce((a, b) => a + b, 0)); $('big').querySelectorAll('.vote div').forEach((e, i) => { e.querySelector('i').style.transform = `scaleX(${vote.n[i] / t})`; e.querySelector('em').textContent = vote.n[i]; }); }
+})();
+
+/* ---------- vinh danh: lễ tân tuần + sổ phòng ---------- */
+const Spot = {
+  async run() {
+    const t = Board.top(5), rooms = Object.entries(Season.rooms).sort((a, b) => b[1].t - a[1].t).slice(0, 3);
+    const big = $('big'), M = ['🥇', '🥈', '🥉', '4', '5']; log('spot');
+    big.innerHTML = `<span class="k">LỄ TÂN XUẤT SẮC TUẦN · <span lang="zh-CN">优秀前台</span> yōuxiù qiántái</span>
+      <ol>${t.length ? t.map((x, i) => `<li><b>${M[i]}</b><span>${esc(short(x.n, 18))}</span><em>${x.s} điểm</em></li>`).join('') : '<li><span>Bảng tuần còn trống: bình luận đáp án để lên đầu bảng!</span></li>'}</ol>
+      <div class="s">🔑 Đang ở khách sạn: ${rooms.length ? rooms.map(([i, r]) => `phòng ${Math.floor(i / 3)}0${i % 3 + 1} <b>${esc(short(r.nick, 10))}</b>`).join(' · ') : 'chưa có ai'}<br>Điểm chỉ để xếp hạng, không đổi quà · tự xây khách sạn của bạn ở <b>${CFG.PLAY}</b></div>`;
+    big.classList.add('on'); celebrate(t.length ? 4 : 1); Snd.fx('win');
+    baoSay('恭喜 gōngxǐ · chúc mừng!', 3);
+    await sleep(FAST ? 600 : 9000); big.classList.remove('on');
+  }
+};
+
+/* ---------- bình luận vào ---------- */
+let lastHello = 0;
+Chat.on(m => {
+  if (m.t === 'follow') { toast(`💙 Cảm ơn ${short(m.n)} đã theo dõi! 谢谢 xièxie`); FX.hearts(440, 700, 6, '#4fb3ff'); return; }
+  if (m.t === 'share') { toast(`🔁 ${short(m.n)} vừa chia sẻ LIVE · 谢谢 xièxie`); return; }
+  if (m.t === 'gift') { toast(`🎁 谢谢 xièxie ${short(m.n)}!`, 'y'); celebrate(2); return; }   // quà chỉ được cảm ơn: không cộng điểm, không chen hàng
+  if (m.t !== 'chat') return;
+  Heat.hit();
+  const c = String(m.c || '').trim();
+  if (Tour.cast(m)) return;
+  if (!Desk.answer(m)) {
+    if (/^\s*[!.]?\s*(diem|điểm|hang|hạng)\s*$/i.test(c)) { const r = Board.rank(m.id); toast(short(m.n) + (r ? `: ${r.s} điểm · hạng ${r.r} tuần` : ': chưa có điểm, trả lời khách đang hỏi nhé')); return; }
+    if (/^(hi|hello|chào|chao|xin chào|xin chao|你好|ni ?hao)(\s|!|$)/i.test(c) && performance.now() - lastHello > 5000) { lastHello = performance.now(); bao.wave = 1.6; baoSay(`你好 nǐ hǎo · chào ${short(m.n, 12)}!`, 2.4); }
+  }
+  Desk.join(m.id, m.n);   // ai bình luận (kể cả trả lời) cũng thành khách xếp hàng
+});
+
+/* người xem ảo (?demo=1): vào hàng, trả lời (đa số đúng), bỏ phiếu tour */
+const Demo = (() => {
+  const NAMES = ['Mây Hạ Long', 'tuan.dev', 'Linh 琳', 'Bé Na', 'Hải Phòng ơi', 'minhkhoi', 'Trà sữa', 'Anh Ba Bãi Cháy', 'hoctiengtrung99', 'Thảo', 'Quang Ninh boy', 'Gấu', 'Lan Anh', 'Dũng HSK2'];
+  const CHAT = ['hay quá', 'lần đầu xem', 'chào Ā Bǎo', 'khó thế', 'phòng tôi đâu', 'xếp hàng với', '加油', 'đẹp thế', 'chào mọi người'];
+  let q = null, voting = false, ev = 0;
+  function loop() {
+    if (!CFG.demo) return;
+    const n = 1 + (R() * 2 | 0);
+    for (let i = 0; i < n; i++) {
+      const who = pick(NAMES), id = 'demo_' + NAMES.indexOf(who);
+      let c = pick(CHAT);
+      if (voting) c = String(1 + (R() * 3 | 0));
+      else if (q && R() < .7) c = q.ty === 'tour' ? (R() < .65 ? LETTERS[q.a] : LETTERS[(q.a + 1) % 4]) : R() < .65 ? rightAnswer(q) : wrongAnswer(q);
+      setTimeout(() => Chat.send(id, who, c), R() * 700);
+    }
+    if (++ev % 23 === 0) { const who = pick(NAMES); Chat.emit({ t: R() < .5 ? 'follow' : 'share', id: 'demo_' + NAMES.indexOf(who), n: who }); }
+    setTimeout(loop, (FAST ? 350 : 1100) + R() * (FAST ? 400 : 1500));
+  }
+  setTimeout(loop, 1200);
+  return { set(x) { q = x; }, vote(v) { voting = v; } };
+})();
+
+/* gõ thử */
+addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('typin')) { e.preventDefault(); $('typer').style.display = 'block'; $('typin').focus(); }
+  else if (e.key === 'Escape') { $('typer').style.display = 'none'; $('typin').blur(); }
+  else if (document.activeElement !== $('typin') && (e.key === 'n' || e.key === 'N')) Desk.skip();
+  else if (document.activeElement !== $('typin') && (e.key === 't' || e.key === 'T')) Desk.tour();
+});
+$('typin').addEventListener('keydown', e => { if (e.key === 'Enter' && $('typin').value.trim()) { Chat.send('local_bao', 'Bảo', $('typin').value.trim()); $('typin').value = ''; } });
+
+/* ---------- chạy ---------- */
+for (let i = 0; i < 90; i++) W._frame(1 / 30, cam.at, cam.S, { hour: vnHour(), dn: i === 0, yaw: cam.yaw, tilt: cam.tilt, skip: true });   // cho người, xe, thuyền ra phố
+requestAnimationFrame(loop);
+$('boot').classList.add('off'); setTimeout(() => $('boot').remove(), 700);
+ready = true;
+window.__ks = { LOG, Chat, Board, Season, Desk, Q, judge, makeQ, rightAnswer, wrongAnswer, stateFor, LADDER, W, get ready() { return ready; }, cam, setLow, get low() { return lowNow; } };
+Desk.run();
+</script>
+</body>
+</html>

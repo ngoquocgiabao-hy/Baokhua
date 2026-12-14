@@ -2,7 +2,7 @@
 // Lý do: 27/11 một dấu ")" thừa trong lop/index.html làm cả ứng dụng không chạy mà không bài kiểm nào bắt được.
 // Dùng: node tools/test/js-syntax.mjs [tệp.html ...]   (không ghi tệp: kiểm các trang chính)
 import fs from 'fs'; import os from 'os'; import path from 'path'; import {execFileSync} from 'child_process';
-const PAGES = ['index.html', 'membership.html', 'lop/index.html', 'hotel/index.html', 'hotel/xiao.html', 'hotel/arcade.html', 'hotel/chill.html', 'game.html', '404.html', 'tai-khoan/index.html', 'top/index.html', 'live/index.html', 'live/choi.html'];
+const PAGES = ['index.html', 'membership.html', 'lop/index.html', 'hotel/index.html', 'hotel/xiao.html', 'hotel/arcade.html', 'hotel/chill.html', 'game.html', '404.html', 'tai-khoan/index.html', 'top/index.html', 'live/index.html', 'live/choi.html', 'live/khachsan.html'];
 const files = process.argv.slice(2).length ? process.argv.slice(2) : PAGES.filter(f => fs.existsSync(f));
 const SKIP = /type\s*=\s*["']?(speculationrules|importmap|application\/(ld\+)?json|text\/(template|plain))/i;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bk-js-'));
@@ -20,7 +20,7 @@ for (const f of files) {
   }
 }
 // Tệp .js dùng chung giữa các trang
-if (!process.argv.slice(2).length) for (const f of ['acc.js', 'hotel/mini.js', 'hotel/bk-audio.js', 'live/troll.js', 'live/abao.js', 'live/fx.js'].filter(f => fs.existsSync(f))) {
+if (!process.argv.slice(2).length) for (const f of ['acc.js', 'hotel/mini.js', 'hotel/bk-audio.js', 'live/troll.js', 'live/abao.js', 'live/fx.js', 'live/core.js', 'live/ks-data.js'].filter(f => fs.existsSync(f))) {
   n++;
   try { execFileSync(process.execPath, ['--check', f], {stdio: 'pipe'}); }
   catch (e) { bad++; console.log('LỖI', f, String(e.stderr).split('\n').filter(Boolean).slice(0, 4).join('\n    ')); }

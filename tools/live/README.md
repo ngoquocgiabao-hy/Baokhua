@@ -1,4 +1,4 @@
-# Ā Bǎo LIVE tự động · đố từ theo bình luận + Vịnh Bẫy
+# Ā Bǎo LIVE tự động · đố từ theo bình luận + Vịnh Bẫy + Khách sạn LIVE
 
 Bản 13/12/2026, nhánh làm việc, **chưa duyệt đăng**.
 
@@ -44,6 +44,25 @@ Tham số trang: `?demo=1` người xem ảo · `?music=0` tắt nhạc · `?voi
 - **Mượt khi LIVE:** chỉ một `requestAnimationFrame`; nền vẽ 15 khung/giây, linh vật 30; thanh thời gian chạy bằng CSS; lớp hạt tự ẩn khi không có hạt; hạt có trần. Máy chậm (dưới 26 khung/giây 5 giây liền, thường là máy không có card đồ hoạ) thì tự sang **chế độ nhẹ**: bỏ cực quang, đèn lồng, chữ chạy, viền nhấp nháy; ít hạt hơn. Trong OBS để bật "Browser Source Hardware Acceleration" (Cài đặt → Nâng cao), FPS nguồn trình duyệt 30 là đủ.
 - Đo trên máy ảo không card đồ hoạ, khung 1080×1920: lúc vắng ~40 khung/giây (bản cũ ~50), lúc đông bình luận tự sang chế độ nhẹ ~30 khung/giây. Máy có card đồ hoạ (Mac) không bị giới hạn này.
 
+## Khách sạn LIVE 直播酒店 zhíbō jiǔdiàn (14/12, chưa duyệt đăng)
+
+Bảo 14/12: bản đố từ "giống các live stream bây giờ, đột phá hơn, kết hợp với dự án baokhua". `live/khachsan.html` chạy LIVE **ngay trong thế giới 3D của game Khách sạn Vịnh Ā Bǎo** (`hotel/world.js`): cùng phố Bãi Cháy, cùng Ā Bǎo sơ mi trắng (`hotel/w-cast.js`), cùng giáo trình.
+
+| Tệp | Việc |
+|---|---|
+| `live/khachsan.html` | Màn LIVE dọc 9:16 trong phố 3D (máy quay xoay nhẹ, ngày đêm theo giờ Việt Nam) |
+| `live/ks-data.js` | Tự sinh bằng `node tools/live/build-ks.mjs` từ `hotel/index.html`: 6 bài khách sạn HSK0 → HSK4 (36 thẻ, mỗi thẻ có câu mẫu Trung + pinyin + nghĩa), công trình `ITEMS`, từ phố `WORDS`. Sửa giáo trình trong game rồi chạy lại |
+| `live/core.js` | Đồ nghề chung: bảng tuần, bình luận (WebSocket), âm thanh, nhiệt LIVE |
+
+- **Ai bình luận là thành khách 3D mang tên mình**, xếp hàng trước cửa khách sạn (người xem đứng trước khách vãng lai; đông quá thì "+N đang tới"; mỗi người vào hàng tối đa 1 lần mỗi 6 phút).
+- **Tới lượt**, khách nói 1 câu trong giáo trình khách sạn, cả LIVE làm lễ tân. 4 kiểu: *Khách nói gì?* (chọn nghĩa câu), *Điền từ còn thiếu*, *Khách cần gì?* (nghĩa của từ), *Gõ pinyin không dấu* (gõ chữ Hán cũng được; sai thì gõ tiếp). Đáp `A`–`D` (`đáp án B`, `chọn 2` cũng nhận). Đúng đầu tiên +5, đúng sau +2, khách tự hiểu câu của mình thêm +1. 16 giây mỗi khách (`?q=`).
+- **Phục vụ được:** khách đi vào khách sạn, Ā Bǎo đáp câu lễ tân của bài (好的，请稍等。…), **cửa sổ phòng sáng đèn và hiện tên người xem** (khách vãng lai thì phòng ghi tên lễ tân đúng đầu tiên). Hết phòng thì khách ở lâu nhất trả phòng. **Không ai đáp kịp:** khách của người xem bỏ đi; khách vãng lai thì Ā Bǎo làm mẫu, không tính vào mùa.
+- **Mùa khách sạn** (lưu trên máy phát, `localStorage` `bk_live_ks_v1`): mỗi lượt phục vụ của cả LIVE cộng dồn qua mọi buổi. Bắt đầu 1★ 2 tầng; mốc 4 cây dừa, 10 ô che nắng, 18 đèn trang trí, 28 tầng 3, 40 lên 2★ + biển hiệu, 55 đèn lồng, 72 nhân viên đứng cửa, 90 thang máy, 110 tầng 4, 135 lên 3★ + bể bơi, 165 nhà hàng, 200 lên 4★ + vườn trên mái, 240 du thuyền, 285 tầng 5, 335 đèn vòng quay, 400 lên 5★ + pháo hoa trên vịnh 20:00–21:30. Tới mốc: máy quay bay quanh khách sạn, công trình mới hiện ra kèm chữ Hán + pinyin + nghĩa. **Sao càng cao câu càng khó** (1★ HSK0–1 … 5★ tới HSK4, như game).
+- **Tour cùng cô Na** (mỗi 7 khách): bình luận `1` `2` `3` chọn khu phố, máy quay bay tới (chợ đêm, khu vui chơi, cầu Bãi Cháy, bảo tàng…), đố 1 từ của khu (+3). Mỗi 12 khách: bảng **Lễ tân xuất sắc tuần** + ai đang ở phòng nào.
+- Bảng tuần dùng chung khoá `bk_live_v1` với màn đố từ. Quà TikTok chỉ được cảm ơn (pháo hoa), không cộng điểm, không chen hàng.
+- Bố cục tránh vùng TikTok che: thẻ câu hỏi ở trên, khách sạn và hàng khách ở giữa, bảng tuần cột phải; thông báo ở góc trái dưới (dưới khung bình luận TikTok cũng không sao).
+- Chạy: `node tools/live/bridge.mjs tenkenh` rồi OBS mở `http://127.0.0.1:8790/live/khachsan.html` (1080×1920). **Bắt buộc bật tăng tốc phần cứng cho nguồn trình duyệt** (phố 3D cần card đồ hoạ; máy không có card thì tự sang đồ hoạ nhẹ 30 khung/giây). Tham số: `?demo=1`, `?q=16`, `?low=1`, `?music=0`, `?voice=0`, `?tour=7`, `?reset=1` (xoá mùa trên máy này). Phím `/` gõ thử, `N` khách tiếp, `T` tour ngay.
+
 ## Lưu ý
 
 - `tiktok-live-connector` là thư viện cộng đồng, không phải API chính thức; nó đi qua máy chủ ký của Euler Stream và có thể hỏng khi TikTok đổi giao thức. Chỉ cần tên kênh công khai, không đăng nhập. Khoá `EULER_API_KEY` (nếu dùng) đặt bằng biến môi trường, không ghi vào repo.
@@ -56,4 +75,6 @@ Tham số trang: `?demo=1` người xem ảo · `?music=0` tắt nhạc · `?voi
 node tools/live/build-words.mjs --check
 node tools/test/live-troll.js                      # Ā Bǎo tự chạy qua 5 màn, mỗi bẫy giết tối đa 1 lần
 node tools/test/live.js tools/test/out 390 844 --bridge   # cần máy chủ tĩnh cổng 8765
+node tools/live/build-ks.mjs --check               # giáo trình Khách sạn LIVE khớp game
+node tools/test/live-ks.js tools/test/out 390 844  # Khách sạn LIVE: chấm điểm, vào hàng, phòng sáng tên, mở khoá, tour
 ```

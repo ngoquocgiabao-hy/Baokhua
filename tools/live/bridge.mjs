@@ -1,4 +1,4 @@
-/* Cầu nối bình luận LIVE → màn Ā Bǎo LIVE (live/index.html). Chạy trên Mac của Bảo, không chạy trên máy chủ nào khác.
+/* Cầu nối bình luận LIVE → màn Ā Bǎo LIVE (live/index.html) và Khách sạn LIVE (live/khachsan.html). Chạy trên Mac của Bảo, không chạy trên máy chủ nào khác.
    - Mở http://127.0.0.1:8790/live/ (chỉ máy này vào được) và WebSocket ws://127.0.0.1:8790/ws cho trang.
    - Có tên kênh TikTok thì đọc bình luận LIVE của kênh đó bằng thư viện cộng đồng tiktok-live-connector (KHÔNG phải API chính thức
      của TikTok; chỉ cần tên kênh công khai, không cần mật khẩu; thư viện gọi máy chủ ký Euler Stream). TikTok đổi giao thức thì
@@ -100,6 +100,7 @@ async function tiktok() {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Ā Bǎo LIVE: mở http://127.0.0.1:${PORT}/live/  (OBS: Nguồn trình duyệt 1080×1920, đúng địa chỉ này)`);
+  console.log(`Khách sạn LIVE (phố 3D): http://127.0.0.1:${PORT}/live/khachsan.html  (OBS: bật tăng tốc phần cứng cho nguồn trình duyệt)`);
   console.log('Gõ một dòng rồi Enter để gửi thử bình luận tên "Bảo". Ctrl+C để dừng.');
   if (USER) tiktok();
 });
