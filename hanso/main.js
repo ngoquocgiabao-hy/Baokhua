@@ -143,9 +143,10 @@ async function start(opt) {
   window.claude?.hot?.snapshot?.(() => ({ save: S }));
   sync(true);
   const c = g.armyOfGen(S.hero.gid) ? g.armyOfGen(S.hero.gid).p : g.capital(g.officer() ? S.off.lord : S.player);
-  await map.focus(c, innerWidth < innerHeight ? 105 : 80, RM ? 1 : 1600);
+  busy = true;   /* đang mở màn (máy quay bay tới, lời dẫn): chưa cho hết tháng */
+  try { await map.focus(c, innerWidth < innerHeight ? 105 : 80, RM ? 1 : 1600);
   audio.music(true, 'map');
-  if (!opt.load) { for (const a of S.A) a.mv = g.moves(a); await g.runEvents(); sync(); save(); }
+  if (!opt.load) { for (const a of S.A) a.mv = g.moves(a); await g.runEvents(); sync(); save(); } } finally { busy = false; }
   if (!store.get('bk_hanso_coach', 0)) coach();
   if (S.over) showEnd();
 }

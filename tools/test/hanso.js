@@ -160,7 +160,8 @@ const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/
     await p.goto('http://127.0.0.1:8765/hanso/'); await p.waitForFunction(() => window.__hansoReady === true, null, { timeout: 120000 });
     await p.click(`[data-sc=${sc}]`); await p.waitForTimeout(800);
     if (!(await p.evaluate(() => !!document.querySelector('[data-go^="f:"]')))) { res.eras[sc] = 'không có'; continue; }
-    await p.click('[data-go^="f:"]'); await p.waitForFunction(() => !!(window.__hanso.g && window.__hanso.g.S), null, { timeout: 30000 }); await settle('era-' + sc);
+    await p.click('[data-go^="f:"]'); await p.waitForFunction(() => !!(window.__hanso.g && window.__hanso.g.S), null, { timeout: 30000 }); await p.waitForSelector('#modal.on', { timeout: 30000 }); await settle('era-' + sc);
+    await p.waitForFunction(() => !__hanso.ui.busy(), null, { timeout: 60000 });
     { const t1 = await p.evaluate(() => __hanso.S.turn); await p.evaluate(() => __hanso.ui.endTurn()); const tq = Date.now();
       while (Date.now() - tq < 200000 && (await p.evaluate(() => __hanso.S.turn)) === t1) { await settle('era-t-' + sc, 4000); await p.waitForTimeout(300); } await settle('era-t2-' + sc, 30000); }
     await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/hanso-${sc}-${W}.png` });
@@ -170,7 +171,7 @@ const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/
   const c = res.custom;
   res.ok = res.title >= 4 && /Phân phong/.test(res.intro) && res.heroMoves === 2 && res.reach > 0 && res.moved && res.battleBtns.includes('duel') && res.duel && res.panels.every(x => x.endsWith('true')) && !res.hscroll && res.recruit &&
     res.turns.length === 2 && res.saved && ['thuong', 'nho', 'vo'].every(f => c[f] && c[f].fam === f && c[f].provs === 1 && c[f].armies >= 1) &&
-    res.cheat.gold >= 4000 && res.cheat.troops === 80 && res.cheat.techs === 24 && res.officer.off && res.officer.lord === 'han' && res.officer.armies >= 1 && res.aulac.me === 'aulac' && res.aulac.provs >= 3 &&
+    res.cheat.gold >= 4000 && res.cheat.troops === 80 && res.cheat.techs >= 40 && res.officer.off && res.officer.lord === 'han' && res.officer.armies >= 1 && res.aulac.me === 'aulac' && res.aulac.provs >= 3 &&
     (!OLD || (res.oldSave.v >= 3 && res.oldSave.now === res.oldSave.from + 1 && res.oldSave.saved && res.oldSave.gov)) &&
     res.army3.split === res.army3.n0 + 1 && res.army3.merged === res.army3.n0 && res.army3.lead === 1 &&
     res.polity.pol >= 1 && !res.polity.hscroll && Object.entries(res.eras).every(([k, v]) => v === 'không có' || (v.scen === k && v.provs >= 1 && v.turn === 2)) &&
