@@ -2498,7 +2498,16 @@ const Admin = {
           try { const x = await fetch(SERVER + '/api/quan-tri/don/' + ma + '/xac-nhan', {method: 'POST', headers: {'x-admin-key': key.value}}); const y = await x.json(); if (!x.ok) throw new Error(y.loi); toast(y.ket_qua === 'da_cap_ma' ? 'Đã cấp mã cho ' + ma : 'Kết quả: ' + y.ket_qua); orders(); }
           catch (e) { toast(e.message || 'Lỗi'); btn.disabled = false; }
         };
+        // Phễu 14 ngày (15/12): mở trang chủ → trang Gói học → thấy QR → tạo đơn → đã trả. Máy chủ cũ chưa có thì bỏ qua.
+        let ph = null; try { const x = await fetch(SERVER + '/api/quan-tri/pheu?ngay=14', {headers: {'x-admin-key': key.value}}); if (x.ok) ph = await x.json(); } catch (e) {}
+        const PH = [['trang', 'Mở trang chủ'], ['goi', 'Mở trang Gói học'], ['qr', 'Thấy mã QR'], ['don', 'Tạo đơn'], ['tra', 'Đã trả']];
+        const pheu = ph ? h('div', {class: 'card', style: 'margin-bottom:12px'}, h('b', null, 'Phễu bán thẻ · 14 ngày'),
+          h('div', {class: 'row', style: 'gap:6px;margin-top:8px;flex-wrap:wrap'}, ...PH.map(([k, t], i) => h('span', {class: 'chip' + (i && ph.tong[PH[i - 1][0]] && !ph.tong[k] ? ' bad' : '')}, t + ': ' + num(ph.tong[k])))),
+          h('p', {class: 'mut small', style: 'margin:8px 0 0'}, 'Nhiều người thấy QR mà ít người trả: lỗi ở niềm tin hoặc thao tác chuyển khoản. Ít người tới trang Gói học: lỗi ở lượng người vào và lời chào.'),
+          h('details', null, h('summary', null, 'Theo ngày'), h('div', {class: 'tblwrap'}, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Ngày'), ...PH.map(([, t]) => h('th', {class: 'n'}, t)))),
+            h('tbody', null, ph.theo_ngay.slice().reverse().map(d => h('tr', null, h('td', {text: d.ngay}), ...PH.map(([k]) => h('td', {class: 'n', text: num(d[k])}))))))))) : null;
         out.replaceChildren(
+          ...(pheu ? [pheu] : []),
           h('div', {class: 'row', style: 'gap:6px;margin-bottom:10px'}, h('span', {class: 'chip ' + (j.tu_dong ? 'ok' : 'warn')}, j.tu_dong ? 'SePay tự động: bật' : 'SePay tự động: chưa nối (Bảo xác nhận tay)'),
             ...Object.keys(j.kho_con).map(k => h('span', {class: 'chip' + (j.kho_con[k] < 20 ? ' bad' : '')}, 'Kho ' + k + ': còn ' + j.kho_con[k]))),
           h('div', {class: 'tblwrap'}, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Mã đơn'), h('th', null, 'Gói'), h('th', {class: 'n'}, 'Số tiền'), h('th', null, 'Liên hệ'), h('th', null, 'Trạng thái'), h('th', null, ''))),
