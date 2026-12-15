@@ -99,3 +99,8 @@ Quản trị ở `lop/#kho` (khoá `ADMIN_KEY`): duyệt/từ chối/khoá tài 
 Kiểm trên máy: `npx wrangler@4.168.0 d1 execute baokhua-lop --local --file schema.sql`, rồi `npx wrangler@4.168.0 dev --port 8787 --var ADMIN_KEY:thu-nghiem-cuc-bo-khong-dung-that-1234 --var DK_MOI_GIO:200`, rồi `node test-tk.mjs` (66 bài kiểm: đăng ký, khoá khi sai PIN, khôi phục, điểm danh, trần tự học, mã mời, nhóm, cộng XP sau trận và không cộng trùng, nửa XP ở phòng không chính thức, bảng tuần/tất cả/nhóm, tự xoá tài khoản).
 
 Giới hạn gói 0đ: bảng công khai giữ trong bộ nhớ máy chủ 15 giây, "Vua tuần trước" 10 phút. PIN băm PBKDF2 10.000 vòng (gói 0đ giới hạn CPU) + `PIN_PEPPER` + khoá 15 phút sau 5 lần sai + giới hạn theo IP.
+
+## Phễu bán thẻ (15/12)
+
+Trang chủ gửi mốc `trang`, trang Gói học gửi `goi` (mở trang) và `qr` (thấy mã QR) tới `POST /api/dem`; máy chủ chỉ cộng 1 vào bảng `dem_ngay` (ngày giờ VN, mốc). Không cookie, không IP, không mã máy. Mốc "tạo đơn" và "đã trả" đếm từ `don_hang`. Xem ở `lop/#kho` → Đơn hàng (khung "Phễu bán thẻ · 14 ngày") hoặc `GET /api/quan-tri/pheu?ngay=14` với khoá quản trị.
+Lần đầu: `npx wrangler@4.168.0 d1 execute baokhua-lop --remote --file schema.sql` (chỉ thêm bảng `dem_ngay`) rồi `npx wrangler@4.168.0 deploy`. Chỉ chạy trên baokhua.com (thử trên máy không cộng số, trừ khi có `?may_chu=`).

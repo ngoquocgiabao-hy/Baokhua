@@ -2388,5 +2388,16 @@ const CONFIG = {
   });
 })();
 </script>
+<script>
+/* 15/12 · phễu bán thẻ: cộng 1 vào ô (ngày, "trang") trên máy chủ Lớp đua top của Bảo (cùng máy chủ trang Gói học đang dùng).
+   Không cookie, không IP, không mã máy; chỉ chạy trên baokhua.com. Xem số ở lop/#kho → Đơn hàng. */
+(function () { try {
+  if (!/(^|\.)baokhua\.com$/.test(location.hostname) || sessionStorage.getItem('bk_dem_trang')) return;
+  sessionStorage.setItem('bk_dem_trang', '1');
+  var u = 'https://baokhua-lop.lop-server.workers.dev/api/dem', b = '{"b":"trang"}';
+  var go = function () { if (!(navigator.sendBeacon && navigator.sendBeacon(u, new Blob([b], {type: 'text/plain'})))) fetch(u, {method: 'POST', body: b, keepalive: true}).catch(function () {}); };
+  (window.requestIdleCallback || setTimeout)(go, 2000);
+} catch (e) {} })();
+</script>
 </body>
 </html>
