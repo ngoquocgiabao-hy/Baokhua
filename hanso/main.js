@@ -981,7 +981,7 @@ $('#menuBtn').onclick = async () => {
     <button class="item" data-r="spd"><div class="mid"><b>Tốc độ lượt máy</b><span class="sub">Nhanh: không chờ quân máy đi</span></div><div class="r">${speed === 'nhanh' ? 'Nhanh' : 'Thường'}</div></button>
     <button class="item" data-r="help"><div class="mid"><b>Cách chơi</b></div></button>
     <button class="item" data-r="cheat"><div class="mid"><b>Mật lệnh <span lang="zh-CN">密令</span> <span class="py">mìlìng</span></b><span class="sub">Gõ mã bí mật để thử game nhanh</span></div></button>
-    ${S ? `<button class="item" data-r="hd"><div class="mid"><b>Nhân vật mất theo sử: ${S.opt?.histDeath === false ? 'Tắt' : 'Bật'}</b><span class="sub">Bật: các nhân vật (trừ bạn) qua đời đúng năm tháng sử chép trong Biên niên</span></div></button>` : ''}
+    ${S ? `<button class="item" data-r="hd"><div class="mid"><b>Nhân vật mất theo sử: ${S.opt?.histDeath === false ? 'Tắt' : 'Bật'}</b><span class="sub">Bật: nhân vật (trừ bạn và chúa của bạn) mất vì bệnh, tuổi già đúng năm tháng sử chép trong Biên niên. Chết trận, bị giết, tự vẫn thì tùy diễn biến ván của bạn</span></div></button>` : ''}
     <button class="item" data-r="save"><div class="mid"><b>Lưu game</b><span class="sub">Game tự lưu sau mỗi tháng trên máy này</span></div></button>
     <button class="item" data-r="bak"><div class="mid"><b>Sao lưu ván ra mã</b><span class="sub">Chép một đoạn mã để cất giữ hoặc chơi tiếp ở máy khác</span></div></button>
     <button class="item" data-r="res"><div class="mid"><b>Khôi phục ván từ mã</b><span class="sub">Dán đoạn mã đã sao lưu</span></div></button>
@@ -992,7 +992,7 @@ $('#menuBtn').onclick = async () => {
   else if (k === 'help') return openPanel('log', null, 'help');
   else if (k === 'cheat') return cheatDlg();
   else if (k === 'save') { save(); toast('Đã lưu.'); }
-  else if (k === 'hd') { S.opt = S.opt || {}; S.opt.histDeath = S.opt.histDeath === false; save(); toast(S.opt.histDeath ? 'Nhân vật sẽ mất đúng năm sử chép.' : 'Đã tắt: nhân vật không tự mất theo sử.'); }
+  else if (k === 'hd') { S.opt = S.opt || {}; S.opt.histDeath = S.opt.histDeath === false; save(); toast(S.opt.histDeath ? 'Nhân vật sẽ mất vì bệnh, tuổi già đúng năm sử chép.' : 'Đã tắt: nhân vật không tự mất theo sử.'); }
   else if (k === 'bak') return backupDlg();
   else if (k === 'res') return restoreDlg();
   else if (k === 'title') { save(); location.reload(); }
@@ -1035,18 +1035,19 @@ function chronHtml() {
   if (!chronLen()) return '<div class="sub">Thời đại này chưa có biên niên.</div>';
   const by = {}; for (const e of all) (by[e.y] = by[e.y] || []).push(e);
   const ys = Object.keys(by).map(Number).sort((a, b) => g.SC.bc ? a - b : b - a);
-  return `<div class="note">Biên niên sử 编年史 (biānniánshǐ · ghi chép theo năm): chuyện thật đã xảy ra tới ${esc(d.s)}, mới nhất ở trên. Mỗi tháng có chuyện mới sẽ hiện ở thẻ tóm tắt. ${more > 0 ? `Còn ${more} chuyện ở những năm sau – chơi tiếp để mở.` : ''} Thực tế trong ván của bạn có thể đã khác lịch sử.</div>` +
-    ys.map(y => `<div class="rgh">Năm ${y}${g.SC.bc ? ' TCN' : ''}</div><div class="list">${by[y].slice().reverse().map(e => `<div class="item" style="padding:8px 10px;align-items:flex-start"><div style="font-size:20px">${(CHRON_K[e.k] || ['📜'])[0]}</div><div class="mid"><b>${esc(e.vi)}</b><span class="sub">tháng ${e.m || 6}${e.approx ? ' (khoảng)' : ''} · ${esc((CHRON_K[e.k] || ['', ''])[1])}${e.die ? ' · 🕯️' : ''}</span>
+  return `<div class="note">Biên niên sử 编年史 (biānniánshǐ · ghi chép theo năm): chuyện thật đã xảy ra tới ${esc(d.s)}, mới nhất ở trên. Mỗi tháng có chuyện mới sẽ hiện ở thẻ tóm tắt. Sử Trung Hoa, Việt, Triều Tiên, Nhật ghi tháng âm lịch, nên chuyện tháng 11–12 âm lịch thường rơi vào đầu năm sau theo dương lịch. ${more > 0 ? `Còn ${more} chuyện ở những năm sau – chơi tiếp để mở.` : ''} Thực tế trong ván của bạn có thể đã khác lịch sử.</div>` +
+    ys.map(y => `<div class="rgh">Năm ${y}${g.SC.bc ? ' TCN' : ''}</div><div class="list">${by[y].slice().reverse().map(e => `<div class="item" style="padding:8px 10px;align-items:flex-start"><div style="font-size:20px">${(CHRON_K[e.k] || ['📜'])[0]}</div><div class="mid"><b>${esc(e.vi)}</b><span class="sub">tháng ${e.m || 6}${e.approx ? ' (khoảng)' : ''} · ${esc((CHRON_K[e.k] || ['', ''])[1])}${e.die ? ' · 🕯️' : ''}${stillAlive(e)}</span>
       ${e.zh ? `<div>${zl(e.zh, e.py, e.mean)}</div>` : ''}<div style="margin-top:3px">${zhw(e.text)}</div><span class="sub">Nguồn: ${esc(e.src || '')}</span></div></div>`).join('')}</div>`).join('');
 }
 const chronLen = () => g.chronUpTo(1e9).length;
+const stillAlive = e => { const st = e.die && S.Gn[e.die]; return st && !st.gone ? ` <span class="sub">· ván này: ${esc(g.gd(e.die)?.vi || '')} vẫn sống</span>` : ''; };   /* ván đã rẽ khác sử */
 function turnCard(fresh) {   /* tóm tắt tháng vừa qua: những tin quan trọng với ta */
   const pl = S.player, me = g.fac(pl).vi, lord = g.officer() ? g.fac(S.off.lord).vi : null, imp = /capture|dead|war|bad|hero|merit|order|tech|diplo|gen/;
   const L = fresh.filter(l => imp.test(l.k) && (l.k !== 'capture' && l.k !== 'war' && l.k !== 'dead' || l.s.includes(me) || (lord && l.s.includes(lord)) || (l.p >= 0 && (S.P[l.p]?.o === pl || W.adj[l.p]?.some(q => S.P[q].o === pl)))))
     .slice(0, 6);
   const C = $('#turnCard'), d = g.dateVi(), CH = g.chronNow();
   C.innerHTML = `<h4>${esc(d.s)}</h4>${L.length ? `<ul>${L.map(l => `<li class="${/bad|dead/.test(l.k) || (l.k === 'capture' && !l.s.startsWith(me) && !(lord && l.s.startsWith(lord))) ? 'bad' : /merit|hero|tech/.test(l.k) || l.s.startsWith(me) ? 'good' : ''}">${zhw(l.s)}</li>`).join('')}</ul>` : '<div class="sub">Tháng yên bình, các nước chưa động binh quanh ta.</div>'}`;
-  if (CH.length) { C.insertAdjacentHTML('beforeend', `<div class="cn"><b>📜 Tháng này năm xưa</b>${CH.slice(0, 3).map(e => `<div>${(CHRON_K[e.k] || ['📜'])[0]} <b>${esc(e.vi)}</b>${e.approx ? ' <span class="sub">(khoảng)</span>' : ''}</div>`).join('')}${CH.length > 3 ? `<div class="sub">và ${CH.length - 3} chuyện nữa – xem Sử ký › Biên niên</div>` : ''}</div>`);
+  if (CH.length) { C.insertAdjacentHTML('beforeend', `<div class="cn"><b>📜 Tháng này năm xưa</b>${CH.slice(0, 3).map(e => `<div>${(CHRON_K[e.k] || ['📜'])[0]} <b>${esc(e.vi)}</b>${e.approx ? ' <span class="sub">(khoảng)</span>' : ''}${stillAlive(e)}</div>`).join('')}${CH.length > 3 ? `<div class="sub">và ${CH.length - 3} chuyện nữa – xem Sử ký › Biên niên</div>` : ''}</div>`);
     const e0 = CH.find(e => e.at); if (e0) { const n = nearProv(e0.at[0], e0.at[1]); if (n.d < 4) map.float(n.i, '📜 ' + e0.vi.slice(0, 28), ''); } }
   C.classList.add('on'); clearTimeout(tcT); tcT = setTimeout(() => C.classList.remove('on'), CH.length ? 9000 : 6500); C.onclick = () => C.classList.remove('on');
 }

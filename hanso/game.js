@@ -335,10 +335,10 @@ export class Game {
   /* biên niên: các mục của tháng đang tới (theo lịch thời đại) */
   chronNow(turn = this.S.turn) { const d = this.dateVi(turn); return chronSync(this.S.scen || 'hanso').filter(e => e.y === d.y && (e.m || 6) === d.m); }
   chronUpTo(turn = this.S.turn) { const d = this.dateVi(turn), bc = !!this.SC.bc; return chronSync(this.S.scen || 'hanso').filter(e => bc ? (e.y > d.y || (e.y === d.y && (e.m || 6) <= d.m)) : (e.y < d.y || (e.y === d.y && (e.m || 6) <= d.m))); }
-  chronTick() {   /* nhân vật mất đúng năm tháng sử chép (bật/tắt trong Cài đặt); người chơi và nhân vật chính của người chơi không bị ảnh hưởng */
+  chronTick() {   /* nhân vật mất vì bệnh, tuổi già đúng năm tháng sử chép (bật/tắt trong Cài đặt); người chơi và chúa của người chơi không bị ảnh hưởng */
     const S = this.S, out = [];
     for (const e of this.chronNow()) {
-      out.push(e); if (!e.die || S.ev.fired['ch' + e.i] || S.opt?.histDeath === false) continue; S.ev.fired['ch' + e.i] = S.turn;
+      out.push(e); if (!e.die || e.vio || S.ev.fired['ch' + e.i] || S.opt?.histDeath === false) continue;   /* vio: chết trận, bị giết, tự vẫn – tùy diễn biến ván, không tự xảy ra */ S.ev.fired['ch' + e.i] = S.turn;
       const st = S.Gn[e.die]; if (!st || st.gone || e.die === S.hero?.gid || e.die === 'ta_hero' || (S.F[S.player]?.ruler === e.die)) continue;
       const nm = this.gd(e.die)?.vi || e.die, f = st.f; st.gone = true; st.cap = null; this.vacate(e.die);
       const a = this.armyOfGen(e.die); if (a) a.gen = null;

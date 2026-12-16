@@ -41,6 +41,7 @@ for (const L of SCEN_LIST) {
   ok(dies.every(e => S2.Gn[e.die]), 'die trỏ đúng nhân vật ' + L.id);
   await play(g2, 24); const died = dies.filter(e => S2.ev.fired['ch' + e.i]).length;
   ok(!S2.Gn[S2.F[S2.player].ruler]?.gone, 'chúa của người chơi không chết theo sử ' + L.id);
+  ok(ch.filter(e => e.vio).every(e => !S2.ev.fired['ch' + e.i]), 'chết trận/bị giết không tự xảy ra theo lịch ' + L.id);
   console.log('biên niên', L.id, ch.length, 'mục ·', dies.length, 'mục có nhân vật mất ·', died, 'đã xảy ra sau 24 tháng ·', g2.chronUpTo().length, 'mục tới', g2.dateVi().s);
 }
 console.error = ce; ok(!errs.length, 'lỗi khi chạy: ' + errs.slice(0, 3).join(' | '));
