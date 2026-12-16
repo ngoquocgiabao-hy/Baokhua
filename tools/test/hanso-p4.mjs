@@ -16,7 +16,7 @@ const errs = []; const ce = console.error; console.error = (...a) => { errs.push
 /* 1. ván cũ */
 for (const f of process.argv.slice(2)) {
   const raw = JSON.parse(fs.readFileSync(f, 'utf8')), n0 = raw.P.length, v0 = raw.v; useScen(await loadScen(raw.scen || 'hanso'));
-  const S = migrate(raw); ok(S && S.v === 4 && S.P.length === PROVS.length && S.scen === 'hanso', 'migrate v4 ' + f);
+  const S = migrate(raw); ok(S && S.v >= 4 && S.P.length === PROVS.length && S.scen === 'hanso', 'migrate v4 ' + f);
   const g = new Game(W, S, io), t0 = S.turn, mine = g.provsOf(S.player).length;
   try { await play(g, 4); } catch (e) { fails.push('chơi tiếp ván cũ ' + f + ': ' + e.message); }
   ok(S.turn === t0 + 4 || S.over, 'ván cũ chạy tiếp ' + f);

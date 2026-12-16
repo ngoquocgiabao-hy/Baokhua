@@ -91,3 +91,56 @@ export const POL_GRP = { kt: 'Kinh tế', qs: 'Quân sự', xh: 'Xã hội', ng:
 export const REG_COST = 300, POL_COST = 60;   // vàng đổi thể chế / đổi chính sách
 /* thể chế mặc định của máy theo văn hóa */
 export const regOfCulture = c => ['steppe', 'forest'].includes(c) ? 'bolac' : c === 'tibet' ? 'thanquyen' : 'quanchu';
+
+/* ---------- phần 5: hành chính theo thể chế ----------
+   Cấp 1 (L1) = đơn vị lớn nhất (Châu, Đạo, Hành tỉnh, Tỉnh, Bang…) gồm nhiều quận; cấp 2 (L2) = quận/phủ/huyện gồm nhiều thành.
+   heads: các chức đứng đầu cấp 1 [mã, tên, chữ Hán, pinyin, chỉ số dùng (chinh/tri/tong)]; L2h: chức đứng đầu cấp 2.
+   k: hệ số sức bộ máy (thể chế hiện đại có bộ máy dày hơn nên mạnh hơn). */
+const H = (k, vi, zh, py, st) => [k, vi, zh, py, st];
+export const ADMIN = {
+  phongkien: { L1: ['Phong quốc', '封国', 'fēngguó'], L2: ['Quận', '郡', 'jùn'], L2h: ['Quận thủ', '郡守', 'jùnshǒu'], k: .8,
+    heads: [H('quoctuong', 'Quốc tướng', '国相', 'guóxiàng', 'chinh'), H('trunguy', 'Trung úy', '中尉', 'zhōngwèi', 'tong')],
+    hist: 'Đầu Hán, các nước chư hầu có Quốc tướng do triều đình cử sang lo việc dân, Trung úy lo việc quân – vừa giúp vừa canh chừng chư hầu.' },
+  quanchu: { L1: ['Châu', '州', 'zhōu'], L2: ['Quận', '郡', 'jùn'], L2h: ['Thái thú', '太守', 'tàishǒu'], k: 1,
+    heads: [H('thusu', 'Thứ sử', '刺史', 'cìshǐ', 'chinh'), H('douy', 'Đô úy', '都尉', 'dūwèi', 'tong')],
+    hist: 'Hán Vũ Đế chia cả nước thành 13 châu bộ, mỗi châu một Thứ sử đi tuần xét các quận (106 TCN); Giao Chỉ bộ là một trong 13 châu ấy.' },
+  quanquoc: { L1: ['Châu', '州', 'zhōu'], L2: ['Quận', '郡', 'jùn'], L2h: ['Thái thú', '太守', 'tàishǒu'], k: 1,
+    heads: [H('chaumuc', 'Châu mục', '州牧', 'zhōumù', 'chinh'), H('douy', 'Đô úy', '都尉', 'dūwèi', 'tong')],
+    hist: 'Năm 188 nhà Hán đổi Thứ sử thành Châu mục, nắm cả quân lẫn dân – mầm mống thời quần hùng Tam Quốc.' },
+  tamtinh: { L1: ['Đạo', '道', 'dào'], L2: ['Châu', '州', 'zhōu'], L2h: ['Thứ sử', '刺史', 'cìshǐ'], k: 1.1,
+    heads: [H('quansat', 'Quan sát sứ', '观察使', 'guānchá shǐ', 'chinh'), H('tietdo', 'Tiết độ sứ', '节度使', 'jiédù shǐ', 'tong')],
+    hist: 'Đường Thái Tông chia nước thành 10 đạo (627); về sau Tiết độ sứ nắm binh quyền vùng biên và gây loạn An Sử (755).' },
+  bolac: { L1: ['Bộ', '部', 'bù'], L2: ['Lạc', '落', 'luò'], L2h: ['Tù trưởng', '酋长', 'qiúzhǎng'], k: .75,
+    heads: [H('hienvuong', 'Hiền vương', '贤王', 'xiánwáng', 'tong')],
+    hist: 'Hung Nô chia đất thành tả bộ, hữu bộ do Tả Hiền vương, Hữu Hiền vương cai quản dưới Thiền Vu.' },
+  thanquyen: { L1: ['Trấn', '镇', 'zhèn'], L2: ['Quận', '郡', 'jùn'], L2h: ['Quận thủ', '郡守', 'jùnshǒu'], k: .9,
+    heads: [H('tranthu', 'Trấn thủ', '镇守', 'zhènshǒu', 'tong'), H('tangquan', 'Tăng quan', '僧官', 'sēngguān', 'tri')],
+    hist: 'Ở nước thần quyền, mỗi vùng có quan quân sự và một vị tăng quan cùng cai quản.' },
+  conghoaqt: { L1: ['Hành tỉnh', '行省', 'xíngshěng'], L2: ['Quận', '郡', 'jùn'], L2h: ['Quận thủ', '郡守', 'jùnshǒu'], k: 1,
+    heads: [H('tongdoc', 'Tổng đốc', '总督', 'zǒngdū', 'chinh'), H('taivu', 'Tài vụ quan', '财务官', 'cáiwù guān', 'tri')],
+    hist: 'La Mã chia đất chinh phục thành các tỉnh (provincia) do Tổng đốc cai trị, có quan tài vụ (quaestor) giữ ngân khố.' },
+  laphien: { L1: ['Tỉnh', '省', 'shěng'], L2: ['Huyện', '县', 'xiàn'], L2h: ['Huyện trưởng', '县长', 'xiànzhǎng'], k: 1.3,
+    heads: [H('trisu', 'Tri sự', '知事', 'zhīshì', 'chinh'), H('nghitruong', 'Nghị trưởng hội đồng tỉnh', '议长', 'yìzhǎng', 'tri')],
+    hist: 'Nhật Bản thời Minh Trị bỏ phiên, lập huyện (1871): mỗi huyện (tỉnh) có Tri sự do trung ương cử và hội đồng do dân bầu.' },
+  danchu: { L1: ['Bang', '州', 'zhōu'], L2: ['Hạt', '县', 'xiàn'], L2h: ['Hạt trưởng', '县长', 'xiànzhǎng'], k: 1.4,
+    heads: [H('thongdoc', 'Thống đốc bang', '州长', 'zhōuzhǎng', 'chinh'), H('nghitruong', 'Chủ tịch nghị viện bang', '州议会议长', 'zhōu yìhuì yìzhǎng', 'tri')],
+    hist: 'Nước liên bang như Hoa Kỳ chia thành các bang tự trị: Thống đốc do dân bầu điều hành, nghị viện bang làm luật riêng.' },
+  xhcn: { L1: ['Tỉnh', '省', 'shěng'], L2: ['Huyện', '县', 'xiàn'], L2h: ['Chủ tịch huyện', '县长', 'xiànzhǎng'], k: 1.4,
+    heads: [H('bithu', 'Bí thư tỉnh ủy', '省委书记', 'shěngwěi shūjì', 'chinh'), H('chutich', 'Chủ tịch tỉnh', '省长', 'shěngzhǎng', 'tri')],
+    hist: 'Mỗi tỉnh có Bí thư tỉnh ủy đứng đầu đảng bộ và Chủ tịch Ủy ban nhân dân tỉnh đứng đầu chính quyền – như ở Việt Nam, Trung Quốc ngày nay.' },
+  phatxit: { L1: ['Tỉnh', '省', 'shěng'], L2: ['Huyện', '县', 'xiàn'], L2h: ['Huyện trưởng', '县长', 'xiànzhǎng'], k: 1.2,
+    heads: [H('tongtran', 'Tổng trấn', '总督', 'zǒngdū', 'tong')], fx: { cap: .2, loy: -2 },
+    hist: 'Chế độ phát xít đặt mỗi vùng dưới một Tổng trấn thân tín nắm cả quân lẫn dân – bắt lính nhanh nhưng dân oán.' },
+  dangta: { L1: ['Tỉnh', '省', 'shěng'], L2: ['Huyện', '县', 'xiàn'], L2h: ['Huyện trưởng', '县长', 'xiànzhǎng'], k: 1.4,
+    heads: [H('bithu', 'Bí thư đảng bộ', '党委书记', 'dǎngwěi shūjì', 'chinh'), H('tinhtruong', 'Tỉnh trưởng', '省长', 'shěngzhǎng', 'tri')],
+    hist: 'Đảng tự soạn của bạn đặt ở mỗi tỉnh một Bí thư đảng bộ và một Tỉnh trưởng.' }
+};
+/* thời Minh, Thanh dùng tên riêng cho thể chế quân chủ */
+const MINH = { L1: ['Hành tỉnh', '行省', 'xíngshěng'], L2: ['Phủ', '府', 'fǔ'], L2h: ['Tri phủ', '知府', 'zhīfǔ'], heads: [H('bochinh', 'Bố chính sứ', '布政使', 'bùzhèng shǐ', 'chinh'), H('dochi', 'Đô chỉ huy sứ', '都指挥使', 'dū zhǐhuī shǐ', 'tong')],
+  hist: 'Nhà Nguyên lập hành tỉnh; Minh Hồng Vũ chia mỗi tỉnh cho ba ty: Bố chính sứ (dân chính), Đô chỉ huy sứ (quân), Án sát sứ (hình án) – không ai nắm hết quyền.' };
+const THANH = { L1: ['Tỉnh', '省', 'shěng'], L2: ['Phủ', '府', 'fǔ'], L2h: ['Tri phủ', '知府', 'zhīfǔ'], heads: [H('tongdoc', 'Tổng đốc', '总督', 'zǒngdū', 'tong'), H('tuanphu', 'Tuần phủ', '巡抚', 'xúnfǔ', 'chinh')],
+  hist: 'Nhà Thanh đặt Tổng đốc coi một hoặc vài tỉnh, Tuần phủ coi một tỉnh; nhà Nguyễn ở Việt Nam cũng đặt Tổng đốc, Tuần phủ (từ 1831).' };
+export const ADMIN_ERA = { minh: { quanchu: MINH, quanquoc: MINH, tamtinh: MINH }, canlong: { quanchu: THANH, quanquoc: THANH, tamtinh: THANH } };
+export const admOf = (reg, scen) => ({ ...(ADMIN[reg] || ADMIN.quanchu), ...(ADMIN_ERA[scen]?.[reg] || {}) });
+/* công trình xây hàng loạt (thứ tự hiện trên bảng) */
+export const BULK = ['market', 'farm', 'barracks', 'wall', 'yquan', 'hoccung', 'congxuong', 'mo', 'cang', 'nhamay'];

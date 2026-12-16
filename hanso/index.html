@@ -64,7 +64,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .rbtn svg{width:20px;height:20px}.rbtn{position:relative}.rbtn .nb{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;border-radius:9px;background:var(--red);font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}.rbtn .nb:empty{display:none}
 #turnCard{position:fixed;left:50%;top:calc(80px + var(--st));transform:translate(-50%,-10px);z-index:12;width:min(92%,440px);background:linear-gradient(#2a1d16f2,#1d1511f2);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #turnCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#turnCard h4{margin:0 0 4px;font-size:15px;color:var(--gold)}#turnCard ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.4}#turnCard li.bad{color:#ffb4a4}#turnCard li.good{color:#b8f0c0}
+#turnCard h4{margin:0 0 4px;font-size:15px;color:var(--gold)}#turnCard .cn{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px}#turnCard .cn>b{color:#ffe6b0}#turnCard .cn div{margin-top:2px}#turnCard ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.4}#turnCard li.bad{color:#ffb4a4}#turnCard li.good{color:#b8f0c0}
 
 /* tấm dưới */
 #sheet{position:fixed;left:0;right:0;bottom:calc(60px + var(--sb));z-index:7;max-height:calc(60% - 60px);display:flex;flex-direction:column;background:var(--lac);border-top:2px solid var(--red);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.55);transform:translateY(calc(100% + 80px));transition:transform .25s ease}

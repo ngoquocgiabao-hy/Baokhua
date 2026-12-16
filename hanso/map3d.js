@@ -30,7 +30,7 @@ export async function createMap(o) {
 
   /* ---------- renderer, cảnh, máy quay, ánh sáng ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower || devicePixelRatio < 2, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 1.6 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06;
   const scene = new THREE.Scene(); const BG = new THREE.Color(0x1c130d);
   scene.background = BG; scene.fog = new THREE.Fog(BG, 400, 1200);
@@ -58,7 +58,7 @@ export async function createMap(o) {
   await step(1);
 
   /* ---------- 2. lưới địa hình + lãnh thổ bằng shader ---------- */
-  const SX = lowPower ? 600 : 960, SZ = Math.round(SX * G.MH / G.MW);
+  const SX = lowPower ? 480 : 900, SZ = Math.round(SX * G.MH / G.MW);
   const geo = new THREE.PlaneGeometry(G.MW, G.MH, SX, SZ); geo.rotateX(-Math.PI / 2); geo.translate(G.CX, 0, G.CZ);
   const pos = geo.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, hRawAt(pos.getX(k), pos.getZ(k)) * VS);
   geo.computeVertexNormals();
@@ -568,7 +568,8 @@ export async function createMap(o) {
   }
 
   /* ---------- 10. vòng vẽ ---------- */
-  let dirty = true, labelsDirty = true, last = performance.now(), time = 0;
+  let dirty = true, labelsDirty = true, last = performance.now(), time = 0, lastDraw = 0;
+  let heat = null, heatKey = '', lastOwn = null;
   function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; VW = w; VH = h; renderer.setSize(w, h, false); camera.aspect = w / h; DMAX = w < h ? 1300 : 1150; camApply(); }
   addEventListener('resize', resize);
   function frame(now) {
@@ -593,7 +594,8 @@ export async function createMap(o) {
     const sel = selArmy >= 0 ? armies.get(selArmy) : null;
     if (sel) { ring.visible = true; ring.position.set(sel.pos.x, sel.pos.y + .1, sel.pos.z); const s = 1 + .08 * Math.sin(time * 4); ring.scale.set(s, 1, s); } else ring.visible = false;
     const active = moving || parts.length || rings.length || floats.length || tween || orbitOn || ptrs.size || Math.abs(vel.x) + Math.abs(vel.z) > .01;
-    if (!active && !dirty && (RM ? true : (now % 50) > 18)) return;   // nghỉ: vẽ thưa để đỡ tốn pin (cờ vẫn bay chậm)
+    if (!active && !dirty && (RM || now - lastDraw < (lowPower ? 160 : 110))) return;   // nghỉ: chỉ vẽ ~6–9 khung/giây để đỡ nóng máy, tốn pin (cờ vẫn bay chậm)
+    lastDraw = now;
     drawArmies(time);
     if (labelsDirty || moving || tween) { placeLabels(); labelsDirty = false; }
     renderer.render(scene, camera); dirty = false;
@@ -605,10 +607,12 @@ export async function createMap(o) {
   return {
     renderer, scene, camera, site, cam, quality: Q,
     setColors(c) { colors = c; },
-    setOwners(list) {
-      for (let i = 0; i < n; i++) { const f = list[i], c = hex(colors[f] || '#888888'), q = i * 4; ownData[q] = c[0]; ownData[q + 1] = c[1]; ownData[q + 2] = c[2]; ownData[q + 3] = FAC_KEY[f] ?? 200; }
+    setOwners(list) { lastOwn = list;
+      for (let i = 0; i < n; i++) { const f = list[i], h = heat?.[i], c = hex(h || colors[f] || '#888888'), q = i * 4; const dim = heat && !h ? .45 : 1; ownData[q] = c[0] * dim; ownData[q + 1] = c[1] * dim; ownData[q + 2] = c[2] * dim; ownData[q + 3] = FAC_KEY[f] ?? 200; }
       ownTex.needsUpdate = true; dirty = true; labelsDirty = true;
     },
+    /* tô lãnh thổ theo chỉ số (thống kê): mảng màu theo thành, null = tắt */
+    setHeat(cols) { const k = cols ? cols.join('|') : ''; if (k === heatKey) return; heatKey = k; heat = cols; if (lastOwn) this.setOwners(lastOwn); },
     setCities(list) { cityInfo = list; provLb.forEach((el, i) => { const c = list[i]; el.classList.toggle('cap', !!c.cap); el.style.setProperty('--c', colors[c.o] || '#888'); el.classList.toggle('sg', !!c.siege); }); buildCities(); },
     setArmies, setFactionLabels, setRoads,
     setFactions(list, chars) { keyFacs(list); facCul = Object.fromEntries(list.map(f => [f.id, f.culture || ''])); if (chars) { drawAtlas(chars); atlTex.needsUpdate = true; } },

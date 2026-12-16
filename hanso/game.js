@@ -7,7 +7,8 @@ import { EVENTS } from './events.js';
 import { HANSO, scenSync, ownerAt } from './scen.js';
 import { compileStory } from './story.js';
 import { disTick, disK } from './disaster.js';
-import { REGIMES, POWERS, POLICIES, PLANKS, REG_COST, POL_COST, regOfCulture } from './polity.js';
+import { chronSync } from './chron.js';
+import { REGIMES, POWERS, POLICIES, PLANKS, REG_COST, POL_COST, regOfCulture, admOf, BULK } from './polity.js';
 
 export const TYPES = ['bo', 'ky', 'no'];
 export const TYPE_VI = { bo: 'Bộ binh', ky: 'Kỵ binh', no: 'Cung nỏ' };
@@ -70,7 +71,7 @@ function initGen(S, W, g) {
 function rng(S) { let t = (S.rs = (S.rs + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 
 /* ---------- nâng ván cũ lên bản mới (giữ ván người chơi đang chơi) ---------- */
-export const SAVE_V = 4;
+export const SAVE_V = 5;
 const IDX = Object.fromEntries(PROVS.map((p, i) => [p.id, i]));
 export function migrate(S) {
   if (!S || !S.F || !S.P || !S.A || (S.v || 1) < 2) return null;
@@ -90,6 +91,7 @@ export function migrate(S) {
   for (const k in S.F) { const F = S.F[k]; F.forge = F.forge || 0; F.eng = F.eng || 0; F.arm = F.arm || { bo: 0, no: 0, ky: 0, cong: 0 }; F.arm.khong = F.arm.khong || 0; }
   for (const P of S.P) { if (P.road == null) P.road = 0; }
   S.dis = S.dis || [];
+  S.gov.tinh = S.gov.tinh || []; S.gov.tn = S.gov.tn || 1; S.queue = S.queue || []; S.opt = S.opt || {}; if (S.opt.histDeath == null) S.opt.histDeath = true;
   for (const a of S.A) { if (a.wnd == null) a.wnd = 0; if (a.lead != null && !S.A.some(b => b.id === a.lead)) delete a.lead; }
   for (const g in S.Gn) { const st = S.Gn[g]; if (st.rk != null && st.rk > 3) st.rk = 3; }
   S.v = SAVE_V; return S;
@@ -288,7 +290,7 @@ export class Game {
   techCount(f) { return Object.keys(this.techOf(f)).length; }
   /* vùng "quê nhà" của một phe: vùng gốc + vùng đã giữ từ 3 thành trở lên (đất lạ thì dân khó phục, quân dễ hao) */
   homeRg(f) { const h = new Set([this.fac(f)?.rg || 'tn']), c = {}; for (const p of this.provsOf(f)) c[this.W.rg[p]] = (c[this.W.rg[p]] || 0) + 1; for (const r in c) if (c[r] >= 3) h.add(r); return h; }
-  overK(f) { const n = this.provsOf(f).length; let k = n > 14 ? Math.min(.3, (n - 14) * .006) : 0; if (f === this.S.player) k *= 1 - .5 * this.offK('ngusu') - .2 * Math.min(1, this.S.gov.quan.filter(q => q.gov).length / 4); return 1 - k; }
+  overK(f) { const n = this.provsOf(f).length; let k = n > 14 ? Math.min(.3, (n - 14) * .006) : 0; if (f === this.S.player) k *= 1 - .5 * this.offK('ngusu') - .2 * Math.min(1, this.S.gov.quan.filter(q => q.gov).length / 4) - .2 * Math.min(1, (this.S.gov.tinh || []).filter(t => Object.keys(t.h).length).length / 3); return 1 - Math.max(0, k); }
   /* điểm sáng kiến mỗi tháng */
   skRate(f) {
     const S = this.S, O = this.officer();
@@ -330,6 +332,21 @@ export class Game {
   power(f) { let p = 0; for (const a of this.S.A) if (a.o === f) p += this.troops(a); this.S.P.forEach(q => { if (q.o === f) p += q.gar * .5; }); return p; }
   capital(f) { const c = this.S.F[f].cap; return c >= 0 && this.S.P[c].o === f ? c : this.provsOf(f)[0] ?? -1; }
   news(s, k = 'info', p = -1) { this.S.log.unshift({ t: this.S.turn, s, k, p }); if (this.S.log.length > 160) this.S.log.length = 160; this.io.news?.(s, k, p); }
+  /* biên niên: các mục của tháng đang tới (theo lịch thời đại) */
+  chronNow(turn = this.S.turn) { const d = this.dateVi(turn); return chronSync(this.S.scen || 'hanso').filter(e => e.y === d.y && (e.m || 6) === d.m); }
+  chronUpTo(turn = this.S.turn) { const d = this.dateVi(turn), bc = !!this.SC.bc; return chronSync(this.S.scen || 'hanso').filter(e => bc ? (e.y > d.y || (e.y === d.y && (e.m || 6) <= d.m)) : (e.y < d.y || (e.y === d.y && (e.m || 6) <= d.m))); }
+  chronTick() {   /* nhân vật mất đúng năm tháng sử chép (bật/tắt trong Cài đặt); người chơi và nhân vật chính của người chơi không bị ảnh hưởng */
+    const S = this.S, out = [];
+    for (const e of this.chronNow()) {
+      out.push(e); if (!e.die || S.ev.fired['ch' + e.i] || S.opt?.histDeath === false) continue; S.ev.fired['ch' + e.i] = S.turn;
+      const st = S.Gn[e.die]; if (!st || st.gone || e.die === S.hero?.gid || e.die === 'ta_hero' || (S.F[S.player]?.ruler === e.die)) continue;
+      const nm = this.gd(e.die)?.vi || e.die, f = st.f; st.gone = true; st.cap = null; this.vacate(e.die);
+      const a = this.armyOfGen(e.die); if (a) a.gen = null;
+      if (f && S.F[f]?.ruler === e.die) { const h = this.gensOf(f).sort((x, y) => this.stat(y).tong + this.stat(y).chinh - this.stat(x).tong - this.stat(x).chinh)[0]; if (h) { S.F[f].ruler = h; S.Gn[h].role = 'ruler'; } }
+      this.news(`🕯️ ${nm} qua đời – ${e.vi} (theo sử).`, f === S.player ? 'bad' : 'gen', -1);
+    }
+    return out;
+  }
   dateVi(turn = this.S.turn) { const m0 = SC.m0 + turn - 1, k = Math.floor((m0 - 1) / 12), y = SC.bc ? SC.y0 - k : SC.y0 + k, m = ((m0 - 1) % 12) + 1; return { m, y, s: `Tháng ${m} · năm ${y}${SC.bc ? ' TCN' : ''}` }; }
   canEnter(f, p) { const o = this.owner(p); return o === f || this.friendly(f, o) || this.atWar(f, o); }
   canPass(f, p) { const o = this.owner(p); if (!(o === f || this.friendly(f, o))) return false; return !this.S.A.some(a => a.p === p && this.atWar(f, a.o)); }
@@ -630,7 +647,7 @@ export class Game {
   }
 
   /* ---------- chiêu binh, xây dựng, quản quân ---------- */
-  recCap(p) { const P = this.S.P[p]; return Math.round((P.lvl * 2 + (P.b.barracks ? 3 : 0)) * (1 + this.gv(P.o, 'cap'))); }
+  recCap(p) { const P = this.S.P[p]; let m = 1 + this.gv(P.o, 'cap'); if (P.o === this.S.player) { const t = this.tinhK(p); if (t.k) m += .1 * t.tong + (this.adm().fx?.cap || 0); } return Math.round((P.lvl * 2 + (P.b.barracks ? 3 : 0)) * m); }
   canRecruit(p, type) {
     const P = this.S.P[p], pr = PROVS[p];
     if (type === 'ky' && !(pr.spec === 'horse' || P.lvl >= 3 || P.b.barracks)) return 'Cần trại lính, thành cấp 3 hoặc đất nuôi ngựa.';
@@ -868,6 +885,7 @@ export class Game {
     try { await disTick(this); } catch (e) { console.error('disaster', e); }
     this.world();
     S.turn++;
+    try { this.chronTick(); } catch (e) { console.error('chron', e); }
     const d = this.dateVi(); this.io.anim.refresh?.();
     await this.offTurn();
     await this.titleCheck();
@@ -886,7 +904,7 @@ export class Game {
       const F = S.F[f]; if (!F.alive || f === 'neu') continue;
       let g = 0, fo = 0; const fam = this.famOf(f);
       const fief = {}; if (f === S.player) for (const x in S.Gn) { const st = S.Gn[x]; if (st.fief != null && st.f === f && st.tuoc && !st.gone) fief[st.fief] = NOBLE[st.tuoc].fief || 1; }
-      this.provsOf(f).forEach(p => { const P = S.P[p], pr = PROVS[p], k = (.55 + P.loy / 220) * (P.siege ? .3 : 1) * (f === S.player ? 1 + .08 * this.govK(p) : 1), dk = S.dis?.length ? disK(this, p) : { food: 1, gold: 1 };
+      this.provsOf(f).forEach(p => { const P = S.P[p], pr = PROVS[p], k = (.55 + P.loy / 220) * (P.siege ? .3 : 1) * (f === S.player ? (1 + .08 * this.govK(p)) * (1 + .06 * this.tinhK(p).k) : 1), dk = S.dis?.length ? disK(this, p) : { food: 1, gold: 1 };
         g += dk.gold * (P.lvl * 9 + (P.b.market ? P.lvl * 6 : 0) + (pr.spec === 'market' ? 25 : 0) + (pr.spec === 'salt' ? 15 : 0)) * k * (fief[p] || 1);
         fo += dk.food * (P.lvl * 10 + (P.b.farm ? P.lvl * 7 : 0) + (pr.spec === 'granary' ? 45 : 0)) * k; });
       if (fam === 'thuong') g *= 1.3;
@@ -925,7 +943,7 @@ export class Game {
       const f = P.o, fam = this.famOf(f); let tgt = 72 + (fam === 'nho' ? 10 : 0), inc = 3 + (fam === 'nho' ? 2 : fam === 'vo' ? -1 : 0) + (f === S.player ? S.hero.cmd.tam * 2 : 0);
       if (f !== 'neu') { const hr = home[f] || (home[f] = this.homeRg(f)); if (!hr.has(this.W.rg[p])) tgt -= 12; tgt -= Math.min(14, Math.max(0, (cnt[f] || 0) - 14) * .35); if (this.tk(f, 'zaozhi')) tgt += 5; }
       if (PROVS[p].spec === 'school' && fam === 'nho') tgt += 8;
-      if (P.b.hoccung) tgt += 4; if (f === S.player) tgt += 5 * this.offK('dinhuy') + 8 * this.govK(p); if (f !== 'neu') tgt += this.gv(f, 'loy') + (this.tk(f, 'dianbao') ? 3 : 0) + (this.tk(f, 'yimiao') ? 3 : 0);
+      if (P.b.hoccung) tgt += 4; if (f === S.player) tgt += 5 * this.offK('dinhuy') + 8 * this.govK(p); if (f !== 'neu') tgt += this.gv(f, 'loy') + (this.tk(f, 'dianbao') ? 3 : 0) + (this.tk(f, 'yimiao') ? 3 : 0); if (f === S.player) { const tk = this.tinhK(p).k; if (tk) tgt += 5 * tk + (this.adm().fx?.loy || 0); }
       if (P.loy < tgt) P.loy = Math.min(tgt, P.loy + inc); else if (P.loy > tgt) P.loy -= 1;
       const cap = P.lvl * 1.1 + P.wall * .8 + (f === S.player && p === this.capital(f) ? 3 * this.offK('veuy') : 0);
       if (!P.siege && P.gar < cap) P.gar = Math.min(cap, +(P.gar + .25 + (P.b.barracks ? .15 : 0)).toFixed(2)); else if (!P.siege && P.gar > cap + .05) P.gar = +(P.gar - .1).toFixed(2);
@@ -937,7 +955,7 @@ export class Game {
         const attP = by.reduce((s, a) => s + this.troops(a), 0), defP = P.gar + S.A.filter(a => a.p === p && a.o === f).reduce((s, a) => s + this.troops(a), 0);
         if (P.siege.t >= 3 && defP < attP * .55) { const sf = P.siege.f; this.news(`${this.pn(p)} cạn lương, mở cổng đầu hàng ${this.fac(sf).vi}.`, 'capture', p); this.captureSync(p, sf); }
       }
-      if (f !== 'neu' && P.loy < 25 && P.gar < P.lvl * .9 && !S.A.some(a => a.p === p && a.o === f) && this.rnd() < (P.loy < 15 ? .16 : .07) * (f === S.player ? 1 - .5 * this.offK('dinhuy') : 1) * Math.max(.2, 1 + this.gv(f, 'revolt'))) {
+      if (f !== 'neu' && P.loy < 25 && P.gar < P.lvl * .9 && !S.A.some(a => a.p === p && a.o === f) && this.rnd() < (P.loy < 15 ? .16 : .07) * (f === S.player ? 1 - .5 * this.offK('dinhuy') : 1) * Math.max(.2, 1 + this.gv(f, 'revolt')) * (f === S.player ? 1 - Math.min(.6, .4 * this.tinhK(p).k) : 1)) {
         const back = P.prev && P.prev !== f && S.F[P.prev]?.alive && this.W.adj[p].some(q => S.P[q].o === P.prev) ? P.prev : 'neu';
         this.news(`Dân ${this.pn(p)} nổi dậy, bỏ ${this.fac(f).vi}${back !== 'neu' ? ', mở cổng đón ' + this.fac(back).vi : ''}!`, 'bad', p);
         P.o = back; P.loy = 62; P.gar = Math.max(2.5, P.lvl * .8); P.siege = null; P.prev = f; if (f === S.player) this.provLost(p); this.io.anim.capture?.(p, back); this.checkDead(f, back);
@@ -1285,8 +1303,8 @@ export class Game {
   canPost(gid) { const s = this.S.Gn[gid], pl = this.S.player; return !!s && s.f === pl && !s.gone && !s.cap && gid !== this.S.F[pl].ruler && gid !== this.S.hero.gid; }
   offHolder(id) { const G = this.S.gov, h = G.off[id]; if (!h) return null; if (!this.canPost(h)) { delete G.off[id]; return null; } return h; }
   offK(id) { if (!this.isRuler()) return 0; const h = this.offHolder(id); if (!h) return 0; return (1 + (this.S.F[this.S.player].reg ? this.gv(this.S.player, 'office') : 0) + (this.tk(this.S.player, 'dianbao') ? .2 : 0)) * clamp((this.stat(h)[OFFICES[id].st] - 35) / 55, .25, 1); }
-  postOf(gid) { const G = this.S.gov; if (!G) return null; for (const k in G.off) if (G.off[k] === gid) return { k, vi: OFFICES[k].vi }; for (const q of G.quan) if (q.gov === gid) return { q: q.id, vi: GOV_TITLE.vi + ' quận ' + q.nm }; return null; }
-  vacate(gid) { const G = this.S.gov; for (const k in G.off) if (G.off[k] === gid) delete G.off[k]; for (const q of G.quan) if (q.gov === gid) q.gov = null; }
+  postOf(gid) { const G = this.S.gov; if (!G) return null; for (const k in G.off) if (G.off[k] === gid) return { k, vi: OFFICES[k].vi }; for (const q of G.quan) if (q.gov === gid) return { q: q.id, vi: GOV_TITLE.vi + ' quận ' + q.nm }; for (const t of G.tinh || []) for (const k in t.h) if (t.h[k] === gid) { const A = this.adm(), hd = A.heads.find(x => x[0] === k); return { t: t.id, vi: (hd ? hd[1] : 'Đứng đầu') + ' ' + A.L1[0].toLowerCase() + ' ' + t.nm }; } return null; }
+  vacate(gid) { const G = this.S.gov; for (const k in G.off) if (G.off[k] === gid) delete G.off[k]; for (const q of G.quan) if (q.gov === gid) q.gov = null; for (const t of G.tinh || []) for (const k in t.h) if (t.h[k] === gid) delete t.h[k]; }
   takeFromArmy(gid) { const a = this.armyOfGen(gid); if (a) { a.gen = null; this.S.Gn[gid].at = a.p; } }
   appoint(id, gid) {
     if (!this.isRuler()) return { ok: false, msg: 'Chỉ chúa mới lập triều đình.' };
@@ -1321,12 +1339,92 @@ export class Game {
   setGov(id, gid) {
     if (!this.isRuler()) return { ok: false }; const q = this.S.gov.quan.find(x => x.id === id); if (!q) return { ok: false };
     if (gid == null) { q.gov = null; return { ok: true }; } if (!this.canPost(gid)) return { ok: false, msg: 'Người này không bổ nhiệm được.' };
-    this.vacate(gid); this.takeFromArmy(gid); q.gov = gid; this.S.Gn[gid].loyal = Math.min(100, this.S.Gn[gid].loyal + 5);
-    this.news(`Cử ${this.gd(gid).vi} làm Quận thủ 郡守 (jùnshǒu) quận ${q.nm}.`, 'gov'); return { ok: true };
+    this.vacate(gid); q.gov = gid; this.S.Gn[gid].loyal = Math.min(100, this.S.Gn[gid].loyal + 5);
+    { const A = this.adm(); this.news(`Cử ${this.gd(gid).vi} làm ${A.L2h[0]} ${A.L2h[1]} (${A.L2h[2]}) ${A.L2[0].toLowerCase()} ${q.nm}.`, 'gov'); } return { ok: true };
   }
   govK(p) { const q = this.quanOf(p); if (!q || !q.gov || !this.canPost(q.gov) || !this.isRuler()) return 0; return clamp((this.stat(q.gov).chinh - 35) / 55, .25, 1) * (1 + this.gv(this.S.player, 'gov') + (this.tk(this.S.player, 'dianbao') ? .2 : 0)); }
+
+  /* ---------- phần 5: cấp tỉnh (Châu / Đạo / Hành tỉnh / Tỉnh / Bang… tên theo thể chế) ---------- */
+  adm() { return admOf(this.S.F[this.S.player]?.reg || 'quanchu', this.S.scen || 'hanso'); }
+  tidyTinh() { const G = this.S.gov; if (!G.tinh) return; const ids = new Set(G.quan.map(q => q.id)); for (const t of G.tinh) t.qs = t.qs.filter(x => ids.has(x)); G.tinh = G.tinh.filter(t => t.qs.length); }
+  tinhOfQ(qid) { return (this.S.gov.tinh || []).find(t => t.qs.includes(qid)); }
+  tinhOf(p) { const q = this.quanOf(p); return q ? this.tinhOfQ(q.id) : null; }
+  tinhProvs(t) { const out = []; for (const qid of t.qs) { const q = this.S.gov.quan.find(x => x.id === qid); if (q) out.push(...q.ps); } return out; }
+  /* gom quận thành tỉnh: các quận kề nhau, mỗi tỉnh tối đa 4 quận / 18 thành; quận nào chưa có thì ban bố quận trước */
+  banboTinh() {
+    if (!this.isRuler()) return { ok: false, msg: 'Chỉ chúa mới ban bố.' };
+    const pl = this.S.player, G = this.S.gov; if (this.provsOf(pl).some(p => !this.quanOf(p))) this.banbo();
+    const free = G.quan.filter(q => !this.tinhOfQ(q.id)); if (!free.length) return { ok: false, msg: `Mọi ${G.quan.length ? this.adm().L2[0].toLowerCase() : 'quận'} đã thuộc ${this.adm().L1[0].toLowerCase()}.` };
+    const adjQ = (a, b) => a.ps.some(x => this.W.adj[x].some(y => b.ps.includes(y))), cap = this.capital(pl), left = new Set(free.map(q => q.id)), A = this.adm(); let n = 0;
+    const order = free.slice().sort((a, b) => (b.ps.includes(cap)) - (a.ps.includes(cap)) || b.ps.length - a.ps.length);
+    for (const q0 of order) { if (!left.has(q0.id)) continue; left.delete(q0.id); const grp = [q0];
+      while (grp.length < 4 && grp.reduce((t, q) => t + q.ps.length, 0) < 18) { const nx = free.find(q => left.has(q.id) && grp.some(g => adjQ(g, q))); if (!nx) break; left.delete(nx.id); grp.push(nx); }
+      const old = grp.length === 1 ? G.tinh.find(t => t.qs.length < 4 && t.qs.some(id => { const q = G.quan.find(x => x.id === id); return q && adjQ(q, q0); })) : null;
+      if (old) { old.qs.push(q0.id); continue; }
+      const big = grp.flatMap(q => q.ps).sort((a, b) => (b === cap) - (a === cap) || this.S.P[b].lvl - this.S.P[a].lvl)[0];
+      G.tinh.push({ id: G.tn++, nm: this.pn(big), qs: grp.map(q => q.id), h: {} }); n++; }
+    this.news(`Ban bố ${A.L1[0].toLowerCase()} ${A.L1[1]} (${A.L1[2]}): cả nước có ${G.tinh.length} ${A.L1[0].toLowerCase()}, ${G.quan.length} ${A.L2[0].toLowerCase()}.`, 'gov'); return { ok: true, n };
+  }
+  renameTinh(id, nm) { const t = (this.S.gov.tinh || []).find(x => x.id === id); nm = this.cleanName(nm); if (!t || !nm) return { ok: false, msg: 'Tên không hợp lệ.' }; t.nm = nm; return { ok: true }; }
+  moveQuan(qid, tid) {   /* chuyển quận sang tỉnh khác (tid = 'new' lập tỉnh mới) */
+    if (!this.isRuler()) return { ok: false }; const G = this.S.gov, q = G.quan.find(x => x.id === qid); if (!q) return { ok: false };
+    for (const t of G.tinh) t.qs = t.qs.filter(x => x !== qid);
+    let t = tid === 'new' ? null : G.tinh.find(x => x.id === tid); if (!t) { t = { id: G.tn++, nm: q.nm, qs: [], h: {} }; G.tinh.push(t); } t.qs.push(qid); G.tinh = G.tinh.filter(x => x.qs.length); return { ok: true, id: t.id };
+  }
+  setHead(tid, slot, gid) {
+    if (!this.isRuler()) return { ok: false }; const t = (this.S.gov.tinh || []).find(x => x.id === tid), A = this.adm(), hd = A.heads.find(x => x[0] === slot); if (!t || !hd) return { ok: false };
+    if (gid == null) { delete t.h[slot]; return { ok: true }; } if (!this.canPost(gid)) return { ok: false, msg: 'Người này không bổ nhiệm được.' };
+    this.vacate(gid); t.h[slot] = gid; this.S.Gn[gid].loyal = Math.min(100, this.S.Gn[gid].loyal + 6);
+    this.news(`Cử ${this.gd(gid).vi} làm ${hd[1]} ${hd[2]} (${hd[3]}) ${A.L1[0].toLowerCase()} ${t.nm}.`, 'gov'); return { ok: true };
+  }
+  /* hiệu lực bộ máy tỉnh ở thành p: { k (0..~1.4), tong (phần quân sự) } */
+  tinhK(p) {
+    if (!this.isRuler() || this.S.P[p]?.o !== this.S.player) return { k: 0, tong: 0 };
+    const t = this.tinhOf(p); if (!t) return { k: 0, tong: 0 }; const A = this.adm(); let sum = 0, tong = 0;
+    for (const [slot, , , , st] of A.heads) { const gid = t.h[slot]; if (!gid || !this.canPost(gid)) continue; const v = clamp((this.stat(gid)[st] - 35) / 55, .25, 1); sum += v; if (st === 'tong') tong += v; }
+    const m = (A.k || 1) * (1 + this.gv(this.S.player, 'gov') * .5 + (this.tk(this.S.player, 'dianbao') ? .2 : 0));
+    return { k: sum / A.heads.length * m, tong: tong / A.heads.length * m };
+  }
+  /* ---------- phần 5: thống kê, xây hàng loạt, hàng chờ công binh ---------- */
+  provBase(p) {   /* thu tại chỗ một thành mỗi tháng (trước các hệ số toàn quốc) */
+    const S = this.S, P = S.P[p], pr = PROVS[p], f = P.o, k = (.55 + P.loy / 220) * (P.siege ? .3 : 1) * (f === S.player ? (1 + .08 * this.govK(p)) * (1 + .06 * this.tinhK(p).k) : 1), dk = S.dis?.length ? disK(this, p) : { food: 1, gold: 1 };
+    return { g: dk.gold * (P.lvl * 9 + (P.b.market ? P.lvl * 6 : 0) + (pr.spec === 'market' ? 25 : 0) + (pr.spec === 'salt' ? 15 : 0)) * k + this.resGold(p) + (P.b.nhamay ? 45 + P.lvl * 8 : 0) + (P.b.cang ? 15 + P.lvl * 4 : 0),
+      fo: dk.food * (P.lvl * 10 + (P.b.farm ? P.lvl * 7 : 0) + (pr.spec === 'granary' ? 45 : 0)) * k };
+  }
+  bulkCands(kind, ps) { return ps.filter(p => { const P = this.S.P[p]; if (P.o !== this.S.player || P.built === this.S.turn) return false; if (kind === 'wall' ? P.wall >= 3 : P.b[kind]) return false; return !this.buildWhy(p, kind); }); }
+  bulkK(ps) { let k = 0; for (const p of ps) k += this.tinhK(p).k; return 1 - Math.min(.15, .1 * k / Math.max(1, ps.length)); }   /* có bộ máy tỉnh chỉ đạo thì rẻ hơn tới 15% */
+  bulkInfo(kind, ps) { const c = this.bulkCands(kind, ps), kk = this.bulkK(ps); let cost = 0; for (const p of c) cost += Math.round(this.buildCost(p, kind) * kk); return { n: c.length, cost, k: kk }; }
+  bulkBuild(kind, ps) {
+    if (!this.isRuler()) return { ok: false, msg: 'Chỉ chúa mới ra lệnh xây.' };
+    const F = this.S.F[this.S.player], c = this.bulkCands(kind, ps).sort((a, b) => this.S.P[b].lvl - this.S.P[a].lvl), kk = this.bulkK(ps); let n = 0, cost = 0, skip = 0;
+    for (const p of c) { const P = this.S.P[p], cc = Math.round(this.buildCost(p, kind) * kk); if (F.gold < cc) { skip++; continue; }
+      F.gold -= cc; cost += cc; P.built = this.S.turn; if (kind === 'wall') P.wall++; else P.b[kind] = 1; n++; }
+    if (n) this.news(`Lệnh xây ${BUILD[kind].vi.toLowerCase()} ${BUILD[kind].zh} (${BUILD[kind].py}) ở ${n} thành, tốn ${cost} vàng.`, 'gov');
+    return { ok: n > 0, n, cost, skip, msg: n ? `Đã xây ${BUILD[kind].vi.toLowerCase()} ở ${n} thành (${cost} vàng)${skip ? `, còn ${skip} thành thiếu vàng` : ''}.` : skip ? 'Không đủ vàng.' : 'Không còn thành nào cần xây.' };
+  }
+  queueRoads(ps) {   /* đưa vào hàng chờ: công binh rảnh thì tự làm, mỗi tháng bắt đầu được bao nhiêu thì làm bấy nhiêu */
+    const S = this.S, pl = S.player; let n = 0;
+    for (const p of ps) { const P = S.P[p]; if (P.o !== pl) continue; const lv = P.road || 0; if (lv >= 2 || (lv === 1 && !this.tk(pl, 'chidao'))) continue;
+      if (S.queue.some(j => j.k === 'road' && j.p === p) || S.proj.some(j => j.p === p && j.k !== 'bridge')) continue; S.queue.push({ k: 'road', p, f: pl }); n++; }
+    return { ok: n > 0, n, msg: n ? `Đã đưa ${n} thành vào hàng chờ làm đường.` : 'Mọi thành đã có đường hoặc đang làm.' };
+  }
+  queueTick() {
+    const S = this.S, pl = S.player, F = S.F[pl]; if (!S.queue?.length) return;
+    S.queue = S.queue.filter(j => S.P[j.p]?.o === j.f && (S.P[j.p].road || 0) < 2);
+    let guard = 0; while (S.queue.length && guard++ < 50) { const j = S.queue[0], I = this.workInfo(j.k, j.p, j.q); if (I.why) { if (/đang bận|vàng/.test(I.why)) break; S.queue.shift(); continue; } this.work(j.k, j.p, j.q); S.queue.shift(); }
+  }
+  statsOf(ps) {
+    const S = this.S, out = { n: ps.length, g: 0, fo: 0, loy: 0, loyMin: 100, gar: 0, road: 0, unrest: 0, dis: 0, res: 0, mo: 0, miss: {}, weak: [] };
+    for (const p of ps) { const P = S.P[p], y = this.provBase(p); out.g += y.g; out.fo += y.fo; out.loy += P.loy; out.loyMin = Math.min(out.loyMin, P.loy); out.gar += P.gar; if ((P.road || 0) > 0) out.road++; if (P.loy < 30) out.unrest++;
+      if ((S.dis || []).some(d => d.ps.includes(p))) out.dis++; const R = (PROVS[p].res || []).length; if (R) { out.res++; if (P.b.mo) out.mo++; }
+      for (const k of ['market', 'farm', 'yquan', 'hoccung']) if (!P.b[k]) out.miss[k] = (out.miss[k] || 0) + 1; }
+    out.loy = ps.length ? out.loy / ps.length : 0;
+    const bld = ps.length ? ps.reduce((t, p) => t + ['market', 'farm', 'yquan', 'hoccung'].filter(k => S.P[p].b[k]).length / 4, 0) / ps.length : 0;
+    out.dev = Math.round(30 * out.loy / 100 + 30 * bld + 20 * (ps.length ? out.road / ps.length : 0) + 20 * (1 - (ps.length ? out.unrest / ps.length : 0)));
+    return out;
+  }
   provLost(p) {   // thành mất: rời quận, mất thực ấp
-    const G = this.S.gov; for (const q of G.quan) q.ps = q.ps.filter(x => x !== p); G.quan = G.quan.filter(q => q.ps.length);
+    const G = this.S.gov; for (const q of G.quan) q.ps = q.ps.filter(x => x !== p); G.quan = G.quan.filter(q => q.ps.length); this.tidyTinh();
     for (const g in this.S.Gn) { const s = this.S.Gn[g]; if (s.fief === p) { s.fief = null; s.loyal = Math.max(0, s.loyal - 10); if (s.f === this.S.player) this.news(`${this.gd(g).vi} mất đất phong ${this.pn(p)}, không vui.`, 'bad'); } }
   }
   provGained(p) { const G = this.S.gov; if (!G.quan.length || this.quanOf(p)) return; const q = G.quan.find(x => x.ps.length < 6 && x.ps.some(y => this.W.adj[p].includes(y))); if (q) q.ps.push(p); else G.quan.push({ id: G.qn++, nm: this.pn(p), ps: [p], gov: null }); }
@@ -1414,6 +1512,7 @@ export class Game {
       if (j.k === 'bridge') { S.bridge[this.W.key(j.p, j.q)] = 1; if (j.f === S.player) this.news(`Bắc xong cầu 桥 (qiáo) giữa ${this.pn(j.p)} và ${this.pn(j.q)}.`, 'tech', j.p); }
       else if (S.P[j.p].o === j.f) { S.P[j.p].road = j.k === 'road2' ? 2 : 1; if (j.f === S.player) this.news(`Làm xong ${WORKS[j.k].vi.toLowerCase()} ở ${this.pn(j.p)}.`, 'tech', j.p); } }
     S.proj = S.proj.filter(j => j.t > 0 && (j.k === 'bridge' || S.P[j.p].o === j.f));
+    try { this.queueTick(); } catch (e) { console.error('queue', e); }   /* công binh vừa rảnh thì nhận việc trong hàng chờ */
   }
   /* ---------- mật lệnh (mã gian lận để thử game) ---------- */
   cheat(raw, ctx = {}) {
