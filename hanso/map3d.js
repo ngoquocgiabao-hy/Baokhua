@@ -12,7 +12,8 @@ const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, 
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const RM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let FAC_KEY = {}; const keyFacs = list => { FAC_KEY = {}; list.forEach((f, i) => { FAC_KEY[f.id] = f.neutral ? 255 : (i % 250) + 1; }); FAC_KEY.ta = 252; }; keyFacs(FACTIONS);
-const RG_CUL = { tn: 'han', bac: 'steppe', tay: 'oasis', tang: 'tibet', tnam: 'yi', nam: 'viet', dong: 'han', oa: 'wa', an: 'india' };
+const RG_CUL = { tn: 'han', bac: 'steppe', tay: 'oasis', tang: 'tibet', tnam: 'yi', nam: 'viet', dong: 'han', oa: 'wa', an: 'india',
+  anh: 'celt', iberia: 'celt', gaul: 'celt', ducvt: 'norse', trungau: 'celt', italia: 'roman', hylap: 'greek', dongau: 'steppe', bacau: 'norse', nga: 'forest', bacphi: 'arab' };   /* phần 6: miền châu Âu – Bắc Phi */
 
 async function rawImage(url) {   // giải mã PNG thành byte thô (không đổi màu) để đọc đúng mã vùng
   const blob = await (await fetch(url)).blob();
@@ -241,7 +242,8 @@ export async function createMap(o) {
 
   /* ---------- 5. thành trì theo văn hóa ---------- */
   let facCul = Object.fromEntries(FACTIONS.map(f => [f.id, f.culture || '']));
-  const CUL = PROVS.map((p, i) => p.id === 'coloa' ? 'coloa' : p.id === 'phiennung' ? 'han' : facCul[p.o] || RG_CUL[W.rg?.[i] || (i < 59 ? 'tn' : '')] || 'han');
+  const CUL0 = PROVS.map((p, i) => p.id === 'coloa' ? 'coloa' : p.id === 'phiennung' ? 'han' : facCul[p.o] || RG_CUL[W.rg?.[i] || (i < 59 ? 'tn' : '')] || 'han');
+  let CUL = CUL0.slice();   /* kiểu kiến trúc mỗi thành: theo chủ thành lúc đầu của thời đại (setCultures), không đổi khi bị chiếm */
   const site = PROVS.map((p, i) => { const [x, z] = W.pos[i]; let y = 0; for (const [dx, dz] of [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) y = Math.max(y, hAt(x + dx, z + dz)); return { x, z, y: y + .05 }; });
   let cityInfo = PROVS.map(p => ({ lvl: p.lvl, wall: p.wall, o: p.o, cap: false, siege: false, ch: '' })), cityFlagN = 0, cityPoleN = 0, colors = {};
   const rnd = (i, s) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -663,6 +665,7 @@ export async function createMap(o) {
     setHeat(cols) { const k = cols ? cols.join('|') : ''; if (k === heatKey) return; heatKey = k; heat = cols; if (lastOwn) this.setOwners(lastOwn); },
     setCities(list) { cityInfo = list; provLb.forEach((el, i) => { const c = list[i], col = colors[c.o] || '#888', k = col + (c.cap ? 1 : 0) + (c.siege ? 1 : 0); if (el._k === k) return; el._k = k; el.classList.toggle('cap', !!c.cap); el.style.setProperty('--c', col); el.classList.toggle('sg', !!c.siege); }); buildCities(); },
     setArmies, setFactionLabels, setRoads,
+    setCultures(list) { CUL = CUL0.map((c, i) => c === 'coloa' ? c : (list?.[i] || c)); buildCities(); },
     setFactions(list, chars) { keyFacs(list); facCul = Object.fromEntries(list.map(f => [f.id, f.culture || ''])); if (chars) { drawAtlas(chars); atlTex.needsUpdate = true; } },
     setNames(names) { provLb.forEach((el, i) => { const b = el.querySelector('b'), v = names[i] || PROVS[i].vi; if (b.textContent !== v) { b.textContent = v; el._w = 0; } }); labelsDirty = true; },
     moveArmies(list) {
