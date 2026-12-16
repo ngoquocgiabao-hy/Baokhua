@@ -43,7 +43,7 @@ export async function createMap(o) {
   /* ---------- 1. nạp ảnh đã nướng ---------- */
   await step(0);
   const [terrImg, idsRaw, hRaw] = await Promise.all([loadImg(base + `terrain-${Q}.webp`), rawImage(base + `ids-${Q}.png`), rawImage(base + 'height.png')]);
-  const TW = idsRaw.w, TH = idsRaw.h, ids = new Uint8Array(TW * TH); for (let k = 0; k < TW * TH; k++) ids[k] = idsRaw.d[k * 4];
+  const TW = idsRaw.w, TH = idsRaw.h, ids = new Uint16Array(TW * TH); for (let k = 0; k < TW * TH; k++) ids[k] = idsRaw.d[k * 4] | ((idsRaw.d[k * 4 + 2] >> 7) << 8);   /* mã vùng 9 bit: R + bit cao trong B */
   const GW = hRaw.w, GH = hRaw.h, Hh = new Float32Array(GW * GH); for (let k = 0; k < GW * GH; k++) Hh[k] = ((hRaw.d[k * 4] << 8) | hRaw.d[k * 4 + 1]) / 16000 - 1;
   const hRawAt = (x, z) => { const fx = clamp((x - G.X0) / G.MW * (GW - 1), 0, GW - 1.001), fz = clamp((z - G.Z0) / G.MH * (GH - 1), 0, GH - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * GW + i;
     return (Hh[k] * (1 - u) + Hh[k + 1] * u) * (1 - v) + (Hh[k + GW] * (1 - u) + Hh[k + GW + 1] * u) * v; };
@@ -51,9 +51,9 @@ export async function createMap(o) {
   const tex = new THREE.Texture(terrImg); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); tex.needsUpdate = true;
   const idTex = new THREE.DataTexture(new Uint8Array(idsRaw.d.buffer.slice(0)), TW, TH, THREE.RGBAFormat, THREE.UnsignedByteType);
   idTex.magFilter = idTex.minFilter = THREE.NearestFilter; idTex.generateMipmaps = false; idTex.flipY = false; idTex.needsUpdate = true;
-  const ownData = new Uint8Array(256 * 4), ownTex = new THREE.DataTexture(ownData, 256, 1, THREE.RGBAFormat); ownTex.magFilter = ownTex.minFilter = THREE.NearestFilter;
-  ownData[254 * 4 + 3] = 253; ownData[255 * 4 + 3] = 254; ownTex.needsUpdate = true;
-  const flagData = new Uint8Array(256 * 4), flagTex = new THREE.DataTexture(flagData, 256, 1, THREE.RGBAFormat); flagTex.magFilter = flagTex.minFilter = THREE.NearestFilter; flagTex.needsUpdate = true;
+  const NID = 512, ownData = new Uint8Array(NID * 4), ownTex = new THREE.DataTexture(ownData, NID, 1, THREE.RGBAFormat); ownTex.magFilter = ownTex.minFilter = THREE.NearestFilter;
+  ownData[G.WATER * 4 + 3] = 253; ownData[G.WILD * 4 + 3] = 254; ownTex.needsUpdate = true;
+  const flagData = new Uint8Array(NID * 4), flagTex = new THREE.DataTexture(flagData, NID, 1, THREE.RGBAFormat); flagTex.magFilter = flagTex.minFilter = THREE.NearestFilter; flagTex.needsUpdate = true;
   const U = { uIds: { value: idTex }, uOwn: { value: ownTex }, uFlags: { value: flagTex }, uSel: { value: -1 }, uTime: { value: 0 }, uSz: { value: new THREE.Vector2(TW, TH) }, uTexel: { value: G.MW / TW } };
   await step(1);
 
@@ -66,25 +66,27 @@ export async function createMap(o) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.fragmentShader = `uniform sampler2D uIds; uniform sampler2D uOwn; uniform sampler2D uFlags; uniform float uSel; uniform float uTime; uniform vec2 uSz; uniform float uTexel;
-      float idOf(vec4 t) { return floor(t.r * 255.0 + 0.5); }
+      float bOf(vec4 t) { return floor(t.b * 255.0 + 0.5); }
+      float idOf(vec4 t) { return floor(t.r * 255.0 + 0.5) + 256.0 * floor(bOf(t) / 128.0); }
+      float nbOf(vec4 t) { return floor(t.g * 255.0 + 0.5) + 256.0 * mod(floor(bOf(t) / 64.0), 2.0); }
       vec4 ownOf(float id) { return texelFetch(uOwn, ivec2(int(id), 0), 0); }
-      float sdOf(vec4 t, float a) { float id = idOf(t); if (abs(id - 254.0) < 0.5) return 4.0; return (abs(id - a) < 0.5 ? 1.0 : -1.0) * t.b * 15.9375; }
-      float landOf(vec4 t) { return abs(idOf(t) - 254.0) < 0.5 ? 0.0 : 1.0; }
+      float sdOf(vec4 t, float a) { float id = idOf(t); if (abs(id - 510.0) < 0.5) return 4.0; return (abs(id - a) < 0.5 ? 1.0 : -1.0) * mod(bOf(t), 64.0) * 0.25; }
+      float landOf(vec4 t) { return abs(idOf(t) - 510.0) < 0.5 ? 0.0 : 1.0; }
       ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       {
         vec2 tc = vec2(vMapUv.x, 1.0 - vMapUv.y) * uSz - 0.5, fl = floor(tc), f = tc - fl; ivec2 i0 = ivec2(fl), mx = ivec2(uSz) - 1;
         vec4 t00 = texelFetch(uIds, clamp(i0, ivec2(0), mx), 0), t10 = texelFetch(uIds, clamp(i0 + ivec2(1, 0), ivec2(0), mx), 0);
         vec4 t01 = texelFetch(uIds, clamp(i0 + ivec2(0, 1), ivec2(0), mx), 0), t11 = texelFetch(uIds, clamp(i0 + ivec2(1, 1), ivec2(0), mx), 0);
         vec4 tn = f.x < 0.5 ? (f.y < 0.5 ? t00 : t01) : (f.y < 0.5 ? t10 : t11);
-        float A = idOf(tn), NB = floor(tn.g * 255.0 + 0.5);
+        float A = idOf(tn), NB = nbOf(tn);
         float sd = mix(mix(sdOf(t00, A), sdOf(t10, A), f.x), mix(sdOf(t01, A), sdOf(t11, A), f.x), f.y);
         float R = sd >= 0.0 ? A : NB, Ro = sd >= 0.0 ? NB : A;
         float land = smoothstep(0.25, 0.75, mix(mix(landOf(t00), landOf(t10), f.x), mix(landOf(t01), landOf(t11), f.x), f.y));
         float d = abs(sd) * uTexel, px = max(length(vec2(dFdx(tc.x), dFdy(tc.x))), length(vec2(dFdx(tc.y), dFdy(tc.y)))) * uTexel;
         float pu = 0.5 + 0.5 * sin(uTime * 3.2);
         vec3 col = diffuseColor.rgb;
-        if (R > 254.5) { float l = dot(col, vec3(0.333)); col = mix(col, vec3(l), 0.45) * vec3(0.84, 0.82, 0.78); }
-        else if (abs(R - 254.0) > 0.5) {
+        if (R > 510.5) { float l = dot(col, vec3(0.333)); col = mix(col, vec3(l), 0.45) * vec3(0.84, 0.82, 0.78); }
+        else if (abs(R - 510.0) > 0.5) {
           vec4 oR = ownOf(R), oN = ownOf(Ro); bool neu = oR.a > 0.995; bool fb = abs(oR.a - oN.a) > 0.002;
           float zf = smoothstep(0.08, 0.6, px), al = neu ? 0.1 + 0.04 * zf : 0.2 + 0.14 * zf;
           if (fb) al += (neu ? 0.08 : 0.26) * pow(1.0 - clamp(d / 3.4, 0.0, 1.0), 2.0);

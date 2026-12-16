@@ -1,4 +1,4 @@
-/* Nướng sẵn sa bàn châu Á cho game Hán Sở tranh hùng (chạy TRONG trình duyệt, do tools/hanso/bake.mjs gọi qua Playwright).
+/* Nướng sẵn sa bàn châu Á – châu Âu cho game Hán Sở tranh hùng (chạy TRONG trình duyệt, do tools/hanso/bake.mjs gọi qua Playwright).
    Tạo: ảnh địa hình (3k + 2k), lưới vùng + trường biên giới (3k + 2k), ảnh độ cao lưới 3D, và số liệu world-data. */
 import * as G from '../../hanso/geo.js';
 import { PROVS } from '../../hanso/data.js';
@@ -9,13 +9,15 @@ const C = { deep: [28, 62, 84], shal: [56, 126, 134], sand: [208, 192, 142], sou
   taiga: [64, 98, 66], tropic: [72, 128, 62], india: [126, 150, 82], deccan: [156, 132, 92], tibet: [150, 134, 92], dune: [218, 194, 138], gobi: [178, 160, 122],
   hillS: [82, 118, 68], hillN: [150, 134, 96], mount: [126, 110, 92], rock: [154, 146, 134], snow: [240, 240, 236],
   tundra: [132, 128, 98], ice: [214, 216, 210], dryW: [186, 164, 114], medit: [140, 140, 92], euro: [104, 128, 76] };
-/* ngoài châu Á (châu Phi, châu Âu ở mép bản đồ): tô mờ như sương, không có thành */
+/* ngoài vùng chơi (phần 6: chỉ còn châu Phi hạ Sahara, giữa sa mạc và Sừng châu Phi): tô mờ như sương, không có thành */
 const RED = [[31.2, 32.3], [30, 32.6], [27.5, 34], [24, 36], [21, 38], [18, 40], [15, 41.6], [12.3, 43.3]];   /* [vĩ, kinh] giữa Biển Đỏ: phía tây là châu Phi */
-const redLon = lat => { for (let i = 1; i < RED.length; i++) { const [a0, o0] = RED[i - 1], [a1, o1] = RED[i]; if (lat <= a0 && lat >= a1) return o0 + (o1 - o0) * (a0 - lat) / (a0 - a1); } return -999; };
+const redLon = lat => { if (lat > 31.2) return 32.3; for (let i = 1; i < RED.length; i++) { const [a0, o0] = RED[i - 1], [a1, o1] = RED[i]; if (lat <= a0 && lat >= a1) return o0 + (o1 - o0) * (a0 - lat) / (a0 - a1); } return -999; };
+/* mép nam dải đất có người ở Bắc Phi theo kinh độ (Maghreb, Libya, châu thổ và thung lũng sông Nile) */
+const SAH = [[-13, 28.5], [-8, 30.6], [-2, 32.6], [3, 33.6], [8, 33.5], [10.5, 33.3], [12, 31.8], [15, 31.0], [19, 30.2], [20, 31.0], [23, 31.8], [25.5, 30.8], [29.5, 29.3], [30.3, 23.6], [32.9, 23.6], [33.6, 26.5], [35, 26.5]];
+const sahLat = lon => { if (lon <= SAH[0][0]) return SAH[0][1]; for (let i = 1; i < SAH.length; i++) { const [o0, a0] = SAH[i - 1], [o1, a1] = SAH[i]; if (lon <= o1) return a0 + (a1 - a0) * (lon - o0) / (o1 - o0); } return SAH[SAH.length - 1][1]; };
 export const outsideK = (lon, lat) => {   /* 0..1: mức sương mờ (mép mềm) */
-  const rl = redLon(lat), af = lat > 12.3 && lat <= 31.6 ? ss(-.6, 1.4, rl - lon) * ss(32.2, 30.8, lat) : 0, ah = ss(12.9, 12.0, lat) * ss(-.5, 1.5, 51.5 - lon);
-  const e1 = ss(49.6, 51.6, lat) * ss(-1.5, 1.5, 58.5 + 7 * ss(64, 68, lat) - lon), e2 = ss(45, 47, lat) * ss(-1, 1, 46.5 - lon), e3 = ss(-.6, .6, 29 - lon) * ss(40.2, 41.2, lat);
-  return Math.max(af, ah, e1, e2, e3); };
+  const af = lat < 34 ? ss(-.6, .6, redLon(lat) - lon) * ss(-.4, .9, sahLat(lon) - lat) : 0, ah = ss(12.9, 12.0, lat) * ss(-.5, 1.5, 51.5 - lon);
+  return Math.max(af, ah); };
 
 export async function bake(log = () => {}, opt = {}) {
   const t0 = performance.now(), T = () => Math.round(performance.now() - t0) + ' ms';
@@ -64,13 +66,19 @@ export async function bake(log = () => {}, opt = {}) {
     pl = mix(pl, C.tropic, ss(22.5, 18.5, lat) * ss(92, 95, lon) * .9); pl = mix(pl, C.tropic, ss(10.5, 8, lat) * ss(77, 79, lon) * (1 - ss(82, 84, lon)) * .8);
     pl = mix(pl, C.euro, ss(45, 48, lat) * ss(48, 44, lon) * (1 - ss(53, 56, lat)) * .6);
     pl = mix(pl, C.south, ss(30.5, 34, lat) * ss(124.5, 126, lon) * .5);
+    /* phần 6: châu Âu ôn đới (rừng lá rộng, đồng cỏ), rừng taiga phương bắc, Địa Trung Hải, thảo nguyên Ukraina, Bắc Phi khô */
+    const eu = ss(47, 40, lon) * ss(38.5, 41, lat) * (1 - ss(45, 49, lat) * ss(36, 46, lon) * .6), afr = ss(37.6, 36.6, latC) * ss(33, 31, lonC);
+    if (eu > 0) { let e = mix(C.euro, C.taiga, ss(57, 62, lat) * .85); e = mix(e, C.tundra, ss(66, 69.5, lat) * .9);
+      e = mix(e, C.medit, ss(44.5, 41.5, lat) * .85); e = mix(e, C.steppe, ss(44.8, 46.5, lat) * (1 - ss(50, 52.5, lat)) * ss(28, 32, lon) * (1 - ss(47, 50, lon)) * .75);
+      pl = mix(pl, e, eu * .92); }
+    if (afr > 0) pl = mix(pl, mix(C.medit, C.dryW, ss(35.5, 32.5, lat)), afr * .9);
     const tib = ss(1.35, 1.75, h) * ss(77, 80, lon) * (1 - ss(100, 103, lon)) * ss(27.8, 29.2, lat) * (1 - ss(36, 37.5, lat)); pl = mix(pl, mix(C.tibet, C.steppe, ss(31, 29.5, latC) * ss(86, 90, lonC) * .7), tib);
     const des = G.desertness(lonC, latC);
     if (des > 0) { const dune = .5 + .5 * Math.sin(x * 1.7 + G.fbm(x * .25, z * .25, 2, 61) * 9); const gobi = ss(97, 100, lon) * (1 - ss(110, 113, lon)) * ss(41, 42, lat);
       pl = mix(pl, mix(mix(C.dune, C.sand, dune * .5), C.gobi, gobi), des * .92); }
-    const hill = mix(mix(C.hillS, C.hillN, dry), C.tropic, ss(26, 23, lat) * .5);
+    const hill = mix(mix(mix(C.hillS, C.hillN, dry), C.hillS, ss(44, 38, lonC) * ss(42, 45, latC) * .8), C.tropic, ss(26, 23, lat) * .5);
     let c = mix(pl, hill, ss(.28, .62, h) * (1 - tib * .85)); c = mix(c, C.mount, ss(.62, 1.1, h) * (1 - tib * .95)); c = mix(c, C.rock, ss(1.15, 1.6, h) * (1 - tib * .9));
-    const snowAt = 2.6 - .75 * ss(30, 44, latC);   /* tuyết chỉ trên đỉnh cao, phía bắc thấp hơn */
+    const snowAt = 2.6 - .75 * ss(30, 44, latC) - .25 * ss(44, 50, latC) - .35 * ss(55, 66, latC);   /* tuyết chỉ trên đỉnh cao, phía bắc thấp hơn */
     c = mix(c, C.snow, ss(snowAt, snowAt + .35, h + (G.vnoise(x * 2, z * 2, 41) - .5) * .3));
     const cd = hf.coast(x, z); if (cd < .7) c = mix(c, C.sand, .55 * clamp(1 - cd / .7, 0, 1));
     const v = (G.vnoise(x * .35, z * .35, 51) - .5) * .12; c = [c[0] * (1 + v), c[1] * (1 + v * 1.1), c[2] * (1 + v)];
@@ -112,12 +120,13 @@ export async function bake(log = () => {}, opt = {}) {
   const x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(cv, 0, 0, TW2, TH2); const terrain2 = c2.toDataURL('image/webp', .9);
   log('ảnh địa hình ' + T());
 
-  /* ---------- lưới vùng: R mã vùng, G mã vùng bên kia ranh, B khoảng cách tới ranh (16 mức mỗi ô) ---------- */
+  /* ---------- lưới vùng (phần 6, 9 bit): R 8 bit thấp mã vùng, G 8 bit thấp mã vùng bên kia ranh,
+     B = bit 9 mã vùng (128) + bit 9 mã bên kia (64) + khoảng cách tới ranh 6 bit (4 mức mỗi ô, tới 15,75 ô) ---------- */
   const idPng = (g, bf, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
-    for (let k = 0; k < W * H; k++) { d[k * 4] = g.ids[k]; d[k * 4 + 1] = bf.NB[k]; d[k * 4 + 2] = Math.min(255, Math.round(Math.min(bf.D[k], 15.9) * 16)); d[k * 4 + 3] = 255; }
+    for (let k = 0; k < W * H; k++) { const a = g.ids[k], b = bf.NB[k]; d[k * 4] = a & 255; d[k * 4 + 1] = b & 255; d[k * 4 + 2] = (a >> 8) * 128 + (b >> 8) * 64 + Math.min(63, Math.round(Math.min(bf.D[k], 15.75) * 4)); d[k * 4 + 3] = 255; }
     x.putImageData(im, 0, 0); return c.toDataURL('image/png'); };
   const ids3 = idPng(grid, BF, TW, TH);
-  const g2 = { ids: new Uint8Array(TW2 * TH2), W: TW2, H: TH2, n: grid.n };
+  const g2 = { ids: new Uint16Array(TW2 * TH2), W: TW2, H: TH2, n: grid.n };
   for (let j = 0; j < TH2; j++) for (let i = 0; i < TW2; i++) g2.ids[j * TW2 + i] = grid.ids[Math.min(TH - 1, Math.floor((j + .5) * TH / TH2)) * TW + Math.min(TW - 1, Math.floor((i + .5) * TW / TW2))];
   const ids2 = idPng(g2, G.borderField(g2), TW2, TH2); log('lưới vùng ' + T());
   /* ---------- độ cao lưới 3D (16 bit trong R,G) ---------- */

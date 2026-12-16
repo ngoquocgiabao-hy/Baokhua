@@ -6,7 +6,7 @@ const [,, NE, OUT] = process.argv;
 const topo = require(path.join(NE, 'tc/package/dist/topojson-client.js'));
 const T = JSON.parse(fs.readFileSync(path.join(NE, 'wa/package/land-50m.json'), 'utf8'));
 const geo = topo.feature(T, T.objects.land);
-const BOX = [25, -12, 171, 76], TOL = 0.035, MINA = 0.025;
+const BOX = [-13, -12, 171, 76], TOL = 0.035, MINA = 0.025;
 function clip(ring) {
   const edges = [[p => p[0] >= BOX[0], (a, b) => inter(a, b, 0, BOX[0])], [p => p[0] <= BOX[2], (a, b) => inter(a, b, 0, BOX[2])], [p => p[1] >= BOX[1], (a, b) => inter(a, b, 1, BOX[1])], [p => p[1] <= BOX[3], (a, b) => inter(a, b, 1, BOX[3])]];
   let out = ring;

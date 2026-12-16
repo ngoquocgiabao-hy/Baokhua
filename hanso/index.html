@@ -159,7 +159,7 @@ details.how{border:1px solid var(--line);border-radius:12px;padding:8px 10px;bac
 input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#120d0a;color:var(--ink)}
 .foot{font-size:12.5px;color:var(--mute);text-align:center;margin-top:10px}
 #toast{position:fixed;left:50%;top:calc(96px + var(--st));transform:translateX(-50%);z-index:36;background:#2a1d16;border:1px solid var(--gold);padding:8px 14px;border-radius:12px;font-size:14px;max-width:92%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
-#toast.on{opacity:1}body:has(#turnCard.on) #toast{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#toast.on{opacity:1}#autoBtn{position:fixed;right:96px;bottom:calc(84px + var(--sb));z-index:6;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a2c22,#1d1511);border:2px solid var(--gold);color:#ffe6b0;font-size:17px;box-shadow:0 4px 10px rgba(0,0,0,.5)}#autoBtn.on{background:radial-gradient(circle at 35% 30%,#4f8a46,#25502a);animation:none}.cmp{width:100%;border-collapse:collapse;font-size:13px}.cmp td,.cmp th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.cmp td:first-child,.cmp th:first-child{text-align:left;white-space:normal}.cmp th{color:#d9c49a;font-weight:600}.cmp tr.me{background:rgba(217,180,92,.12)}.cmp tr[data-pa]{cursor:pointer}ul.tl{margin:4px 0 0;padding-left:18px}ul.tl li{margin:3px 0}ul.tl li.bad{color:#f0a08a}body:has(#turnCard.on) #toast{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #aiBar{position:fixed;left:50%;top:calc(54px + var(--st));transform:translateX(-50%);z-index:6;background:rgba(122,29,22,.92);border:1px solid var(--gold);padding:6px 14px;border-radius:16px;font-size:13.5px;display:none}
 #aiBar.on{display:block}
 #pick{position:fixed;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);z-index:9;background:#2a1d16;border:1px solid var(--gold);padding:8px 10px 8px 14px;border-radius:14px;display:none;align-items:center;gap:10px;font-size:14px;max-width:94%}
@@ -241,7 +241,7 @@ body.map-in #gl{animation:mapIn .5s ease-out}@keyframes mapIn{from{filter:bright
   <button class="rbtn" id="zoomOut" aria-label="Nhìn toàn thiên hạ"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke="#e7d3b0" stroke-width="2" fill="none"/><path d="M4 12h16M12 4v16" stroke="#e7d3b0" stroke-width="1.4"/></svg></button>
   <button class="rbtn" id="menuBtn" aria-label="Cài đặt và lưu game"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="#e7d3b0" stroke-width="2.2"/></svg></button>
 </div>
-<button id="endBtn" hidden><b>Hết tháng</b><small id="dateLb"></small></button>
+<button id="endBtn" hidden><b>Hết tháng</b><small id="dateLb"></small></button><button id="autoBtn" hidden title="Tự chạy" aria-label="Tự chạy thời gian">▶</button>
 <nav id="dock" hidden>
   <button data-v="hero"><span class="z" lang="zh-CN">将</span><span class="p">jiàng</span><span class="v">Tướng</span></button>
   <button data-v="armies"><span class="z" lang="zh-CN">兵</span><span class="p">bīng</span><span class="v">Quân</span></button>

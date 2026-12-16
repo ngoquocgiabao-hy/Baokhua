@@ -144,3 +144,62 @@ export const ADMIN_ERA = { minh: { quanchu: MINH, quanquoc: MINH, tamtinh: MINH 
 export const admOf = (reg, scen) => ({ ...(ADMIN[reg] || ADMIN.quanchu), ...(ADMIN_ERA[scen]?.[reg] || {}) });
 /* công trình xây hàng loạt (thứ tự hiện trên bảng) */
 export const BULK = ['market', 'farm', 'barracks', 'wall', 'yquan', 'hoccung', 'congxuong', 'mo', 'cang', 'nhamay'];
+
+/* ---------- phần 6: tên chức theo thể chế, ban lãnh đạo đảng, buổi họp hằng tháng, kỳ thi tuyển người tài ---------- */
+/* thể chế hiện đại (nhóm 'moi') gọi Tam công Cửu khanh theo tên bộ ngành ngày nay */
+export const OFFICE_MODERN = {
+  thuatuong: ['Thủ tướng', '总理', 'zǒnglǐ'], thaiuy: ['Bộ trưởng Quốc phòng', '国防部长', 'guófáng bùzhǎng'], ngusu: ['Tổng Thanh tra', '监察总长', 'jiānchá zǒngzhǎng'],
+  thaithuong: ['Bộ trưởng Giáo dục', '教育部长', 'jiàoyù bùzhǎng'], langtrung: ['Chánh văn phòng', '办公厅主任', 'bàngōngtīng zhǔrèn'], veuy: ['Bộ trưởng Công an', '公安部长', 'gōng\'ān bùzhǎng'],
+  thaibo: ['Bộ trưởng Giao thông', '交通部长', 'jiāotōng bùzhǎng'], dinhuy: ['Bộ trưởng Tư pháp', '司法部长', 'sīfǎ bùzhǎng'], dienkhach: ['Bộ trưởng Ngoại giao', '外交部长', 'wàijiāo bùzhǎng'],
+  tongchinh: ['Bộ trưởng Nội vụ', '内务部长', 'nèiwù bùzhǎng'], trituc: ['Bộ trưởng Tài chính', '财政部长', 'cáizhèng bùzhǎng'], thieuphu: ['Bộ trưởng Công nghiệp', '工业部长', 'gōngyè bùzhǎng']
+};
+/* ban lãnh đạo đảng: [khoá, tên Việt, chữ Hán, pinyin, chỉ số, hiệu lực] – vua (người đứng đầu đảng) chỉ cử 3 ghế này, cấp dưới bộ máy tự lo */
+const P3 = (a, b, c) => [['tochuc', ...a, 'chinh', 'Bộ máy tự cử người giỏi hơn vào chức cấp dưới; khoa thi ra nhiều người tài hơn.'],
+  ['tuyengiao', ...b, 'tri', 'Dân tâm mọi thành cao hơn, ít nổi loạn.'], ['kiemtra', ...c, 'chinh', 'Đất rộng bớt thất thoát, quan lại trung thành hơn.']];
+export const PARTY = {
+  xhcn: { vi: 'Ban lãnh đạo Đảng', zh: '党中央', py: 'dǎng zhōngyāng', head: ['Tổng Bí thư', '总书记', 'zǒng shūjì'],
+    posts: P3(['Trưởng ban Tổ chức Trung ương', '中央组织部长', 'zhōngyāng zǔzhī bùzhǎng'], ['Trưởng ban Tuyên giáo Trung ương', '中央宣传部长', 'zhōngyāng xuānchuán bùzhǎng'], ['Chủ nhiệm Ủy ban Kiểm tra Trung ương', '中央纪委书记', 'zhōngyāng jìwěi shūjì']) },
+  dangta: { vi: 'Ban lãnh đạo Đảng', zh: '党中央', py: 'dǎng zhōngyāng', head: ['Chủ tịch Đảng', '党主席', 'dǎng zhǔxí'],
+    posts: P3(['Trưởng ban Tổ chức', '组织部长', 'zǔzhī bùzhǎng'], ['Trưởng ban Tuyên truyền', '宣传部长', 'xuānchuán bùzhǎng'], ['Trưởng ban Kiểm tra', '纪检书记', 'jìjiǎn shūjì']) },
+  phatxit: { vi: 'Bộ chỉ huy Đảng', zh: '党指挥部', py: 'dǎng zhǐhuībù', head: ['Lãnh tụ', '领袖', 'lǐngxiù'],
+    posts: P3(['Tổng thư ký Đảng', '党秘书长', 'dǎng mìshūzhǎng'], ['Bộ trưởng Tuyên truyền', '宣传部长', 'xuānchuán bùzhǎng'], ['Chỉ huy Mật vụ', '秘密警察首脑', 'mìmì jǐngchá shǒunǎo']) },
+  danchu: { vi: 'Đảng cầm quyền', zh: '执政党', py: 'zhízhèngdǎng', head: ['Tổng thống', '总统', 'zǒngtǒng'],
+    posts: P3(['Chủ tịch đảng cầm quyền', '执政党主席', 'zhízhèngdǎng zhǔxí'], ['Phát ngôn viên Chính phủ', '政府发言人', 'zhèngfǔ fāyánrén'], ['Chủ tịch Ủy ban Đạo đức', '道德委员会主席', 'dàodé wěiyuánhuì zhǔxí']) },
+  laphien: { vi: 'Đảng đa số trong Nghị viện', zh: '议会多数党', py: 'yìhuì duōshùdǎng', head: ['Quốc vương', '国王', 'guówáng'],
+    posts: P3(['Thủ lĩnh phe đa số', '多数党领袖', 'duōshùdǎng lǐngxiù'], ['Phát ngôn viên Nội các', '内阁发言人', 'nèigé fāyánrén'], ['Chủ tịch Ủy ban Đạo đức Nghị viện', '议会道德委员会主席', 'yìhuì dàodé wěiyuánhuì zhǔxí']) }
+};
+/* buổi họp hằng tháng nơi người đứng đầu chính phủ trình việc (cùng lúc lưu ván) */
+export const MEETING = {
+  cu: ['Buổi chầu', '上朝', 'shàngcháo', 'vua lên triều nghe trăm quan tâu việc'],
+  bolac: ['Hội nghị bộ lạc', '忽里勒台', 'hūlǐlètái', 'kurultai – các tù trưởng họp bàn'],
+  conghoaqt: ['Họp Viện Nguyên lão', '元老院会议', 'yuánlǎoyuàn huìyì', 'hội đồng quý tộc bàn việc nước'],
+  laphien: ['Họp Nội các', '内阁会议', 'nèigé huìyì', 'thủ tướng và các bộ trưởng họp'], danchu: ['Họp Nội các', '内阁会议', 'nèigé huìyì', 'tổng thống và các bộ trưởng họp'],
+  xhcn: ['Họp Bộ Chính trị', '政治局会议', 'zhèngzhìjú huìyì', 'cơ quan lãnh đạo cao nhất của Đảng họp'], dangta: ['Họp Ban lãnh đạo Đảng', '党中央会议', 'dǎng zhōngyāng huìyì', 'lãnh đạo đảng họp'],
+  phatxit: ['Họp Bộ chỉ huy', '最高指挥部会议', 'zuìgāo zhǐhuībù huìyì', 'lãnh tụ triệu tập thuộc hạ']
+};
+export const meetingOf = reg => MEETING[reg] || MEETING.cu;
+export const partyOf = reg => PARTY[reg] || null;
+export const isModern = reg => !!REGIMES[reg] && REGIMES[reg].grp === 'moi';
+/* kỳ thi tuyển người tài theo thời đại, văn hoá, thể chế */
+export const EXAMS = {
+  satcu: { vi: 'Sát cử hiếu liêm', zh: '察举孝廉', py: 'chájǔ xiàolián', mean: 'xét chọn, tiến cử người hiếu thảo và liêm khiết', top: ['Hiền lương phương chính', '贤良方正', 'xiánliáng fāngzhèng'], rank: ['Hiếu liêm', '孝廉', 'xiàolián'],
+    hist: 'Hán Vũ Đế (năm 134 TCN) lệnh các quận mỗi năm tiến cử người "hiếu liêm" lên triều – lối chọn quan chủ yếu của nhà Hán.' },
+  cuupham: { vi: 'Cửu phẩm trung chính', zh: '九品中正', py: 'jiǔpǐn zhōngzhèng', mean: 'quan Trung chính chấm người tài theo chín bậc', top: ['Thượng thượng phẩm', '上上品', 'shàngshàng pǐn'], rank: ['Thượng phẩm', '上品', 'shàngpǐn'],
+    hist: 'Trần Quần đặt ra năm 220 dưới thời Tào Phi: mỗi quận có quan Trung chính xếp người tài vào chín phẩm để bổ làm quan.' },
+  khoacu: { vi: 'Khoa cử', zh: '科举', py: 'kējǔ', mean: 'thi chữ và thi võ để chọn quan', top: ['Trạng nguyên', '状元', 'zhuàngyuán'], rank: ['Tiến sĩ', '进士', 'jìnshì'],
+    vo: [['Võ trạng nguyên', '武状元', 'wǔ zhuàngyuán'], ['Võ tiến sĩ', '武进士', 'wǔ jìnshì']], sec: [['Bảng nhãn', '榜眼', 'bǎngyǎn'], ['Thám hoa', '探花', 'tànhuā']],
+    hist: 'Khoa cử bắt đầu từ nhà Tùy (năm 605), thịnh thời Đường, Tống, Minh, Thanh. Ở Đại Việt khoa thi đầu tiên mở năm 1075 thời Lý Nhân Tông.' },
+  tuyenchon: { vi: 'Tuyển chọn nhân tài', zh: '选拔人才', py: 'xuǎnbá réncái', mean: 'thử tài và chọn người giỏi ra làm việc', top: ['Đỗ đầu', '魁首', 'kuíshǒu'], rank: ['Trúng tuyển', '录取', 'lùqǔ'],
+    hist: 'Mỗi nền văn minh có lối chọn người riêng: La Mã bầu quan theo nấc thang danh vọng (cursus honorum), các triều Hồi giáo lập trường madrasa, châu Âu có đại học từ thế kỷ 11.' },
+  congchuc: { vi: 'Thi tuyển công chức', zh: '公务员考试', py: 'gōngwùyuán kǎoshì', mean: 'thi viết, phỏng vấn để vào làm việc nhà nước', top: ['Thủ khoa', '状元', 'zhuàngyuán'], rank: ['Trúng tuyển', '录取', 'lùqǔ'],
+    vo: [['Thủ khoa trường võ bị', '军校状元', 'jūnxiào zhuàngyuán'], ['Sĩ quan tốt nghiệp', '军校毕业', 'jūnxiào bìyè']],
+    hist: 'Anh mở thi tuyển công chức năm 1855 sau bản báo cáo Northcote–Trevelyan – chịu ảnh hưởng từ khoa cử Trung Hoa; ngày nay gần như mọi nước đều thi tuyển công chức.' }
+};
+export function examOf(reg, scen, culture) {
+  if (isModern(reg)) return EXAMS.congchuc;
+  const sino = ['han', 'viet', 'coloa', 'wa', 'yi', ''].includes(culture || '');
+  if (!sino) return EXAMS.tuyenchon;
+  if (scen === 'minh' || scen === 'canlong') return EXAMS.khoacu;
+  if (scen === 'tamquoc') return EXAMS.cuupham;
+  return EXAMS.satcu;
+}

@@ -9,6 +9,7 @@ import { compileStory } from './story.js';
 import { disTick, disK } from './disaster.js';
 import { chronSync } from './chron.js';
 import { REGIMES, POWERS, POLICIES, PLANKS, REG_COST, POL_COST, regOfCulture, admOf, BULK } from './polity.js';
+import { install as installBomay } from './bomay.js';
 
 export const TYPES = ['bo', 'ky', 'no'];
 export const TYPE_VI = { bo: 'Bộ binh', ky: 'Kỵ binh', no: 'Cung nỏ' };
@@ -71,7 +72,7 @@ function initGen(S, W, g) {
 function rng(S) { let t = (S.rs = (S.rs + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 
 /* ---------- nâng ván cũ lên bản mới (giữ ván người chơi đang chơi) ---------- */
-export const SAVE_V = 5;
+export const SAVE_V = 6;
 const IDX = Object.fromEntries(PROVS.map((p, i) => [p.id, i]));
 export function migrate(S) {
   if (!S || !S.F || !S.P || !S.A || (S.v || 1) < 2) return null;
@@ -92,6 +93,7 @@ export function migrate(S) {
   for (const P of S.P) { if (P.road == null) P.road = 0; }
   S.dis = S.dis || [];
   S.gov.tinh = S.gov.tinh || []; S.gov.tn = S.gov.tn || 1; S.queue = S.queue || []; S.opt = S.opt || {}; if (S.opt.histDeath == null) S.opt.histDeath = true;
+  S.gov.dang = S.gov.dang || {}; if (!S.opt.trieu) S.opt.trieu = 'thang'; for (const k in S.F) S.F[k].bg = S.F[k].bg || {};   /* phần 6: đảng, buổi chầu, bang giao */
   for (const a of S.A) { if (a.wnd == null) a.wnd = 0; if (a.lead != null && !S.A.some(b => b.id === a.lead)) delete a.lead; }
   for (const g in S.Gn) { const st = S.Gn[g]; if (st.rk != null && st.rk > 3) st.rk = 3; }
   S.v = SAVE_V; return S;
@@ -290,7 +292,7 @@ export class Game {
   techCount(f) { return Object.keys(this.techOf(f)).length; }
   /* vùng "quê nhà" của một phe: vùng gốc + vùng đã giữ từ 3 thành trở lên (đất lạ thì dân khó phục, quân dễ hao) */
   homeRg(f) { const h = new Set([this.fac(f)?.rg || 'tn']), c = {}; for (const p of this.provsOf(f)) c[this.W.rg[p]] = (c[this.W.rg[p]] || 0) + 1; for (const r in c) if (c[r] >= 3) h.add(r); return h; }
-  overK(f) { const n = this.provsOf(f).length; let k = n > 14 ? Math.min(.3, (n - 14) * .006) : 0; if (f === this.S.player) k *= 1 - .5 * this.offK('ngusu') - .2 * Math.min(1, this.S.gov.quan.filter(q => q.gov).length / 4) - .2 * Math.min(1, (this.S.gov.tinh || []).filter(t => Object.keys(t.h).length).length / 3); return 1 - Math.max(0, k); }
+  overK(f) { const n = this.provsOf(f).length; let k = n > 14 ? Math.min(.3, (n - 14) * .006) : 0; if (f === this.S.player) k *= 1 - .5 * this.offK('ngusu') - .2 * this.dangK('kiemtra') - .2 * Math.min(1, this.S.gov.quan.filter(q => q.gov).length / 4) - .2 * Math.min(1, (this.S.gov.tinh || []).filter(t => Object.keys(t.h).length).length / 3); return 1 - Math.max(0, k); }
   /* điểm sáng kiến mỗi tháng */
   skRate(f) {
     const S = this.S, O = this.officer();
@@ -886,6 +888,7 @@ export class Game {
     this.world();
     S.turn++;
     try { this.chronTick(); } catch (e) { console.error('chron', e); }
+    try { this.autoGov(); } catch (e) { console.error('bomay', e); }   /* phần 6: bộ máy tự làm việc, chuẩn bị báo cáo buổi chầu */
     const d = this.dateVi(); this.io.anim.refresh?.();
     await this.offTurn();
     await this.titleCheck();
@@ -927,7 +930,7 @@ export class Game {
       if (f === S.player) ug *= 1 - .1 * S.hero.cmd.tri;
       if (T('lingqu')) uf *= .85;
       ug *= Math.max(.5, 1 + (gk.upk || 0)); uf *= Math.max(.5, 1 + (gk.upk || 0));
-      F.gold += Math.round(g - ug); F.food += Math.round(fo - uf); F.food = Math.min(F.food, this.foodCap(f)); if (offPl) F.food = 0;
+      F.gold += Math.round(g - ug); F.food += Math.round(fo - uf); F.inc = [Math.round(g - ug), Math.round(fo - uf)]; F.food = Math.min(F.food, this.foodCap(f)); if (offPl) F.food = 0;
       F.sk = +((F.sk || 0) + this.skRate(f)).toFixed(1);
       if (f !== S.player && !offPl) this.aiTech(f);
       if (F.vassalOf && S.F[F.vassalOf]?.alive && !offPl) { const tr = Math.round(Math.max(0, g) * .2); F.gold -= tr; S.F[F.vassalOf].gold += tr; }
@@ -943,7 +946,7 @@ export class Game {
       const f = P.o, fam = this.famOf(f); let tgt = 72 + (fam === 'nho' ? 10 : 0), inc = 3 + (fam === 'nho' ? 2 : fam === 'vo' ? -1 : 0) + (f === S.player ? S.hero.cmd.tam * 2 : 0);
       if (f !== 'neu') { const hr = home[f] || (home[f] = this.homeRg(f)); if (!hr.has(this.W.rg[p])) tgt -= 12; tgt -= Math.min(14, Math.max(0, (cnt[f] || 0) - 14) * .35); if (this.tk(f, 'zaozhi')) tgt += 5; }
       if (PROVS[p].spec === 'school' && fam === 'nho') tgt += 8;
-      if (P.b.hoccung) tgt += 4; if (f === S.player) tgt += 5 * this.offK('dinhuy') + 8 * this.govK(p); if (f !== 'neu') tgt += this.gv(f, 'loy') + (this.tk(f, 'dianbao') ? 3 : 0) + (this.tk(f, 'yimiao') ? 3 : 0); if (f === S.player) { const tk = this.tinhK(p).k; if (tk) tgt += 5 * tk + (this.adm().fx?.loy || 0); }
+      if (P.b.hoccung) tgt += 4; if (f === S.player) tgt += 5 * this.offK('dinhuy') + 8 * this.govK(p) + 5 * this.dangK('tuyengiao'); if (f !== 'neu') tgt += this.gv(f, 'loy') + (this.tk(f, 'dianbao') ? 3 : 0) + (this.tk(f, 'yimiao') ? 3 : 0); if (f === S.player) { const tk = this.tinhK(p).k; if (tk) tgt += 5 * tk + (this.adm().fx?.loy || 0); }
       if (P.loy < tgt) P.loy = Math.min(tgt, P.loy + inc); else if (P.loy > tgt) P.loy -= 1;
       const cap = P.lvl * 1.1 + P.wall * .8 + (f === S.player && p === this.capital(f) ? 3 * this.offK('veuy') : 0);
       if (!P.siege && P.gar < cap) P.gar = Math.min(cap, +(P.gar + .25 + (P.b.barracks ? .15 : 0)).toFixed(2)); else if (!P.siege && P.gar > cap + .05) P.gar = +(P.gar - .1).toFixed(2);
@@ -1302,15 +1305,15 @@ export class Game {
   isRuler() { return !this.officer() && this.S.F[this.S.player]?.alive; }
   canPost(gid) { const s = this.S.Gn[gid], pl = this.S.player; return !!s && s.f === pl && !s.gone && !s.cap && gid !== this.S.F[pl].ruler && gid !== this.S.hero.gid; }
   offHolder(id) { const G = this.S.gov, h = G.off[id]; if (!h) return null; if (!this.canPost(h)) { delete G.off[id]; return null; } return h; }
-  offK(id) { if (!this.isRuler()) return 0; const h = this.offHolder(id); if (!h) return 0; return (1 + (this.S.F[this.S.player].reg ? this.gv(this.S.player, 'office') : 0) + (this.tk(this.S.player, 'dianbao') ? .2 : 0)) * clamp((this.stat(h)[OFFICES[id].st] - 35) / 55, .25, 1); }
-  postOf(gid) { const G = this.S.gov; if (!G) return null; for (const k in G.off) if (G.off[k] === gid) return { k, vi: OFFICES[k].vi }; for (const q of G.quan) if (q.gov === gid) return { q: q.id, vi: GOV_TITLE.vi + ' quận ' + q.nm }; for (const t of G.tinh || []) for (const k in t.h) if (t.h[k] === gid) { const A = this.adm(), hd = A.heads.find(x => x[0] === k); return { t: t.id, vi: (hd ? hd[1] : 'Đứng đầu') + ' ' + A.L1[0].toLowerCase() + ' ' + t.nm }; } return null; }
-  vacate(gid) { const G = this.S.gov; for (const k in G.off) if (G.off[k] === gid) delete G.off[k]; for (const q of G.quan) if (q.gov === gid) q.gov = null; for (const t of G.tinh || []) for (const k in t.h) if (t.h[k] === gid) delete t.h[k]; }
+  offK(id) { if (!this.isRuler()) return 0; const h = this.offHolder(id); if (!h) return 0; return (1 + (this.S.F[this.S.player].reg ? this.gv(this.S.player, 'office') : 0) + (this.tk(this.S.player, 'dianbao') ? .2 : 0)) * clamp((this.stat(h)[OFFICES[id].st] - 35) / 55, .25, 1) * this.jianK(h); }
+  postOf(gid) { const L = this.postsOf(gid); if (!L.length) return null; const a = L[0]; return { ...a, vi: a.vi + (L.length > 1 ? ` · kiêm ${L.length - 1} chức` : ''), n: L.length }; }
+  vacate(gid) { const G = this.S.gov; for (const k in G.off) if (G.off[k] === gid) delete G.off[k]; for (const k in G.dang || {}) if (G.dang[k] === gid) delete G.dang[k]; for (const q of G.quan) if (q.gov === gid) q.gov = null; for (const t of G.tinh || []) for (const k in t.h) if (t.h[k] === gid) delete t.h[k]; }
   takeFromArmy(gid) { const a = this.armyOfGen(gid); if (a) { a.gen = null; this.S.Gn[gid].at = a.p; } }
   appoint(id, gid) {
     if (!this.isRuler()) return { ok: false, msg: 'Chỉ chúa mới lập triều đình.' };
-    if (!OFFICES[id]) return { ok: false }; if (!this.canPost(gid)) return { ok: false, msg: 'Người này không bổ nhiệm được.' };
-    this.vacate(gid); this.S.gov.off[id] = gid; const s = this.S.Gn[gid]; s.loyal = Math.min(100, s.loyal + 8);
-    const O = OFFICES[id]; this.news(`Bổ nhiệm ${this.gd(gid).vi} làm ${O.vi} ${O.zh} (${O.py}).`, 'gov'); return { ok: true, msg: `${this.gd(gid).vi} nhậm chức ${O.vi}.` };
+    if (!OFFICES[id]) return { ok: false }; { const w = this.takeWhy(gid, this.S.gov.off[id] === gid); if (w) return { ok: false, msg: w }; }
+    this.S.gov.off[id] = gid; const s = this.S.Gn[gid]; s.loyal = Math.min(100, s.loyal + 8);
+    const O = this.offName(id); this.news(`Bổ nhiệm ${this.gd(gid).vi} làm ${O[0]} ${O[1]} (${O[2]}).`, 'gov'); return { ok: true, msg: `${this.gd(gid).vi} nhậm chức ${O[0]}.` };
   }
   dismiss(id) { if (!this.isRuler()) return { ok: false }; delete this.S.gov.off[id]; return { ok: true }; }
   /* quận huyện 郡县 (jùnxiàn): mỗi thành là một huyện, gom thành quận, đặt tên, cử quận thủ */
@@ -1338,11 +1341,11 @@ export class Game {
   }
   setGov(id, gid) {
     if (!this.isRuler()) return { ok: false }; const q = this.S.gov.quan.find(x => x.id === id); if (!q) return { ok: false };
-    if (gid == null) { q.gov = null; return { ok: true }; } if (!this.canPost(gid)) return { ok: false, msg: 'Người này không bổ nhiệm được.' };
-    this.vacate(gid); q.gov = gid; this.S.Gn[gid].loyal = Math.min(100, this.S.Gn[gid].loyal + 5);
+    if (gid == null) { q.gov = null; return { ok: true }; } { const w = this.takeWhy(gid, q.gov === gid); if (w) return { ok: false, msg: w }; }
+    q.gov = gid; if (this.S.gov.auto) delete this.S.gov.auto.q[q.id]; this.S.Gn[gid].loyal = Math.min(100, this.S.Gn[gid].loyal + 5);
     { const A = this.adm(); this.news(`Cử ${this.gd(gid).vi} làm ${A.L2h[0]} ${A.L2h[1]} (${A.L2h[2]}) ${A.L2[0].toLowerCase()} ${q.nm}.`, 'gov'); } return { ok: true };
   }
-  govK(p) { const q = this.quanOf(p); if (!q || !q.gov || !this.canPost(q.gov) || !this.isRuler()) return 0; return clamp((this.stat(q.gov).chinh - 35) / 55, .25, 1) * (1 + this.gv(this.S.player, 'gov') + (this.tk(this.S.player, 'dianbao') ? .2 : 0)); }
+  govK(p) { const q = this.quanOf(p); if (!q || !q.gov || !this.canPost(q.gov) || !this.isRuler()) return 0; return clamp((this.stat(q.gov).chinh - 35) / 55, .25, 1) * (1 + this.gv(this.S.player, 'gov') + (this.tk(this.S.player, 'dianbao') ? .2 : 0)) * this.jianK(q.gov); }
 
   /* ---------- phần 5: cấp tỉnh (Châu / Đạo / Hành tỉnh / Tỉnh / Bang… tên theo thể chế) ---------- */
   adm() { return admOf(this.S.F[this.S.player]?.reg || 'quanchu', this.S.scen || 'hanso'); }
@@ -1373,15 +1376,15 @@ export class Game {
   }
   setHead(tid, slot, gid) {
     if (!this.isRuler()) return { ok: false }; const t = (this.S.gov.tinh || []).find(x => x.id === tid), A = this.adm(), hd = A.heads.find(x => x[0] === slot); if (!t || !hd) return { ok: false };
-    if (gid == null) { delete t.h[slot]; return { ok: true }; } if (!this.canPost(gid)) return { ok: false, msg: 'Người này không bổ nhiệm được.' };
-    this.vacate(gid); t.h[slot] = gid; this.S.Gn[gid].loyal = Math.min(100, this.S.Gn[gid].loyal + 6);
+    if (gid == null) { delete t.h[slot]; return { ok: true }; } { const w = this.takeWhy(gid, t.h[slot] === gid); if (w) return { ok: false, msg: w }; }
+    t.h[slot] = gid; if (this.S.gov.auto) delete this.S.gov.auto.t[t.id + ':' + slot]; this.S.Gn[gid].loyal = Math.min(100, this.S.Gn[gid].loyal + 6);
     this.news(`Cử ${this.gd(gid).vi} làm ${hd[1]} ${hd[2]} (${hd[3]}) ${A.L1[0].toLowerCase()} ${t.nm}.`, 'gov'); return { ok: true };
   }
   /* hiệu lực bộ máy tỉnh ở thành p: { k (0..~1.4), tong (phần quân sự) } */
   tinhK(p) {
     if (!this.isRuler() || this.S.P[p]?.o !== this.S.player) return { k: 0, tong: 0 };
     const t = this.tinhOf(p); if (!t) return { k: 0, tong: 0 }; const A = this.adm(); let sum = 0, tong = 0;
-    for (const [slot, , , , st] of A.heads) { const gid = t.h[slot]; if (!gid || !this.canPost(gid)) continue; const v = clamp((this.stat(gid)[st] - 35) / 55, .25, 1); sum += v; if (st === 'tong') tong += v; }
+    for (const [slot, , , , st] of A.heads) { const gid = t.h[slot]; if (!gid || !this.canPost(gid)) continue; const v = clamp((this.stat(gid)[st] - 35) / 55, .25, 1) * this.jianK(gid); sum += v; if (st === 'tong') tong += v; }
     const m = (A.k || 1) * (1 + this.gv(this.S.player, 'gov') * .5 + (this.tk(this.S.player, 'dianbao') ? .2 : 0));
     return { k: sum / A.heads.length * m, tong: tong / A.heads.length * m };
   }
@@ -1445,7 +1448,7 @@ export class Game {
     const pl = this.S.player, F = this.S.F[pl], G = this.S.gov, n = Object.keys(this.S.xg).length, cost = this.hireCost();
     if (!this.isRuler()) return { ok: false, msg: 'Chỉ chúa mới chiêu hiền.' };
     if (this.S.turn - (G.hien ?? -99) < 3) return { ok: false, msg: `Ba tháng mới chiêu hiền một lần (còn ${3 - (this.S.turn - G.hien)} tháng).` };
-    if (n >= 16) return { ok: false, msg: 'Triều đình đã đủ người.' }; if (F.gold < cost) return { ok: false, msg: `Cần ${cost} vàng.` };
+    if (n >= this.staffCap()) return { ok: false, msg: `Triều đình đã đủ người (${this.staffCap()}).` }; if (F.gold < cost) return { ok: false, msg: `Cần ${cost} vàng.` };
     const fam = this.famOf(pl), adv = this.rnd() < (fam === 'nho' ? .6 : fam === 'thuong' ? .45 : .3), sur = this.pick(XG_SUR), giv = this.pick(XG_GIV), lv = F.pres / 100;
     const r = (a, b) => Math.round(clamp(a + this.rnd() * b + lv * 12, 20, 95));
     const st = adv ? { wu: r(25, 25), tong: r(38, 22), tri: r(55, 25), chinh: r(52, 25) } : { wu: r(55, 25), tong: r(50, 25), tri: r(32, 22), chinh: r(30, 20) };
@@ -1552,6 +1555,7 @@ function lose(t, n) {   // chia thương vong theo tỉ lệ binh chủng (kỵ 
   const w = { bo: t.bo, ky: t.ky * .8, no: t.no }, W2 = w.bo + w.ky + w.no; if (W2 <= 0) return;
   for (const k of TYPES) t[k] = Math.max(0, t[k] - n * w[k] / W2);
 }
+installBomay(Game, { BUILD });
 export function headlessIO() {
   const nop = async () => {};
   return { event: async () => 0, battle: async () => ({ act: 'fight' }), captive: async () => 'release', offer: async () => false, conquer: async () => 'calm', news: () => {}, report: nop,
