@@ -132,6 +132,25 @@ Ván có dùng mật lệnh được ghi chú ở màn kết thúc (`S.cheat`).
   trúng đòn giật đầu ngẫu nhiên; vào trận có vòng tròn mở dần, về bản đồ có lóe sáng; hộp thoại/bảng trượt vào; kéo bản đồ có quán tính, con lăn thu phóng êm,
   bay máy quay theo quãng đường; nhãn tên tự tránh chồng nhau khi nhìn xa. Thêm 5 kiểu thành: Ba Tư, Ả Rập, Đông Nam Á, rừng phương Bắc, châu Âu.
 
+## Phần 5: tỉnh/bang theo thể chế, xây hàng loạt, thống kê, biên niên sử từng tháng
+- **Hành chính ba cấp theo thể chế** (`ADMIN`, `ADMIN_ERA`, `admOf` trong `polity.js`): cấp lớn (Tỉnh / Bang / Châu / Đạo / Hành tỉnh / Phong quốc / Bộ / Trấn)
+  > cấp vừa (Quận / Huyện / Hạt / Phủ) > thành. Mỗi cấp lớn có **hai ghế đứng đầu** đổi tên theo thể chế: XHCN Bí thư tỉnh ủy 省委书记 + Chủ tịch tỉnh 省长;
+  Dân chủ Thống đốc bang 州长 + Chủ tịch nghị viện bang; Lập hiến Tri sự + Nghị trưởng; Quận huyện thời Hán Thứ sử 刺史 + Đô úy;
+  thời Minh Bố chính sứ 布政使 + Đô chỉ huy sứ; thời Thanh Tổng đốc 总督 + Tuần phủ 巡抚… Đổi thể chế thì tên cấp và chức đổi theo, người giữ ghế giữ nguyên.
+  Tướng giữ ghế vẫn cầm quân. Hiệu lực tỉnh `tinhK(p)` (năng lực người giữ ghế × hệ số thể chế `k` × chính sách) cộng thu, lòng dân, bớt nổi loạn, thêm quân chiêu được.
+- Triều đình › **Hành chính**: ban bố cả nước (tự gom quận kề nhau thành tỉnh ≤ 4 quận / 18 thành, đặt tên theo thành lớn nhất), đổi tên, lập tỉnh/quận mới
+  (nút Chuyển → "lập mới"), chuyển quận giữa tỉnh, cử/bãi hai ghế, cử quận thủ, xây cả tỉnh hoặc cả quận.
+- **Xây hàng loạt** (`BULK`, `bulkInfo`/`bulkBuild`): chợ, ruộng, trại lính, tường, y quán, học cung, công xưởng, mỏ, cảng, nhà máy cho cả nước / một tỉnh / một quận,
+  chỉ xây ở thành còn thiếu và xây được; tỉnh có người đứng đầu được bớt tới 15% giá. **Làm đường cả vùng**: `queueRoads` xếp hàng chờ `S.queue`, công binh rảnh tự nhận việc (`queueTick`).
+- Triều đình › **Thống kê** (`statsOf`): vàng, lương, lòng dân (thấp nhất), quân giữ, đường, bất ổn, thiên tai, tài nguyên; tỉnh **yếu nhất xếp trước** kèm chip "thiếu chợ / thiếu y quán…"
+  và nút xây bù ngay; **bản đồ nhiệt** (phát triển, lòng dân, đường, thu) tô đỏ → xanh thành của mình (`setHeat` trong `map3d.js`).
+- **Biên niên sử từng tháng** (`chron.js` + `chron-<thời đại>.js`): mỗi mục `{ y, m, k, vi, text, zh, py, mean, at, src, die, approx }`; hết tháng hiện "📜 Tháng này năm xưa"
+  ở thẻ tháng (chữ nổi trên sa bàn ở nơi xảy ra), Sử ký › **Biên niên** xem lại theo năm. Mục có `die`: nhân vật mất đúng tháng ghi trong sử
+  (tắt được ở Cài đặt "Nhân vật mất theo sử"; không áp cho nhân vật người chơi và chúa của người chơi; chúa nước máy mất thì tướng giỏi nhất lên thay).
+- Ván lưu `S.v = 5`: `migrate()` thêm `S.gov.tinh`, `S.queue`, `S.opt.histDeath`; ván phần 2–4 (cả ván của Bảo) mở tiếp được.
+- Đỡ lag: sa bàn đứng yên chỉ vẽ lại ~6–9 khung/giây (trước ~22), lưới địa hình nhẹ hơn trên điện thoại, nhãn thành chỉ đổi kiểu khi màu/trạng thái đổi,
+  bộ định dạng số tạo một lần. Kiểm: `node tools/test/hanso-p5.mjs [ván cũ.json…]`, `node tools/test/hanso-monkey.js tools/test/out 120 1` (bấm loạn 4 thời đại, đạt khi không lỗi console).
+
 ## Nướng sa bàn (khi sửa `geo.js` hoặc vị trí/trọng số thành trong `data.js`)
 ```bash
 node tools/hanso/bake-run.js [--debug <thư mục>]     # ~8 giây; --debug thêm ảnh tô màu từng vùng có tên thành

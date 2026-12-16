@@ -613,7 +613,7 @@ export async function createMap(o) {
     },
     /* tô lãnh thổ theo chỉ số (thống kê): mảng màu theo thành, null = tắt */
     setHeat(cols) { const k = cols ? cols.join('|') : ''; if (k === heatKey) return; heatKey = k; heat = cols; if (lastOwn) this.setOwners(lastOwn); },
-    setCities(list) { cityInfo = list; provLb.forEach((el, i) => { const c = list[i]; el.classList.toggle('cap', !!c.cap); el.style.setProperty('--c', colors[c.o] || '#888'); el.classList.toggle('sg', !!c.siege); }); buildCities(); },
+    setCities(list) { cityInfo = list; provLb.forEach((el, i) => { const c = list[i], col = colors[c.o] || '#888', k = col + (c.cap ? 1 : 0) + (c.siege ? 1 : 0); if (el._k === k) return; el._k = k; el.classList.toggle('cap', !!c.cap); el.style.setProperty('--c', col); el.classList.toggle('sg', !!c.siege); }); buildCities(); },
     setArmies, setFactionLabels, setRoads,
     setFactions(list, chars) { keyFacs(list); facCul = Object.fromEntries(list.map(f => [f.id, f.culture || ''])); if (chars) { drawAtlas(chars); atlTex.needsUpdate = true; } },
     setNames(names) { provLb.forEach((el, i) => { const b = el.querySelector('b'), v = names[i] || PROVS[i].vi; if (b.textContent !== v) { b.textContent = v; el._w = 0; } }); labelsDirty = true; },

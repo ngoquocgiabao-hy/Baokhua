@@ -16,7 +16,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const zhw = s => esc(s).replace(/[㐀-鿿豈-﫿]+[㐀-鿿豈-﫿，。]*/g, m => `<span lang="zh-CN">${m}</span>`);
 const zl = (z, py, mean) => `<span class="zh" lang="zh-CN">${esc(z)}</span> <span class="py">${esc(py)}</span>${mean ? ` <span class="mn">· ${esc(mean)}</span>` : ''}`;
-const num = n => Math.round(n).toLocaleString('vi-VN');
+const NUMF = new Intl.NumberFormat('vi-VN'), num = n => NUMF.format(Math.round(n));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ } } };
 const SAVE = 'bk_hanso_v2';

@@ -1557,4 +1557,5 @@ export function headlessIO() {
   return { event: async () => 0, battle: async () => ({ act: 'fight' }), captive: async () => 'release', offer: async () => false, conquer: async () => 'calm', news: () => {}, report: nop,
     anim: { moves: nop, battle: nop, capture: nop, refresh: () => {}, dead: () => {} } };
 }
-export const fmtT = t => { const n = Math.round(t * 1000 / 100) * 100; return n >= 10000 ? (n / 10000).toFixed(1).replace('.', ',').replace(',0', '') + ' vạn' : n.toLocaleString('vi-VN'); };
+const NF = new Intl.NumberFormat('vi-VN');   /* tạo một lần: toLocaleString mỗi lần gọi tự dựng bộ định dạng mới, rất chậm */
+export const fmtT = t => { const n = Math.round(t * 1000 / 100) * 100; return n >= 10000 ? (n / 10000).toFixed(1).replace('.', ',').replace(',0', '') + ' vạn' : NF.format(n); };

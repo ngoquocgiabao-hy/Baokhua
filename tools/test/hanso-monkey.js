@@ -21,7 +21,7 @@ const SKIP_R = new Set(['new', 'reset', 'restore', 'res', 'bak', 'cheat', 'quit'
     for (let i = 0; i < STEPS; i++) {
       try {
         if (await p.evaluate(() => !document.getElementById('duel').hidden)) { await p.evaluate(() => { const R = __hanso.duel._run(); if (R) R.autoA = true; }); await p.waitForTimeout(400);
-          if (await p.evaluate(() => !!document.querySelector('.dres.on'))) await p.click('.dres button').catch(() => {}); continue; }
+          if (await p.evaluate(() => !!document.querySelector('.dres.on'))) await p.click('.dres button', { timeout: 1500 }).catch(() => {}); continue; }
         if (await p.evaluate(() => document.getElementById('modal').classList.contains('on'))) {   /* hộp thoại: điền ô chữ nếu có, bấm một nút ngẫu nhiên an toàn */
           kinds.modal++;
           const ins = await p.$$('#dlg input[type=text], #dlg input:not([type]), #dlg textarea:not([readonly])'); for (const el of ins) { if (rnd() < .7) await el.fill(['Bắc Bình', 'A', '', 'Tỉnh Mới 123'][(rnd() * 4) | 0]).catch(() => {}); }
@@ -32,14 +32,15 @@ const SKIP_R = new Set(['new', 'reset', 'restore', 'res', 'bak', 'cheat', 'quit'
         const x = rnd();
         if (x < .07) { kinds.turn++; await p.evaluate(() => __hanso.ui.endTurn()); await p.waitForTimeout(300); continue; }
         if (x < .17) { kinds.map++; await p.mouse.click(30 + rnd() * 300, 120 + rnd() * 520); await p.waitForTimeout(150); continue; }
-        if (x < .27) { await p.click(`#dock [data-v=${['hero', 'armies', 'court', 'cities', 'diplo', 'cards', 'log'][(rnd() * 7) | 0]}]`).catch(() => {}); await p.waitForTimeout(150); continue; }
+        if (x < .27) { await p.click(`#dock [data-v=${['hero', 'armies', 'court', 'cities', 'diplo', 'cards', 'log'][(rnd() * 7) | 0]}]`, { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(150); continue; }
         /* bấm một phần tử bấm được đang hiện */
         const sel = await p.evaluate(() => { const L = [...document.querySelectorAll('#panel.on [data-tab], #panel.on [data-pa], #sheet.on [data-act], #sheet.on [data-x], #panel.on #pClose, #panel.on details summary')].filter(e => !e.disabled && e.offsetParent !== null);
           L.forEach((e, k) => e.setAttribute('data-mk', k)); return L.length; });
-        if (!sel) { await p.click(`#dock [data-v=${['court', 'armies', 'cities'][(rnd() * 3) | 0]}]`).catch(() => {}); continue; }
+        if (!sel) { await p.click(`#dock [data-v=${['court', 'armies', 'cities'][(rnd() * 3) | 0]}]`, { timeout: 1500 }).catch(() => {}); continue; }
         const k = (rnd() * sel) | 0; kinds.click++;
         await p.evaluate(k => { const e = document.querySelector(`[data-mk="${k}"]`); e && e.scrollIntoView({ block: 'center' }); e && e.click(); }, k); await p.waitForTimeout(160);
       } catch (e) { errs.push('TEST ' + e.message.slice(0, 200)); }
+      if (i % 40 === 39) process.stderr.write(`${sc} ${i + 1}/${STEPS} lỗi ${errs.length}\n`);
     }
     const st = await p.evaluate(() => { const g = __hanso.g, S = g.S; return { scen: S.scen, turn: S.turn, me: S.player, provs: g.provsOf(S.player).length, tinh: S.gov.tinh?.length || 0, quan: S.gov.quan.length, reg: S.F[S.player].reg, pol: (S.F[S.player].pol || []).length }; }).catch(e => ({ err: e.message }));
     await p.screenshot({ path: `${OUT}/hanso-monkey-${sc}.png` });
