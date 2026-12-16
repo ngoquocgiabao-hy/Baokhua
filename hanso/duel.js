@@ -395,7 +395,7 @@ export function createDuel({ renderer, root, onStart, onEnd, sfx = () => {} }) {
       const R = run = { A, B, opt, cy, time: 45, t: 0, stop: false, hitstop: 0, shake: 0, slow: 0, punch: 0, ko: null, keys: {}, move: { x: 0, z: 0 }, stickId: null, started: false, ended: false, ai: { t: 0, plan: null }, resolve };
       setTimeout(() => { vs.classList.remove('on'); R.started = true; banner('开战', 'kāi zhàn', 'Giao đấu!'); }, RM ? 200 : 1300);
       let last = performance.now();
-      const loop = now => { if (R.stop) return; requestAnimationFrame(loop); let dt = Math.min(.05, (now - last) / 1000); last = now; step(R, dt); draw(R); };
+      const loop = now => { if (R.stop) return; requestAnimationFrame(loop); let dt = Math.min(.05, (now - last) / 1000); last = now; for (let k = R.ff || 1; k > 0 && !R.stop; k--) step(R, dt); draw(R); };   /* R.ff: móc kiểm thử tua nhanh (máy thử vẽ chậm) */
       requestAnimationFrame(loop); resize();
     });
   }
