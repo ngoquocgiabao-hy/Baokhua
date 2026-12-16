@@ -151,6 +151,34 @@ Ván có dùng mật lệnh được ghi chú ở màn kết thúc (`S.cheat`).
 - Đỡ lag: sa bàn đứng yên chỉ vẽ lại ~6–9 khung/giây (trước ~22), lưới địa hình nhẹ hơn trên điện thoại, nhãn thành chỉ đổi kiểu khi màu/trạng thái đổi,
   bộ định dạng số tạo một lần. Kiểm: `node tools/test/hanso-p5.mjs [ván cũ.json…]`, `node tools/test/hanso-monkey.js tools/test/out 120 1` (bấm loạn 4 thời đại, đạt khi không lỗi console).
 
+## Phần 6: châu Âu – Bắc Phi, bộ máy tự vận hành, khoa cử, kiêm nhiệm, bang giao, tự chạy
+- **Sa bàn Á – Âu**: kinh độ −12 → 170°Đ (`geo.js`), bờ biển Natural Earth cắt lại (`tools/hanso/coast.cjs`, BOX −13…171), sông núi châu Âu – Bắc Phi
+  (Alps, Pyrénées, Karpaty, Atlas, Danube, Rhine, Dnepr, Volga thật, Nile…), sương chỉ còn phủ châu Phi hạ Sahara (`outsideK` trong `tools/hanso/bake.js`).
+  **Mã vùng 9 bit** (tối đa 510 thành): ảnh `ids-*.png` R = 8 bit thấp mã vùng, G = 8 bit thấp mã vùng bên kia ranh, B = bit 9 mã vùng (128) + bit 9 mã bên kia (64)
+  + khoảng cách tới ranh 6 bit (¼ ô); `WATER = 510`, `WILD = 511`; `map3d.js` giải mã trong shader (`idOf`, `nbOf`), bảng chủ thành/cờ 512 ô.
+- **139 thành châu Âu – Bắc Phi** nối đuôi (`data-eu.js`: `PROVS_EU`, `FACTIONS_EU`, `GENS_EU`, `TRAITS_EU` legio/numidia/hiepsi/cungdai/janissary/tercio/linhbo/cossack/viking,
+  `ROUTES_EU`, `STRAITS_EU`, `RES_EU`, `PATCH_EU` (Ai Cập dời đô Alexandria), quan hệ đầu ván `REG_EU/WAR_EU/ALLY_EU/REL_EU` qua `HANSO_DIPLO`).
+  Các thời đại khác khai báo nước, tướng, chủ thành, tên thành châu Âu trong `scen-*.js`. Thiên tai châu Âu: `dis-eu-<thời đại>.js` nối vào `history.js`.
+  Kiến trúc thành theo chủ thành đầu mỗi thời đại (`map.setCultures`); 6 kiểu mới: celt, norse, castle, rus, baroque, egypt.
+- **Kiêm nhiệm 兼任** (`bomay.js`): một người giữ tối đa 1–4 chức (`maxPosts`: Chính ≥ 60, ≥ 78, Trí ≥ 85), hiệu lực mỗi chức × `jianK` (2 chức .82, 3 chức .69, 4 chức .6).
+  Bổ nhiệm không còn tự bãi chức cũ; quá số chức thì báo lỗi.
+- **Ban lãnh đạo đảng** (`PARTY` trong `polity.js`, thể chế xhcn, dangta, phatxit, danchu, laphien): 3 ghế Tổ chức (bộ máy cử người giỏi hơn, thi ra nhiều người),
+  Tuyên giáo (dân tâm), Kiểm tra (bớt hao đất rộng). Thể chế hiện đại gọi Tam công Cửu khanh theo tên bộ ngành (`OFFICE_MODERN`: Thủ tướng, Bộ trưởng Quốc phòng…).
+- **Kỳ thi** (`EXAMS`, `examOf`): Sát cử hiếu liêm (Hán), Cửu phẩm trung chính (Tam Quốc), Khoa cử văn + võ (Minh, Thanh), Tuyển chọn nhân tài (văn hóa ngoài chữ Hán),
+  Thi tuyển công chức (thể chế hiện đại). Mỗi năm một kỳ, 1–5 người, học cung + Thái thường + Ban Tổ chức càng mạnh càng giỏi, có khi gặp kỳ tài. Tên người tài theo
+  văn hóa (`names.js`). Số người tài tối đa `staffCap` = 16 + số thành / 3.
+- **Ủy quyền 委任** (`uq`, `autoGov` chạy trong `endTurn`): Thừa tướng / Thủ tướng (hoặc Trưởng ban Tổ chức) tự ban bố tỉnh – quận cho đất mới, tự cử người vào ghế tỉnh, quận
+  còn trống (chức vua tự cử không đụng), tự mở kỳ thi khi thiếu quan, tự xây công trình còn thiếu ở thành yếu trước theo ngân sách (% thu + một phần tiền dư, giữ lại
+  `reserve`), tự xếp việc làm đường, tự cứu tế (`autoRelief`). Sức bộ máy `uyK`. Báo cáo `S.gov.rep` {done, ask, warn}; lời xin bị "Để sau" thì 6 tháng mới tâu lại.
+- **Buổi chầu / buổi họp hằng tháng** (`MEETING`: Buổi chầu 上朝, Họp Bộ Chính trị, Họp Nội các, Viện Nguyên lão, Kurultai…) hiện lúc hết tháng (cùng lúc lưu ván):
+  ngân khố, tin trong tháng, việc đã làm, việc xin quyết (Chuẩn / Để sau), điều đáng lo, tháng này năm xưa. Tuỳ chọn `S.opt.trieu`: mỗi tháng / khi có việc / tắt.
+- **Bang giao 邦交** (`bangGiao`, `known`, `facStats`): đặt bang giao (60 vàng), đồng minh, chư hầu, thương lộ thì xem được thu nhập, kho, sáng kiến, phát triển nước đó;
+  bảng **So sánh các nước** ở đầu thẻ Bang giao.
+- **Tự chạy** (nút ▶ cạnh Hết tháng, `autoSet`): đếm ngày 1–30 rồi tự hết tháng; sự kiện, sứ giả, giao chiến, bắt tướng do bộ máy tự quyết; dừng khi mất thành,
+  bị tuyên chiến, mở bảng hay hộp thoại. Tốc độ trong Cài đặt (9 / 4,5 / 2 giây mỗi tháng, `bk_hanso_auto`).
+- Ván lưu `S.v = 6`: `migrate()` thêm 139 thành, nước, nhân vật châu Âu vào ván cũ (cả ván của Bảo), `S.gov.dang`, `S.opt.trieu`, `F.bg`.
+- Kiểm: `node tools/test/hanso-p6.mjs [ván cũ.json…]`; máy tự chơi chơi nước châu Âu: `node tools/test/hanso-sim.mjs 25 lama 5`.
+
 ## Nướng sa bàn (khi sửa `geo.js` hoặc vị trí/trọng số thành trong `data.js`)
 ```bash
 node tools/hanso/bake-run.js [--debug <thư mục>]     # ~8 giây; --debug thêm ảnh tô màu từng vùng có tên thành
