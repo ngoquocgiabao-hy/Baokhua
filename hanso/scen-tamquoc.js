@@ -1,6 +1,8 @@
 /* Thời đại Tam Quốc 三国 (Sānguó · ba nước) – bắt đầu tháng 2 năm 200 (Kiến An 建安 Jiàn'ān thứ 5), trước trận Quan Độ.
    Mọi chữ Hán đều kèm pinyin có dấu và nghĩa Việt. Số quân tính bằng nghìn người.
    Thành trong 126 thành gốc ghi thẳng ở `own`; thành mới của toàn châu Á chia theo ô kinh–vĩ độ ở `ownBox`.
+   Phần 6: 139 thành châu Âu – Bắc Phi ghi thẳng theo mã thành (cố định, xem data-eu.js) ở `own`, tên năm 200 ở `names`;
+   thủ đô, vị trí tướng châu Âu cũng ghi theo mã thành.
    Nơi sử không chép tên vua thì dùng tên chức (nói rõ trong bio). */
 export const SCEN = {
   id: 'tamquoc', vi: 'Tam Quốc', zh: '三国', py: 'Sānguó', mean: 'ba nước Ngụy, Thục, Ngô', y0: 200, bc: false, m0: 2,
@@ -42,8 +44,30 @@ export const SCEN = {
     { id: 'tqpandya', rg: 'nan', vi: 'Pandya', zh: '潘地亚', py: 'Pāndìyà', ch: '潘', chPy: 'Pān', col: '#40a0c0', ruler: 'tqpandyavuong', cap: [78.12, 9.93], title: 'Pandya vương', tZh: '潘地亚王', tPy: 'Pāndìyà wáng', agg: .3, gold: 380, food: 420, pres: 30, mix: [6, 1, 3], trait: 'tuongbinh', sea: 1, culture: 'india' },
     /* Tây Á */
     { id: 'antuc', rg: 'bt', vi: 'An Tức', zh: '安息', py: 'Ānxī', ch: '息', chPy: 'Xī', col: '#5a4a9a', ruler: 'vologases5', cap: [44.58, 33.09], title: 'Vương trung vương', tZh: '王中之王', tPy: 'wáng zhōng zhī wáng', agg: .45, gold: 900, food: 900, pres: 55, mix: [2, 6, 2], trait: 'hoima', culture: 'persia' },
-    { id: 'daitan', rg: 'tieua', vi: 'Đại Tần (La Mã)', zh: '大秦', py: 'Dàqín', ch: '秦', chPy: 'Qín', col: '#7a2060', ruler: 'severus', cap: [36.16, 36.2], title: 'Hoàng đế', tZh: '皇帝', tPy: 'huángdì', agg: .5, gold: 1500, food: 1200, pres: 85, mix: [7, 1, 2], sea: 1, culture: 'roman' },
     { id: 'armen', rg: 'kavkaz', vi: 'Armenia', zh: '亚美尼亚', py: 'Yàměiníyà', ch: '亚', chPy: 'Yà', col: '#c08040', ruler: 'khosrov1', cap: [44.3, 40.0], title: 'Armenia vương', tZh: '亚美尼亚王', tPy: 'Yàměiníyà wáng', agg: .25, gold: 300, food: 350, pres: 30, mix: [4, 4, 2], trait: 'thietky', culture: 'persia' },
+    /* châu Âu – Bắc Phi (phần 6): La Mã trải từ Britannia tới Ai Cập; ngoài biên là các bộ Celt, German, Dacia, Sarmatia */
+    { id: 'daitan', rg: 'italia', vi: 'Đại Tần (La Mã)', zh: '大秦', py: 'Dàqín', ch: '秦', chPy: 'Qín', col: '#7a2060', ruler: 'severus', cap: 'roma', title: 'Hoàng đế', tZh: '皇帝', tPy: 'huángdì', agg: .4, gold: 1500, food: 1200, pres: 85, mix: [7, 1, 2], sea: 1, trait: 'legio', culture: 'roman',
+      note: 'Đế quốc La Mã thời Septimius Severus: từ bức tường Hadrianus ở Britannia tới sông Euphrates, từ sông Rhine, sông Danube tới sa mạc Sahara. Người Trung Hoa gọi là Đại Tần (大秦 Dàqín · nước Tần lớn ở phía tây).' },
+    { id: 'caledonia', rg: 'anh', vi: 'Caledonia', zh: '喀里多尼亚', py: 'Kālǐduōníyà', ch: '喀', chPy: 'Kā', col: '#2e7d4f', ruler: 'argentocoxus', cap: 'caled', title: 'Thủ lĩnh', tZh: '首领', tPy: 'shǒulǐng', agg: .5, gold: 120, food: 220, pres: 22, mix: [6, 2, 2], trait: 'caolu', culture: 'celt',
+      note: 'Hai liên minh bộ lạc Celt phía bắc bức tường Hadrianus: người Maeatae sát bức tường Antoninus cũ và người Caledonii ở xa hơn trong vùng núi. Họ đánh trận bằng xe ngựa, khiên nhỏ và giáo ngắn.' },
+    { id: 'marcoman', rg: 'trungau', vi: 'Marcomanni', zh: '马科曼尼', py: 'Mǎkēmànní', ch: '曼', chPy: 'Màn', col: '#8c8a2e', ruler: 'marcomanvuong', cap: 'praha', title: 'Vua', tZh: '王', tPy: 'wáng', agg: .35, gold: 200, food: 280, pres: 28, mix: [5, 3, 2], culture: 'norse',
+      note: 'Người German nhánh Suebi ở Bohemia; sau cuộc chiến Marcomanni (166–180) phải ký hòa ước với hoàng đế Commodus: nộp lính, nộp lúa, chỉ được họp dưới mắt một đội trưởng La Mã.' },
+    { id: 'quadi', rg: 'trungau', vi: 'Quadi', zh: '夸迪', py: 'Kuādí', ch: '夸', chPy: 'Kuā', col: '#c77d2e', ruler: 'gaiobomarus', cap: 'nitra', title: 'Vua', tZh: '王', tPy: 'wáng', agg: .35, gold: 180, food: 260, pres: 25, mix: [4, 4, 2], culture: 'norse',
+      note: 'Người German nhánh Suebi ở Moravia và tây Slovakia, láng giềng của Marcomanni; cùng bị ràng buộc bằng hòa ước năm 180 với La Mã.' },
+    { id: 'chatti', rg: 'ducvt', vi: 'Chatti', zh: '卡蒂', py: 'Kǎdì', ch: '蒂', chPy: 'Dì', col: '#4a6fa5', ruler: 'chattivuong', cap: 'hanover', title: 'Thủ lĩnh', tZh: '首领', tPy: 'shǒulǐng', agg: .5, gold: 160, food: 260, pres: 24, mix: [6, 2, 2], culture: 'norse',
+      note: 'Người German ở Hesse, bên kia bờ lũy Limes đối diện Mogontiacum; Tacitus khen họ đánh trận có kỷ luật như quân La Mã. Trên sa bàn, đất Chatti tính theo thành gần nhất.' },
+    { id: 'goth', rg: 'bacau', vi: 'Người Goth', zh: '哥特', py: 'Gētè', ch: '哥', chPy: 'Gē', col: '#2c3e8c', ruler: 'gothvuong', cap: 'gdansk', title: 'Vua', tZh: '王', tPy: 'wáng', agg: .6, gold: 180, food: 300, pres: 26, mix: [5, 3, 2], culture: 'norse',
+      note: 'Người Gutones (Goth) và Gepid ở hạ lưu sông Vistula; cuối thế kỷ 2 từng đoàn đang kéo dần về phía đông nam, tới bờ Biển Đen khoảng năm 230.' },
+    { id: 'carpi', rg: 'dongau', vi: 'Carpi (Dacia tự do)', zh: '卡尔皮', py: 'Kǎ\'ěrpí', ch: '卡', chPy: 'Kǎ', col: '#d0603a', ruler: 'carpivuong', cap: 'moldav', title: 'Thủ lĩnh', tZh: '首领', tPy: 'shǒulǐng', agg: .55, gold: 140, food: 240, pres: 20, mix: [6, 2, 2], culture: 'celt',
+      note: 'Người Dacia không thuộc La Mã, sống trên các đồn lũy đồi ở Moldavia, phía đông dãy Carpathia; hay vượt sông Danube cướp phá Moesia.' },
+    { id: 'sarmat', rg: 'dongau', vi: 'Roxolani (Sarmatia)', zh: '罗克索拉尼', py: 'Luókèsuǒlāní', ch: '罗', chPy: 'Luó', col: '#cfc05a', ruler: 'roxolanvuong', cap: 'poltava', title: 'Vua', tZh: '王', tPy: 'wáng', agg: .5, gold: 150, food: 260, pres: 24, mix: [1, 7, 2], trait: 'thietky', culture: 'steppe',
+      note: 'Một nhánh người Sarmatia du mục trên thảo nguyên bắc Biển Đen; kỵ binh mặc giáp vảy, cầm giáo dài, từng nhận tiền trợ cấp của La Mã thời Hadrianus.' },
+    { id: 'alan', rg: 'nga', vi: 'Alan', zh: '阿兰', py: 'Ālán', ch: '兰', chPy: 'Lán', col: '#4fa08a', ruler: 'alanvuong', cap: 'astrakh', title: 'Vua', tZh: '王', tPy: 'wáng', agg: .5, gold: 160, food: 280, pres: 26, mix: [1, 7, 2], trait: 'kyxa', culture: 'steppe',
+      note: 'Người du mục gốc Iran giữa sông Don và sông Volga, phía bắc Kavkaz. Hậu Hán thư chép nước Yểm Thái (奄蔡 Yǎncài) đã đổi tên là A Lan Liêu (阿兰聊 Ālánliáo · nước Alan).' },
+    { id: 'bosporos', rg: 'dongau', vi: 'Bosporos', zh: '博斯普鲁斯', py: 'Bósīpǔlǔsī', ch: '博', chPy: 'Bó', col: '#3a7fc0', ruler: 'sauromates2', cap: 'pantikap', title: 'Vua', tZh: '王', tPy: 'wáng', agg: .2, gold: 320, food: 400, pres: 32, mix: [5, 3, 2], sea: 1, culture: 'greek',
+      note: 'Vương quốc Hy Lạp – Sarmatia ở hai bên eo Kerch, chư hầu lâu đời của La Mã; bán lúa mì, cá muối qua Biển Đen.' },
+    { id: 'mauri', rg: 'bacphi', vi: 'Người Mauri', zh: '摩尔人', py: 'Mó\'ěr rén', ch: '摩', chPy: 'Mó', col: '#c9a878', ruler: 'maurivuong', cap: 'marrak', title: 'Thủ lĩnh', tZh: '首领', tPy: 'shǒulǐng', agg: .4, gold: 140, food: 220, pres: 20, mix: [3, 5, 2], trait: 'numidia', culture: 'arab',
+      note: 'Các bộ tộc Berber (người Mauri) ngoài biên giới tỉnh Mauretania Tingitana như Baquates, Autololes; kỵ binh nhẹ nổi tiếng, thỉnh thoảng lập hòa ước với La Mã ở Volubilis.' },
     /* Đông Nam Á */
     { id: 'funan', rg: 'dna', vi: 'Phù Nam', zh: '扶南', py: 'Fúnán', ch: '扶', chPy: 'Fú', col: '#2fa07a', ruler: 'phamsuman', cap: [105.4, 11.3], title: 'Phù Nam đại vương', tZh: '扶南大王', tPy: 'Fúnán dàwáng', agg: .5, gold: 500, food: 500, pres: 35, mix: [6, 0, 4], trait: 'tuongbinh', sea: 1, culture: 'seasia' },
     { id: 'lamap', rg: 'dna', vi: 'Lâm Ấp', zh: '林邑', py: 'Línyì', ch: '林', chPy: 'Lín', col: '#d0a0d0', ruler: 'khulien', cap: [108.23, 15.83], title: 'Lâm Ấp vương', tZh: '林邑王', tPy: 'Línyì wáng', agg: .45, gold: 220, food: 260, pres: 20, mix: [6, 0, 4], sea: 1, culture: 'seasia' }
@@ -256,10 +280,66 @@ export const SCEN = {
     /* --- Tây Á --- */
     { id: 'vologases5', vi: 'Vologases V', zh: '沃洛加西斯五世', py: 'Wòluòjiāxīsī wǔ shì', f: 'antuc', fam: 'vo', wu: 60, tong: 66, tri: 58, chinh: 60, role: 'ruler', at: [44.58, 33.09], army: { bo: 3, ky: 8, no: 3 },
       bio: 'Vua An Tức (Parthia) từ khoảng năm 191; năm 197–198 hoàng đế La Mã Septimius Severus đánh vào Lưỡng Hà, cướp phá kinh đô Ctesiphon nhưng hai lần vây thành Hatra không được phải rút. Mất năm 208.' },
-    { id: 'severus', vi: 'Septimius Severus', zh: '塞维鲁', py: 'Sàiwéilǔ', f: 'daitan', fam: 'vo', wu: 68, tong: 86, tri: 76, chinh: 78, role: 'ruler', at: [36.16, 36.2], army: { bo: 14, ky: 2, no: 3 },
-      bio: 'Hoàng đế La Mã (193–211), người Leptis Magna ở Bắc Phi; vừa đánh An Tức, lập tỉnh Lưỡng Hà (198), năm 199–200 đang tuần du Syria và Ai Cập. Người Trung Hoa gọi La Mã là Đại Tần (大秦 Dàqín).' },
+    { id: 'severus', vi: 'Septimius Severus', zh: '塞维鲁', py: 'Sàiwéilǔ', f: 'daitan', fam: 'vo', wu: 68, tong: 86, tri: 76, chinh: 78, role: 'ruler', at: 'alexand', army: { bo: 14, ky: 2, no: 3 },
+      bio: 'Hoàng đế La Mã (193–211), người Leptis Magna ở Bắc Phi; vừa đánh An Tức, lập tỉnh Lưỡng Hà (198), đầu năm 200 đang tuần du Ai Cập. Người Trung Hoa gọi La Mã là Đại Tần (大秦 Dàqín).' },
     { id: 'khosrov1', vi: 'Khosrov I', zh: '霍斯罗夫一世', py: 'Huòsīluófū yī shì', f: 'armen', fam: 'vo', wu: 58, tong: 60, tri: 55, chinh: 58, role: 'ruler', at: [44.3, 40.0], army: { bo: 2, ky: 3, no: 2 },
       bio: 'Vua Armenia thuộc một nhánh nhà Arsaces (cùng họ với vua An Tức), trị vì khoảng 191–217; Armenia nằm kẹp giữa La Mã và An Tức nên phải khéo léo giữ mình.' },
+
+    /* --- La Mã (Đại Tần) – phần 6 --- */
+    { id: 'caracalla', vi: 'Caracalla', zh: '卡拉卡拉', py: 'Kǎlākǎlā', f: 'daitan', fam: 'vo', wu: 78, tong: 66, tri: 45, chinh: 32, role: 'gen', at: 'alexand', loyal: 90,
+      bio: 'Con trưởng Severus, tên chính thức Marcus Aurelius Antoninus, biệt hiệu Caracalla theo chiếc áo choàng Gaul ông hay mặc; mới 9 tuổi đã được phong Augustus (198). Tính tàn bạo, mê Alexandros Đại đế, được lính yêu vì trả lương hậu.' },
+    { id: 'geta', vi: 'Geta', zh: '盖塔', py: 'Gàitǎ', f: 'daitan', fam: 'nho', wu: 50, tong: 50, tri: 58, chinh: 60, role: 'adv', at: 'alexand', loyal: 90,
+      bio: 'Con thứ Severus, kém anh Caracalla chưa tới một tuổi, được phong Caesar (198); hiền hòa, thích giao du với văn nhân. Hai anh em ghét nhau từ nhỏ.' },
+    { id: 'juliadomna', vi: 'Julia Domna', zh: '尤利娅·多姆娜', py: 'Yóulìyà Duōmǔnà', f: 'daitan', fam: 'nho', wu: 15, tong: 40, tri: 88, chinh: 84, role: 'adv', at: 'alexand', loyal: 100,
+      bio: 'Hoàng hậu người Syria, con gái dòng tư tế thần Mặt Trời ở Emesa; được tôn là "Mẹ của doanh trại", quy tụ quanh mình một nhóm triết gia, văn sĩ như Philostratos.' },
+    { id: 'juliamaesa', vi: 'Julia Maesa', zh: '尤利娅·梅萨', py: 'Yóulìyà Méisà', f: 'daitan', fam: 'thuong', wu: 15, tong: 48, tri: 86, chinh: 80, role: 'adv', at: 'roma', loyal: 95,
+      bio: 'Chị của hoàng hậu Julia Domna, giàu có lớn; năm 218 bỏ vàng mua lòng quân đoàn ở Syria, đưa cháu ngoại Elagabalus lên ngôi, rồi lại dựng cháu ngoại kia là Severus Alexander.' },
+    { id: 'juliamamaea', vi: 'Julia Mamaea', zh: '尤利娅·玛麦娅', py: 'Yóulìyà Mǎmàiyà', f: 'daitan', fam: 'nho', wu: 15, tong: 50, tri: 80, chinh: 76, role: 'adv', at: 'roma', loyal: 95,
+      bio: 'Con gái Julia Maesa, mẹ của Severus Alexander; khi con lên ngôi (222) bà thực sự cầm quyền, từng mời nhà thần học Origenes tới giảng đạo.' },
+    { id: 'plautianus', vi: 'Plautianus', zh: '普劳提亚努斯', py: 'Pǔláotíyànǔsī', f: 'daitan', fam: 'vo', wu: 70, tong: 72, tri: 74, chinh: 58, role: 'gen', at: 'alexand', army: { bo: 3, ky: 1, no: 0 }, loyal: 55,
+      bio: 'Đồng hương Leptis Magna, Tổng trưởng cận vệ (praefectus praetorio) quyền thế nhất triều Severus, giàu hơn cả hoàng đế; được dựng tượng khắp nơi, gả con gái Plautilla cho Caracalla.' },
+    { id: 'papinianus', vi: 'Papinianus', zh: '帕比尼安', py: 'Pàbǐní\'ān', f: 'daitan', fam: 'nho', wu: 20, tong: 50, tri: 95, chinh: 96, role: 'adv', at: 'roma', loyal: 95,
+      bio: 'Luật gia lừng danh nhất La Mã, bạn và có thuyết cho là họ hàng của hoàng hậu Julia Domna; các lời giải luật của ông về sau được chép nhiều vào bộ luật Justinianus.' },
+    { id: 'ulpianus', vi: 'Ulpianus', zh: '乌尔比安', py: 'Wū\'ěrbǐ\'ān', f: 'daitan', fam: 'nho', wu: 20, tong: 45, tri: 92, chinh: 92, role: 'adv', at: 'roma', loyal: 90,
+      bio: 'Luật gia người Tyros, phụ tá của Papinianus; viết rất nhiều sách luật. Câu "công lý là ý chí bền bỉ trả cho mỗi người cái phần của họ" của ông được dùng làm câu mở đầu sách Institutiones của hoàng đế Justinianus.' },
+    { id: 'macrinus', vi: 'Macrinus', zh: '马克里努斯', py: 'Mǎkèlǐnǔsī', f: 'daitan', fam: 'nho', wu: 45, tong: 55, tri: 76, chinh: 72, role: 'adv', at: 'roma', loyal: 55,
+      bio: 'Người Moor ở Caesarea (Mauretania), xuất thân kỵ sĩ, giỏi luật; lúc này quản lý điền sản cho Plautianus. Về sau làm Tổng trưởng cận vệ rồi là hoàng đế đầu tiên không thuộc tầng lớp nguyên lão (217).' },
+    { id: 'cassiusdio', vi: 'Cassius Dio', zh: '卡西乌斯·狄奥', py: 'Kǎxīwūsī Dí\'ào', f: 'daitan', fam: 'nho', wu: 30, tong: 55, tri: 88, chinh: 80, role: 'adv', at: 'roma', loyal: 85,
+      bio: 'Nguyên lão người Nicaea (Bithynia), viết bộ "Lịch sử La Mã" 80 quyển bằng tiếng Hy Lạp – nguồn chính về thời Severus; về sau làm thống đốc châu Phi, Dalmatia, Pannonia Thượng.' },
+    { id: 'galenos', vi: 'Galenos', zh: '盖伦', py: 'Gàilún', f: 'daitan', fam: 'nho', wu: 10, tong: 30, tri: 96, chinh: 60, role: 'adv', at: 'roma', loyal: 90,
+      bio: 'Thầy thuốc người Pergamon, từng là ngự y của Marcus Aurelius và Commodus; mổ xẻ động vật để học giải phẫu, sách của ông làm gốc cho y học châu Âu và Ả Rập hơn một nghìn năm.' },
+    { id: 'viriuslupus', vi: 'Virius Lupus', zh: '维里乌斯·卢普斯', py: 'Wéilǐwūsī Lúpǔsī', f: 'daitan', fam: 'vo', wu: 66, tong: 72, tri: 62, chinh: 64, role: 'gen', at: 'york', army: { bo: 6, ky: 1, no: 1 }, loyal: 90,
+      bio: 'Thống đốc Britannia (khoảng 197–200); vì quân còn bận ở nơi khác nên phải bỏ tiền chuộc hòa với người Maeatae, rồi lo sửa lại các đồn lũy phía bắc.' },
+    { id: 'fabiuscilo', vi: 'Fabius Cilo', zh: '法比乌斯·奇洛', py: 'Fǎbǐwūsī Qíluò', f: 'daitan', fam: 'vo', wu: 60, tong: 74, tri: 66, chinh: 76, role: 'gen', at: 'vindob', army: { bo: 6, ky: 2, no: 1 }, loyal: 90,
+      bio: 'Bạn thân của Severus, làm thống đốc các tỉnh bên sông Danube; từ năm 203 là Tổng trấn thành Roma (praefectus urbi), thầy dạy của Caracalla – Caracalla gọi ông là "cha".' },
+    { id: 'mariusmaximus', vi: 'Marius Maximus', zh: '马略·马克西穆斯', py: 'Mǎlüè Mǎkèxīmùsī', f: 'daitan', fam: 'vo', wu: 60, tong: 75, tri: 78, chinh: 70, role: 'gen', at: 'remi', army: { bo: 4, ky: 1, no: 1 }, loyal: 85,
+      bio: 'Tướng của Severus trong các trận vây Byzantium và Lugdunum, sau làm thống đốc Gallia Belgica; ông còn viết tiểu sử mười hai hoàng đế (nay đã mất), sử gia đời sau hay trích.' },
+    { id: 'alfenussenecio', vi: 'Alfenus Senecio', zh: '阿尔费努斯·塞内修', py: 'Ā\'ěrfèinǔsī Sàinèixiū', f: 'daitan', fam: 'vo', wu: 64, tong: 74, tri: 64, chinh: 68, role: 'gen', at: 'antiochia', army: { bo: 8, ky: 2, no: 2 }, loyal: 90,
+      bio: 'Người Cuicul (Numidia), thống đốc Syria Coele khoảng năm 200, giữ biên giới với An Tức; khoảng 205–207 làm thống đốc Britannia, sửa lại các đồn dọc bức tường Hadrianus – có thuyết cho rằng thư xin viện binh của ông khiến Severus quyết sang Britannia.' },
+    { id: 'maximinus', vi: 'Maximinus Thrax', zh: '马克西米努斯', py: 'Mǎkèxīmǐnǔsī', f: 'daitan', fam: 'vo', wu: 94, tong: 70, tri: 40, chinh: 30, role: 'gen', at: 'serdica', army: { bo: 2, ky: 2, no: 0 }, loyal: 80,
+      bio: 'Người chăn cừu xứ Thrace to lớn, khỏe phi thường, vào lính thời Severus rồi lên dần từng bậc; năm 235 được quân đội tôn làm hoàng đế – người lính trơn đầu tiên ngồi ngai La Mã.' },
+
+    /* --- châu Âu ngoài biên La Mã – phần 6 (sử không chép tên vua thì dùng tên chức) --- */
+    { id: 'argentocoxus', vi: 'Argentocoxus', zh: '阿根托科苏斯', py: 'Āgēntuōkēsūsī', f: 'caledonia', fam: 'vo', wu: 72, tong: 62, tri: 50, chinh: 48, role: 'ruler', at: 'caled', army: { bo: 4, ky: 1, no: 1 },
+      bio: 'Thủ lĩnh người Caledonii, chỉ được biết qua Cassius Dio: khi giảng hòa với Severus (khoảng 209–210), vợ ông đối đáp sắc sảo với hoàng hậu Julia Domna. Sử không chép năm 200 ông đã cầm quyền hay chưa.' },
+    { id: 'marcomanvuong', vi: 'Vua Marcomanni', zh: '马科曼尼王', py: 'Mǎkēmànní wáng', f: 'marcoman', fam: 'vo', wu: 60, tong: 60, tri: 50, chinh: 50, role: 'ruler', at: 'praha', army: { bo: 4, ky: 2, no: 1 },
+      bio: 'Sử không chép tên vua Marcomanni năm 200. Hai mươi năm trước, vua Ballomar của họ cầm đầu liên minh German tràn qua sông Danube, vây cả Aquileia ở bắc Ý (khoảng năm 170).' },
+    { id: 'gaiobomarus', vi: 'Gaiobomarus', zh: '盖奥博马鲁斯', py: 'Gàiàobómǎlǔsī', f: 'quadi', fam: 'vo', wu: 62, tong: 60, tri: 52, chinh: 52, role: 'ruler', at: 'nitra', army: { bo: 3, ky: 3, no: 1 },
+      bio: 'Vua người Quadi được Cassius Dio nhắc tên: khoảng năm 214 bị hoàng đế Caracalla bắt giết. Năm 200 ông đã làm vua hay chưa thì sử không chép rõ.' },
+    { id: 'chattivuong', vi: 'Thủ lĩnh Chatti', zh: '卡蒂首领', py: 'Kǎdì shǒulǐng', f: 'chatti', fam: 'vo', wu: 64, tong: 58, tri: 48, chinh: 45, role: 'ruler', at: 'hanover', army: { bo: 4, ky: 1, no: 1 },
+      bio: 'Sử không chép tên thủ lĩnh người Chatti năm 200. Năm 213 Caracalla đánh người Alamanni ở vùng sông Main, sát đất Chatti.' },
+    { id: 'gothvuong', vi: 'Vua người Goth', zh: '哥特王', py: 'Gētè wáng', f: 'goth', fam: 'vo', wu: 66, tong: 60, tri: 48, chinh: 46, role: 'ruler', at: 'gdansk', army: { bo: 4, ky: 2, no: 1 },
+      bio: 'Sử không chép tên vua người Goth lúc này; Jordanes (thế kỷ 6) kể truyền thuyết vua Filimer dẫn dân Goth xuống đất Scythia. Vua Goth đầu tiên có thật trong sử là Cniva (250–251).' },
+    { id: 'carpivuong', vi: 'Thủ lĩnh Carpi', zh: '卡尔皮首领', py: 'Kǎ\'ěrpí shǒulǐng', f: 'carpi', fam: 'vo', wu: 60, tong: 56, tri: 48, chinh: 45, role: 'ruler', at: 'moldav', army: { bo: 3, ky: 1, no: 1 },
+      bio: 'Sử không chép tên thủ lĩnh người Carpi. Họ là người Dacia chưa từng thuộc La Mã, về sau nhiều lần vượt sông Danube khiến các hoàng đế Philippus, Aurelianus phải thân chinh.' },
+    { id: 'roxolanvuong', vi: 'Vua Roxolani', zh: '罗克索拉尼王', py: 'Luókèsuǒlāní wáng', f: 'sarmat', fam: 'vo', wu: 64, tong: 60, tri: 45, chinh: 42, role: 'ruler', at: 'poltava', army: { bo: 0, ky: 5, no: 1 },
+      bio: 'Sử không chép tên vua Roxolani năm 200; thời Hadrianus vua của họ từng phàn nàn vì La Mã cắt bớt tiền trợ cấp (Historia Augusta chép).' },
+    { id: 'alanvuong', vi: 'Vua người Alan', zh: '阿兰王', py: 'Ālán wáng', f: 'alan', fam: 'vo', wu: 66, tong: 62, tri: 46, chinh: 44, role: 'ruler', at: 'astrakh', army: { bo: 0, ky: 5, no: 1 },
+      bio: 'Sử không chép tên vua người Alan năm 200. Năm 135 kỵ binh Alan từng tràn qua Kavkaz đánh Media, Armenia, bị Arrianos – thống đốc Cappadocia – chặn lại.' },
+    { id: 'sauromates2', vi: 'Sauromates II', zh: '萨乌罗马特斯二世', py: 'Sàwūluómǎtèsī èr shì', f: 'bosporos', fam: 'vo', wu: 60, tong: 64, tri: 58, chinh: 62, role: 'ruler', at: 'pantikap', army: { bo: 3, ky: 2, no: 1 },
+      bio: 'Vua Bosporos (khoảng 174–210), mang họ La Mã Tiberius Julius; bia ký năm 193 ghi ông đánh thắng người Siraces và người Scythia, thu phục đất Tauri ở Krym.' },
+    { id: 'maurivuong', vi: 'Thủ lĩnh người Mauri', zh: '摩尔首领', py: 'Mó\'ěr shǒulǐng', f: 'mauri', fam: 'vo', wu: 62, tong: 58, tri: 46, chinh: 44, role: 'ruler', at: 'marrak', army: { bo: 1, ky: 3, no: 1 },
+      bio: 'Sử không chép tên thủ lĩnh người Mauri năm 200. Ở Volubilis còn nhiều bàn thờ hòa ước (khoảng 140–280) giữa thống đốc La Mã và các tù trưởng (princeps) bộ Baquates.' },
 
     /* --- Đông Nam Á --- */
     { id: 'phamsuman', vi: 'Phạm Sư Man', zh: '范师蔓', py: 'Fàn Shīmàn', f: 'funan', fam: 'vo', wu: 78, tong: 82, tri: 66, chinh: 64, role: 'ruler', at: [105.4, 11.3], army: { bo: 5, ky: 0, no: 3 },
@@ -300,7 +380,42 @@ export const SCEN = {
     khautu: 'kucha', vudien: 'khotan', khangcu: 'kangju',
     lamthi: 'quysuong', dacxoa: 'quysuong', ketan: 'quysuong', mathaula: 'quysuong', oxadien: 'taysatrap', andala: 'satavahana',
     /* nằm trong ô kinh–vĩ độ của nước khác nhưng là đất hào cường */
-    tindo: 'neu', quyson: 'neu'
+    tindo: 'neu', quyson: 'neu',
+    /* thảo nguyên bắc Caspi: nước Yểm Thái cũ, nay là người Alan */
+    yemthai: 'alan',
+
+    /* ===== châu Âu – Bắc Phi (phần 6, 139 thành): ghi thẳng theo mã thành ===== */
+    /* Britannia tới bức tường Hadrianus; bắc bức tường là Caledonia; Hibernia (Ireland) chưa có nước */
+    lond: 'daitan', york: 'daitan', deva: 'daitan', isca: 'daitan', caled: 'caledonia', dublin: 'neu', cashel: 'neu',
+    /* Hispania */
+    gades: 'daitan', corduba: 'daitan', cartnova: 'daitan', saguntum: 'daitan', toletum: 'daitan', tarraco: 'daitan', caesaraug: 'daitan',
+    numantia: 'daitan', olisipo: 'daitan', bracara: 'daitan', asturica: 'daitan', balear: 'daitan',
+    /* Gallia */
+    massalia: 'daitan', narbo: 'daitan', tolosa: 'daitan', burdigala: 'daitan', lugdunum: 'daitan', gergovia: 'daitan', bibracte: 'daitan',
+    lutetia: 'daitan', namnetes: 'daitan', remi: 'daitan',
+    /* bờ trái sông Rhine và trong lũy Limes thuộc La Mã; bên kia là các bộ German */
+    belgica: 'daitan', traiectum: 'daitan', colonia: 'daitan', treveri: 'daitan', mogont: 'daitan', augusta: 'daitan',
+    norica: 'neu', hamburg: 'neu', magdeb: 'neu', hanover: 'chatti', brandenb: 'neu', meissen: 'neu',
+    /* Alps – Danube: Raetia, Noricum, Pannonia thuộc La Mã; Bohemia, Moravia của Marcomanni, Quadi */
+    helvet: 'daitan', juvavum: 'daitan', vindob: 'daitan', praha: 'marcoman', nitra: 'quadi', aquincum: 'daitan', sopianae: 'daitan',
+    /* Italia và các đảo */
+    roma: 'daitan', capua: 'daitan', tarentum: 'daitan', rhegium: 'daitan', syracusae: 'daitan', panormus: 'daitan', carales: 'daitan',
+    aleria: 'daitan', arretium: 'daitan', bononia: 'daitan', mediol: 'daitan', genua: 'daitan', aquileia: 'daitan', taurini: 'daitan', ancona: 'daitan',
+    /* Hy Lạp – Balkan – Dacia (Dacia thuộc La Mã từ năm 106) */
+    athenai: 'daitan', korinthos: 'daitan', sparta: 'daitan', larissa: 'daitan', pella: 'daitan', ambracia: 'daitan', knossos: 'daitan',
+    rhodos: 'daitan', byzantion: 'daitan', adrian: 'daitan', philippop: 'daitan', serdica: 'daitan', naissus: 'daitan', scodra: 'daitan',
+    dyrrach: 'daitan', salona: 'daitan', singid: 'daitan', sarmizeg: 'daitan', tomis: 'daitan', durostor: 'daitan',
+    /* bắc Biển Đen: Olbia, Chersonesos có quân La Mã đóng; Bosporos là chư hầu */
+    moldav: 'carpi', halych: 'neu', olbia: 'daitan', chersones: 'daitan', pantikap: 'bosporos', tanais: 'bosporos', kyiv: 'neu', chernig: 'neu', poltava: 'sarmat',
+    /* Ba Lan – Baltic – Scandinavia: người Goth ở hạ lưu Vistula, còn lại là các bộ lạc chưa lập nước */
+    krakow: 'neu', gniezno: 'neu', plock: 'goth', gdansk: 'goth', prussia: 'neu', vilnius: 'neu', riga: 'neu', reval: 'neu', kobenh: 'neu',
+    jylland: 'neu', lund: 'neu', gotaland: 'neu', uppsala: 'neu', oslo: 'neu', nidaros: 'neu', bergen: 'neu', turku: 'neu',
+    /* Nga: rừng của các bộ Finn, Balt; thảo nguyên Volga của người Sarmatia, Alan */
+    novgor: 'neu', neva: 'neu', pskov: 'neu', polotsk: 'neu', smolensk: 'neu', tver: 'neu', moskva: 'neu', rostov: 'neu', vladimir: 'neu',
+    ryazan: 'neu', nizhny: 'neu', bolghar: 'neu', kursk: 'neu', voronezh: 'neu', saratov: 'neu', astrakh: 'alan', vologda: 'neu', arkhang: 'neu', perm: 'neu',
+    /* Bắc Phi – Ai Cập: cả dải bờ biển thuộc La Mã; ngoài biên Mauretania là người Mauri */
+    tingis: 'daitan', volubilis: 'daitan', marrak: 'mauri', iol: 'daitan', cirta: 'daitan', carthago: 'daitan', leptis: 'daitan',
+    cyrene: 'daitan', alexand: 'daitan', memphis: 'daitan', thebai: 'daitan'
   },
   /* thành mới của toàn châu Á: ô đầu tiên khớp thì thuộc nước ấy, không khớp = hào cường */
   ownBox: [
@@ -410,7 +525,124 @@ export const SCEN = {
     mathaula: ['Ma Thâu La', '秣菟罗', 'Mòtùluó', 'Mathurā – kinh đô phía nam của Quý Sương, trung tâm điêu khắc tượng Phật và tượng thần Ấn giáo.'],
     oxadien: ['Ô Xà Diễn Na', '邬阇衍那', 'Wūshéyǎnnà', 'Ujjayinī – kinh đô của các Đại tổng đốc người Saka (Tây Satrap).'],
     dacxoa: ['Đắc Xoa Thủy La', '呾叉始罗', 'Dáchāshǐluó', 'Takṣaśilā (Taxila), gần Purushapura (Peshawar) – kinh đô Quý Sương; nghệ thuật Phật giáo Gandhāra rực rỡ.'],
-    andala: ['An Đạt La', '案达罗', 'Àndáluó', 'Đất Andhra bên sông Krishna; kinh đô Dhānyakaṭaka (Amarāvatī) có đại tháp Phật, cảng buôn bán với La Mã.']
+    andala: ['An Đạt La', '案达罗', 'Àndáluó', 'Đất Andhra bên sông Krishna; kinh đô Dhānyakaṭaka (Amarāvatī) có đại tháp Phật, cảng buôn bán với La Mã.'],
+
+    /* ===== châu Âu – Bắc Phi năm 200 (phần 6; ghi theo mã thành cố định) ===== */
+    /* Britannia, Caledonia, Hibernia */
+    lond: ['Londinium', '伦蒂尼恩', 'Lúndìní\'ēn', 'Thành buôn lớn nhất Britannia bên sông Thames, có cầu gỗ và bến cảng; khoảng năm 190–225 dựng tường đá phía đất liền.'],
+    york: ['Eboracum', '埃博拉库姆', 'Āibólākùmǔ', 'Đồn của quân đoàn VI Victrix, trung tâm quân sự miền bắc Britannia; năm 208–211 hoàng đế Severus đóng triều đình ở đây.'],
+    deva: ['Deva', '德瓦', 'Déwǎ', 'Đồn của quân đoàn XX Valeria Victrix, canh giữ đất Wales.'],
+    isca: ['Isca Dumnoniorum', '伊斯卡', 'Yīsīkǎ', 'Thành của người Dumnonii ở tây nam Britannia, gần các mỏ thiếc Cornwall.'],
+    caled: ['Caledonia', '喀里多尼亚', 'Kālǐduōníyà', 'Đất núi phía bắc bức tường Antoninus đã bỏ, của người Maeatae và người Caledonii; La Mã chưa bao giờ giữ được lâu.'],
+    dublin: ['Temair', '塔拉', 'Tǎlā', 'Đồi Tara – nơi truyền thuyết Ireland kể các vua tối cao làm lễ lên ngôi; Ptolemy chép tên bến Eblana ở bờ biển gần đây. Hibernia chưa từng thuộc La Mã.'],
+    cashel: ['Mumu', '芒斯特', 'Mángsītè', 'Xứ Munster miền nam Hibernia, đất của các bộ tộc Celt chưa lập nước.'],
+    /* Hispania */
+    gades: ['Gades', '加的斯', 'Jiādìsī', 'Hải cảng Phoenicia cổ trên đảo ngoài cửa biển Đại Tây Dương, nổi tiếng nước mắm garum và đền Hercules.'],
+    corduba: ['Corduba', '科尔杜巴', 'Kē\'ěrdùbā', 'Thủ phủ tỉnh Hispania Baetica giàu dầu ô liu, quê hai cha con Seneca.'],
+    cartnova: ['Carthago Nova', '新迦太基', 'Xīn Jiātàijī', 'Cảng do người Carthage dựng, bên cạnh có mỏ bạc lớn.'],
+    saguntum: ['Saguntum', '萨贡托', 'Sàgòngtuō', 'Thành ven biển từng bị Hannibal vây năm 219 TCN, mở đầu chiến tranh Punic lần hai.'],
+    toletum: ['Toletum', '托莱图姆', 'Tuōláitúmǔ', 'Thành trên khúc uốn sông Tagus giữa cao nguyên Meseta, đất của người Carpetani.'],
+    tarraco: ['Tarraco', '塔拉科', 'Tǎlākē', 'Thủ phủ tỉnh Hispania Tarraconensis – tỉnh lớn nhất đế quốc.'],
+    caesaraug: ['Caesaraugusta', '恺撒奥古斯塔', 'Kǎisǎ Àogǔsītǎ', 'Thuộc địa của cựu binh thời Augustus bên sông Ebro.'],
+    numantia: ['Numantia', '努曼提亚', 'Nǔmàntíyà', 'Thành người Celtiberia bị Scipio Aemilianus vây hạ năm 133 TCN, nay là thị trấn nhỏ.'],
+    olisipo: ['Olisipo', '奥利西波', 'Àolìxībō', 'Thành bên cửa sông Tagus của tỉnh Lusitania.'],
+    bracara: ['Bracara Augusta', '布拉卡拉', 'Bùlākǎlā', 'Thành của người Callaeci ở tây bắc Hispania, đất có mỏ vàng.'],
+    asturica: ['Asturica Augusta', '阿斯图里卡', 'Āsītúlǐkǎ', 'Trung tâm vùng mỏ vàng Las Médulas; gần đó là đồn quân đoàn VII Gemina (thành León về sau).'],
+    balear: ['Palma', '帕尔马', 'Pà\'ěrmǎ', 'Thành trên đảo Mallorca của quần đảo Baleares, quê những tay ném đá nổi tiếng.'],
+    /* Gallia */
+    massalia: ['Massilia', '马西利亚', 'Mǎxīlìyà', 'Thành cảng do người Hy Lạp Phocaea lập khoảng năm 600 TCN.'],
+    narbo: ['Narbo Martius', '纳博', 'Nàbó', 'Thủ phủ tỉnh Gallia Narbonensis, thuộc địa La Mã đầu tiên ở xứ Gaul (118 TCN).'],
+    tolosa: ['Tolosa', '托洛萨', 'Tuōluòsà', 'Thành của người Volcae Tectosages bên sông Garonne.'],
+    burdigala: ['Burdigala', '布尔迪加拉', 'Bù\'ěrdíjiālā', 'Cảng buôn lớn của tỉnh Aquitania bên sông Garonne, vùng đã bắt đầu trồng nho làm rượu.'],
+    lugdunum: ['Lugdunum', '卢格杜努姆', 'Lúgédùnǔmǔ', 'Thủ phủ ba tỉnh Gallia, có xưởng đúc tiền và bàn thờ chung của các bộ Gaul; năm 197 Severus đánh bại Clodius Albinus ngay tại đây rồi cho cướp phá thành.'],
+    gergovia: ['Augustonemetum', '奥古斯托内梅图姆', 'Àogǔsītuōnèiméitúmǔ', 'Thành của người Arverni, cạnh cao nguyên Gergovia nơi Vercingetorix thắng Caesar năm 52 TCN.'],
+    bibracte: ['Augustodunum', '奥古斯托杜努姆', 'Àogǔsītuōdùnǔmǔ', 'Thành do Augustus dựng thay đồn núi Bibracte của người Aedui, nổi tiếng trường học tiếng Latinh.'],
+    lutetia: ['Lutetia', '卢泰西亚', 'Lútàixīyà', 'Thị trấn của người Parisii trên đảo giữa sông Seine.'],
+    namnetes: ['Condevicnum', '孔德维克农', 'Kǒngdéwéikènóng', 'Cảng của người Namnetes ở cửa sông Loire.'],
+    remi: ['Durocortorum', '杜罗科尔托鲁姆', 'Dùluókē\'ěrtuōlǔmǔ', 'Thủ phủ tỉnh Gallia Belgica, thành của người Remi – đồng minh trung thành của La Mã từ thời Caesar.'],
+    /* Vùng thấp – Đức */
+    belgica: ['Turnacum', '图尔纳库姆', 'Tú\'ěrnàkùmǔ', 'Thành của người Menapii trong tỉnh Gallia Belgica, vùng đầm lầy ven biển Bắc.'],
+    traiectum: ['Traiectum', '特拉耶克图姆', 'Tèlāyēkètúmǔ', 'Đồn bên chỗ lội qua sông Rhine cũ, trên tuyến lũy biên giới Hạ Germania.'],
+    colonia: ['Colonia Agrippina', '科洛尼亚', 'Kēluòníyà', 'Thủ phủ tỉnh Hạ Germania bên sông Rhine, đất đóng hạm đội sông Classis Germanica.'],
+    treveri: ['Augusta Treverorum', '奥古斯塔·特雷维罗鲁姆', 'Àogǔsītǎ Tèléiwéiluólǔmǔ', 'Thành lớn của người Treveri bên sông Moselle, có cầu đá, đấu trường và cổng thành Porta Nigra.'],
+    mogont: ['Mogontiacum', '莫贡提亚库姆', 'Mògòngtíyàkùmǔ', 'Đồn quân đoàn XXII Primigenia, thủ phủ tỉnh Thượng Germania; bên kia sông Rhine là đất Chatti.'],
+    augusta: ['Augusta Vindelicum', '奥古斯塔·温德利库姆', 'Àogǔsītǎ Wēndélìkùmǔ', 'Thủ phủ tỉnh Raetia; người Hermunduri được phép qua lại buôn bán ở đây.'],
+    norica: ['Hermunduri', '赫尔蒙杜里', 'Hè\'ěrméngdùlǐ', 'Đất người Hermunduri ngay ngoài lũy Limes Raetia; Tacitus gọi họ là bộ German trung thành với La Mã.'],
+    hamburg: ['Saxones', '撒克逊', 'Sākèxùn', 'Đất người Saxon và người Chauci ở cổ bán đảo Jylland, bờ biển Bắc; Ptolemy là người đầu tiên chép tên Saxon.'],
+    hanover: ['Mattium', '马提乌姆', 'Mǎtíwūmǔ', 'Thành chính của người Chatti theo Tacitus, bị Germanicus đốt năm 15; vùng này trên sa bàn tính cả đất Hesse.'],
+    brandenb: ['Semnones', '塞姆农', 'Sàimǔnóng', 'Đất người Semnones giữa sông Elbe và sông Oder – Tacitus gọi họ là bộ lâu đời và cao quý nhất của người Suebi.'],
+    /* Alps – Danube */
+    helvet: ['Turicum', '图里库姆', 'Túlǐkùmǔ', 'Trạm thu thuế quan bên hồ Zürich, đất người Helvetii.'],
+    juvavum: ['Iuvavum', '尤瓦武姆', 'Yóuwǎwǔmǔ', 'Thành của tỉnh Noricum, giàu muối mỏ và sắt Noricum nổi tiếng.'],
+    vindob: ['Vindobona', '文多博纳', 'Wénduōbónà', 'Đồn quân đoàn X Gemina bên sông Danube; tương truyền Marcus Aurelius mất ở đây năm 180.'],
+    praha: ['Boiohaemum', '波希米亚', 'Bōxīmǐyà', 'Bohemia – "đất của người Boii" cũ, nay là đất người Marcomanni, giữa vòng núi rừng.'],
+    nitra: ['Laugaricio', '劳加里修', 'Láojiālǐxiū', 'Đất người Quadi; vách đá Trenčín gần đây khắc chữ La Mã năm 179 ghi 855 lính quân đoàn II Adiutrix trú đông ở Laugaricio – dấu La Mã xa nhất về phía bắc.'],
+    aquincum: ['Aquincum', '阿昆库姆', 'Ākūnkùmǔ', 'Đồn quân đoàn II Adiutrix, thủ phủ tỉnh Hạ Pannonia; Severus từng làm thống đốc Thượng Pannonia trước khi lên ngôi.'],
+    sopianae: ['Sopianae', '索皮亚奈', 'Suǒpíyànài', 'Thành nhỏ trong tỉnh Hạ Pannonia, nơi giao các đường lớn.'],
+    /* Italia */
+    roma: ['Roma', '罗马', 'Luómǎ', 'Kinh đô đế quốc, khoảng một triệu dân; đấu trường Colosseum, quảng trường Forum, đền Pantheon. Tường thành Servius cũ đã đổ nát – phải tới năm 271 mới xây tường mới.'],
+    capua: ['Capua', '卡普阿', 'Kǎpǔ\'ā', 'Thành giàu có của xứ Campania, có đấu trường lớn thứ hai nước Ý; nơi Spartacus khởi nghĩa năm 73 TCN.'],
+    tarentum: ['Tarentum', '塔兰托', 'Tǎlántuō', 'Thành Hy Lạp cũ ở gót chiếc ủng nước Ý, nổi tiếng nghề nhuộm và len.'],
+    rhegium: ['Rhegium', '雷吉乌姆', 'Léijíwūmǔ', 'Thành ở mũi chiếc ủng, nhìn sang đảo Sicilia qua eo Messina.'],
+    syracusae: ['Syracusae', '叙拉古', 'Xùlāgǔ', 'Thành Hy Lạp lớn nhất đảo Sicilia, quê nhà toán học Archimedes.'],
+    panormus: ['Panormus', '帕诺尔穆斯', 'Pànuò\'ěrmùsī', 'Hải cảng do người Phoenicia lập ở tây bắc Sicilia.'],
+    carales: ['Carales', '卡拉莱斯', 'Kǎlāláisī', 'Thành chính của đảo Sardinia, đất lúa mì và nơi đày người có tội.'],
+    aleria: ['Aleria', '阿莱里亚', 'Āláilǐyà', 'Thuộc địa La Mã trên bờ đông đảo Corsica.'],
+    arretium: ['Florentia', '佛罗伦提亚', 'Fóluólúntíyà', 'Thuộc địa cựu binh bên sông Arno ở xứ Etruria; gần đó là Arretium nổi tiếng đồ gốm đỏ.'],
+    bononia: ['Bononia', '博诺尼亚', 'Bónuòníyà', 'Thành bên đường Via Aemilia ở đồng bằng sông Po.'],
+    mediol: ['Mediolanum', '梅迪奥拉努姆', 'Méidí\'àolānǔmǔ', 'Thành lớn ở đồng bằng sông Po, đầu mối các đường qua dãy Alps.'],
+    genua: ['Genua', '热那亚', 'Rènàyà', 'Hải cảng xứ Liguria.'],
+    aquileia: ['Aquileia', '阿奎莱亚', 'Ākuíláiyà', 'Thành cửa ngõ phía đông bắc nước Ý, chợ hổ phách và sắt, từng bị người Marcomanni vây khoảng năm 170.'],
+    taurini: ['Augusta Taurinorum', '奥古斯塔·陶里诺鲁姆', 'Àogǔsītǎ Táolǐnuòlǔmǔ', 'Thuộc địa của người Taurini dưới chân dãy Alps, đường lên đèo sang Gallia.'],
+    ancona: ['Ancona', '安科纳', 'Ānkēnà', 'Hải cảng bên biển Adriatic, có khải hoàn môn của hoàng đế Traianus.'],
+    /* Hy Lạp – Balkan */
+    athenai: ['Athenae', '雅典', 'Yǎdiǎn', 'Thành văn hóa của đế quốc, có trường triết học do hoàng đế Marcus Aurelius cấp lương thầy giáo.'],
+    korinthos: ['Corinthus', '科林斯', 'Kēlínsī', 'Thủ phủ tỉnh Achaea trên eo đất giữa hai biển, do Caesar dựng lại năm 44 TCN.'],
+    sparta: ['Sparta', '斯巴达', 'Sībādá', 'Thành chiến binh xưa, nay sống bằng việc đón khách tới xem các lễ hội cổ.'],
+    larissa: ['Larisa', '拉里萨', 'Lālǐsà', 'Thành chính của đồng bằng Thessalia, đất nuôi ngựa.'],
+    pella: ['Thessalonica', '帖撒罗尼迦', 'Tiěsāluóníjiā', 'Thủ phủ tỉnh Macedonia bên đường Via Egnatia; Pella – kinh đô cũ của Alexandros – nằm gần đó.'],
+    ambracia: ['Nicopolis', '尼科波利斯', 'Níkēbōlìsī', '"Thành chiến thắng" do Augustus dựng sau trận Actium (31 TCN), thủ phủ tỉnh Epirus.'],
+    knossos: ['Gortyna', '戈尔蒂纳', 'Gē\'ěrdìnà', 'Thủ phủ tỉnh Creta và Cyrenaica; cung điện Knossos cổ ở gần đó đã thành phế tích.'],
+    rhodos: ['Rhodus', '罗得', 'Luódé', 'Đảo buôn bán, trường hùng biện danh tiếng; tượng thần Mặt Trời khổng lồ đã đổ vì động đất từ năm 226 TCN.'],
+    byzantion: ['Byzantium', '拜占庭', 'Bàizhàntíng', 'Theo Pescennius Niger nên bị Severus vây ba năm (193–196), tường thành bị phá, thành bị giáng xuống làm làng của Perinthus; nay đang được dựng lại.'],
+    adrian: ['Hadrianopolis', '哈德良堡', 'Hādéliáng bǎo', 'Thành do hoàng đế Hadrianus dựng ở xứ Thrace, bên sông Hebrus.'],
+    philippop: ['Philippopolis', '菲利波波利斯', 'Fēilìbōbōlìsī', 'Thành lớn nhất xứ Thrace, do Philippos II nước Macedonia dựng; có sân vận động và nhà hát.'],
+    serdica: ['Serdica', '塞尔迪卡', 'Sài\'ěrdíkǎ', 'Thành của người Thrace Serdi trên đường quân sự từ sông Danube xuống Byzantium.'],
+    naissus: ['Naissus', '奈苏斯', 'Nàisūsī', 'Thành giữ ngã ba đường của tỉnh Thượng Moesia.'],
+    scodra: ['Scodra', '斯科德拉', 'Sīkēdélā', 'Kinh đô cũ của vương quốc Illyria, nay thuộc tỉnh Dalmatia.'],
+    dyrrach: ['Dyrrachium', '底拉西乌姆', 'Dǐlāxīwūmǔ', 'Hải cảng đầu đường Via Egnatia, bến qua biển sang Brundisium.'],
+    salona: ['Salona', '萨洛纳', 'Sàluònà', 'Thủ phủ tỉnh Dalmatia bên bờ biển Adriatic.'],
+    singid: ['Singidunum', '辛吉杜努姆', 'Xīnjídùnǔmǔ', 'Đồn quân đoàn IV Flavia nơi sông Sava đổ vào sông Danube.'],
+    sarmizeg: ['Ulpia Traiana Sarmizegetusa', '萨尔米泽杰图萨', 'Sà\'ěrmǐzéjiétúsà', 'Thủ phủ tỉnh Dacia do hoàng đế Traianus lập sau khi diệt vua Decebalus (106); Dacia có nhiều mỏ vàng.'],
+    tomis: ['Tomis', '托米斯', 'Tuōmǐsī', 'Thành Hy Lạp bên Biển Đen, nơi thi sĩ Ovidius bị đày và mất (khoảng năm 17).'],
+    durostor: ['Durostorum', '杜罗斯托鲁姆', 'Dùluósītuōlǔmǔ', 'Đồn quân đoàn XI Claudia bên hạ lưu sông Danube, tỉnh Hạ Moesia.'],
+    /* bắc Biển Đen */
+    moldav: ['Petrodava', '佩特罗达瓦', 'Pèitèluódáwǎ', 'Đồn lũy trên núi của người Dacia tự do (Carpi) ở Moldavia, Ptolemy có chép tên.'],
+    olbia: ['Olbia', '奥尔比亚', 'Ào\'ěrbǐyà', 'Thành Hy Lạp ở cửa sông Bug; từ thời Antoninus Pius có quân La Mã đóng giữ.'],
+    chersones: ['Chersonesus', '克森尼索', 'Kèsēnnísuǒ', 'Thành Hy Lạp ở tây nam Krym, có quân La Mã đóng ở đồn Charax gần đó.'],
+    pantikap: ['Panticapaeum', '潘提卡彭', 'Pāntíkǎpéng', 'Kinh đô vương quốc Bosporos bên eo Kerch, sống nhờ lúa mì và cá muối.'],
+    tanais: ['Tanais', '塔奈斯', 'Tǎnàisī', 'Chợ Hy Lạp xa nhất về phía đông bắc, ở cửa sông Don (sông Tanais), nơi người du mục đem nô lệ, da thú tới đổi.'],
+    kyiv: ['Borysthenes', '博里斯泰内斯', 'Bólǐsītàinèisī', 'Trung lưu sông Dnepr – người Hy Lạp gọi là sông Borysthenes; làng nông nghiệp rải rác, chưa có thành.'],
+    poltava: ['Roxolani', '罗克索拉尼', 'Luókèsuǒlāní', 'Thảo nguyên của người Sarmatia nhánh Roxolani giữa sông Dnepr và sông Don.'],
+    /* Ba Lan – Baltic – Scandinavia */
+    gdansk: ['Gothiscandza', '哥特斯坎扎', 'Gētèsīkǎnzhā', 'Cửa sông Vistula – theo truyền thuyết Jordanes chép, nơi người Goth đổ bộ từ Scandinavia; đất người Gutones và Gepid.'],
+    prussia: ['Aestii', '埃斯蒂', 'Āisīdì', 'Đất người Aestii (Balt) – Tacitus chép họ nhặt hổ phách ven biển bán sang La Mã.'],
+    kobenh: ['Himlingøje', '希姆林厄耶', 'Xīmǔlín\'èyē', 'Đảo Zealand; mộ các thủ lĩnh ở Himlingøje chôn nhiều đồ đồng, đồ thủy tinh La Mã – có lẽ là trung tâm quyền lực lớn nhất Scandinavia thế kỷ 3.'],
+    jylland: ['Cimbrica Chersonesus', '辛布里半岛', 'Xīnbùlǐ bàndǎo', 'Bán đảo Jylland, quê người Cimbri cũ; đầm lầy Illerup gần đây chôn vũ khí của cả một đạo quân bị đánh bại khoảng năm 205.'],
+    lund: ['Uppåkra', '乌普奥克拉', 'Wūpǔ\'àokèlā', 'Làng lớn có đền thờ ở Scania, trung tâm quyền lực và buôn bán suốt nghìn năm thời đồ sắt.'],
+    uppsala: ['Suiones', '苏伊奥内斯', 'Sūyī\'àonèisī', 'Đất người Suiones (Svear) – Tacitus chép họ có thuyền chiến mạnh và một vị vua nắm trọn quyền.'],
+    /* Bắc Phi – Ai Cập */
+    tingis: ['Tingis', '廷吉斯', 'Tíngjísī', 'Thủ phủ tỉnh Mauretania Tingitana bên eo biển Gibraltar.'],
+    volubilis: ['Volubilis', '沃吕比利斯', 'Wòlǚbǐlìsī', 'Thành xa nhất của La Mã ở Maroc, giàu dầu ô liu; thống đốc thường lập hòa ước với các tù trưởng Mauri ở đây.'],
+    marrak: ['Atlas', '阿特拉斯', 'Ātèlāsī', 'Đồng bằng dưới chân dãy núi Atlas, đất các bộ Berber như Autololes, ngoài biên giới La Mã.'],
+    iol: ['Caesarea (Mauretania)', '毛里塔尼亚凯撒利亚', 'Máolǐtǎníyà Kǎisǎlìyà', 'Kinh đô cũ của vua Juba II, nay là thủ phủ tỉnh Mauretania Caesariensis; quê của Macrinus.'],
+    cirta: ['Cirta', '锡尔塔', 'Xī\'ěrtǎ', 'Kinh đô cũ của vua Numidia Masinissa trên vách đá cao; Severus vừa tách Numidia thành tỉnh riêng.'],
+    carthago: ['Carthago', '迦太基', 'Jiātàijī', 'Dựng lại thành thuộc địa La Mã, nay là thành lớn thứ hai phía tây đế quốc; quê nhà văn Kitô giáo Tertullianus.'],
+    leptis: ['Leptis Magna', '大莱普提斯', 'Dà Láipǔtísī', 'Quê hoàng đế Severus; ông đang cho xây quảng trường, đại sảnh basilica, bến cảng mới cực kỳ tráng lệ.'],
+    cyrene: ['Cyrene', '昔兰尼', 'Xīlánní', 'Thành Hy Lạp ở Libya, từng giàu nhờ cây thuốc silphium nay đã tuyệt chủng; bị tàn phá trong cuộc nổi dậy của người Do Thái năm 115–117.'],
+    alexand: ['Alexandria', '亚历山大里亚', 'Yàlìshāndàlǐyà', 'Thành lớn thứ hai đế quốc, có hải đăng Pharos, thư viện, đền Serapis và lăng Alexandros; kho lúa của thành Roma đi ra từ cảng này.'],
+    memphis: ['Memphis', '孟菲斯', 'Mèngfēisī', 'Kinh đô cổ của Ai Cập, gần các kim tự tháp Saqqara, Giza; có đền thờ bò thần Apis.'],
+    thebai: ['Thebae', '底比斯', 'Dǐbǐsī', 'Thành Thebes cổ với đền Karnak, Luxor; khách La Mã tới nghe tượng Memnon "hát" lúc rạng đông.']
   },
   /* tên thành mới (gắn vào thành gần nhất trong vòng 2,5°) */
   nameAt: [
@@ -428,21 +660,33 @@ export const SCEN = {
   ],
 
   /* thành lớn thời ấy */
-  lvl: { duongdich: 4, hamdan: 5, lacduong: 2, phekhau: 3, dailuong: 3, uyen: 4, thanhdo: 5, gianglang: 4, ngo: 4, tran: 3, namtrinh: 3, tuongbinh: 3, coloa: 4, ke: 4, lamtruy: 4, thuongdang: 3 },
-  wall: { duongdich: 3, hamdan: 3, lacduong: 1, dailuong: 3, tran: 2, dinhdao: 2, gianglang: 3, chau: 2, thanhdo: 3, namtrinh: 3, thuongdang: 3 },
+  lvl: { duongdich: 4, hamdan: 5, lacduong: 2, phekhau: 3, dailuong: 3, uyen: 4, thanhdo: 5, gianglang: 4, ngo: 4, tran: 3, namtrinh: 3, tuongbinh: 3, coloa: 4, ke: 4, lamtruy: 4, thuongdang: 3,
+    /* châu Âu – Bắc Phi (phần 6) */
+    roma: 5, alexand: 5, carthago: 4, leptis: 4, lugdunum: 4, colonia: 3, treveri: 4, mediol: 4, aquileia: 4, capua: 3, syracusae: 3, pella: 4, athenai: 3, korinthos: 3,
+    lond: 3, york: 3, tarraco: 3, corduba: 3, gades: 3, narbo: 3, massalia: 3, mogont: 3, vindob: 3, aquincum: 3, salona: 3, sarmizeg: 3, cirta: 3, memphis: 3,
+    pantikap: 3, byzantion: 2, philippop: 3, burdigala: 3, augusta: 3 },
+  wall: { duongdich: 3, hamdan: 3, lacduong: 1, dailuong: 3, tran: 2, dinhdao: 2, gianglang: 3, chau: 2, thanhdo: 3, namtrinh: 3, thuongdang: 3,
+    /* Roma chưa có tường mới (tường Aurelianus năm 271); đồn quân đoàn tường dày; Byzantium vừa bị phá tường (196) */
+    roma: 1, alexand: 2, carthago: 1, york: 3, deva: 3, colonia: 3, mogont: 3, vindob: 3, aquincum: 3, singid: 3, durostor: 3, lond: 2, treveri: 2,
+    aquileia: 2, pantikap: 2, tanais: 2, olbia: 2, chersones: 2, byzantion: 1, sarmizeg: 2, philippop: 2 },
 
   /* ---------- quan hệ lúc đầu ---------- */
   /* Lưu Bị vừa thua ở Từ Châu, đang nương Viên Thiệu – thù với Tào nhưng chưa giao chiến ở Nhữ Nam; Hắc Sơn và họ Viên thù nhau nhưng lúc này chưa đánh lớn */
+  /* châu Âu: La Mã đã thôi đánh An Tức từ năm 199 (không có hòa ước, vẫn thù); Bosporos, Marcomanni, Quadi bị ràng buộc làm chư hầu La Mã;
+     Virius Lupus vừa bỏ tiền chuộc hòa với Caledonia – năm 208 Severus mới sang đánh */
   war: [['tao', 'vien'], ['ton', 'kinh'], ['ich', 'hantrung'], ['bachte', 'tanla']],
   ally: [['vien', 'tqohoan']],
-  vassal: [['lbi', 'vien'], ['buyeo', 'congton']],
+  vassal: [['lbi', 'vien'], ['buyeo', 'congton'], ['bosporos', 'daitan'], ['marcoman', 'daitan'], ['quadi', 'daitan']],
   rel: [
     ['tao', 'lbi', -70], ['vien', 'hacson', -50], ['tao', 'ton', 10], ['vien', 'ton', 10], ['vien', 'kinh', 40], ['tao', 'kinh', -25], ['tao', 'ma', 30], ['tao', 'kimthanh', 25], ['ma', 'kimthanh', 30], ['hantrung', 'ma', 25], ['hantrung', 'kimthanh', 20],
     ['tao', 'hacson', 20], ['tao', 'giaochi', 20], ['kinh', 'giaochi', -10], ['ton', 'giaochi', 0], ['tao', 'congton', 10], ['vien', 'congton', 0],
     ['vien', 'namhungno', 30], ['vien', 'tienti', -20], ['tqohoan', 'tienti', -10], ['congton', 'caocauly', -40], ['caocauly', 'buyeo', -30],
     ['tamadai', 'tanla', -20], ['bachte', 'caocauly', -10], ['lamap', 'giaochi', -30], ['funan', 'lamap', 20],
     ['kucha', 'khotan', -10], ['kangju', 'quysuong', -10], ['quysuong', 'antuc', -15], ['quysuong', 'taysatrap', -20], ['satavahana', 'taysatrap', -40],
-    ['tqchola', 'tqpandya', -20], ['antuc', 'daitan', -50], ['armen', 'daitan', 20], ['armen', 'antuc', 10]
+    ['tqchola', 'tqpandya', -20], ['antuc', 'daitan', -50], ['armen', 'daitan', 20], ['armen', 'antuc', 10],
+    ['daitan', 'caledonia', -40], ['daitan', 'chatti', -15], ['daitan', 'goth', -5], ['daitan', 'carpi', -30], ['daitan', 'sarmat', 5], ['daitan', 'alan', -15],
+    ['daitan', 'mauri', 10], ['marcoman', 'quadi', 40], ['goth', 'carpi', -10], ['goth', 'sarmat', -15], ['sarmat', 'alan', 10], ['bosporos', 'alan', -25],
+    ['bosporos', 'sarmat', -10], ['armen', 'alan', -30], ['antuc', 'alan', -10], ['kangju', 'alan', 15], ['chatti', 'marcoman', 0]
   ],
 
   /* ---------- sáng kiến có sẵn ---------- */
@@ -457,22 +701,26 @@ export const SCEN = {
     quysuong: ['yetie', 'niugeng', 'toushi', 'chidao'], satavahana: ['yetie', 'niugeng', 'louchuan'], taysatrap: ['yetie', 'niugeng', 'toushi'],
     tqchola: ['yetie', 'niugeng', 'louchuan'], tqpandya: ['yetie', 'niugeng', 'louchuan'],
     antuc: ['yetie', 'niugeng', 'toushi', 'chidao', 'zhengguo'], daitan: ['yetie', 'niugeng', 'toushi', 'chidao', 'zhengguo', 'louchuan', 'changping'],
-    armen: ['yetie', 'niugeng', 'toushi'], funan: ['yetie', 'niugeng', 'louchuan'], lamap: ['yetie']
+    armen: ['yetie', 'niugeng', 'toushi'], funan: ['yetie', 'niugeng', 'louchuan'], lamap: ['yetie'],
+    caledonia: ['yetie'], marcoman: ['yetie', 'niugeng'], quadi: ['yetie', 'niugeng'], chatti: ['yetie', 'niugeng'], goth: ['yetie', 'niugeng'],
+    carpi: ['yetie', 'niugeng'], sarmat: ['yetie'], alan: ['yetie'], bosporos: ['yetie', 'niugeng', 'louchuan', 'toushi'], mauri: ['yetie']
   },
-  /* thể chế: Trương Lỗ cai trị bằng giáo đoàn Ngũ Đấu Mễ, nữ vương Ti Di Hô bằng "quỷ đạo" */
-  reg: { hantrung: 'thanquyen', tamadai: 'thanquyen' },
+  /* thể chế: Trương Lỗ cai trị bằng giáo đoàn Ngũ Đấu Mễ, nữ vương Ti Di Hô bằng "quỷ đạo";
+     La Mã thời Nguyên thủ (Principatus) cai trị qua các tỉnh do thống đốc của hoàng đế coi giữ – gần với quận huyện; các bộ Celt, German, Dacia, Berber là liên minh bộ lạc */
+  reg: { hantrung: 'thanquyen', tamadai: 'thanquyen', daitan: 'quanchu', bosporos: 'quanchu',
+    caledonia: 'bolac', marcoman: 'bolac', quadi: 'bolac', chatti: 'bolac', goth: 'bolac', carpi: 'bolac', sarmat: 'bolac', alan: 'bolac', mauri: 'bolac' },
 
   /* ---------- màn đầu, phò tá, hào kiệt ---------- */
-  heroes: ['tao', 'lbi', 'ton', 'vien'],
-  officerLords: ['tao', 'lbi', 'ton', 'vien', 'kinh', 'ich', 'ma', 'giaochi'],
+  heroes: ['tao', 'lbi', 'ton', 'vien', 'daitan'],
+  officerLords: ['tao', 'lbi', 'ton', 'vien', 'kinh', 'ich', 'ma', 'giaochi', 'daitan'],
   customStart: { thuong: 'dongda', nho: 'khucphu', vo: 'caono' },
   companions: { thuong: 'mitruc', nho: 'diemphu', vo: 'thaisutu' },
-  cards: { tao: ['thapdien', 'vantru'], vien: ['quyentho', 'vantru'], ton: ['boithuy', 'vantru'], lbi: ['uocphap', 'nhatnac'], kinh: ['uocphap'], ich: ['uocphap'], ma: ['boithuy'], giaochi: ['uocphap', 'nhatnac'] },
+  cards: { tao: ['thapdien', 'vantru'], vien: ['quyentho', 'vantru'], ton: ['boithuy', 'vantru'], lbi: ['uocphap', 'nhatnac'], kinh: ['uocphap'], ich: ['uocphap'], ma: ['boithuy'], giaochi: ['uocphap', 'nhatnac'], daitan: ['quyentho', 'uocphap'] },
 
   /* ---------- sự kiện cốt truyện (story.js) ---------- */
   events: [
     { id: 'tq_intro', y: 200, m: 2, actor: 'player', show: 'all', title: 'Thiên hạ năm Kiến An thứ năm', zh: '建安五年', py: 'Jiàn\'ān wǔ nián', mean: 'năm thứ năm niên hiệu Kiến An (năm 200)',
-      text: 'Nhà Hán chỉ còn danh nghĩa: Hán Hiến Đế ở Hứa đô trong tay Tào Tháo. Bắc Hoàng Hà, Viên Thiệu vừa diệt Công Tôn Toản, gom hơn mười vạn quân sắp nam hạ; Tào Tháo vừa đánh tan Lưu Bị ở Từ Châu, bắt Quan Vũ, rồi kéo về giữ Quan Độ. Lưu Bị chạy sang nương Viên Thiệu; Tôn Sách làm chủ Giang Đông; Lưu Biểu giữ Kinh Châu, Lưu Chương giữ Ích Châu, Trương Lỗ giữ Hán Trung, Mã Đằng – Hàn Toại ở Lương Châu, Công Tôn Độ ở Liêu Đông, Sĩ Nhiếp giữ yên Giao Chỉ. Ngoài cõi Hán có Quý Sương, An Tức, La Mã (Đại Tần), Phù Nam, Lâm Ấp và nữ vương Ti Di Hô của Tà Mã Đài.',
+      text: 'Nhà Hán chỉ còn danh nghĩa: Hán Hiến Đế ở Hứa đô trong tay Tào Tháo. Bắc Hoàng Hà, Viên Thiệu vừa diệt Công Tôn Toản, gom hơn mười vạn quân sắp nam hạ; Tào Tháo vừa đánh tan Lưu Bị ở Từ Châu, bắt Quan Vũ, rồi kéo về giữ Quan Độ. Lưu Bị chạy sang nương Viên Thiệu; Tôn Sách làm chủ Giang Đông; Lưu Biểu giữ Kinh Châu, Lưu Chương giữ Ích Châu, Trương Lỗ giữ Hán Trung, Mã Đằng – Hàn Toại ở Lương Châu, Công Tôn Độ ở Liêu Đông, Sĩ Nhiếp giữ yên Giao Chỉ. Ngoài cõi Hán có Quý Sương, An Tức, La Mã (Đại Tần), Phù Nam, Lâm Ấp và nữ vương Ti Di Hô của Tà Mã Đài. Ở cực tây, hoàng đế La Mã Septimius Severus đang tuần du Ai Cập; đế quốc của ông trải từ Britannia tới sông Euphrates, ngoài biên là người Caledonia, các bộ German, người Goth, người Dacia tự do, người Sarmatia, Alan và Mauri.',
       hist: 'Trận Quan Độ năm 200 quyết định ai làm chủ phương bắc; tám năm sau trận Xích Bích (208) mở ra thế chân vạc Ngụy – Thục – Ngô.',
       choices: [{ t: 'Vào trận', fx: [] }] },
 
@@ -531,6 +779,16 @@ export const SCEN = {
         { t: 'Không đánh, lo giữ vững Hà Bắc', d: 'Quách Gia giữ được sức khỏe; Ô Hoàn còn mạnh ở phía bắc.', fx: [['gen', 'tumay', 'tao'], ['loy', 'tao', 5], ['rel', 'tao', 'tqohoan', 10]] }
       ], ai: 0 },
 
+    /* châu Âu (phần 6) */
+    { id: 'tq_britannia', y: 208, m: 6, actor: 'daitan', show: 'all', need: { alive: ['caledonia'], gen: ['severus', 'caracalla', 'geta'], owns: [['daitan', 'york']] },
+      title: 'Severus sang Britannia', zh: '塞维鲁远征不列颠', py: 'Sàiwéilǔ yuǎnzhēng Bùlièdiān', mean: 'Severus viễn chinh Britannia',
+      text: 'Thống đốc Britannia gửi thư về Roma: người Caledonia và Maeatae nổi dậy, tràn xuống phá đất trong tỉnh, cần thêm quân hoặc chính hoàng đế tới. Severus đã già, bệnh gút hành hạ, nhưng muốn kéo hai con Caracalla và Geta ra khỏi cảnh ăn chơi, tranh giành ở Roma.',
+      hist: 'Năm 208 Severus cùng hoàng hậu và hai con sang Britannia, đóng triều đình ở Eboracum. Ông tự ngồi kiệu dẫn quân vào sâu đất Caledonia (209), Caracalla cầm quân đánh tiếp (210); Geta ở lại phía nam lo việc cai trị.',
+      choices: [
+        { t: 'Cả hoàng gia sang Britannia (theo sử)', d: 'Caracalla cầm đại quân ở Eboracum đánh lên Caledonia; Geta ở lại Londinium lo việc cai trị.', fx: [['war', 'daitan', 'caledonia'], ['army', 'daitan', 'york', { bo: 16, ky: 3, no: 3 }, 'caracalla'], ['gen', 'geta', 'daitan', 'lond'], ['gold', 'daitan', -300], ['pres', 'daitan', 5], ['flag', 'britannia']] },
+        { t: 'Để thống đốc tự lo, chi vàng chuộc hòa', d: 'Biên giới tạm yên nhưng tốn vàng; người Caledonia càng coi thường La Mã.', fx: [['gold', 'daitan', -200], ['rel', 'daitan', 'caledonia', 25], ['pres', 'daitan', -5]] }
+      ], ai: 0 },
+
     { id: 'tq_luubieu', y: 208, m: 8, actor: 'kinh', show: 'all', need: { alive: ['tao'], gen: ['luubieu'], owns: [['kinh', 'gianglang']] },
       title: 'Lưu Biểu mất, Kinh Châu hàng Tào', zh: '刘琮降曹', py: 'Liú Cóng xiáng Cáo', mean: 'Lưu Tông hàng Tào',
       text: 'Tháng 7 năm 208 Tào Tháo – nay là Thừa tướng – đem đại quân nam chinh. Lưu Biểu bệnh nặng rồi mất. Họ Thái và Khoái Việt muốn lập con thứ Lưu Tông; con trưởng Lưu Kỳ đang ở Giang Hạ.',
@@ -558,6 +816,16 @@ export const SCEN = {
         { t: 'Giữ thế tự chủ, đóng ải chống Ngô', d: 'Giữ được quyền tự chủ nhưng phải đối đầu với Ngô.', fx: [['rel', 'giaochi', 'ton', -40], ['war', 'ton', 'giaochi'], ['mor', 'giaochi', 10], ['pres', 'giaochi', 5]] }
       ], ai: 0 },
 
+    /* châu Âu (phần 6) */
+    { id: 'tq_severus', y: 211, m: 2, actor: 'daitan', show: 'all', need: { alive: ['daitan'], gen: ['caracalla', 'geta'] },
+      title: 'Severus qua đời ở Eboracum', zh: '塞维鲁之死', py: 'Sàiwéilǔ zhī sǐ', mean: 'cái chết của Severus',
+      text: 'Ngày 4 tháng 2 năm 211 Septimius Severus mất ở Eboracum. Cassius Dio chép lời dặn cuối của ông với hai con: "Hãy hòa thuận với nhau, làm giàu cho lính, còn mọi kẻ khác thì đừng bận tâm." Caracalla và Geta cùng làm hoàng đế, nhưng hai anh em ghét nhau tới mức chia đôi cung điện.',
+      hist: 'Hai anh em vội giảng hòa với người Caledonia, trả lại đất vừa chiếm rồi đưa tro cốt cha về Roma. Tháng 12 năm 211 Caracalla sai lính giết Geta ngay trong vòng tay mẹ.',
+      choices: [
+        { t: 'Hai con cùng nối ngôi, giảng hòa với Caledonia (theo sử)', d: 'Caracalla cầm quyền chính; đất mới chiếm ở Caledonia bị bỏ.', fx: [['kill', 'severus'], ['ruler', 'daitan', 'caracalla'], ['peace', 'daitan', 'caledonia'], ['rel', 'daitan', 'caledonia', 30], ['loy', 'daitan', -3]] },
+        { t: 'Theo chí cha, đánh tiếp Caledonia', d: 'Quân lính được thưởng hậu, hăng hái; kho vàng hao hụt.', fx: [['kill', 'severus'], ['ruler', 'daitan', 'caracalla'], ['mor', 'daitan', 10], ['gold', 'daitan', -250]] }
+      ], ai: 0 },
+
     { id: 'tq_dongquan', y: 211, m: 3, actor: 'ma', show: 'all', need: { alive: ['tao'], gen: ['madang', 'masieu'] },
       title: 'Trận Đồng Quan', zh: '潼关之战', py: 'Tóngguān zhī zhàn', mean: 'trận ải Đồng Quan',
       text: 'Mã Đằng đã vào triều làm Vệ úy từ năm 208, cả nhà ở Nghiệp; Mã Siêu ở lại cầm quân. Nay Tào Tháo sai Chung Do mượn đường đánh Trương Lỗ ở Hán Trung, các tướng Quan Tây ngờ Tào định đánh mình.',
@@ -574,6 +842,16 @@ export const SCEN = {
       choices: [
         { t: 'Nhận lời vào Thục, chờ thời lấy Ích Châu (theo sử)', d: 'Pháp Chính, Bàng Thống theo về; quân Lưu Bị tiến vào đất Thục.', fx: [['gen', 'phapchinh', 'lbi'], ['gen', 'bangthong', 'lbi'], ['army', 'lbi', 'langtrung', { bo: 12, ky: 1, no: 5 }, 'bangthong'], ['war', 'lbi', 'ich'], ['flag', 'vaothuc']] },
         { t: 'Giữ nghĩa cùng họ, chỉ giúp đánh Trương Lỗ', d: 'Kết đồng minh với Lưu Chương, cùng đánh Hán Trung; tiếng nhân nghĩa vang xa.', fx: [['ally', 'lbi', 'ich'], ['war', 'lbi', 'hantrung'], ['war', 'ich', 'hantrung'], ['pres', 'lbi', 12]] }
+      ], ai: 0 },
+
+    /* châu Âu (phần 6) */
+    { id: 'tq_antoniniana', y: 212, m: 7, actor: 'daitan', show: 'all', need: { gen: ['caracalla'] },
+      title: 'Chiếu Antoninus', zh: '安东尼努斯敕令', py: 'Āndōngnínǔsī chìlìng', mean: 'sắc lệnh của Antoninus (Caracalla)',
+      text: 'Caracalla cần thật nhiều tiền để tăng lương cho lính. Thuế thừa kế, thuế giải phóng nô lệ chỉ đánh vào công dân La Mã, mà phần đông dân các tỉnh chưa phải là công dân. Các quan bàn: ban quyền công dân cho mọi người tự do trong đế quốc.',
+      hist: 'Năm 212 sắc lệnh Constitutio Antoniniana ban quyền công dân La Mã cho gần như mọi người tự do trong đế quốc. Cassius Dio cho rằng mục đích thật là thu thêm thuế – Caracalla còn nâng thuế thừa kế từ 5% lên 10%.',
+      choices: [
+        { t: 'Ban quyền công dân cho mọi người tự do (theo sử)', d: 'Dân các tỉnh vui lòng; kho thu thêm thuế thừa kế.', fx: [['loy', 'daitan', 8], ['gold', 'daitan', 300], ['pres', 'daitan', 5]] },
+        { t: 'Giữ như cũ, quyền công dân là đặc ân', d: 'Giới quý tộc hài lòng, kho không thêm đồng nào.', fx: [['pres', 'daitan', -3]] }
       ], ai: 0 },
 
     { id: 'tq_thanhdo', y: 214, m: 5, actor: 'ich', show: 'all', need: { alive: ['lbi'], flag: 'vaothuc', gen: ['luuchuong'], owns: [['ich', 'thanhdo']] },

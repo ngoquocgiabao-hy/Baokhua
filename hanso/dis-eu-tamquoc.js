@@ -1,0 +1,47 @@
+/* Thiên tai, dịch bệnh ở châu Âu – Bắc Phi thời Tam Quốc (200 – 280), theo tư liệu có thật (phần 6).
+   Khuôn như DISASTERS trong history.js: { sc, y, m, k, at, sev, vi, text, src }
+   sc: 'tamquoc' · y: năm Công nguyên · m: tháng dương lịch (sử chỉ ghi năm thì để m = 6)
+   k: khoá trong DIS_TYPES (history.js) · at: [[kinh độ, vĩ độ, bán kính độ], …] · sev: 1 nhẹ · 2 nặng · 3 thảm hoạ.
+   Đại dịch Cyprianus (khoảng 249 – 262) – có lẽ là đậu mùa hoặc sốt xuất huyết – lan khắp đế quốc La Mã theo nhiều đợt. */
+export const DIS_EU = [
+  { sc: 'tamquoc', y: 203, m: 6, k: 'dongdat', at: [[14.43, 40.82, 0.8]], sev: 1,
+    vi: 'Núi lửa Vesuvius phun',
+    text: 'Dưới thời Severus, núi Vesuvius phun lửa lớn, tiếng gầm vang tới tận Capua – 124 năm sau trận phun vùi lấp Pompeii, Herculaneum (năm 79). Sử gia Cassius Dio – mỗi khi ở nước Ý thì sống ở Capua – chép rằng đó là điềm báo biến cố trong triều.',
+    src: 'Cassius Dio, Lịch sử La Mã q.77' },
+  { sc: 'tamquoc', y: 217, m: 8, k: 'lu', at: [[12.5, 41.9, 1.0]], sev: 2,
+    vi: 'Lũ lớn sông Tiber, sét đánh đấu trường Colosseum',
+    text: 'Ngày lễ thần lửa Vulcanus (23 tháng 8), sét đánh cháy tầng trên đấu trường Colosseum; ngay sau đó sông Tiber tràn bờ, nước ngập quảng trường Forum và các phố quanh, cuốn người đi. Đấu trường phải sửa nhiều năm mới dùng lại được.',
+    src: 'Cassius Dio q.79' },
+  { sc: 'tamquoc', y: 250, m: 6, k: 'dich', at: [[29.92, 31.2, 1.8], [31.25, 29.85, 1.2]], sev: 3,
+    vi: 'Đại dịch Cyprianus tới Ai Cập',
+    text: 'Dịch từ Ethiopia lan xuống Ai Cập rồi theo thuyền lúa khắp đế quốc. Giám mục Dionysios ở Alexandria viết: không nhà nào không có người chết, dân số thành giảm hẳn; người Kitô giáo ở lại chăm người bệnh trong khi nhiều người khác bỏ chạy.',
+    src: 'Eusebius – Lịch sử Giáo hội q.7 (chép thư của Dionysios); Pontius – Đời Cyprianus' },
+  { sc: 'tamquoc', y: 251, m: 6, k: 'dich', at: [[12.5, 41.9, 2.2]], sev: 3,
+    vi: 'Dịch ở Roma, Caesar Hostilianus chết',
+    text: 'Đại dịch tới Roma; Hostilianus – con của hoàng đế Decius vừa tử trận ở Abritus, được Trebonianus Gallus nhận làm đồng hoàng đế – chết vì dịch giữa năm 251.',
+    src: 'Aurelius Victor 30; Zosimos q.1' },
+  { sc: 'tamquoc', y: 252, m: 6, k: 'dich', at: [[10.32, 36.85, 1.8], [6.61, 36.36, 1.2]], sev: 3,
+    vi: 'Dịch ở Carthago – sách “Bàn về cái chết”',
+    text: 'Dịch tràn qua tỉnh châu Phi. Giám mục Cyprianus tả bệnh trong sách De mortalitate: tiêu chảy không dứt, sốt cháy trong người, họng lở loét, nôn mửa, mắt đỏ ngầu, có người mất chân tay, mù, điếc; ông kêu gọi tín hữu chôn cất người chết, chăm sóc cả người không cùng đạo.',
+    src: 'Cyprianus – De mortalitate; Pontius – Đời Cyprianus 9' },
+  { sc: 'tamquoc', y: 252, m: 8, k: 'han', at: [[10.32, 36.85, 2.5], [2.19, 36.6, 2.0]], sev: 2,
+    vi: 'Hạn hán, mất mùa ở châu Phi',
+    text: 'Cyprianus chép trời lâu không mưa, đồng ruộng khô cằn, lúa mì, ô liu, nho đều mất mùa, giá lương thực vọt lên; dân ngoại đạo đổ tội cho người Kitô giáo đã làm thần linh nổi giận.',
+    src: 'Cyprianus – Gửi Demetrianus (Ad Demetrianum)' },
+  { sc: 'tamquoc', y: 253, m: 6, k: 'dich', at: [[23.32, 42.7, 2.5], [27.26, 44.12, 1.8]], sev: 2,
+    vi: 'Dịch lan khắp vùng sông Danube',
+    text: 'Dưới thời Trebonianus Gallus (251–253), dịch lan khắp các tỉnh, thành thị lẫn làng quê đều tiêu điều; Moesia, Thrace vừa bị người Goth cướp phá càng thêm kiệt quệ.',
+    src: 'Zosimos q.1; Zonaras q.12' },
+  { sc: 'tamquoc', y: 262, m: 6, k: 'dich', at: [[12.5, 41.9, 2.2], [22.93, 37.94, 1.5]], sev: 3,
+    vi: 'Mỗi ngày 5.000 người chết ở Roma',
+    text: 'Đợt dịch nặng nhất của đại dịch Cyprianus: ở Roma và các thành xứ Achaea (Hy Lạp) có ngày tới 5.000 người chết. Thiếu người cày ruộng và đi lính, đế quốc càng khó chống ngoại xâm.',
+    src: 'Historia Augusta – Gallienus 5' },
+  { sc: 'tamquoc', y: 262, m: 6, k: 'dongdat', at: [[12.5, 41.9, 1.2], [21.86, 32.82, 1.2], [27.34, 37.94, 1.5]], sev: 2,
+    vi: 'Động đất lớn khắp đế quốc',
+    text: 'Năm Gallienus làm chấp chính lần thứ năm, động đất lớn rung chuyển Roma, Libya và các thành Tiểu Á: đất nứt toác, ban ngày tối sầm nhiều ngày, nước biển tràn vào nhiều thành ven bờ. Khảo cổ ở Cyrene thấy nhiều đền đài sụp đổ trong khoảng thời gian này.',
+    src: 'Historia Augusta – Gallienus 5; khảo cổ Cyrene' },
+  { sc: 'tamquoc', y: 270, m: 1, k: 'dich', at: [[21.9, 43.32, 2.0], [19.61, 44.97, 1.5]], sev: 2,
+    vi: 'Dịch trong quân Goth và La Mã ở Balkan',
+    text: 'Sau trận Naissus, quân Goth thua chạy bị đói và dịch quật ngã hàng loạt; dịch lan sang cả quân La Mã ở Sirmium, cướp đi chính hoàng đế Claudius II.',
+    src: 'Zosimos q.1; Historia Augusta – Claudius 12; Eutropius 9' }
+];
