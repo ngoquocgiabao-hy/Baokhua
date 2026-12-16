@@ -31,7 +31,7 @@ window.__hanso = { ui, get duel() { return duel; }, get map() { return map; } };
 const bootStep = (i, msg) => { const b = BOOT_STEPS[Math.min(i, BOOT_STEPS.length - 1)]; $('#bootStep').innerHTML = `${zl(b.zh, b.py, b.vi)} <br><small class="sub">${esc(msg || 'Đang dựng sa bàn…')}</small>`; $('#bootBar i').style.width = Math.round((i + 1) / BOOT_STEPS.length * 100) + '%'; return new Promise(r => setTimeout(r, 0)); };
 async function boot() {
   try {
-    await bootStep(0, 'Mở sa bàn châu Á: 126 thành, 49 nước…');
+    await bootStep(0, 'Mở sa bàn Á – Âu: ' + PROVS.length + ' thành…');
     W = buildWorld();
     await bootStep(1, 'Đắp núi, khơi sông…');
     const chars = [...new Set(FACTIONS.map(f => f.ch).concat(XG_SUR.map(x => x[1]), GENS.map(x => [...x.zh][0])))];
@@ -64,7 +64,7 @@ async function showTitle() {
     <button class="mcard" data-go="han"><div class="seal" style="--c:${han.col}" lang="zh-CN">汉</div><div><b>Lưu Bang · Hán vương</b><small>${zl('汉王', 'Hàn wáng')} · áo vải đất Bái, bị dồn vào Hán Trung</small></div></button>
     <button class="mcard" data-go="officer"><div class="seal" style="--c:#4a6a3a" lang="zh-CN">辅</div><div><b>Phò tá · làm quan, làm tướng</b><small>${zl('辅佐', 'fǔzuǒ', 'giúp chúa')} · theo một vị chúa, lập công, thăng quan, được phong vương</small></div></button>
     <button class="mcard" data-go="custom"><div class="seal" style="--c:#7a6a55" lang="zh-CN">宝</div><div><b>Hào kiệt tự lập</b><small>Chọn gia thế: Thương nhân, Nho gia hoặc Võ tướng – tự gây dựng cơ đồ</small></div></button>
-    <button class="mcard" data-go="other"><div class="seal" style="--c:#2a78c0" lang="zh-CN">王</div><div><b>Nước khác ở châu Á</b><small>18 chư hầu Trung Nguyên, Hung Nô, Âu Lạc, Nam Việt, Triều Tiên, Đông Doanh, Thân Độc, Ba Tư, Tây Á, Đông Nam Á, Siberia…</small></div></button>`}
+    <button class="mcard" data-go="other"><div class="seal" style="--c:#2a78c0" lang="zh-CN">王</div><div><b>Nước khác ở châu Á – châu Âu</b><small>18 chư hầu Trung Nguyên, La Mã, Carthage, Macedonia, Hung Nô, Âu Lạc, Nam Việt, Triều Tiên, Đông Doanh, Thân Độc, Ba Tư, Tây Á, Đông Nam Á, Siberia…</small></div></button>`}
     <button class="btn w" data-go="restore" style="margin-top:2px">Mở ván từ mã sao lưu<small>Dán mã HANSO-… đã cất để chơi tiếp</small></button>
     <div class="seg" id="diffSeg">${['Dễ', 'Thường', 'Khó'].map((t, i) => `<button data-d="${i}" class="${i === diff ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   $('#title').addEventListener('pointerdown', () => { audio.wake(); if (!g) audio.music(true, 'title'); }, { once: true });
@@ -88,7 +88,7 @@ function scenMenu(SCx) {
   return `<div class="note" style="margin:0">${zl(SCx.zh, SCx.py, SCx.mean)} · ${zhw(SCx.blurb || '')}</div>${(SCx.heroes || []).map(hero).join('')}
     <button class="mcard" data-go="officer"><div class="seal" style="--c:#4a6a3a" lang="zh-CN">辅</div><div><b>Phò tá · làm quan, làm tướng</b><small>${zl('辅佐', 'fǔzuǒ', 'giúp chúa')} · theo một vị chúa, lập công, thăng quan</small></div></button>
     <button class="mcard" data-go="custom"><div class="seal" style="--c:#7a6a55" lang="zh-CN">宝</div><div><b>Hào kiệt tự lập</b><small>Chọn gia thế: Thương nhân, Nho gia hoặc Võ tướng</small></div></button>
-    <button class="mcard" data-go="other"><div class="seal" style="--c:#2a78c0" lang="zh-CN">王</div><div><b>Nước khác ở châu Á</b><small>Chọn bất kỳ nước nào của thời này</small></div></button>`;
+    <button class="mcard" data-go="other"><div class="seal" style="--c:#2a78c0" lang="zh-CN">王</div><div><b>Nước khác ở châu Á – châu Âu</b><small>Chọn bất kỳ nước nào của thời này</small></div></button>`;
 }
 function pickFamily() {
   let fam = 'vo';
@@ -979,7 +979,7 @@ $('#endBtn').onclick = async () => {
 async function showEnd() {
   const win = S.over.win, d = g.dateVi(S.over.turn), O = S.off, who = O && !O.king ? g.fac(O.lord).vi : g.fac(S.player).vi;
   audio.sfx(win ? 'win' : 'lose');
-  const html = win ? `<div class="res-big win">Nhất thống châu Á!</div><div class="txt">${esc(who)} gom cả châu Á về một mối vào ${esc(d.s)}${O && !O.king ? ` – bạn là công thần khai quốc, quan đến ${esc(RANKS[O.fam][O.rank].vi)}` : ''}. Trong sử thật, chưa triều đại nào làm được điều đó.</div><div class="sub">Thắng ${S.stats.won} trận · chiếm ${S.stats.taken} thành · đấu tướng thắng ${S.stats.duelWon} · ${g.techCount(S.player)} sáng kiến${S.cheat ? ' · có dùng mật lệnh' : ''}</div><div class="row"><button class="btn pri w" data-r="new">Ván mới</button></div>`
+  const html = win ? `<div class="res-big win">Nhất thống thiên hạ!</div><div class="txt">${esc(who)} gom cả châu Á – châu Âu về một mối vào ${esc(d.s)}${O && !O.king ? ` – bạn là công thần khai quốc, quan đến ${esc(RANKS[O.fam][O.rank].vi)}` : ''}. Trong sử thật, chưa triều đại nào làm được điều đó.</div><div class="sub">Thắng ${S.stats.won} trận · chiếm ${S.stats.taken} thành · đấu tướng thắng ${S.stats.duelWon} · ${g.techCount(S.player)} sáng kiến${S.cheat ? ' · có dùng mật lệnh' : ''}</div><div class="row"><button class="btn pri w" data-r="new">Ván mới</button></div>`
     : `<div class="res-big lose">Thất bại</div><div class="txt">Cơ đồ tan vỡ vào ${esc(d.s)}. Nhưng như thơ Đỗ Mục:</div><div class="cy">${POEM.map(l => `<div class="cz" style="font-size:20px" lang="zh-CN">${esc(l.zh)}</div><div class="cp">${esc(l.py)}</div><div class="sub" style="margin-bottom:6px">${esc(l.vi)}</div>`).join('')}</div><div class="row"><button class="btn pri w" data-r="new">Quyển thổ trùng lai – chơi lại</button></div>`;
   await modal(html); g.seen('quyentho'); store.set(SAVE, null); location.reload();
 }
@@ -1077,7 +1077,7 @@ let toT = 0;
 function toast(s) { const t = $('#toast'); t.innerHTML = zhw(s); t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 2600); }
 
 /* ---------- hướng dẫn nhanh ---------- */
-const HELP = `<h3>Mục tiêu</h3><div class="sub">Gom 59 thành Trung Nguyên (như Lưu Bang năm 202 TCN) rồi tiến ra cả châu Á: thảo nguyên Hung Nô, Tây Vực, cao nguyên, Âu Lạc, Đông Nam Á, Triều Tiên, Đông Doanh, Thân Độc, Ba Tư, Tây Á, Siberia. Thắng hẳn khi mọi nước đã bị diệt hoặc thần phục. Đây là game phụ để học lịch sử: sự kiện, thành ngữ, sáng kiến đều có chú thích sử thật.</div>
+const HELP = `<h3>Mục tiêu</h3><div class="sub">Gom 59 thành Trung Nguyên (như Lưu Bang năm 202 TCN) rồi tiến ra cả châu Á – châu Âu: La Mã, Carthage, Hy Lạp, Gaul, thảo nguyên Hung Nô, Tây Vực, cao nguyên, Âu Lạc, Đông Nam Á, Triều Tiên, Đông Doanh, Thân Độc, Ba Tư, Tây Á, Siberia. Thắng hẳn khi mọi nước đã bị diệt hoặc thần phục. Đây là game phụ để học lịch sử: sự kiện, thành ngữ, sáng kiến đều có chú thích sử thật.</div>
 <h3>Mỗi tháng (một lượt)</h3><div class="sub">1. Chạm đạo quân của mình → ô xanh là nơi đi được, ô đỏ là nơi đánh được.<br>2. Chạm thành của mình → chiêu binh, xây chợ, ruộng, trại lính, tường.<br>3. Bang giao, Mưu lược (mưu kế + sáng kiến).<br>4. Bấm <b>Hết tháng</b>: các nước hành động, thu thuế, nuôi quân.</div>
 <h3>Sáng kiến 创新 (chuàngxīn)</h3><div class="sub">Mỗi tháng có điểm sáng kiến. Dùng điểm để áp dụng luyện sắt, đường sá, thủy lợi, nông nghiệp, binh khí, văn minh – từ thứ có thật năm 206 TCN (luyện sắt, kênh Trịnh Quốc) tới thứ "vượt thời đại" (bàn đạp ngựa, lúa Chiêm Thành, thuốc súng). Lâu thuyền mở đường vượt eo biển sang Nhật Bản.</div>
 <h3>Điều quân (gộp, tách, quân đoàn)</h3><div class="sub">Chạm một đạo quân → mục <b>Điều quân</b>: gộp các đạo cùng chỗ, tách 1/2, 1/3 hoặc tách riêng kỵ binh, bổ sung quân thẳng vào đạo, để lại quân giữ thành. Mục <b>Quân đoàn</b>: cho đạo nhỏ theo một chủ lực có tướng (Hiệu úy 1 đạo, Tướng quân 2, Đại tướng quân 3, chủ tướng 3) – chủ lực đi đâu chúng kéo theo, đánh thì cùng đánh. Bảng Quân xếp các đạo theo nơi đóng, có nút gộp nhanh.</div>
@@ -1090,6 +1090,10 @@ const HELP = `<h3>Mục tiêu</h3><div class="sub">Gom 59 thành Trung Nguyên (
 <h3>Giao chiến</h3><div class="sub">Bộ binh khắc kỵ binh, kỵ binh khắc cung nỏ, cung nỏ khắc bộ binh. Tường thành, núi, cửa ải giúp bên thủ; vượt sông lớn bị trừ sức. Nhiều nước có sở trường riêng: kỵ xạ thảo nguyên, ngựa hãn huyết Đại Uyển, nỏ thần Âu Lạc, voi chiến Thân Độc, thế trận phalanx Đại Hạ.</div>
 <h3>Đất lạ</h3><div class="sub">Quân đánh xa ở phương nam (chướng khí), sa mạc, cao nguyên sẽ hao dần mỗi tháng; thành ở vùng khác văn hóa dân khó phục. Đất quá rộng thì thu thuế bị hao.</div>
 <h3>Đấu tướng</h3><div class="sub">Điện thoại: kéo nửa trái màn để chạy, nút bên phải để đánh, ra chiêu, né. Máy tính: phím mũi tên/WASD, J đánh, K và L ra chiêu, U tuyệt kỹ, Space né. Thấy dấu “!” trên đầu địch thì né ngay.</div>
+<h3>Bộ máy tự vận hành (Ủy quyền)</h3><div class="sub">Bệ hạ chỉ cần cử các chức đứng đầu: Tam công Cửu khanh (thể chế hiện đại gọi là Thủ tướng, các Bộ trưởng) và – nếu có đảng – ba ghế Ban lãnh đạo đảng. Thừa tướng / Thủ tướng cùng Ban Tổ chức tự cử người vào ghế tỉnh, quận, tự xếp đất mới vào tỉnh – quận, tự xây công trình còn thiếu theo ngân sách, tự làm đường, cứu tế, mở kỳ thi. Mỗi tháng lúc lưu ván có <b>Buổi chầu</b> (hoặc Họp Bộ Chính trị, Họp Nội các… tùy thể chế): việc đã làm, việc xin bệ hạ quyết, điều đáng lo. Bật/tắt từng việc ở Triều đình › <b>Ủy quyền</b>. Chức do bệ hạ tự cử thì bộ máy không đổi.</div>
+<h3>Người tài, kỳ thi, kiêm nhiệm</h3><div class="sub">Thiếu người thì mở kỳ thi mỗi năm (Triều đình › Bộ máy): thời Hán là Sát cử hiếu liêm 察举孝廉 (chájǔ xiàolián), thời Tam Quốc là Cửu phẩm trung chính 九品中正 (jiǔpǐn zhōngzhèng), thời Minh – Thanh là Khoa cử 科举 (kējǔ) có Trạng nguyên, Bảng nhãn, Thám hoa và Võ trạng nguyên; thể chế hiện đại thi tuyển công chức. Học cung càng nhiều càng ra người giỏi, đôi khi gặp kỳ tài. Một người kiêm được 1–4 chức tùy tài Chính, Trí; kiêm càng nhiều thì mỗi chức làm kém đi.</div>
+<h3>Bang giao, so sánh các nước</h3><div class="sub">Đặt bang giao 邦交 (bāngjiāo) – hoặc kết đồng minh, mở thương lộ, bắt thần phục – thì sứ thần gửi về số liệu nước đó: thu nhập, kho, sáng kiến, phát triển. Bảng <b>So sánh các nước</b> ở đầu thẻ Bang giao xếp hạng ta với các nước đã quen.</div>
+<h3>Tự chạy</h3><div class="sub">Nút ▶ cạnh Hết tháng: thời gian tự trôi từng ngày, hết tháng tự sang tháng sau; bộ máy tự quyết việc thường (sự kiện, sứ giả, giao chiến). Tự dừng khi mất thành hay bị tuyên chiến; mở bảng nào cũng tạm dừng. Tốc độ chọn trong Cài đặt.</div>
 <h3>Ba gia thế</h3><div class="sub"><b>Võ tướng</b>: quân mạnh, tướng lên cấp nhanh. <b>Nho gia</b>: du thuyết mở cổng thành, dân yên, nhiều sáng kiến và mưu kế. <b>Thương nhân</b>: giàu vàng, mua chuộc tướng và thành, chợ lương giá tốt.</div>
 <h3>Dân tâm</h3><div class="sub">Thành mới chiếm dân còn sợ. Dân tâm dưới 25, thủ binh ít, không có quân đóng thì dễ nổi dậy theo chủ cũ – nhớ để quân giữ thành.</div>`;
 

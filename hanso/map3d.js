@@ -344,6 +344,52 @@ export async function createMap(o) {
       for (let k = 0; k < 12; k++) { const an = k / 12 * 6.283; put(B.pole, s.x + Math.cos(an) * r * 1.3, s.y, s.z + Math.sin(an) * r * 1.3, 1.2, .26, 1.2, null); }
       for (let k = 0; k < 5; k++) { const u = (rnd(i, k + 40) - .5) * a * 3, v = (rnd(i, k + 60) - .5) * a * 3; if (Math.hypot(u, v) < r * 1.4) continue; put(B.cone, s.x + u, s.y, s.z + v, .14, .5, .14, '#2f4a30'); }
     },
+    celt(i, s, c, a) {   // đồn lũy trên đồi của người Celt (Gaul, Britannia, Iberia, Dacia): hàng rào cọc tròn, nhà tròn mái tranh
+      const r = a * 1.05, n = 10 + c.wall * 2;
+      for (let k = 0; k < n; k++) { const an = k / n * 6.283; put(B.pole, s.x + Math.cos(an) * r, s.y, s.z + Math.sin(an) * r, 1.3, .24 + .04 * c.wall, 1.3, null); }
+      put(B.cyl, s.x, s.y, s.z - a * .1, .34 + .03 * c.lvl, .16, .34 + .03 * c.lvl, '#8a6a48'); put(B.cone, s.x, s.y + .16, s.z - a * .1, .44 + .03 * c.lvl, .36, .44 + .03 * c.lvl, c.cap ? '#c9a04a' : '#a08a5a');
+      for (let k = 0; k < 2 + c.lvl; k++) { const an = k / (2 + c.lvl) * 6.283 + rnd(i, k) * .6, rr = r * (.55 + rnd(i, k + 5) * .25); put(B.cyl, s.x + Math.cos(an) * rr, s.y, s.z + Math.sin(an) * rr, .14, .1, .14, '#9a7a56'); put(B.cone, s.x + Math.cos(an) * rr, s.y + .1, s.z + Math.sin(an) * rr, .19, .2, .19, '#b29a66'); }
+    },
+    norse(i, s, c, a) {   // làng German – Bắc Âu: nhà dài gỗ mái dốc, hàng rào cọc, sảnh lớn của thủ lĩnh
+      put(B.house, s.x, s.y, s.z - a * .1, a * .95, .2 + .03 * c.lvl, a * .32, '#6a4a30'); put(B.prism, s.x, s.y + .2 + .03 * c.lvl, s.z - a * .1, a * 1.0, .24, a * .38, c.cap ? '#b8863a' : '#4a3a2a');
+      for (let k = 0; k < 1 + c.lvl; k++) { const u = (rnd(i, k) - .5) * a * 1.6, v = a * .35 + rnd(i, k + 30) * a * .5, ry = (rnd(i, k + 9) - .5) * .8; put(B.house, s.x + u, s.y, s.z + v, a * .5, .14, a * .2, '#7a5a3a', ry); put(B.prism, s.x + u, s.y + .14, s.z + v, a * .54, .15, a * .24, '#5a4630', ry); }
+      for (let k = 0; k < 10; k++) { const an = k / 10 * 6.283; put(B.pole, s.x + Math.cos(an) * a * 1.25, s.y, s.z + Math.sin(an) * a * 1.25, 1.2, .24, 1.2, null); }
+    },
+    castle(i, s, c, a) {   // lâu đài – thành phố trung đại Tây, Trung Âu: tường đá, tháp tròn mái nhọn, tháp chính, nhà thờ tháp chuông
+      const wh = .3 + .06 * c.wall, wc = c.siege ? '#7d7466' : '#a49d8e';
+      for (const [dx, dz, w, d] of [[0, -a, 2 * a, .15], [0, a, 2 * a, .15], [-a, 0, .15, 2 * a], [a, 0, .15, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .15, wh, d + .15, wc);
+      for (const [dx, dz] of [[-a, -a], [a, -a], [-a, a], [a, a]]) { put(B.cyl, s.x + dx, s.y, s.z + dz, .15, wh * 1.6, .15, wc); put(B.cone, s.x + dx, s.y + wh * 1.6, s.z + dz, .17, .26, .17, '#3e4a62'); }
+      put(B.tower, s.x - a * .35, s.y, s.z - a * .3, .42, .55 + .07 * c.lvl, .42, '#b4ac9c'); put(B.roof, s.x - a * .35, s.y + .55 + .07 * c.lvl, s.z - a * .3, .34, .22, .34, c.cap ? '#d8a43c' : '#3e4a62');
+      put(B.hall, s.x + a * .3, s.y, s.z - a * .2, a * .34, .3 + .03 * c.lvl, a * .7, '#cfc6b2'); put(B.prism, s.x + a * .3, s.y + .3 + .03 * c.lvl, s.z - a * .2, a * .74, .18, a * .38, '#5a5048', Math.PI / 2);
+      put(B.tower, s.x + a * .3, s.y, s.z + a * .2, .16, .55 + .08 * c.lvl, .16, '#cfc6b2'); put(B.cone, s.x + a * .3, s.y + .55 + .08 * c.lvl, s.z + a * .2, .13, .34, .13, '#4a5468');
+      for (let k = 0; k < c.lvl + 2; k++) { const u = (rnd(i, k) - .5) * a * 1.5, v = a * .45 + rnd(i, k + 50) * a * .4; put(B.house, s.x + u, s.y, s.z + v, .15, .17, .14, '#e4dccb'); put(B.prism, s.x + u, s.y + .17, s.z + v, .17, .13, .16, '#8a3e2e'); }
+    },
+    rus(i, s, c, a) {   // thành Nga – Rus: tường gỗ/gạch đỏ (kremlin), tháp mái chóp, nhà thờ mái củ hành
+      const wh = .28 + .05 * c.wall, wc = c.lvl >= 4 ? '#a5523e' : '#7a5a3c';
+      for (const [dx, dz, w, d] of [[0, -a, 2 * a, .15], [0, a, 2 * a, .15], [-a, 0, .15, 2 * a], [a, 0, .15, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .15, wh, d + .15, wc);
+      for (const [dx, dz] of [[-a, -a], [a, -a], [-a, a], [a, a]]) { put(B.tower, s.x + dx, s.y, s.z + dz, .24, wh * 1.55, .24, wc); put(B.cone, s.x + dx, s.y + wh * 1.55, s.z + dz, .17, .3, .17, '#3e5a42'); }
+      const cx = s.x + a * .05, cz = s.z - a * .15; put(B.hall, cx, s.y, cz, a * .5, .3 + .03 * c.lvl, a * .5, '#efe8da');
+      put(B.cyl, cx, s.y + .3 + .03 * c.lvl, cz, .09, .18, .09, '#efe8da'); put(B.dome, cx, s.y + .48 + .03 * c.lvl, cz, .12, .2, .12, c.cap ? '#e2b23c' : '#3a6aa8'); put(B.cone, cx, s.y + .66 + .03 * c.lvl, cz, .03, .14, .03, '#e2b23c');
+      if (c.lvl >= 3) for (const [dx, dz] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) put(B.dome, cx + dx * a, s.y + .3 + .03 * c.lvl, cz + dz * a, .07, .12, .07, c.cap ? '#e2b23c' : '#4a8a5a');
+      for (let k = 0; k < c.lvl + 1; k++) { const u = (rnd(i, k) - .5) * a * 1.5, v = a * .45 + rnd(i, k + 50) * a * .4; put(B.house, s.x + u, s.y, s.z + v, .16, .14, .15, '#8a6a48'); put(B.prism, s.x + u, s.y + .14, s.z + v, .18, .12, .17, '#5a4632'); }
+    },
+    baroque(i, s, c, a) {   // thành châu Âu thế kỷ 17–18: pháo đài góc nhọn, cung điện mái vòm, nhà thờ, phố mái xám
+      const wh = .22 + .05 * c.wall, wc = '#b0a892';
+      for (const [dx, dz, w, d] of [[0, -a, 2 * a, .2], [0, a, 2 * a, .2], [-a, 0, .2, 2 * a], [a, 0, .2, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .2, wh, d + .2, wc);
+      for (const [dx, dz] of [[-a, -a], [a, -a], [-a, a], [a, a], [0, -a], [0, a], [-a, 0], [a, 0]]) put(B.wall, s.x + dx * 1.08, s.y, s.z + dz * 1.08, .32, wh, .32, wc, Math.PI / 4);
+      put(B.hall, s.x, s.y, s.z - a * .25, a * 1.1, .3 + .03 * c.lvl, a * .34, '#ece3cf'); put(B.roof, s.x, s.y + .3 + .03 * c.lvl, s.z - a * .25, a * .62, .12, a * .2, '#5a6a74');
+      put(B.cyl, s.x, s.y + .3 + .03 * c.lvl, s.z - a * .25, .13, .12, .13, '#ece3cf'); put(B.dome, s.x, s.y + .42 + .03 * c.lvl, s.z - a * .25, .15, .18, .15, c.cap ? '#d8b04a' : '#6a8a8a');
+      for (let k = 0; k < c.lvl + 2; k++) { const u = (rnd(i, k) - .5) * a * 1.6, v = a * .25 + rnd(i, k + 50) * a * .55; put(B.house, s.x + u, s.y, s.z + v, .17, .2, .15, '#e6dcc8'); put(B.roof, s.x + u, s.y + .2, s.z + v, .14, .1, .12, '#56606a'); }
+    },
+    egypt(i, s, c, a) {   // thành Ai Cập: đền có cổng tháp môn, cột tháp nhọn obelisk, nhà mái bằng, cây chà là; kinh đô có kim tự tháp
+      const tc = '#d8c49a';
+      put(B.tower, s.x - a * .32, s.y, s.z - a * .3, a * .34, .42 + .04 * c.lvl, .16, tc); put(B.tower, s.x + a * .32, s.y, s.z - a * .3, a * .34, .42 + .04 * c.lvl, .16, tc);
+      put(B.hall, s.x, s.y, s.z - a * .62, a * .7, .24, a * .5, '#e2d2aa');
+      for (const dx of [-.12, .12]) { put(B.cyl, s.x + dx * a, s.y, s.z - a * .05, .025, .5, .025, '#c4a46a'); put(B.cone, s.x + dx * a, s.y + .5, s.z - a * .05, .03, .06, .03, '#e2c26a'); }
+      if (c.cap) put(B.roof, s.x + a * 1.15, s.y, s.z - a * .5, a * .62, a * .7, a * .62, '#e0cc98');
+      for (let k = 0; k < c.lvl + 2; k++) { const u = (rnd(i, k) - .5) * a * 1.6, v = a * .2 + rnd(i, k + 50) * a * .6; put(B.house, s.x + u, s.y, s.z + v, .17, .13, .16, '#e8dcc0'); }
+      for (let k = 0; k < 3; k++) { const u = (rnd(i, k + 70) - .5) * a * 2.6, v = (rnd(i, k + 80) - .2) * a * 2; put(B.pole, s.x + u, s.y, s.z + v, 1, .3, 1, null); put(B.cone, s.x + u, s.y + .3, s.z + v, .12, .06, .12, '#4a7a3a'); }
+    },
     roman(i, s, c, a) {   // thành châu Âu (La Mã, Byzantine, pháo đài thực dân): tường đá xám, tháp tròn, nhà thờ mái vòm
       const wh = .3 + .05 * c.wall;
       for (const [dx, dz, w, d] of [[0, -a, 2 * a, .16], [0, a, 2 * a, .16], [-a, 0, .16, 2 * a], [a, 0, .16, 2 * a]]) put(B.wall, s.x + dx, s.y, s.z + dz, w + .16, wh, d + .16, '#a8a49a');
