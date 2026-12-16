@@ -2,7 +2,7 @@
    Thuần JS (không DOM) để kiểm thử trong Node. Giao tiếp với giao diện qua `io` (hàm async). */
 import * as G from './geo.js';
 import { WD } from './world-data.js';
-import { PROVS, FACTIONS, GENS, CARDS, CY, ITEMS, FAMILIES, ROUTES, STRAITS, TECHS, TRAITS, RANKS, GEN_RANKS, CN_COUNT, OFFICES, GOV_TITLE, NOBLE, FORGE, ARMORY, WORKS, XG_SUR, XG_GIV, RESOURCES, BUILD_ADD } from './data.js';
+import { PROVS, FACTIONS, GENS, CARDS, CY, ITEMS, FAMILIES, ROUTES, STRAITS, TECHS, TRAITS, RANKS, GEN_RANKS, CN_COUNT, OFFICES, GOV_TITLE, NOBLE, FORGE, ARMORY, WORKS, XG_SUR, XG_GIV, RESOURCES, BUILD_ADD, HANSO_DIPLO } from './data.js';
 import { EVENTS } from './events.js';
 import { HANSO, scenSync, ownerAt } from './scen.js';
 import { compileStory } from './story.js';
@@ -31,7 +31,8 @@ const BLOCK = [['namtrinh', 'phekhau'], ['taythanh', 'phekhau']];   // sạn đ�
 const START_TECH = { tn: ['yetie', 'niugeng', 'liannu'], so: ['toushi'], han: ['zhengguo', 'dujiang'], ung: ['zhengguo', 'chidao'], tac: ['chidao'], dich: ['chidao'], yen: ['sinan'],
   hungno: ['yetie'], khautu: ['yetie'], vudien: ['yetie'], daiuyen: ['yetie'], daiha: ['yetie', 'toushi', 'niugeng'], dien: ['niugeng'], namviet: ['yetie', 'niugeng', 'lingqu'],
   aulac: ['liannu', 'niugeng'], cotrieutien: ['yetie'], khongtuoc: ['yetie', 'niugeng', 'toushi'], andala: ['niugeng'] };
-Object.assign(START_TECH, { greek: ['yetie', 'niugeng', 'toushi'], persia: ['yetie', 'niugeng', 'toushi'], india: ['yetie', 'niugeng'], arab: ['niugeng', 'sinan'] });   // nước văn minh cổ ngoài Trung Hoa
+Object.assign(START_TECH, { greek: ['yetie', 'niugeng', 'toushi'], persia: ['yetie', 'niugeng', 'toushi'], india: ['yetie', 'niugeng'], arab: ['niugeng', 'sinan'] });
+Object.assign(START_TECH, { roman: ['yetie', 'niugeng', 'toushi'], egypt: ['yetie', 'niugeng', 'toushi'], celt: ['yetie'], norse: ['yetie'] });   // phần 6: châu Âu – Bắc Phi   // nước văn minh cổ ngoài Trung Hoa
 export const ERA_NEED = [0, 3, 6, 10, 14, 20];   // số sáng kiến phải có trước khi nghĩ tới thời kỳ sau
 export const MONTH_VI = m => 'tháng ' + m;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -74,6 +75,13 @@ function rng(S) { let t = (S.rs = (S.rs + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t
 /* ---------- nâng ván cũ lên bản mới (giữ ván người chơi đang chơi) ---------- */
 export const SAVE_V = 6;
 const IDX = Object.fromEntries(PROVS.map((p, i) => [p.id, i]));
+/* phần 6: quan hệ đầu ván của các nước châu Âu – Bắc Phi thời Hán Sở (only = chỉ áp khi có ít nhất một nước trong danh sách – dùng khi nâng ván cũ) */
+function euDiplo(S, only) {
+  const has = (a, b) => S.F[a] && S.F[b] && (!only || only.includes(a) || only.includes(b)), setRel = (a, b, v) => { S.F[a].rel[b] = v; S.F[b].rel[a] = v; };
+  for (const [a, b, v] of HANSO_DIPLO.rel || []) if (has(a, b)) setRel(a, b, v);
+  for (const [a, b] of HANSO_DIPLO.war || []) if (has(a, b)) { S.F[a].war[b] = S.F[b].war[a] = 0; setRel(a, b, Math.min(S.F[a].rel[b] ?? 0, -40)); }
+  for (const [a, b] of HANSO_DIPLO.ally || []) if (has(a, b)) { S.F[a].ally[b] = S.F[b].ally[a] = true; setRel(a, b, Math.max(S.F[a].rel[b] ?? 0, 50)); }
+}
 export function migrate(S) {
   if (!S || !S.F || !S.P || !S.A || (S.v || 1) < 2) return null;
   /* phần 4: thời đại + thêm thành, nước, nhân vật mới của toàn châu Á vào ván cũ (giữ nguyên mọi thứ đã có) */
@@ -84,6 +92,7 @@ export function migrate(S) {
   for (let i = S.P.length; i < PROVS.length; i++) { let o = ownerAt(sc, i); if (!S.F[o] || (S.F[o].alive === false && !nF.some(f => f.id === o))) o = 'neu'; const q = PROVS[i], lvl = sc.lvl[q.id] ?? q.lvl, wall = sc.wall[q.id] ?? q.wall;
     S.P.push({ o, lvl, wall, loy: o === 'neu' ? 55 : 68, gar: +(lvl * 1.1 + wall * .8).toFixed(1), b: {}, siege: null, buff: {}, rec: 0, road: 0 }); }
   for (const g of sc.gens) if (!S.Gn[g.id]) { initGen(S, W0, g); const st = S.Gn[g.id]; if (st.f && !S.F[st.f]?.alive) st.gone = true; }
+  if (sc.id === 'hanso' && nF.length) euDiplo(S, nF.map(f => f.id));
   for (const f of nF) { const F = S.F[f.id]; if (f.neutral) continue; if (F.cap < 0 || S.P[F.cap]?.o !== f.id) { const own = S.P.map((q, i) => q.o === f.id ? i : -1).filter(i => i >= 0); F.cap = own.length ? own[0] : -1; } if (F.cap < 0) F.alive = false; }
   SC = prev;
   for (const k in S.F) { const F = S.F[k]; if (!F.reg) { const fd = sc.facMap[k] || (k === 'ta' ? S.custom?.fac : null); F.reg = sc.id === 'hanso' && k === 'so' ? 'phongkien' : regOfCulture(fd?.culture || ''); } F.pow = F.pow || 'taptrung'; F.pol = F.pol || []; }
@@ -113,6 +122,7 @@ export function newState(W, opt = {}) {
     for (const [k, v] of Object.entries(R0)) setRel('so', k, v);
     setRel('han', 'ung', -30); setRel('han', 'tac', -15); setRel('han', 'dich', -15); setRel('ung', 'tac', 40); setRel('ung', 'dich', 40); setRel('tac', 'dich', 40);
     setRel('tdu', 'ts', -50); setRel('te', 'gd', -20); setRel('te', 'tb', -20); setRel('han', 'hann', 25); setRel('ld', 'yen', -30);
+    euDiplo(S, null);
   } else {
     for (const [a, b, v] of SC.rel || []) setRel(a, b, v);
     for (const [a, b] of SC.war || []) if (S.F[a] && S.F[b]) { S.F[a].war[b] = S.F[b].war[a] = 0; setRel(a, b, Math.min(S.F[a].rel[b], -40)); }

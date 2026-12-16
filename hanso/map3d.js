@@ -208,12 +208,12 @@ export async function createMap(o) {
   const F = { sol: batch(soldierG, figMat, 1600), arc: batch(archerG, figMat, 900), cav: batch(cavG, figMat, 900), gen: batch(genG, figMat, 200),
     plate: batch(new THREE.CylinderGeometry(1, 1.06, .12, 24).translate(0, .06, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, metalness: .2 }), 220) };
   /* bảng chữ cho cờ hiệu */
-  /* bảng chữ cờ hiệu: 16×16 ô (256 chữ), dựng lại khi đổi thời đại (con dấu các nước mỗi thời một khác) */
-  let chIdx = {}; const atl = document.createElement('canvas'); atl.width = atl.height = 1024;
-  function drawAtlas(chars) { const CH = [...new Set(['宝', '义', '豪'].concat(chars || []))].slice(0, 256); chIdx = {}; CH.forEach((c, k) => { chIdx[c] = k; });
-    const a = atl.getContext('2d'); a.fillStyle = '#000'; a.fillRect(0, 0, 1024, 1024); a.fillStyle = '#fff'; a.textAlign = 'center'; a.textBaseline = 'middle';
+  /* bảng chữ cờ hiệu: 32×16 ô (512 chữ), dựng lại khi đổi thời đại (con dấu các nước mỗi thời một khác) */
+  let chIdx = {}; const atl = document.createElement('canvas'); atl.width = 2048; atl.height = 1024;
+  function drawAtlas(chars) { const CH = [...new Set(['宝', '义', '豪'].concat(chars || []))].slice(0, 512); chIdx = {}; CH.forEach((c, k) => { chIdx[c] = k; });
+    const a = atl.getContext('2d'); a.fillStyle = '#000'; a.fillRect(0, 0, 2048, 1024); a.fillStyle = '#fff'; a.textAlign = 'center'; a.textBaseline = 'middle';
     a.font = 'bold 52px "Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun","Noto Sans SC","PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",serif';
-    CH.forEach((c, k) => a.fillText(c, (k % 16) * 64 + 32, ((k / 16) | 0) * 64 + 35)); }
+    CH.forEach((c, k) => a.fillText(c, (k % 32) * 64 + 32, ((k / 32) | 0) * 64 + 35)); }
   drawAtlas(o.chars);
   const atlTex = new THREE.CanvasTexture(atl); atlTex.colorSpace = THREE.NoColorSpace;
   const flagG = new THREE.PlaneGeometry(1, .64, 8, 1).translate(.5, 0, 0), FN = n + 260;
@@ -225,9 +225,9 @@ export async function createMap(o) {
         p.z += sin(uT * 3.1 + aPh + w * 5.0) * 0.12 * w; p.y += sin(uT * 2.3 + aPh + w * 4.0) * 0.03 * w;
         gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0); }`,
     fragmentShader: `uniform sampler2D uA; varying vec2 vUv; varying vec3 vCo; varying float vCh;
-      void main(){ vec2 cell = vec2(mod(vCh, 16.0), floor(vCh / 16.0));
+      void main(){ vec2 cell = vec2(mod(vCh, 32.0), floor(vCh / 32.0));
         vec2 px = vec2(cell.x * 64.0 + 32.0 + (vUv.x - 0.55) * 1.5625 * 64.0, cell.y * 64.0 + 34.0 + (0.5 - vUv.y) * 64.0);
-        float m = texture2D(uA, vec2(px.x / 1024.0, 1.0 - px.y / 1024.0)).r * step(abs(vUv.x - 0.55), 0.3);
+        float m = texture2D(uA, vec2(px.x / 2048.0, 1.0 - px.y / 1024.0)).r * step(abs(vUv.x - 0.55), 0.3);
         float edge = step(0.92, vUv.x) + step(vUv.y, 0.06) + step(0.94, vUv.y);
         vec3 col = mix(vCo, vec3(1.0, 0.97, 0.88), m); col = mix(col, vCo * 0.45, clamp(edge, 0.0, 1.0) * (1.0 - m));
         float sh = 0.82 + 0.18 * sin(vUv.x * 9.0); gl_FragColor = vec4(col * sh, 1.0);

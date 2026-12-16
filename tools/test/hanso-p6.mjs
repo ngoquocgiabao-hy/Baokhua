@@ -49,7 +49,7 @@ else for (const L of SCEN_LIST) {
   const sc = await loadScen(L.id); useScen(sc); await loadChron(L.id);
   const eu = PROVS.map((p, i) => i).filter(i => i >= PROVS.findIndex(p => p.id === 'lond')), own = eu.map(i => ownerAt(sc, i)), facs = new Set(own.filter(o => o !== 'neu'));
   const S2 = newState(W, { scen: L.id, seed: 9 }), g2 = new Game(W, S2, io); await play(g2, 6);
-  ok(own.filter(o => o !== 'neu').length >= eu.length * .5, `${L.id}: châu Âu có chủ ${own.filter(o => o !== 'neu').length}/${eu.length}`);
+  ok(own.filter(o => o !== 'neu').length >= eu.length * (L.id === 'hanso' ? .4 : .6),   /* năm 206 TCN phần lớn Bắc, Đông Âu là đất bộ lạc */ `${L.id}: châu Âu có chủ ${own.filter(o => o !== 'neu').length}/${eu.length}`);
   console.log(`thời ${L.id}: ${facs.size} nước châu Âu – Bắc Phi, ${own.filter(o => o !== 'neu').length}/${eu.length} thành có chủ, ${sc.factions.length} nước cả sa bàn, chạy tới ${g2.dateVi().s}`);
 }
 console.error = ce; ok(!errs.length, 'lỗi khi chạy: ' + errs.slice(0, 3).join(' | '));

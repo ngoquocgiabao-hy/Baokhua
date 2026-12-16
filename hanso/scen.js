@@ -7,7 +7,7 @@
      lvl:{ mãThành: cấp }, wall:{ mãThành: tường }, rel:[[a,b,số]], war:[[a,b]], ally:[[a,b]], vassal:[[chưHầu, chủ]],
      tech:{ mãPhe: ['all0'|'all1'|'all2'|'all3'|mãSángKiến...] }, startTech:[...], heroes:[mãPhe...], officerLords:[...],
      customStart:{ thuong, nho, vo }, companions:{ thuong, nho, vo }, cards:{ mãPhe:[...] }, events:[...] } */
-import { FACTIONS, GENS, PROVS } from './data.js';
+import { FACTIONS, GENS, PROVS, HANSO_DIPLO } from './data.js';
 
 export const SCEN_LIST = [
   { id: 'hanso', vi: 'Hán Sở tranh hùng', zh: '楚汉争霸', py: 'Chǔ Hàn zhēngbà', mean: 'Sở và Hán tranh ngôi bá chủ', y: 'năm 206 TCN', file: null },
@@ -36,7 +36,7 @@ function norm(sc) {
   sc.idx = Object.fromEntries(sc.factions.map((f, i) => [f.id, i]));
   return sc;
 }
-export const HANSO = norm({ id: 'hanso', vi: 'Hán Sở tranh hùng', zh: '楚汉争霸', py: 'Chǔ Hàn zhēngbà', y0: 206, bc: true, m0: 4, factions: FACTIONS.slice(), gens: GENS,
+export const HANSO = norm({ id: 'hanso', vi: 'Hán Sở tranh hùng', zh: '楚汉争霸', py: 'Chǔ Hàn zhēngbà', y0: 206, bc: true, m0: 4, factions: FACTIONS.slice(), gens: GENS, reg: HANSO_DIPLO.reg,
   own: null, officerLords: ['han', 'so', 'te', 'tdu', 'cg', 'yen', 'namviet', 'hungno', 'aulac'], customStart: { thuong: 'dinhdao', nho: 'khucphu', vo: 'uyen' },
   companions: { thuong: 'nhamcong', nho: 'lucgia', vo: 'vuonglang' } });
 const CACHE = { hanso: HANSO };

@@ -421,3 +421,8 @@ export const RELIEF = {
   yiliao: { vi: 'Chữa dịch, cách ly', zh: '施医药', py: 'shī yīyào', mean: 'đưa thầy thuốc, thuốc men tới vùng có dịch',
     hist: 'Năm 217 quân Nguỵ ở Cư Sào mắc dịch, Tư Mã Lãng tự đi thăm, đưa thuốc men cho lính. Thầy thuốc Trương Trọng Cảnh 张仲景 (Zhāng Zhòngjǐng) thấy họ mình hơn hai trăm người, chưa tới mười năm từ năm Kiến An thứ nhất (196) đã chết hai phần ba, bảy phần mười vì bệnh thương hàn, nên soạn "Thương hàn tạp bệnh luận" 伤寒杂病论 (Shānghán zábìng lùn). Năm 1771 Moskva lập trạm cách ly để chặn dịch hạch.' }
 };
+
+/* ---------- phần 6: thiên tai châu Âu – Bắc Phi theo ghi chép thật (mỗi thời đại một tệp) ---------- */
+import { DIS_EU as DIS_EU_HANSO, RISK_EU } from './dis-eu-hanso.js';
+import { DIS_EU as DIS_EU_TQ } from './dis-eu-tamquoc.js';
+DISASTERS.push(...DIS_EU_HANSO, ...DIS_EU_TQ); RISK.push(...(RISK_EU || []));

@@ -631,4 +631,12 @@ import { PROVS_ASIA, FACTIONS_ASIA, GENS_ASIA, REGIONS_ASIA, RES, ROUTES_ASIA, S
 PROVS.push(...PROVS_ASIA); GENS.push(...GENS_ASIA);
 FACTIONS.splice(FACTIONS.findIndex(f => f.neutral), 0, ...FACTIONS_ASIA);
 Object.assign(REGIONS, REGIONS_ASIA); Object.assign(TRAITS, TRAITS_ASIA); ROUTES.push(...ROUTES_ASIA); STRAITS.push(...STRAITS_ASIA);
-for (const p of PROVS) p.res = RES[p.id] || [];
+/* ---------- phần 6: châu Âu – Bắc Phi năm 206 TCN (nối đuôi sau thành châu Á: ván cũ giữ đúng thứ tự) ---------- */
+import { PROVS_EU, FACTIONS_EU, GENS_EU, REGIONS_EU, TRAITS_EU, ROUTES_EU, STRAITS_EU, RES_EU, PATCH_EU, PATCH_GENS_EU, REG_EU, WAR_EU, ALLY_EU, REL_EU } from './data-eu.js';
+PROVS.push(...PROVS_EU); GENS.push(...GENS_EU);
+FACTIONS.splice(FACTIONS.findIndex(f => f.neutral), 0, ...FACTIONS_EU);
+Object.assign(REGIONS, REGIONS_EU); Object.assign(TRAITS, TRAITS_EU); ROUTES.push(...ROUTES_EU); STRAITS.push(...STRAITS_EU);
+for (const [id, v] of Object.entries(PATCH_EU)) { const f = FACTIONS.find(x => x.id === id); if (f) Object.assign(f, v); }
+for (const [id, v] of Object.entries(PATCH_GENS_EU)) { const g = GENS.find(x => x.id === id); if (g) Object.assign(g, v); }
+export const HANSO_DIPLO = { reg: REG_EU, war: WAR_EU, ally: ALLY_EU, rel: REL_EU };   /* quan hệ, thể chế đầu ván của các nước châu Âu (newState thời Hán Sở đọc) */
+for (const p of PROVS) p.res = RES[p.id] || RES_EU[p.id] || [];
