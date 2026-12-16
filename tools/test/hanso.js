@@ -22,7 +22,7 @@ const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/
     const t0 = Date.now(), seen = [];
     while (Date.now() - t0 < maxMs) {
       if (await duelOn()) { await p.evaluate(() => { const R = __hanso.duel._run(); if (R) { R.autoA = true; R.ff = 4; } }); if (await p.evaluate(() => !!document.querySelector('.dres.on'))) await p.click('.dres button'); await p.waitForTimeout(400); continue; }
-      if (await modalOn()) { const t = await p.evaluate(() => (document.querySelector('#dlg h2') || document.querySelector('#dlg .res-big') || {}).textContent || ''); seen.push(t); const r = await p.evaluate(() => { const b = document.querySelector('#dlg [data-r=fight]') || document.querySelector('#dlg [data-r]'); b.click(); return b.dataset.r; }); void r; await p.waitForTimeout(300); continue; }
+      if (await modalOn()) { const t = await p.evaluate(() => (document.querySelector('#dlg h2') || document.querySelector('#dlg .res-big') || {}).textContent || ''); seen.push(t); const r = await p.evaluate(() => { const b = document.querySelector('#dlg [data-r=fight]') || document.querySelector('#dlg [data-r=x]') || document.querySelector('#dlg [data-r]'); b.click(); return b.dataset.r; }); void r; await p.waitForTimeout(300); continue; }
       if (!(await p.evaluate(() => __hanso.ui.busy()))) { await p.waitForTimeout(300); if (!(await modalOn()) && !(await duelOn()) && !(await p.evaluate(() => __hanso.ui.busy()))) break; }
       await p.waitForTimeout(250);
     }
