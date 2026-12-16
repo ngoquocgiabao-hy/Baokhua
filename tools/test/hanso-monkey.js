@@ -18,10 +18,12 @@ const SKIP_R = new Set(['new', 'reset', 'restore', 'res', 'bak', 'cheat', 'quit'
     await p.waitForFunction(() => !!(window.__hanso.g && window.__hanso.g.S), null, { timeout: 30000 }); await p.waitForTimeout(2500);
     await p.evaluate(() => { const S = __hanso.S; S.F[S.player].gold += 20000; S.F[S.player].food += 20000; });
     const kinds = { click: 0, turn: 0, modal: 0, map: 0 };
+    let duelN = 0;
     for (let i = 0; i < STEPS; i++) {
       try {
-        if (await p.evaluate(() => !document.getElementById('duel').hidden)) { await p.evaluate(() => { const R = __hanso.duel._run(); if (R) R.autoA = true; }); await p.waitForTimeout(400);
+        if (await p.evaluate(() => !document.getElementById('duel').hidden)) { duelN++; await p.evaluate(q => { const R = __hanso.duel._run(); if (R) R.autoA = true; if (q) document.querySelector('.dquit')?.click(); }, duelN > 12); await p.waitForTimeout(400);   /* máy thử vẽ chậm (đồng hồ trận chạy theo khung hình): đấu lâu thì bỏ đấu cho đỡ tốn bước */
           if (await p.evaluate(() => !!document.querySelector('.dres.on'))) await p.click('.dres button', { timeout: 1500 }).catch(() => {}); continue; }
+        duelN = 0;
         if (await p.evaluate(() => document.getElementById('modal').classList.contains('on'))) {   /* hộp thoại: điền ô chữ nếu có, bấm một nút ngẫu nhiên an toàn */
           kinds.modal++;
           const ins = await p.$$('#dlg input[type=text], #dlg input:not([type]), #dlg textarea:not([readonly])'); for (const el of ins) { if (rnd() < .7) await el.fill(['Bắc Bình', 'A', '', 'Tỉnh Mới 123'][(rnd() * 4) | 0]).catch(() => {}); }

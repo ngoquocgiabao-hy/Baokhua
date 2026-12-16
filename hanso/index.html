@@ -159,7 +159,7 @@ details.how{border:1px solid var(--line);border-radius:12px;padding:8px 10px;bac
 input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#120d0a;color:var(--ink)}
 .foot{font-size:12.5px;color:var(--mute);text-align:center;margin-top:10px}
 #toast{position:fixed;left:50%;top:calc(96px + var(--st));transform:translateX(-50%);z-index:36;background:#2a1d16;border:1px solid var(--gold);padding:8px 14px;border-radius:12px;font-size:14px;max-width:92%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
-#toast.on{opacity:1}
+#toast.on{opacity:1}body:has(#turnCard.on) #toast{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #aiBar{position:fixed;left:50%;top:calc(54px + var(--st));transform:translateX(-50%);z-index:6;background:rgba(122,29,22,.92);border:1px solid var(--gold);padding:6px 14px;border-radius:16px;font-size:13.5px;display:none}
 #aiBar.on{display:block}
 #pick{position:fixed;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);z-index:9;background:#2a1d16;border:1px solid var(--gold);padding:8px 10px 8px 14px;border-radius:14px;display:none;align-items:center;gap:10px;font-size:14px;max-width:94%}
