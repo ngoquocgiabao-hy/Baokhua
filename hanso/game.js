@@ -1120,6 +1120,7 @@ export class Game {
       let val = P.lvl * 2 + (this.fac(o)?.cap && PROVS[c.p].id === this.fac(o).cap ? 6 : 0) + (PROVS[c.p].spec ? 1.5 : 0) + (o === 'neu' ? -2.5 : 0) + (o === S.player ? 1.5 : 0) + en.length * 1.5;
       if (!(home || (home = this.homeRg(f))).has(this.W.rg[c.p])) val -= 3;
       if (f === 'han' && ['ung', 'tac', 'dich'].includes(o)) val += 3;
+      if (o === 'neu' && val < 0) continue;   /* phần 6: đất hào cường, bộ lạc nghèo và xa quê nhà thì máy không ham đánh (La Mã không nuốt cả châu Âu trong vài năm) */
       const s = val * Math.min(2.2, r) / Math.pow(c.d, .75);
       if (r > .7 - me.agg * .2 && (!best || s > best.s)) best = { p: c.p, s, r };
     }

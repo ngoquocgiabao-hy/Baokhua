@@ -36,7 +36,7 @@ export const TRAITS_EU = {
 /* ---------- các phe châu Âu – Bắc Phi năm 206 TCN ---------- */
 export const FACTIONS_EU = [
   /* Italia – Địa Trung Hải phía tây */
-  { id: 'lama', rg: 'italia', vi: 'Cộng hòa La Mã', zh: '罗马共和国', py: 'Luómǎ Gònghéguó', ch: '罗', chPy: 'Luó', col: '#a61b29', ruler: 'fabius', cap: 'roma', title: 'Thủ tịch Nguyên lão', tZh: '首席元老', tPy: 'shǒuxí yuánlǎo', agg: .75, gold: 850, food: 1100, pres: 72, mix: [7, 1, 2], trait: 'legio', culture: 'roman', sea: 1,
+  { id: 'lama', rg: 'italia', vi: 'Cộng hòa La Mã', zh: '罗马共和国', py: 'Luómǎ Gònghéguó', ch: '罗', chPy: 'Luó', col: '#a61b29', ruler: 'fabius', cap: 'roma', title: 'Thủ tịch Nguyên lão', tZh: '首席元老', tPy: 'shǒuxí yuánlǎo', agg: .55, gold: 850, food: 1100, pres: 72, mix: [7, 1, 2], trait: 'legio', culture: 'roman', sea: 1,
     note: 'Cộng hòa do Viện Nguyên lão và hai quan chấp chính (bầu mỗi năm) điều hành, không có vua. Năm 206 TCN đã qua 12 năm chiến tranh với Hannibal: mất hàng chục vạn người nhưng giữ được đồng minh Italia, chiếm Sicilia, Sardinia và đang thắng ở Hispania.' },
   { id: 'cartha', rg: 'bacphi', vi: 'Carthage', zh: '迦太基', py: 'Jiātàijī', ch: '迦', chPy: 'Jiā', col: '#5b2a86', ruler: 'hannibal', cap: 'carthago', title: 'Tổng chỉ huy', tZh: '统帅', tPy: 'tǒngshuài', agg: .7, gold: 800, food: 700, pres: 62, mix: [5, 3, 2], trait: 'tuongbinh', culture: 'greek', sea: 1,
     note: 'Đế quốc buôn bán của người Phoenicia ở Bắc Phi, do hai quan sufet và Hội đồng Trưởng lão cai trị; đánh bằng lính đánh thuê, kỵ binh Numidia và voi chiến. Năm 206 TCN Hannibal còn giữ Bruttium ở mũi Italia, nhưng ở Hispania quân Carthage sắp thua trận quyết định ở Ilipa.' },
