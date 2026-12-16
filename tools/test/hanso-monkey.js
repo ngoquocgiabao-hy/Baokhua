@@ -37,7 +37,7 @@ const SKIP_R = new Set(['new', 'reset', 'restore', 'res', 'bak', 'cheat', 'quit'
         if (x < .27) { await p.click(`#dock [data-v=${['hero', 'armies', 'court', 'cities', 'diplo', 'cards', 'log'][(rnd() * 7) | 0]}]`, { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(150); continue; }
         /* bấm một phần tử bấm được đang hiện */
         const sel = await p.evaluate(() => { const L = [...document.querySelectorAll('#panel.on [data-tab], #panel.on [data-pa], #sheet.on [data-act], #sheet.on [data-x], #panel.on #pClose, #panel.on details summary')].filter(e => !e.disabled && e.offsetParent !== null);
-          L.forEach((e, k) => e.setAttribute('data-mk', k)); return L.length; });
+          document.querySelectorAll('[data-mk]').forEach(e => e.removeAttribute('data-mk')); L.forEach((e, k) => e.setAttribute('data-mk', k)); return L.length; });
         if (!sel) { await p.click(`#dock [data-v=${['court', 'armies', 'cities'][(rnd() * 3) | 0]}]`, { timeout: 1500 }).catch(() => {}); continue; }
         const k = (rnd() * sel) | 0; kinds.click++;
         await p.evaluate(k => { const e = document.querySelector(`[data-mk="${k}"]`); e && e.scrollIntoView({ block: 'center' }); e && e.click(); }, k); await p.waitForTimeout(160);

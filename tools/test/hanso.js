@@ -104,7 +104,7 @@ const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/
   await p.click('#pBody [data-pa=appoint][data-o=thuatuong]'); await pick0();
   await p.screenshot({ path: `${OUT}/hanso-court-${W}.png` });
   await p.click('#pTabs [data-tab=quan]'); await p.waitForTimeout(200);
-  if (await p.evaluate(() => !!document.querySelector('#pBody [data-pa=banbo]'))) { await p.click('#pBody [data-pa=banbo]'); await p.waitForTimeout(400); }
+  if (await p.evaluate(() => !!document.querySelector('#pBody [data-pa=banboT]'))) { await p.click('#pBody [data-pa=banboT]'); await p.waitForTimeout(400); }   /* phần 5: ban bố tỉnh – quận một lần */
   if (await modalOn()) await settle('banbo');
   await p.screenshot({ path: `${OUT}/hanso-quan-${W}.png` });
   await p.evaluate(() => { const g = __hanso.g, c = g.capital('so'); g.build(c, 'congxuong'); __hanso.ui.openPanel('court', null, 'ren'); }); await p.waitForTimeout(300);
@@ -115,7 +115,7 @@ const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/
   if (await p.evaluate(() => !!document.querySelector('#pBody [data-pa=pol]:not([disabled])'))) { await p.click('#pBody [data-pa=pol]:not([disabled])'); await p.waitForTimeout(300); }
   await p.screenshot({ path: `${OUT}/hanso-polity-${W}.png` });
   res.polity = await p.evaluate(() => ({ reg: __hanso.S.F.so.reg, pol: __hanso.S.F.so.pol.length, hscroll: document.getElementById('pBody').scrollWidth > document.getElementById('pBody').clientWidth + 1 }));
-  res.court = await p.evaluate(() => { const g = __hanso.g, S = g.S; return { tt: !!g.offHolder('thuatuong'), quan: S.gov.quan.length, forge: S.F.so.forge || 0, hscroll: document.getElementById('pBody').scrollWidth > document.getElementById('pBody').clientWidth + 1 }; });
+  res.court = await p.evaluate(() => { const g = __hanso.g, S = g.S; return { tt: !!g.offHolder('thuatuong'), quan: S.gov.quan.length, tinh: (S.gov.tinh || []).length, forge: S.F.so.forge || 0, hscroll: document.getElementById('pBody').scrollWidth > document.getElementById('pBody').clientWidth + 1 }; });
   await p.evaluate(() => __hanso.ui.closePanel());
   /* sao lưu ván ra mã rồi khôi phục từ mã */
   await p.evaluate(() => __hanso.ui.sync());
@@ -175,7 +175,7 @@ const OLD = fs.existsSync(`${OUT}/hanso-old-so.json`) ? fs.readFileSync(`${OUT}/
     (!OLD || (res.oldSave.v >= 3 && res.oldSave.now === res.oldSave.from + 1 && res.oldSave.saved && res.oldSave.gov)) &&
     res.army3.split === res.army3.n0 + 1 && res.army3.merged === res.army3.n0 && res.army3.lead === 1 &&
     res.polity.pol >= 1 && !res.polity.hscroll && Object.entries(res.eras).every(([k, v]) => v === 'không có' || (v.scen === k && v.provs >= 1 && v.turn === 2)) &&
-    res.court.tt && res.court.quan >= 1 && res.court.forge >= 1 && !res.court.hscroll && res.backup.ok &&
+    res.court.tt && res.court.quan >= 1 && res.court.tinh >= 1 && res.court.forge >= 1 && !res.court.hscroll && res.backup.ok &&
     !errs.length && !ext.length;
   console.log(JSON.stringify(res)); await b.close(); process.exit(res.ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

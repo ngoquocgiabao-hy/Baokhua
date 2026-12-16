@@ -295,9 +295,10 @@ function showProv(p) {
 }
 async function sheetAct(act, d) {
   if (act === 'relief') { const D = (S.dis || []).find(x => x.id === +d.d); if (!D) return; await dlgRelief(D); sync(); save(); if (selP != null) showProv(selP); return; }
-  if (busy) return;
+  if (busy || !$('#sheet').classList.contains('on')) return;   /* tấm đang đóng (trượt xuống) thì không nhận bấm */
   const p = selP;
   if (act === 'army') return showArmy(+d.id);
+  if (['rec', 'build', 'merge', 'work', 'rename', 'gen', 'atk'].includes(act) && (p == null || !S.P[p])) return;   /* nút của tấm thành */
   if (act === 'rec') { const r = g.recruit(p, d.t, 2, S.player); if (r.ok) { audio.sfx('coin'); toast(`Chiêu 2.000 ${TYPE_VI[d.t].toLowerCase()} ở ${g.pn(p)}.`); } else toast(r.msg); sync(); save(); return showProv(p); }
   if (act === 'build') { const r = g.build(p, d.k); if (r.ok) { audio.sfx('build'); toast(`Đã xây ${BUILD[d.k].vi.toLowerCase()} ở ${g.pn(p)}.`); } else toast(r.msg); sync(); save(); return showProv(p); }
   if (act === 'merge') { g.merge(p, S.player); sync(); save(); return showProv(p); }
