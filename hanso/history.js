@@ -425,4 +425,6 @@ export const RELIEF = {
 /* ---------- phần 6: thiên tai châu Âu – Bắc Phi theo ghi chép thật (mỗi thời đại một tệp) ---------- */
 import { DIS_EU as DIS_EU_HANSO, RISK_EU } from './dis-eu-hanso.js';
 import { DIS_EU as DIS_EU_TQ } from './dis-eu-tamquoc.js';
-DISASTERS.push(...DIS_EU_HANSO, ...DIS_EU_TQ); RISK.push(...(RISK_EU || []));
+import { DIS_EU as DIS_EU_MINH } from './dis-eu-minh.js';
+import { DIS_EU as DIS_EU_CL } from './dis-eu-canlong.js';
+DISASTERS.push(...DIS_EU_HANSO, ...DIS_EU_TQ, ...DIS_EU_MINH, ...DIS_EU_CL); RISK.push(...(RISK_EU || []));

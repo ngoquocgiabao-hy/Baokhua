@@ -354,7 +354,8 @@ export class Game {
       const st = S.Gn[e.die]; if (!st || st.gone || e.die === S.hero?.gid || e.die === 'ta_hero' || (S.F[S.player]?.ruler === e.die)) continue;
       const nm = this.gd(e.die)?.vi || e.die, f = st.f; st.gone = true; st.cap = null; this.vacate(e.die);
       const a = this.armyOfGen(e.die); if (a) a.gen = null;
-      if (f && S.F[f]?.ruler === e.die) { const h = this.gensOf(f).sort((x, y) => this.stat(y).tong + this.stat(y).chinh - this.stat(x).tong - this.stat(x).chinh)[0]; if (h) { S.F[f].ruler = h; S.Gn[h].role = 'ruler'; } }
+      if (f && S.F[f]?.ruler === e.die) { const hr = this.gd(e.die)?.heir, ok = hr && S.Gn[hr] && !S.Gn[hr].gone && !S.Gn[hr].cap && S.Gn[hr].f === f;   /* người nối ngôi theo sử (heir) nếu còn ở nước ấy, không thì tướng giỏi nhất */
+        const h = ok ? hr : this.gensOf(f).sort((x, y) => this.stat(y).tong + this.stat(y).chinh - this.stat(x).tong - this.stat(x).chinh)[0]; if (h) { S.F[f].ruler = h; S.Gn[h].role = 'ruler'; } }
       this.news(`🕯️ ${nm} qua đời – ${e.vi} (theo sử).`, f === S.player ? 'bad' : 'gen', -1);
     }
     return out;
@@ -1040,10 +1041,10 @@ export class Game {
         this.addRel(f, top, -1.5);
         if (neigh.has(top) && this.rel(f, top) < -20 && wars.length < 2 && this.rnd() < .06 + me.agg * .06) this.declare(f, top, 'không chịu nổi thế lấn át');
       }
-      if (wars.length < 2 && this.rnd() < me.agg * .18) {   // gây chiến với láng giềng yếu
+      if (wars.length < 2 && this.rnd() < me.agg * .1) {   // gây chiến với láng giềng yếu (phần 6: thưa hơn – thế giới đổi chậm, gần nhịp sử hơn)
         const c = [...neigh].filter(t => !this.atWar(f, t) && !this.friendly(f, t) && (S.F[f].truce[t] || 0) <= S.turn && S.F[t].alive)
           .map(t => ({ t, s: pw / Math.max(1, this.power(t)) - this.rel(f, t) / 60 + (t === S.player ? .15 : 0) })).sort((a, b) => b.s - a.s)[0];
-        if (c && c.s > 1.35 && this.rel(f, c.t) < 15) this.declare(f, c.t);
+        if (c && c.s > 1.5 && this.rel(f, c.t) < 15) this.declare(f, c.t);
       }
       if (this.rnd() < .12) {   // kết đồng minh với nước có chung kẻ thù
         const c = this.facIds.filter(t => t !== f && t !== 'neu' && S.F[t].alive && !this.friendly(f, t) && !this.atWar(f, t) && wars.some(w => this.atWar(t, w)) && this.rel(f, t) > 15)[0];

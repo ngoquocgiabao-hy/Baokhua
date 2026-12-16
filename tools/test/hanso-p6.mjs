@@ -38,11 +38,11 @@ const built = g.provsOf(pl).reduce((t, p) => t + Object.keys(S.P[p].b).length, 0
 for (const k of ['bonhiem', 'banbo', 'xay', 'duong', 'cuute', 'khoacu']) g.setUq(k, false); await play(g, 1); ok(!S.gov.rep.done.length, 'tắt ủy quyền thì không tự làm');
 /* đảng + tên chức hiện đại */
 S.F[pl].regT = -99; g.cheat('bao3'); ok(g.setRegime('xhcn').ok, 'đổi sang XHCN'); ok(g.offName('thuatuong')[0] === 'Thủ tướng', 'tên chức hiện đại');
-ok(g.party() && g.setDang('tochuc', C[1] || C[0]).ok && g.dangK('tochuc') > 0, 'cử Trưởng ban Tổ chức'); ok(g.exam().vi === 'Thi tuyển công chức', 'thể chế hiện đại thi công chức');
+{ const who = g.freeOfficials('chinh')[0], r = who ? g.setDang('tochuc', who) : { ok: false, msg: 'không còn ai rảnh' }; ok(g.party() && r.ok && g.dangK('tochuc') > 0, 'cử Trưởng ban Tổ chức: ' + (r.msg || '')); } ok(g.exam().vi === 'Thi tuyển công chức', 'thể chế hiện đại thi công chức');
 ok(g.meeting()[0] === 'Họp Bộ Chính trị', 'XHCN họp Bộ Chính trị');
 /* bang giao */
-const other = g.facIds.find(f => f !== pl && f !== 'neu' && S.F[f].alive && !g.atWar(pl, f) && !g.known(f));
-ok(other && !g.known(other) && g.bangGiao(other).ok && g.known(other), 'đặt bang giao'); const st = g.facStats(other); ok(st.provs >= 0 && st.tech >= 0 && st.dev >= 0, 'số liệu nước đã bang giao');
+const other = g.facIds.find(f => f !== pl && f !== 'neu' && S.F[f].alive && !g.atWar(pl, f) && !g.known(f) && g.rel(pl, f) >= -30); S.F[pl].gold = Math.max(S.F[pl].gold, 500);
+{ const r = other ? g.bangGiao(other) : { ok: false, msg: 'không có nước' }; ok(other && r.ok && g.known(other), 'đặt bang giao: ' + (r.msg || '')); } const st = g.facStats(other); ok(st.provs >= 0 && st.tech >= 0 && st.dev >= 0, 'số liệu nước đã bang giao');
 /* châu Âu ở mỗi thời đại */
 if (EU < 0) console.log('chưa có thành châu Âu (data-eu.js)');
 else for (const L of SCEN_LIST) {
