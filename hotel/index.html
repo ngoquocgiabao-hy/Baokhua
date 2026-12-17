@@ -3162,6 +3162,24 @@ function arrive(p) {
 /* v8.1 · đường dẫn sâu: hotel/#the mở ô nhập mã thẻ (sau khi người mới chọn xong trình độ) · hotel/#market… bay tới khu đó */
 (() => {
   const H = decodeURIComponent((location.hash || '').slice(1)); if (!H) return;
+  /* 15/12 · hotel/#the=BK3M-XXXX-XXXX (nút "Vào học" sau khi trả tiền ở membership.html): tự kích hoạt mã, khách không phải chép rồi dán.
+     Xoá mã khỏi thanh địa chỉ ngay để không nằm lại khi chia sẻ link. */
+  if (/^the=/i.test(H)) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    redeemCard(H.slice(4)).then(r => {
+      let k = 0; const w = setInterval(() => {
+        k++; const busy = ovOpen || document.querySelector('.onb:not([hidden])') || Journey.open || Tut.active;
+        if (!(Scene.W && !busy) && k < 240) return; clearInterval(w);
+        if (!r.ok) { toast(r.msg); if (S.lv != null && !/đã kích hoạt/.test(r.msg)) Gate.code(); return; }
+        const before = S.star || 0; S.star = star(); save();
+        try { Scene.rebuild(); } catch (e) {} renderHud(); renderBuild(); Journey.refresh();
+        Snd.starUp(); vib([30, 40, 80]);
+        toast(`🎫 Đã kích hoạt ${CARD_NAME[r.kind]} · hạn tới ${new Date(S.card.until).toLocaleDateString('vi-VN')}`);
+        if (S.star > before) setTimeout(() => starUp(S.star), 2600);
+      }, 700);
+    });
+    return;
+  }
   let n = 0; const t = setInterval(() => {
     n++; const busy = ovOpen || document.querySelector('.onb:not([hidden])') || Journey.open || Tut.active;
     if (H === 'the') { if (S.lv != null && !busy) { clearInterval(t); Gate.code(); } }
