@@ -2086,7 +2086,7 @@ const Player = {
       lsSet('bk_lop_ten', n); go.disabled = true; go.textContent = 'Đang tìm phòng…';
       st.pin = p; st.ten = n; st.pid = 'hs-' + uid(); this.connect(false);
     }}, ...stag([
-      h('div', {class: 'brand', style: 'justify-content:center'}, h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}), h('div', null, h('h1', null, 'Vào lớp đua top'), h('p', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · qiǎngdá'))),
+      h('div', {class: 'brand', style: 'justify-content:center'}, h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}), h('div', null, h('h1', null, 'Vào lớp đua top'), h('p', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · qiǎngdá – thi giành trả lời'))),
       err ? h('div', {class: 'warn', style: 'text-align:center;font-size:15px'}, err) : null,
       this.accLine(), back, pinI, nameI, go,
       h('p', {class: 'mut small', style: 'text-align:center;margin:0'}, 'Dành cho người học từ 16 tuổi. Chỉ ghi tên gọi hoặc biệt danh; không ghi họ tên đầy đủ, số điện thoại, nơi học hay nơi làm.')].filter(Boolean))));
