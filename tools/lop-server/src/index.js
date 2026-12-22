@@ -86,6 +86,7 @@ const GOI = {
   the1y: {ten: 'Thẻ tự học 1 năm', gia: 299000, the: 'BK1Y', lop: false},
   lop8:  {ten: 'Lớp 8 buổi cùng Bảo', gia: 1200000, the: 'BK3M', lop: true}
 };
+const DEM_BUOC = ['trang', 'goi', 'qr'];   // mốc phễu trang gửi lên (tạo đơn, đã trả đếm từ don_hang)
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // không có O, I, 0, 1 (dễ nhầm)
 function randCode(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); let s = ''; for (const x of a) s += CODE_CHARS[x % CODE_CHARS.length]; return s; }
 async function admin(req, env) {
@@ -235,6 +236,15 @@ async function api(req, env, url) {
     if (!row) throw new HttpError(404, 'Không thấy đơn');
     return json(Object.assign(row, {ten: (GOI[row.goi] || {}).ten || row.goi, tu_dong: !!env.SEPAY_API_KEY}));
   }
+  /* Phễu bán thẻ (15/12): trang gửi 1 mốc, máy chủ cộng 1 vào ô (ngày giờ VN, mốc). Body text/plain để sendBeacon không cần hỏi trước CORS. */
+  if (p === '/api/dem' && M === 'POST') {
+    const b = await readJson(req);
+    const buoc = String(b && b.b || '');
+    if (!DEM_BUOC.includes(buoc)) throw new HttpError(400, 'Mốc không hợp lệ');
+    const ngay = new Date(Date.now() + TZ_MS).toISOString().slice(0, 10);
+    await env.DB.prepare('INSERT INTO dem_ngay (ngay, buoc, n) VALUES (?1, ?2, 1) ON CONFLICT(ngay, buoc) DO UPDATE SET n = n + 1').bind(ngay, buoc).run();
+    return new Response(null, {status: 204});
+  }
   // Webhook SePay: ngân hàng báo tiền vào → khớp mã đơn trong nội dung → cấp mã ngay.
   if (p === '/api/sepay' && M === 'POST') {
     if (!env.SEPAY_API_KEY || (req.headers.get('Authorization') || '') !== 'Apikey ' + env.SEPAY_API_KEY) throw new HttpError(401, 'Sai khoá webhook');
@@ -259,6 +269,23 @@ async function api(req, env, url) {
     const row = await env.DB.prepare('SELECT so_tien FROM don_hang WHERE ma = ?1').bind(m[1]).first();
     if (!row) throw new HttpError(404, 'Không thấy đơn');
     return json({ket_qua: await payOrder(env, m[1], row.so_tien, 'quan_tri', 'qt-' + m[1])});
+  }
+  // Quản trị: phễu bán thẻ theo ngày. ?ngay=14 → 14 ngày gần nhất: trang → goi → qr → tạo đơn → đã trả.
+  if (p === '/api/quan-tri/pheu' && M === 'GET') {
+    const ngay = Math.max(1, Math.min(90, +url.searchParams.get('ngay') || 14));
+    const now = Date.now(), vn = t => new Date(t + TZ_MS).toISOString().slice(0, 10), tu = vn(now - (ngay - 1) * 864e5);
+    const d = await env.DB.prepare('SELECT ngay, buoc, n FROM dem_ngay WHERE ngay >= ?1').bind(tu).all();
+    const o = await env.DB.prepare('SELECT tao_luc, tra_luc, trang_thai FROM don_hang WHERE tao_luc >= ?1').bind(now - (ngay + 1) * 864e5).all();
+    const rows = {};
+    for (let i = ngay - 1; i >= 0; i--) rows[vn(now - i * 864e5)] = {trang: 0, goi: 0, qr: 0, don: 0, tra: 0};
+    for (const x of d.results || []) if (rows[x.ngay]) rows[x.ngay][x.buoc] = x.n;
+    for (const x of o.results || []) {
+      const a = rows[vn(x.tao_luc)]; if (a) a.don++;
+      if (x.trang_thai === 'da_tra' && x.tra_luc) { const b = rows[vn(x.tra_luc)]; if (b) b.tra++; }
+    }
+    const tong = {trang: 0, goi: 0, qr: 0, don: 0, tra: 0};
+    for (const k in rows) for (const b in tong) tong[b] += rows[k][b];
+    return json({ngay, tong, theo_ngay: Object.keys(rows).map(k => Object.assign({ngay: k}, rows[k]))});
   }
   // Quản trị: số liệu phòng chơi (V7 mục 2). ?ngay=7 → khoảng N ngày gần nhất + 6 tuần (thứ Hai–Chủ nhật, giờ VN).
   if (p === '/api/quan-tri/so-lieu' && M === 'GET') {

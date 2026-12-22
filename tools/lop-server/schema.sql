@@ -53,6 +53,15 @@ CREATE TABLE IF NOT EXISTS kho_ma (
 );
 CREATE INDEX IF NOT EXISTS kho_ma_loai ON kho_ma(loai, don);
 
+-- Phễu bán thẻ (15/12): mỗi ô chỉ là 1 con số theo (ngày giờ VN, mốc). Không cookie, không IP, không mã máy.
+-- Mốc: trang (mở trang chủ) · goi (mở trang Gói học) · qr (thấy mã QR chuyển khoản). Mốc 'tạo đơn' và 'đã trả' đếm từ bảng don_hang.
+CREATE TABLE IF NOT EXISTS dem_ngay (
+  ngay TEXT NOT NULL,                  -- YYYY-MM-DD giờ Việt Nam
+  buoc TEXT NOT NULL,
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (ngay, buoc)
+);
+
 -- Số liệu phòng chơi (Hiến chương V7 mục 2: giáo viên mở phòng mỗi tuần, lượt học sinh vào phòng).
 -- Chỉ có con số: không PIN, không biệt danh, không mã học sinh. "gv" là dấu băm của mã ngẫu nhiên
 -- trên máy giáo viên (không gắn với tên hay tài khoản), chỉ để đếm số giáo viên khác nhau.
