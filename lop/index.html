@@ -867,14 +867,16 @@ const Cloud = {
   async register(ten) { const j = await this.api('/api/gv', {method: 'POST', body: {ten, dong_y: true}}); this.setMe({id: j.id, token: j.token, ten: j.ten, dk: j.dieu_khoan, luc: Date.now()}); this.status('ok'); return j; },
   push(g) { if (!this.ok() || !g) return; this.q.add(g.id); clearTimeout(this.t); this.status('dang'); this.t = setTimeout(() => this.flush(), 2500); },
   async flush() {
-    clearTimeout(this.t); const ids = [...this.q]; this.q.clear(); if (!ids.length) return;
+    clearTimeout(this.t); const ids = [...this.q]; let hong = 0; this.q.clear(); if (!ids.length) return true;
     for (const id of ids) {
       const g = Store.gt(id); if (!g) continue;
       try { await this.api('/api/giao-trinh/' + id, {method: 'PUT', body: {du_lieu: g}}); g.dong_bo = Date.now(); Store.save(); this.status('ok'); }
-      catch (e) { if (e.status === 401) { this.setMe(null); } this.status('loi', e.message); }
+      catch (e) { hong++; if (e.status === 401) this.setMe(null); else if (!e.status || e.status >= 500) this.q.add(id); this.status('loi', e.message); }
     }
+    if (this.q.size) { clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 30000); }   // mất mạng / máy chủ bận: thử lại, hoặc ngay khi có mạng
+    return !hong;
   },
-  async pushAll() { Store.d.gts.forEach(g => this.q.add(g.id)); await this.flush(); },
+  async pushAll() { Store.d.gts.forEach(g => this.q.add(g.id)); return this.flush(); },
   async pull() {
     const r = await this.api('/api/giao-trinh'); let n = 0;
     for (const x of r.ds || []) {
@@ -954,10 +956,13 @@ function gtBank(g, opt) {
   opt = opt || {}; const sel = opt.bai ? new Set(opt.bai) : null, kinds = new Set(opt.kieu || Object.keys(KIEU)), nn = g.ngon_ngu;
   const {words, sents} = gtPools(g), out = [];
   const lang = nn === 'zh' ? 'tiếng Trung' : nn === 'en' ? 'tiếng Anh' : '';
-  const dis = (pool, it, f) => {
-    const seen = new Set([it[f].trim().toLowerCase()]), same = [], rest = [];
-    shuffle(pool.slice()).forEach(x => { if (x.id !== it.id) (x.bai === it.bai ? same : rest).push(x); });
-    const r = []; for (const x of same.concat(rest)) { const v = x[f].trim().toLowerCase(); if (v && !seen.has(v)) { seen.add(v); r.push(x); } if (r.length === 3) break; }
+  // Đáp án nhiễu không được cũng đúng: bỏ mục trùng chữ, trùng nghĩa; câu nghe bỏ cả mục đồng âm (他 / 她 đều đọc tā).
+  const key = v => String(v || '').trim().toLowerCase(), am = v => key(v).replace(/[\s'’.,!?。，！？]/g, '');
+  const dis = (pool, it, f, nghe) => {
+    const seen = new Set([key(it[f])]), same = [], rest = [];
+    const trung = x => x.id === it.id || key(x.han) === key(it.han) || key(x.nghia) === key(it.nghia) || (nghe && am(it.py) && am(x.py) === am(it.py));
+    shuffle(pool.slice()).forEach(x => { if (!trung(x)) (x.bai === it.bai ? same : rest).push(x); });
+    const r = []; for (const x of same.concat(rest)) { const v = key(x[f]); if (v && !seen.has(v)) { seen.add(v); r.push(x); } if (r.length === 3) break; }
     return r;
   };
   const gt = it => it.han + (it.py ? ' (' + it.py + ')' : '') + ' – ' + it.nghia;
@@ -966,7 +971,10 @@ function gtBank(g, opt) {
     const dn = dis(words, w, 'nghia');
     if (dn.length === 3) {
       if (kinds.has('nghia')) out.push({k: `${g.id}:${w.id}:nghia`, kieu: 'nghia', item: w, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: 'Từ này nghĩa là gì?', han: w.han, pinyin: w.py, dap_an: [w.nghia, ...dn.map(x => x.nghia)], dung: 0, giai_thich: gt(w), doc: w.han}});
-      if (kinds.has('nghe')) out.push({k: `${g.id}:${w.id}:nghe`, kieu: 'nghe', item: w, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe và chọn nghĩa đúng.', han: w.han, pinyin: w.py, dap_an: [w.nghia, ...dn.map(x => x.nghia)], dung: 0, giai_thich: gt(w), doc: w.han}});
+    }
+    const da = kinds.has('nghe') ? dis(words, w, 'nghia', true) : [];
+    if (da.length === 3) {
+      out.push({k: `${g.id}:${w.id}:nghe`, kieu: 'nghe', item: w, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe và chọn nghĩa đúng.', han: w.han, pinyin: w.py, dap_an: [w.nghia, ...da.map(x => x.nghia)], dung: 0, giai_thich: gt(w), doc: w.han}});
     }
     const dh = dis(words, w, 'han');
     if (kinds.has('viet') && dh.length === 3) out.push({k: `${g.id}:${w.id}:viet`, kieu: 'viet', item: w, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: `“${w.nghia}” ${lang} là gì?`, han: '', pinyin: w.py, dap_an: [w.han, ...dh.map(x => x.han)], dap_an_py: nn === 'zh' ? [w.py, ...dh.map(x => x.py)] : [], dung: 0, giai_thich: gt(w), doc: w.han}});
@@ -974,9 +982,9 @@ function gtBank(g, opt) {
   }
   for (const s of sents) {
     if (sel && !sel.has(s.bai)) continue;
-    const ds = dis(sents, s, 'nghia'); if (ds.length < 3) continue;
-    if (kinds.has('cau')) out.push({k: `${g.id}:${s.id}:cau`, kieu: 'cau', item: s, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: 'Câu này nghĩa là gì?', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...ds.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
-    if (kinds.has('nghe')) out.push({k: `${g.id}:${s.id}:nghec`, kieu: 'nghe', item: s, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe câu và chọn nghĩa đúng.', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...ds.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
+    const ds = dis(sents, s, 'nghia'), da = kinds.has('nghe') ? dis(sents, s, 'nghia', true) : [];
+    if (kinds.has('cau') && ds.length === 3) out.push({k: `${g.id}:${s.id}:cau`, kieu: 'cau', item: s, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: 'Câu này nghĩa là gì?', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...ds.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
+    if (da.length === 3) out.push({k: `${g.id}:${s.id}:nghec`, kieu: 'nghe', item: s, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe câu và chọn nghĩa đúng.', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...da.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
   }
   return out;
 }
@@ -1664,6 +1672,7 @@ const Host = {
     this.connect();
     st.onKey = e => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (st.phase === 'end') return;   // màn kết quả: để Enter/Space bấm nút đang chọn
       if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); this.primary(); }
       else if (e.key === 'f' || e.key === 'F') fullscreen(); else if (e.key === 'p' || e.key === 'P') this.togglePy(); else if (e.key === 's' || e.key === 'S') this.speak();
     };
@@ -1693,7 +1702,7 @@ const Host = {
     else if (m.t === 'hello' && typeof m.from === 'string') this.send({t: 'room', to: m.from, ten: st.set.ten, phase: st.phase});
     else if (m.t === 'join') this.join(m.pid, m.ten, 'hs', m.th);
     else if (m.t === 'ans') this.answer(m.pid, m.qi, m.chon);
-    else if (m.t === 'roi') { const p = st.players.get(m.pid); if (p) { p.off = true; this.onPlayers(); } }
+    else if (m.t === 'roi') { const p = st.players.get(m.pid); if (p) { p.off = true; this.onPlayers(); setTimeout(() => { if (this.st === st) this.checkAll(); }, 3000); } }
   },
   join(pid, ten, kind, th) {
     const st = this.st;
@@ -1771,7 +1780,7 @@ const Host = {
   next() { const st = this.st; if (st.qi + 1 < st.qs.length) { st.qi++; this.question(); } else this.end(); },
   question(resume) {
     const st = this.st, q = st.qs[st.qi];
-    st.phase = 'q'; st.ans.clear(); st.qStart = Date.now(); st.lastSec = -1;
+    st.phase = 'q'; if (!resume) st.ans.clear(); st.qStart = Date.now(); st.lastSec = -1;
     for (const p of st.players.values()) { p.gain = 0; }
     this.send(this.qPayload(q, false));
     clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), q.giay * 1000 + 300);
@@ -1783,7 +1792,7 @@ const Host = {
       let c = q.dung; if (!right) { const wrong = q.dap_an.map((_, i) => i).filter(i => i !== q.dung); c = wrong[Math.floor(Math.random() * wrong.length)]; }
       const qi = st.qi; st.botT.push(setTimeout(() => this.answer(p.pid, qi, c), d));
     }
-    this.save(); this.render();
+    this.save(); this.render(); if (resume) this.checkAll();
     if (q.loai === 'nghe') setTimeout(() => this.speak(), 450);
   },
   answer(pid, qi, chon) {
@@ -1794,7 +1803,11 @@ const Host = {
     chon = parseInt(chon, 10); if (!(chon >= 0 && chon < q.dap_an.length)) return;
     st.ans.set(pid, {chon, ms: clamp(Date.now() - st.qStart, 0, q.giay * 1000)});
     if (p.kind === 'hs') this.send({t: 'got', to: pid, qi, chon});
-    this.drawCount();
+    if (!st.ansT) st.ansT = setTimeout(() => { st.ansT = 0; if (this.st === st) this.save(); }, 300);   // tải lại trang giữa câu không mất câu đã trả lời
+    this.drawCount(); this.checkAll();
+  },
+  checkAll() {   // mọi người đang có mặt đã trả lời thì hiện đáp án luôn
+    const st = this.st; if (!st || st.phase !== 'q') return;
     const act = this.active().length;
     if (act && [...st.ans.keys()].filter(k => { const x = st.players.get(k); return x && !x.off; }).length >= act) { clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), 600); }
   },
@@ -2217,6 +2230,8 @@ const Player = {
     bar.style.transform = 'scaleX(' + (left / limit) + ')';
     if (!RM) requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'transform ' + left + 'ms linear'; bar.style.transform = 'scaleX(0)'; }));
     if (st.chon != null) this.markPick(st.chon);
+    // Giáo viên vừa khôi phục phòng và hỏi lại đúng câu này: gửi lại đáp án đã chọn (máy giáo viên bỏ qua nếu đã có).
+    if (same && st.chon != null && m.chon == null && m.left == null && st.net) st.net.send({t: 'ans', pid: st.pid, qi: m.qi, chon: st.chon});
   },
   pick(i) {
     const st = this.st; if (st.phase !== 'q' || st.chon != null || !st.net) return;
@@ -2307,7 +2322,7 @@ const Report = {
   view(app, id) {
     const p = Store.phien(id);
     if (!p) { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy phiên này.'), h('a', {class: 'btn', href: '#lich-su'}, 'Báo cáo'))); return; }
-    const st = sessionStats(p), stamp = new Date(p.luc).toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const st = sessionStats(p), stamp = new Date(p.luc - new Date(p.luc).getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const hard = st.perQ.filter(x => x.pct < 50 && x.nAns > 0), skipped = st.perQ.filter(x => x.nAns === 0), hasBots = p.hs.some(s => s.kind === 'ao');
     const statEls = [[st.nHs, 'người chơi', ''], [st.pct, 'tỉ lệ đúng chung', '%'], [st.avg, 'điểm trung bình', ''], [hard.length, 'câu dưới 50% đúng', '']].map(([v, l, suf], i) => { const b = h('b', {class: i === 3 ? (v ? 'bad' : 'okc') : null, text: '0' + suf}); setTimeout(() => FX.count(b, 0, v, 800, suf), 150 + i * 80); return h('div', {class: 'card stat'}, b, h('span', null, l)); });
     app.append(h('div', {class: 'wrap page'},
@@ -2355,7 +2370,7 @@ const Account = {
         const t = name.value.trim(); if (!t) { toast('Nhập tên hiển thị.'); name.focus(); return; }
         if (!agree.checked) return;
         go.disabled = true; go.textContent = 'Đang đăng ký…';
-        try { await Cloud.register(t); await Cloud.pushAll(); toast('Đã đăng ký và lưu giáo trình lên máy chủ.'); route(); }
+        try { await Cloud.register(t); const du = await Cloud.pushAll(); toast(du ? 'Đã đăng ký và lưu giáo trình lên máy chủ.' : 'Đã đăng ký. Giáo trình chưa lưu hết, máy sẽ tự thử lại.'); route(); }
         catch (e) { toast(e.message || 'Không đăng ký được.'); go.disabled = false; go.textContent = 'Đăng ký và đồng bộ giáo trình'; }
       });
       box.append(h('div', {class: 'card rise'},
@@ -2371,7 +2386,7 @@ const Account = {
     box.append(h('div', {class: 'card rise'},
       h('div', {class: 'row'}, h('div', {class: 'seal', style: 'width:46px;height:46px;font-size:24px', lang: 'zh-CN', text: '师', title: '师 shī · thầy cô'}), h('div', {class: 'grow'}, h('div', {style: 'font-weight:800;font-size:18px', text: me.ten}), h('div', {class: 'mut small', text: 'Mã giáo viên …' + me.id.slice(-6) + (me.luc ? ' · đăng ký ' + fmtTime(me.luc) : '')}))),
       h('div', {class: 'row', style: 'margin-top:14px'},
-        h('button', {class: 'btn pri', onclick: async e => { e.currentTarget.disabled = true; await Cloud.pushAll(); toast('Đã lưu tất cả giáo trình lên máy chủ.'); route(); }}, ic('upload'), 'Lưu tất cả lên máy chủ'),
+        h('button', {class: 'btn pri', onclick: async e => { e.currentTarget.disabled = true; const du = await Cloud.pushAll(); toast(du ? 'Đã lưu tất cả giáo trình lên máy chủ.' : 'Chưa lưu hết: ' + (Cloud.st.msg || 'lỗi máy chủ') + '.'); route(); }}, ic('upload'), 'Lưu tất cả lên máy chủ'),
         h('button', {class: 'btn', onclick: async () => { try { const n = await Cloud.pull(); toast(n ? 'Đã tải ' + n + ' giáo trình mới hơn từ máy chủ.' : 'Máy này đã có bản mới nhất.'); route(); } catch (e) { toast(e.message); } }}, ic('download'), 'Tải từ máy chủ')),
       h('h3', null, 'Dùng trên máy khác'),
       h('p', {class: 'mut small'}, 'Lưu tệp mã giáo viên, mở trang này trên máy khác rồi bấm “Nhập mã”. Giữ tệp này riêng tư như mật khẩu.'),
@@ -2523,6 +2538,7 @@ const Admin = {
 /* ---------- 26. KHỞI ĐỘNG ---------- */
 Store.load();
 if (SERVER && !location.hash.startsWith('#vao')) Cloud.ping();
+addEventListener('online', () => { if (Cloud.ok() && Cloud.q.size) Cloud.flush(); });
 route();
 </script>
 </body>
