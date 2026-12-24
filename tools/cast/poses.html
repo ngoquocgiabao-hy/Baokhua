@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Ā Bǎo · dáng rời nền trong suốt</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+/* Dáng Ā Bǎo nền trong suốt cho giao diện web (Lớp đua top, 25/12). ?p=<dáng>. Xuất: node tools/cast/poses.js <thư mục ra> */
+import * as THREE from 'three';
+import { abao, tick } from '../../hotel/w-cast.js';
+const p = new URLSearchParams(location.search).get('p') || 'chao', cv = document.getElementById('c');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(innerWidth, innerHeight, false); R.setClearColor(0, 0);
+const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight('#ffffff', '#ffd9b0', 1.25));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(3, 6, 5); scene.add(sun);
+const M = (g, col) => new THREE.Mesh(g, new THREE.MeshToonMaterial({ color: col }));
+function cup() {
+  const g = new THREE.Group(), gold = '#FFC93C';
+  const pts = [[0, 0], [.05, .01], [.12, .06], [.155, .15], [.165, .25]].map(a => new THREE.Vector2(...a));
+  const bowl = M(new THREE.LatheGeometry(pts, 28), gold); bowl.material.side = THREE.DoubleSide; bowl.position.y = .14; g.add(bowl);
+  const stem = M(new THREE.CylinderGeometry(.03, .04, .1, 14), gold); stem.position.y = .1; g.add(stem);
+  const base = M(new THREE.CylinderGeometry(.1, .12, .06, 20), '#7a1d10'); base.position.y = .03; g.add(base);
+  for (const s of [-1, 1]) { const h = M(new THREE.TorusGeometry(.065, .017, 8, 20), gold); h.position.set(s * .18, .29, 0); g.add(h); }
+  const ds = g.children.filter(m => m !== bowl); ds.forEach(m => { { const o = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: '#3a2c3f', side: THREE.BackSide })); o.scale.setScalar(1.12); m.add(o); } });
+  return g;
+}
+const c = abao(p === 'phao' ? 'phao' : 'somi', scene); c.blink = 9; c.idle = 0; let yaw = -.35;
+const arm = (a, x, z) => { a.rotation.x = x; a.rotation.z = z; };
+if (p === 'phao') c.swim = true;
+tick(c, 0); c.head.rotation.set(0, 0, 0);
+if (p === 'chao') { arm(c.armR, 0, 2.5); arm(c.armL, 0, -.25); c.mouth.scale.set(1.35, 1.35, 1); c.head.rotation.z = -.07; }
+if (p === 'moi') { arm(c.armR, -.35, 1.35); arm(c.armL, -.7, .35); c.torso.rotation.x = .16; c.head.rotation.x = -.05; }
+if (p === 'mung') { arm(c.armL, 0, -2.4); arm(c.armR, 0, 2.4); c.mouth.scale.set(1.5, 1.7, 1); c.legL.rotation.z = -.35; c.legR.rotation.z = .35; c.head.rotation.z = .08; }
+if (p === 'buon') { arm(c.armL, .1, -.08); arm(c.armR, .1, .08); c.head.rotation.x = .26; c.head.rotation.z = .1; c.mouth.rotation.z = 0; c.mouth.position.y = .13; if (c.brows) c.brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * -.32; }); }
+if (p === 'nghi') { arm(c.armR, -2.15, -.42); arm(c.armL, -.9, .55); c.head.rotation.z = -.14; c.head.rotation.y = .18; c.head.rotation.x = -.08; c.eyes.forEach(e => { e.position.x += .012; e.position.y += .015; }); }
+if (p === 'cup') { arm(c.armL, -1.25, .5); arm(c.armR, -1.25, -.5); c.mouth.scale.set(1.5, 1.7, 1); c.head.rotation.z = .08; yaw = -.2; const k = cup(); k.scale.setScalar(1.05); k.position.set(0, .06, .42); c.torso.add(k); }
+if (p === 'phao') { arm(c.armR, 0, 2.5); c.mouth.scale.set(1.35, 1.35, 1); yaw = -.3; }
+c.root.rotation.y = yaw;
+const top = 1.85, H = top + .1, hw = H / 2 * innerWidth / innerHeight;
+const cam = new THREE.OrthographicCamera(-hw, hw, H / 2, -H / 2, .1, 50); cam.position.set(0, 1.9, 8); cam.lookAt(0, (top - .1) / 2 + .02, 0);
+R.render(scene, cam); window.__ready = true;
+</script></body></html>
