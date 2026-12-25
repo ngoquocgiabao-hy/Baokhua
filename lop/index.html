@@ -775,7 +775,7 @@ const Voice = {
   pick(lang) {
     if (!this.ok) return null;
     const vs = speechSynthesis.getVoices() || [], l = lang.toLowerCase(), pre = l.split('-')[0];
-    return vs.find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === l) || vs.find(v => v.lang && v.lang.toLowerCase().startsWith(pre)) || null;
+    return vs.find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === l) || vs.find(v => v.lang && v.lang.toLowerCase().startsWith(pre) && !(pre === 'zh' && /hk|yue|mo\b/i.test(v.lang))) || null;   // zh-HK là tiếng Quảng Đông, không dùng để đọc mẫu
   },
   say(text, nn) {
     if (!this.ok || !text) return false;
@@ -1025,11 +1025,24 @@ function gtBank(g, opt) {
   const lang = nn === 'zh' ? 'tiếng Trung' : nn === 'en' ? 'tiếng Anh' : '';
   // Đáp án nhiễu không được cũng đúng: bỏ mục trùng chữ, trùng nghĩa; câu nghe bỏ cả mục đồng âm (他 / 她 đều đọc tā).
   const key = v => String(v || '').trim().toLowerCase(), am = v => key(v).replace(/[\s'’.,!?。，！？]/g, '');
+  // Rút ngẫu nhiên từng mục, đủ 3 thì dừng (trước đây xáo cả kho cho mỗi từ: giáo trình 600 từ gõ 1 phím chờ hơn 2 giây).
+  const nhom = new Map();
+  for (const pool of [words, sents]) for (const x of pool) {
+    x._ = {han: key(x.han), nghia: key(x.nghia), am: am(x.py)};
+    const n = (pool === words ? 'w' : 's') + x.bai; if (!nhom.has(n)) nhom.set(n, []); nhom.get(n).push(x);
+  }
+  const caTu = words.slice(), caCau = sents.slice();
   const dis = (pool, it, f, nghe) => {
-    const seen = new Set([key(it[f])]), same = [], rest = [];
-    const trung = x => x.id === it.id || key(x.han) === key(it.han) || key(x.nghia) === key(it.nghia) || (nghe && am(it.py) && am(x.py) === am(it.py));
-    shuffle(pool.slice()).forEach(x => { if (!trung(x)) (x.bai === it.bai ? same : rest).push(x); });
-    const r = []; for (const x of same.concat(rest)) { const v = key(x[f]); if (v && !seen.has(v)) { seen.add(v); r.push(x); } if (r.length === 3) break; }
+    const tu = pool === words, seen = new Set([it._[f]]), r = [];
+    const trung = x => x.id === it.id || x._.han === it._.han || x._.nghia === it._.nghia || (nghe && it._.am && x._.am === it._.am);
+    const rut = (ds, boBai) => {
+      for (let i = 0; i < ds.length && r.length < 3; i++) {
+        const j = i + Math.floor(Math.random() * (ds.length - i)), x = ds[j]; ds[j] = ds[i]; ds[i] = x;
+        if ((boBai && x.bai === it.bai) || trung(x)) continue;
+        const v = x._[f]; if (v && !seen.has(v)) { seen.add(v); r.push(x); }
+      }
+    };
+    rut(nhom.get((tu ? 'w' : 's') + it.bai)); if (r.length < 3) rut(tu ? caTu : caCau, true);
     return r;
   };
   const gt = it => it.han + (it.py ? ' (' + it.py + ')' : '') + ' – ' + it.nghia;
@@ -1097,19 +1110,34 @@ function openNet(pin, onMsg, o) {
     addEventListener('storage', fn);
     return {mode: 'mot_may', send: m => lsSet(k, JSON.stringify({m, r: Math.random()})), close: () => removeEventListener('storage', fn)};
   }
-  let ws = null, closed = false, tries = 0, pingT = 0; const queue = [];
+  let ws = null, closed = false, tries = 0, pingT = 0, laiT = 0, doT = 0, nhan = 0; const queue = [], PING = '{"t":"ping"}';
   const url = SERVER.replace(/^http/, 'ws') + '/ws/' + pin + '?vai=' + (o.vai === 'gv' ? 'gv&khoa=' + o.khoa + '&may=' + mayGv() : 'hs');
   function open() {
-    try { ws = new WebSocket(url); } catch (e) { return later(); }
-    ws.onopen = () => { tries = 0; onState('mo'); queue.splice(0).forEach(m => { try { ws.send(m); } catch (e) {} }); clearInterval(pingT); pingT = setInterval(() => { try { if (ws.readyState === 1) ws.send('{"t":"ping"}'); } catch (e) {} }, 25000); };
-    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m && m.t !== 'pong') onMsg(m); };
-    ws.onclose = () => { clearInterval(pingT); if (!closed) { onState('mat'); later(); } };
-    ws.onerror = () => {};
+    clearTimeout(laiT);
+    let w; try { w = ws = new WebSocket(url); } catch (e) { return later(); }
+    w.onopen = () => { if (w !== ws) return; tries = 0; onState('mo'); queue.splice(0).forEach(m => { try { w.send(m); } catch (e) {} }); clearInterval(pingT); pingT = setInterval(() => doNoi(10000), 25000); };
+    w.onmessage = e => { if (w !== ws) return; nhan++; let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m && m.t !== 'pong') onMsg(m); };
+    w.onclose = () => { if (w !== ws) return; clearInterval(pingT); clearTimeout(doT); if (!closed) { onState('mat'); later(); } };
+    w.onerror = () => {};
   }
-  function later() { const d = Math.min(8000, 400 * Math.pow(2, tries++)) + Math.random() * 300; setTimeout(() => { if (!closed) open(); }, d); }
+  function later() { const d = Math.min(8000, 400 * Math.pow(2, tries++)) + Math.random() * 300; clearTimeout(laiT); laiT = setTimeout(() => { if (!closed) open(); }, d); }
+  // Đổi wifi sang 4G hoặc khoá máy: kết nối cũ có thể chết mà trình duyệt chưa báo. Hỏi máy chủ, quá hạn không trả lời thì nối mới.
+  function doNoi(cho) {
+    if (closed || !ws || ws.readyState !== 1) return;
+    const n0 = nhan; try { ws.send(PING); } catch (e) {}
+    clearTimeout(doT); doT = setTimeout(() => {
+      if (closed || nhan !== n0 || ws.readyState !== 1) return;
+      const cu = ws; ws = null; clearInterval(pingT); try { cu.close(); } catch (e) {} onState('mat'); if (!closed) open();
+    }, cho);
+  }
+  const thucDay = () => {
+    if (closed || document.hidden) return;
+    if (!ws || ws.readyState === 3) { tries = 0; open(); } else doNoi(4000);   // mở lại máy / có mạng lại: nối ngay, không chờ hết giờ lùi
+  };
+  addEventListener('online', thucDay); document.addEventListener('visibilitychange', thucDay);
   open();
   return {mode: 'may_chu', send: m => { const s = JSON.stringify(m); if (ws && ws.readyState === 1) { try { ws.send(s); } catch (e) {} } else if (queue.length < 60) queue.push(s); },
-    close: () => { closed = true; clearInterval(pingT); try { ws && ws.close(1000); } catch (e) {} }};
+    close: () => { closed = true; clearInterval(pingT); clearTimeout(laiT); clearTimeout(doT); removeEventListener('online', thucDay); document.removeEventListener('visibilitychange', thucDay); try { ws && ws.close(1000); } catch (e) {} }};
 }
 
 /* ---------- 12b. Ā BǍO ----------
@@ -1499,7 +1527,7 @@ const GtView = {
         h('div', {class: 'fface front'}, h('div', {class: 'hz'}, zh && w.py ? PY.colorHan(w.han, w.py) : zhSpan(w.han)), w.py ? h('div', {class: 'py'}, zh ? PY.colorize(w.py) : w.py) : null, h('div', {class: 'hint'}, 'chạm để lật')),
         h('div', {class: 'fface back'}, h('div', {class: 'vi'}, zhSpan(w.nghia)), h('div', {class: 'py', style: 'font-weight:700'}, zhSpan(w.han), w.py ? ' · ' + w.py : ''),
           w.hv ? h('div', {class: 'hv'}, 'Hán Việt: ' + w.hv) : null,
-          ex ? h('div', {class: 'ex'}, zhSpan(ex.han), h('br'), zhSpan(ex.nghia)) : null, h('div', {class: 'hint'}, 'chạm để lật lại')));
+          ex ? h('div', {class: 'ex'}, zhSpan(ex.han), h('br'), ex.py ? [ex.py, h('br')] : null, zhSpan(ex.nghia)) : null, h('div', {class: 'hint'}, 'chạm để lật lại')));
       return flip;
     }, {label: 'Từ vựng của bài', w: 250, ratio: 1.25, onOpen: (i, c) => { const f = c.querySelector('.flip'); f.classList.toggle('on'); Sfx.pick(); if (f.classList.contains('on')) Voice.say(b.tu[i].han, g.ngon_ngu); }});
     const sents = h('div', {class: 'list rise'});
@@ -1510,7 +1538,7 @@ const GtView = {
       topbar('#gt/' + g.id, h('span', null, 'Bài ' + (bi + 1) + ' · ', zhSpan(b.ten)), h('button', {class: 'btn sm icon', title: 'Toàn màn hình', 'aria-label': 'Toàn màn hình', onclick: fullscreen}, ic('full'))),
       b.muc_tieu ? h('p', {class: 'mut', style: 'margin:0 0 4px'}, ic('check'), ' ', zhSpan(b.muc_tieu)) : null,
       b.tu.length ? ring.el : h('div', {class: 'note'}, 'Bài chưa có từ vựng.'),
-      b.tu.length ? h('p', {class: 'mut small center', style: 'margin:6px 0 14px'}, 'Chạm thẻ giữa: lật xem nghĩa · lật lại: nghe đọc mẫu') : null,
+      b.tu.length ? h('p', {class: 'mut small center', style: 'margin:6px 0 14px'}, 'Chạm thẻ giữa để lật: xem nghĩa và nghe đọc mẫu') : null,
       h('div', {class: 'row', style: 'justify-content:center;margin-bottom:18px'},
         h('button', {class: 'btn pri lg', disabled: !gtBank(g, {bai: [b.id]}).length, onclick: () => Play.setup(g, [b.id])}, ic('play'), 'Thi đua bài này'),
         bi > 0 ? h('a', {class: 'btn', href: '#gt/' + g.id + '/' + g.bai[bi - 1].id}, ic('back'), 'Bài trước') : null,
@@ -2250,7 +2278,7 @@ const Player = {
     const st = this.st; if (!st) return;
     let c = $('.conn');
     if (s === 'mat' && st.joined) { if (!c) document.body.append(h('div', {class: 'conn', role: 'status'}, 'Mất kết nối, đang nối lại…')); }
-    else if (s === 'mo') { if (!st.everOpen) { st.everOpen = true; if (SERVER && !st.found) { clearTimeout(st.helloT); st.helloT = setTimeout(st.give, 5000); } } if (c) c.remove(); if (st.joined) { this.hello(); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } }
+    else if (s === 'mo') { if (!st.everOpen) { st.everOpen = true; if (SERVER && !st.found) { clearTimeout(st.helloT); st.helloT = setTimeout(st.give, 5000); } } else if (!st.joined && !st.found) this.hello(); if (c) c.remove(); if (st.joined) { this.hello(); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } }
   },
   onMsg(m) {
     const st = this.st; if (!st || !m || typeof m !== 'object') return;
@@ -2271,15 +2299,15 @@ const Player = {
       case 'tk_ok': st.tkOk = true; st.tkBad = false; this.redrawAcc(); break;
       case 'tk_sai': st.tkBad = true; st.tkOk = false; this.redrawAcc(); break;
       case 'xp': this.gotXp(m); break;
-      case 'got': if (st.phase === 'q' && st.q && m.qi === st.q.qi) this.markPick(m.chon); break;
+      case 'got': if (st.phase === 'q' && st.q && m.qi === st.q.qi) { st.xong = m.qi; this.markPick(m.chon); } break;
       case 'kq': this.drawKq(m); break;
       case 'bang': this.drawBang(m); break;
       case 'het': this.drawHet(m); break;
       case 'gv_mat': if (st.joined && !$('.conn')) document.body.append(h('div', {class: 'conn', role: 'status'}, 'Giáo viên đang nối lại…')); break;
       case 'gv_lai': { const c = $('.conn'); if (c) c.remove(); break; }
-      case 'day': ssSet('bk_lop_me', null); this.drawJoin(st.pin, 'Phòng đã đủ người.'); break;
-      case 'kick': ssSet('bk_lop_me', null); st.joined = false; this.stopNet(); this.drawWait('Giáo viên đã mời bạn ra khỏi phòng.', false, true); break;
-      case 'dong': ssSet('bk_lop_me', null); st.joined = false; this.stopNet(); if (st.phase !== 'het') this.drawWait('Phòng đã đóng.', false, true); break;
+      case 'day': this.meClear(); this.drawJoin(st.pin, 'Phòng đã đủ người.'); break;
+      case 'kick': this.meClear(); st.joined = false; this.stopNet(); this.drawWait('Giáo viên đã mời bạn ra khỏi phòng.', false, true); break;
+      case 'dong': this.meClear(); st.joined = false; this.stopNet(); if (st.phase !== 'het') this.drawWait('Phòng đã đóng.', false, true); break;
     }
   },
   stopNet() { const st = this.st; try { st.net && st.net.close(); } catch (e) {} st.net = null; const c = $('.conn'); if (c) c.remove(); },
@@ -2298,7 +2326,7 @@ const Player = {
   drawQ(m) {
     const st = this.st;
     const same = st.phase === 'q' && st.q && st.q.qi === m.qi;
-    st.chon = typeof m.chon === 'number' ? m.chon : (same ? st.chon : null); st.phase = 'q'; st.q = m;
+    st.chon = typeof m.chon === 'number' ? m.chon : (same ? st.chon : null); if (!same) st.xong = null; st.phase = 'q'; st.q = m;
     const body = this.shell();
     const limit = m.giay * 1000, left = typeof m.left === 'number' ? m.left : limit, bar = h('i', {style: 'display:block;height:100%;background:var(--sun);transform-origin:left'});
     body.append(h('div', null,
@@ -2315,8 +2343,8 @@ const Player = {
     bar.style.transform = 'scaleX(' + (left / limit) + ')';
     if (!RM) requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'transform ' + left + 'ms linear'; bar.style.transform = 'scaleX(0)'; }));
     if (st.chon != null) this.markPick(st.chon);
-    // Giáo viên vừa khôi phục phòng và hỏi lại đúng câu này: gửi lại đáp án đã chọn (máy giáo viên bỏ qua nếu đã có).
-    if (same && st.chon != null && m.chon == null && m.left == null && st.net) st.net.send({t: 'ans', pid: st.pid, qi: m.qi, chon: st.chon});
+    // Giáo viên hỏi lại đúng câu này mà chưa xác nhận đáp án (khôi phục phòng, một bên vừa rớt mạng): gửi lại đáp án đã chọn (máy giáo viên bỏ qua nếu đã có).
+    if (same && st.chon != null && m.chon == null && (m.left == null || st.xong !== m.qi) && st.net) st.net.send({t: 'ans', pid: st.pid, qi: m.qi, chon: st.chon});
   },
   pick(i) {
     const st = this.st; if (st.phase !== 'q' || st.chon != null || !st.net) return;
