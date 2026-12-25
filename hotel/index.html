@@ -550,7 +550,7 @@ body.in-on .evt-banner{display:none}
 .st-x{width:36px;height:36px;border-radius:12px;border:2.5px solid #2b2233;background:#fff;font-weight:900;cursor:pointer;flex:none}
 .st-steps{display:flex;gap:5px;margin:10px 0 8px}.st-steps span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:5px 2px;border-radius:10px;background:#efe6cc;color:#7a6a40}.st-steps span.on{background:#2b2233;color:#FFD91F}.st-steps span.ok{background:#bdf0d0;color:#14532d}
 .st-body p{font-size:15px;line-height:1.6;margin:0 0 10px}
-.zw{white-space:normal}.zw b{font-size:1.12em;color:#b8413a}.zw i{color:#1E5AA8;font-style:normal;font-weight:700}.zw small{font-size:.92em;opacity:.85}
+.zw{white-space:normal}.zw b{font-size:1.12em;color:#b8413a}.zw i{color:#1E5AA8;font-style:normal;font-weight:700}.zw small{font-size:.92em;opacity:.85}#ov .zw b{color:#ffd35a}#ov .zw i{color:#9fd4ff}
 .zs{display:block;margin:6px 0 2px;padding:7px 10px;border-left:4px solid #FFD91F;background:#fff;border-radius:0 12px 12px 0}.zs b{display:block;font-size:19px;color:#2b2233}.zs i{display:block;color:#1E5AA8;font-style:normal;font-weight:700;font-size:14px}.zs small{display:block;font-size:13.5px;opacity:.85}
 .st-tip{background:#e9f4ff;border:2px dashed #1E5AA8;border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.5;margin:4px 0 10px}
 .st-line{position:relative;background:#16171B;color:#fff;border-radius:14px;padding:9px 46px 9px 12px;margin:4px 0 12px}.st-line small{font-size:11px;color:#FFD91F;font-weight:800}.st-line .zs{background:none;border-left-color:#FFD91F;padding:2px 0 0 10px;margin:4px 0 0}.st-line .zs b{color:#fff}.st-line .zs i{color:#9fd8ff}
@@ -587,6 +587,11 @@ body.st-on .dock,body.st-on .jcard,body.onb-on .dock,body.onb-on .hud,body.onb-o
 .onb .st-o{background:rgba(255,255,255,.95)}
 .onb-slide .big{font-size:58px;display:block;animation:spinIn .8s cubic-bezier(.2,1.5,.4,1)}.onb-slide p{font-size:14.5px;line-height:1.55;margin:6px 0}.onb-slide .onb-d{font-size:13px;background:rgba(255,255,255,.12);border-radius:12px;padding:7px 9px}
 .onb-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.onb-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.onb-dots i.on{background:#FFD91F;width:22px;border-radius:5px}
+.onb-ab{display:block;height:150px;margin:-6px auto 4px}
+.ca-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:28;display:flex;align-items:center;gap:10px;border:2.5px solid #1D1640;border-radius:18px;background:#e8343a;color:#fff;padding:8px 13px;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 #1D1640;max-width:calc(100% - 24px)}
+.ca-chip:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #1D1640}
+.cc-i{font-size:25px}.cc-t b{display:block;font-weight:900;font-size:15.5px;line-height:1.15}.cc-t small{display:block;font-size:12.5px;font-weight:700;line-height:1.25;color:#ffe9a8;white-space:nowrap}.cc-g{font-size:14px}
+body[data-mode=bay] .ca-chip,body.in-on .ca-chip,body.dr-on .ca-chip,body.st-on .ca-chip,body.onb-on .ca-chip,body.ev-on .ca-chip{display:none}
 .onb .btn{width:100%;margin-top:8px}
 .onb .linkbtn{display:block;margin:8px auto 2px;background:none;border:0;color:#cfe7ff;text-decoration:underline;font:inherit;font-size:13.5px;cursor:pointer}
 @media (min-width:700px){.onb{align-items:center}.story{align-items:center}.story-card{border-radius:22px;border:3px solid #FFD91F}}
@@ -594,11 +599,12 @@ body.st-on .dock,body.st-on .jcard,body.onb-on .dock,body.onb-on .hud,body.onb-o
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
 <script type="module" src="world.js"></script>
+<script src="ca-data.js"></script>
 </head>
 <body>
 <div class="boot" id="boot"><div class="boot__in"><span class="boot__seal" aria-hidden="true">宝</span><b>Khách sạn Vịnh Ā Bǎo</b><small><span lang="zh-CN">下龙湾</span> Xiàlóng Wān · vịnh Hạ Long</small><small id="bootMsg" aria-live="polite">Đang tải phố Bãi Cháy…</small><span class="boot__bar" id="bootBar"><i></i></span>
   <span class="boot__word" id="bootWord" aria-live="polite"></span>
-  <div class="boot__slow" id="bootSlow" hidden><small>Mạng hoặc máy hơi chậm, phố 3D vẫn đang dựng tiếp.</small><a class="btn" id="bootXiao" href="xiao.html">⚡ Chơi Ā Bǎo <span lang="zh-CN">消消乐</span> trong lúc chờ</a><button type="button" class="btn ghost" id="bootSkip" hidden>Vào game luôn ▶</button></div></div></div>
+  <div class="boot__slow" id="bootSlow" hidden><small>Mạng hoặc máy hơi chậm, phố 3D vẫn đang dựng tiếp.</small><a class="btn" id="bootXiao" href="ca.html">🛎️ Trực ca lễ tân trong lúc chờ</a><button type="button" class="btn ghost" id="bootSkip" hidden>Vào game luôn ▶</button></div></div></div>
 <script>/* màn chờ: quá 6 giây chưa dựng xong phố (mạng/máy chậm) thì hiện lối chơi trong lúc chờ. Chạy ngay khi trang bắt đầu tải, không đợi mã game.
    Mã game chưa tải xong thì nút mở xiao.html riêng (xu vẫn về khách sạn qua hộp thư); tải xong thì mở trong khung. */
 (function c(n){setTimeout(function(){var b=document.getElementById('boot'),s=document.getElementById('bootSlow');if(!b||!s||b.classList.contains('done'))return;if((window.__bootFrac||0)<.85||n>3)s.hidden=false;else c(n+1)},n?2000:6000)})(0);</script>
@@ -626,6 +632,7 @@ body.st-on .dock,body.st-on .jcard,body.onb-on .dock,body.onb-on .hud,body.onb-o
  <div class="zoom-pad"><button class="sbtn" id="zinBtn" type="button" aria-label="Phóng to">＋</button><button class="sbtn" id="zoutBtn" type="button" aria-label="Thu nhỏ">－</button></div>
  <button type="button" class="evt-banner" id="evtBanner" hidden></button>
  <button type="button" class="spa-chip" id="spaChip" aria-label="Khu trò chơi Suối nóng 温泉电玩城: 消消乐, Ngâm chill, Đánh Boss"><span class="sc-i" aria-hidden="true">♨️</span><span class="sc-t"><b>Khu trò chơi</b><small><span lang="zh-CN">温泉电玩城</span></small></span><em id="spaNew">MỚI</em></button>
+ <button type="button" class="ca-chip" id="caChip"><span class="cc-i" aria-hidden="true">🛎️</span><span class="cc-t"><b>Ca trực lễ tân</b><small id="caTxt">Vào ca đầu tiên</small></span><span class="cc-g">▶</span></button>
  <nav class="dock" aria-label="Điều khiển chính">
   <button type="button" class="dk-btn" id="insideBtn"><span class="di">🛋️</span><b>Vào trong</b><small id="insideSub">Sảnh 3D</small></button>
   <button type="button" class="dk-btn" data-tab="build"><span class="di">🛒</span><b>Mua đồ</b></button>
@@ -1444,7 +1451,7 @@ const Scene = (() => {
       const opts = { canvas: $('scene'), wrap: $('sceneWrap'), low, hooks: {
         hour: gameHour, tick,
         onWord: (k, x, y) => wordAt(k, x, y),
-        onHotel: () => { Snd.unlock(); if (!hotelOpen()) { toast('🔒 Nhà nghỉ của bà còn đóng cửa · đi hết Chặng 1 trên bản đồ Hành trình để mở cửa'); return; } Snd.play('ui'); Inside.show(); },
+        onHotel: () => { Snd.unlock(); if (!hotelOpen()) { toast('🔒 Nhà nghỉ của bà còn đóng cửa · trực ca đầu tiên (nút 🛎️ Ca trực) là mở'); return; } Snd.play('ui'); Inside.show(); },
         onFurn: id => Inside.tapWord(id),
         onSpa: () => { Snd.unlock(); Snd.play('ui'); Xiao.arcade(); },
         onMode: m => { document.body.dataset.mode = m; Inside.sync(m); Journey.onMode(m); },
@@ -1571,7 +1578,7 @@ const Tut = (() => {
     { id: 'scene', at: () => $('zoomBtn'), btn: 'Bắt đầu chơi 🎉',
       txt: '🗺️ Bấm nút bản đồ (hoặc chụm 2 ngón kéo ra xa) để thấy <b>cả vịnh Hạ Long</b> và các chương <b>Hành trình</b>.<br>🔎 Chạm xe, người, quán, đảo… để nghe và học từ mới (+2 🪙 mỗi từ).' }
   ];
-  let i = -1, tmr = 0, el = null;
+  let i = -1, tmr = 0, el = null, ngan = false;
   const active = () => i >= 0;
   function buyTarget() {
     const b = document.querySelector('#tab-build [data-fbuy="table"]:not(:disabled)') || document.querySelector('#tab-build [data-fbuy]:not(:disabled)');
@@ -1616,17 +1623,18 @@ const Tut = (() => {
     if (n >= STEPS.length) return end(false);
     i = n; const st = STEPS[i];
     if (st.id === 'buy') { switchTab('build'); const b = buyTarget(); if (b) b.scrollIntoView({ block: 'center' }); }
-    $('coachStep').textContent = `Hướng dẫn ${i + 1}/${STEPS.length}`;
+    $('coachStep').textContent = ngan ? 'Hướng dẫn' : `Hướng dẫn ${i + 1}/${STEPS.length}`;
     $('coachTxt').innerHTML = st.txt;
     const nb = $('coachNext'); nb.hidden = !!st.until; nb.textContent = st.btn || 'Tiếp ▶';
     const tip = $('coachTip'); tip.classList.remove('pop'); void tip.offsetWidth; tip.classList.add('pop');
     el.classList.toggle('nodim', !!st.noDim);
     layout();
   }
-  function start() {
-    mount(); el.hidden = false; S.tut = ''; save(); question.used = false;
+  function start(tu) {
+    ngan = !!tu; mount(); el.hidden = false; S.tut = ''; save(); question.used = false;
     Scene.focusHotel();
     clearInterval(tmr); tmr = setInterval(layout, 200);
+    if (tu) return go(STEPS.findIndex(x => x.id === tu));
     // chờ khách đầu tiên đứng vào quầy
     const wait = () => { if (Scene.queue[0] && Scene.queue[0].here) go(0); else setTimeout(wait, 250); };
     i = -2; wait();
@@ -1763,7 +1771,7 @@ function finishGuest(g) {
 }
 function openBuy(it) {
   if (Q) return;
-  if (!hotelOpen()) return toast('🔒 Nhà nghỉ còn đóng cửa · đi hết Chặng 1 trên bản đồ Hành trình trước');
+  if (!hotelOpen()) return toast('🔒 Nhà nghỉ còn đóng cửa · trực ca đầu tiên (nút 🛎️ Ca trực) là mở');
   Snd.unlock();
   const q = itemQuestion(it);
   Q = { kind: 'buy', q, it, t0: Date.now(), locked: false };
@@ -2068,7 +2076,7 @@ function furnQuestion(f) {
 }
 function openFurnBuy(f) {
   if (Q) return;
-  if (!hotelOpen()) return toast('🔒 Nhà nghỉ còn đóng cửa · đi hết Chặng 1 trên bản đồ Hành trình trước');
+  if (!hotelOpen()) return toast('🔒 Nhà nghỉ còn đóng cửa · trực ca đầu tiên (nút 🛎️ Ca trực) là mở');
   if (S.coins < f.price) return toast('Chưa đủ xu – phục vụ thêm khách nhé');
   Snd.unlock();
   const q = furnQuestion(f);
@@ -2126,7 +2134,7 @@ const Inside = (() => {
     if (on) card();
   }
   function show(placeId) {
-    if (!hotelOpen()) { toast('🔒 Nhà nghỉ còn đóng cửa · đi hết Chặng 1 trên bản đồ Hành trình để mở cửa'); return; }
+    if (!hotelOpen()) { toast('🔒 Nhà nghỉ còn đóng cửa · trực ca đầu tiên (nút 🛎️ Ca trực) là mở'); return; }
     if (!open) { if (!$('drawer').hidden) closeDrawer(); ui(true); if (!placeId) Scene.flyTo('inside'); }
     if (placeId) { const W = Scene.W; if (W) W.place(placeId); }
     card(); Tut.ev('insideOpen');
@@ -2363,7 +2371,10 @@ const Ev = (() => {
      + 6 từ có câu mẫu + 4 câu thử thách. Xong 1 chặng → khách sạn mở thêm 1 hạng sao.
    · S.lv = số chặng đã xong (0–4). Sao tối đa của khách sạn = S.lv (4 chặng → 5★). Boss chỉ có từ HSK3 (S.lv = 4).
    ===================================================================== */
-function hotelOpen() { return S.lv != null && S.lv >= 1; }
+function hotelOpen() { return S.lv != null && (S.lv >= 1 || !!S.ca); }   // v8.8: xong ca trực đầu tiên cũng mở cửa
+/** số ca trực đã qua (ca.html tự lưu bk_ca_v1, ở đây chỉ đọc) */
+function caQua() { try { const b = (JSON.parse(localStorage.getItem('bk_ca_v1') || 'null') || {}).best || {}; return Object.keys(b).filter(k => b[k] && b[k].sao > 0).length; } catch (e) { return 0; } }
+function caUi() { const n = caQua(), b = $('caChip'); if (n && S.lv != null) { const moi = !S.ca; S.ca = n; if (moi) { save(); Scene.rebuild(); Scene.refill(); Journey.refresh(); } } if (!b) return; $('caTxt').textContent = !n ? 'Vào ca đầu tiên' : n < 12 ? `Ca ${n + 1}: ${(window.BKCa.CA[n] || {}).vi}` : 'Ca hôm nay'; }
 function lvCap() { return S.lv == null ? 1 : S.lv >= 4 ? FREE_MAX_STAR : Math.max(1, S.lv); }
 /** cấp HSK của câu khách hỏi: theo sao khách sạn, nhưng không thấp hơn trình độ người chơi đã chọn */
 function guestLv() { return Math.max(0, Math.min(4, Math.max(star() - 1, (S.lv || 0) - 1))); }
@@ -2371,7 +2382,7 @@ function bossOk() { return S.lv >= 4 && star() >= 4; }
 const zw = (zh, py, vi) => `<span class="zw"><b lang="zh-CN">${zh}</b> <i>${py}</i>${vi ? ` <small>(${vi})</small>` : ''}</span>`;
 const zs = (zh, py, vi) => `<span class="zs"><b lang="zh-CN">${zh}</b><i>${py}</i><small>${vi}</small></span>`;
 const PARTS = [
-  { lv: 'HSK0', name: 'Trở về Bãi Cháy', ico: '🌱', reward: 'Mở cửa nhà nghỉ của bà (khách sạn 1★)' },
+  { lv: 'HSK0', name: 'Trở về Bãi Cháy', ico: '🌱', reward: 'Khách nói thêm câu HSK0 · +điểm sao' },
   { lv: 'HSK1', name: 'Ra khơi', ico: '⛵', reward: 'Khách sạn mở hạng 2★ · khách nói câu HSK1' },
   { lv: 'HSK2', name: 'Ngày xưa, bây giờ', ico: '🌉', reward: 'Khách sạn mở hạng 3★ · khách nói câu HSK2' },
   { lv: 'HSK3', name: 'Làm nghề ở Quảng Ninh', ico: '🏭', reward: 'Mở hạng 4★–5★ và Thử thách Boss HSK3–HSK4' }
@@ -2609,7 +2620,7 @@ const Journey = (() => {
   function partUp(p, before) {
     const P = PARTS[p], after = star(); Snd.starUp(); vib([30, 40, 30, 40, 80]);
     if (p === 0) {
-      showOv('🏨', 'Nhà nghỉ của bà mở cửa!', `<p>Xong <b>Chặng 1 · ${P.lv}</b>. Ā Bǎo mở lại nhà nghỉ ở Bãi Cháy: <b lang="zh-CN">欢迎！</b> <i>huānyíng</i> (chào mừng)!</p><p>Khách Trung Quốc bắt đầu xếp hàng ở cửa. Họ chỉ nói câu ngắn đúng trình độ của bạn: chào hỏi, số người, số ngày.</p><p class="note">Hành trình vẫn chờ bạn ở bản đồ: mỗi chặng xong, khách sạn mở thêm một hạng sao.</p>`, '🛎️ Ra đón khách', () => { Scene.flyTo('street', () => { if (S.tut !== 'done') Tut.start(); }); Scene.refill(); });
+      showOv('🏨', S.ca ? 'Xong chặng 1!' : 'Nhà nghỉ của bà mở cửa!', `<p>Xong <b>Chặng 1 · ${P.lv}</b>. Ā Bǎo ${S.ca ? 'đón khách ở nhà nghỉ' : 'mở lại nhà nghỉ'} ở Bãi Cháy: <b lang="zh-CN">欢迎！</b> <i>huānyíng</i> (chào mừng)!</p><p>Khách Trung Quốc bắt đầu xếp hàng ở cửa. Họ chỉ nói câu ngắn đúng trình độ của bạn: chào hỏi, số người, số ngày.</p><p class="note">Hành trình vẫn chờ bạn ở bản đồ: mỗi chặng xong, khách sạn mở thêm một hạng sao.</p>`, '🛎️ Ra đón khách', () => { Scene.flyTo('street', () => { if (S.tut !== 'done') Tut.start(); }); Scene.refill(); });
       Scene.rebuild(); Scene.refill(); return;
     }
     Scene.rebuild();
@@ -2623,10 +2634,10 @@ const Journey = (() => {
 /* ---------- Bắt đầu chơi: chọn trình độ · bài thử 8 câu · giới thiệu tính năng ---------- */
 const Onboard = (() => {
   const LEVELS = [
-    { lv: 0, ico: '🌱', t: 'Chưa biết gì', s: 'Bắt đầu từ pinyin, chào hỏi, số đếm (HSK0)', go: 'Đi Hành trình từ chương 1 · nhà nghỉ mở cửa sau chặng 1' },
-    { lv: 1, ico: '🌿', t: 'Biết chào hỏi, đếm số', s: 'Đã học một chút (khoảng HSK1)', go: 'Mở khách sạn ngay · Hành trình bắt đầu từ chặng 2' },
-    { lv: 3, ico: '🌳', t: 'Giao tiếp cơ bản', s: 'Nói được câu đơn giản (HSK2–3)', go: 'Khách sạn mở sẵn 2★ · 3★, chặng 4 và Boss dùng thẻ tự học' },
-    { lv: 4, ico: '🏆', t: 'Khá trở lên', s: 'HSK4 hoặc đi làm bằng tiếng Trung', go: 'Mở sẵn 2★ · 3★ → 5★ và Boss HSK3–HSK4 dùng thẻ tự học' }
+    { lv: 0, ico: '🌱', t: 'Chưa biết gì', s: 'Bắt đầu từ pinyin, chào hỏi, số đếm (HSK0)', go: 'Vào ca trực 1 · Hành trình từ chương 1' },
+    { lv: 1, ico: '🌿', t: 'Biết chào hỏi, đếm số', s: 'Đã học một chút (khoảng HSK1)', go: 'Vào ca trực 3 · Hành trình từ chặng 2' },
+    { lv: 3, ico: '🌳', t: 'Giao tiếp cơ bản', s: 'Nói được câu đơn giản (HSK2–3)', go: 'Vào ca trực 6 · khách sạn mở sẵn 2★ · phần nâng cao dùng thẻ tự học' },
+    { lv: 4, ico: '🏆', t: 'Khá trở lên', s: 'HSK4 hoặc đi làm bằng tiếng Trung', go: 'Vào ca trực 6 · mở sẵn 2★ · phần nâng cao và Boss dùng thẻ tự học' }
   ];
   const TEST = [
     { lv: 0, zh: '你好！', py: 'Nǐ hǎo!', o: ['Xin chào!', 'Cảm ơn!', 'Tạm biệt!', 'Xin lỗi!'] },
@@ -2638,22 +2649,23 @@ const Onboard = (() => {
     { lv: 3, zh: '这个问题我们马上解决。', py: 'Zhège wèntí wǒmen mǎshàng jiějué.', o: ['Vấn đề này chúng tôi giải quyết ngay.', 'Câu hỏi này rất khó.', 'Chúng tôi chưa hiểu vấn đề.', 'Ngày mai mới giải quyết được.'] },
     { lv: 3, zh: '请帮我把行李送到房间。', py: 'Qǐng bāng wǒ bǎ xíngli sòng dào fángjiān.', o: ['Xin giúp tôi đưa hành lý lên phòng.', 'Xin giữ hành lý giúp tôi.', 'Hành lý của tôi bị mất.', 'Tôi muốn đổi phòng.'] }
   ];
-  const SLIDES = lv => [
-    { ico: '🗺️', t: 'Hành trình Hạ Long', p: `12 chương quanh vịnh: truyền thuyết Rồng hạ, hòn Gà Chọi, hang Sửng Sốt, làng chài Cửa Vạn, cầu Bãi Cháy, sông Bạch Đằng… Mỗi chương là một câu chuyện và 6 từ <b>HSK0 → HSK3</b>, có pinyin và nghĩa.`, d: 'Kéo ra xa (chụm 2 ngón) để thấy cả vịnh và các ghim chương.' },
-    { ico: '🏨', t: 'Khách sạn Vịnh Ā Bǎo', p: lv === 0 ? 'Nhà nghỉ của bà đang đóng cửa. Xong chặng 1 là mở cửa đón khách Trung Quốc: khách chỉ nói câu ngắn, đúng trình độ của bạn.' : 'Khách Trung Quốc xếp hàng ở cửa. Bấm 🛎️ Phục vụ và trả lời câu khách hỏi, câu hỏi theo đúng trình độ bạn chọn.', d: 'Đón nhanh, trả lời đúng → khách hài lòng, boa nhiều xu.' },
-    { ico: '🛋️', t: 'Xây, mua, lên sao', p: 'Mua đồ từng món cho sảnh và công trình ngoài phố. Lên sao thì <b>cả mặt tiền lẫn sảnh</b> cùng đẹp lên: ban công, mái kính, cẩm thạch, biển neon…', d: 'Chạm vào khách sạn để vào trong · bấm 🏙️ Ra phố để trở ra.' },
-    { ico: '🧠', t: 'Ôn tập mỗi ngày', p: 'Từ học trong chương, đồ đã mua, cảnh vật đã chạm đều vào Sổ ôn tập. Ôn ngắt quãng như Anki, có nhắc ôn mỗi ngày.', d: 'Chạm người, xe, quán, đảo… trên phố để học thêm từ (+2 🪙).' },
-    { ico: '⚔️', t: 'Thử thách Boss', p: lv >= 4 ? 'Bạn đã mở Thử thách Boss: Quản lý ca đêm (HSK3) và Hắc Ninja (HSK4) sẽ lạc vào khách sạn khi đạt 4★, 5★.' : 'Boss chỉ dành cho HSK3 trở lên. Đi hết Hành trình là mở Thử thách Boss: Quản lý ca đêm (HSK3) và Hắc Ninja (HSK4).', d: 'Phần HSK0–HSK2 đã chuyển sang Hành trình, nên boss chỉ còn câu khó.' }
-  ];
-  let i = 0, picked = 0, tq = 0, tl = [], tScore = {};
+  let tq = 0, tl = [], tScore = {};
   const el = () => $('onb');
   function show(html) { const e = el(); e.hidden = false; e.querySelector('.onb-card').innerHTML = html; document.body.classList.add('onb-on'); }
   function hide() { el().hidden = true; document.body.classList.remove('onb-on'); }
+  /** v8.8: người mới bấm 1 nút là đứng quầy ngay, không phải đọc 5 trang giới thiệu */
   function welcome() {
-    show(`<div class="onb-hero"><span class="han" lang="zh-CN">阿宝</span><i class="onb-py">Ā Bǎo · “Bảo” gọi thân mật</i><b>Khách sạn Vịnh Ā Bǎo</b><small>Học tiếng Trung qua câu chuyện vịnh Hạ Long và nghề khách sạn</small></div>
-      <p class="onb-p">Phía sau là cả vịnh Hạ Long của bạn: bản đồ Hành trình, phố Bãi Cháy và khách sạn, tất cả trong một thế giới. Kéo để ngắm, chụm 2 ngón để phóng to thu nhỏ.</p>
-      <button type="button" class="btn" id="obGo">▶ Bắt đầu</button>`);
-    $('obGo').onclick = () => { Snd.unlock(); Snd.play('ui'); pick(); };
+    show(`<div class="onb-hero"><img class="onb-ab" src="ca/chao.webp" alt="Ā Bǎo vẫy tay chào"><b>Khách Trung Quốc tới rồi!</b><small>Khách sạn Vịnh Ā Bǎo cần một lễ tân. Khách nói gì, bạn đưa đúng món đó.</small></div>
+      <button type="button" class="btn" id="obGo">🛎️ Vào ca đầu tiên</button>
+      <p class="onb-p" style="text-align:center">Chưa biết chữ nào cũng chơi được, khoảng 1 phút.</p>
+      <button type="button" class="linkbtn" id="obPick">Mình đã biết tiếng Trung, chọn trình độ</button>`);
+    $('obGo').onclick = () => { Snd.unlock(); Snd.play('ui'); apply(0); };
+    $('obPick').onclick = () => { Snd.unlock(); Snd.play('ui'); pick(); };
+  }
+  /** vừa rời ca trực lần đầu: khách sạn mở cửa, chỉ cách tiêu xu */
+  function sauCa() {
+    if (!S.ca || S.caMo) return; S.caMo = 1; const cu = S.tut === 'done'; save(); if (cu) return;
+    Scene.flyTo('street', () => showOv('🏨', 'Khách sạn mở cửa!', `<p>${zw('欢迎光临！', 'huānyíng guānglín', 'chào mừng quý khách')}</p><p>Bạn có <b>${S.coins} 🪙</b> từ ca trực. Mua món đồ đầu tiên cho sảnh nhé, mỗi món là một từ mới.</p>`, '🛒 Mua món đầu tiên', () => Tut.start('buy')));
   }
   function pick() {
     show(`<h3>Bạn biết tiếng Trung tới đâu?</h3><p class="onb-p">Mình mở đúng phần phù hợp. Đổi lại được bất cứ lúc nào ở tab 🏆 Của tôi.</p>
@@ -2691,21 +2703,8 @@ const Onboard = (() => {
     if (first && lv >= 3) S.coins += lv >= 4 ? 150 : 80;
     S.star = star(); save(); renderHud(); renderBuild(); Scene.rebuild(); Scene.refill(); Journey.refresh();
     if (!first) { hide(); toast(`Đã đổi trình độ: ${LEVELS.find(x => x.lv === lv).t}`); if (star() > before) starUp(star()); return; }
-    i = 0; slide();
-  }
-  function slide() {
-    const L = SLIDES(S.lv), s = L[i];
-    show(`<div class="onb-slide"><span class="big">${s.ico}</span><h3>${s.t}</h3><p>${s.p}</p><p class="onb-d">💡 ${s.d}</p></div>
-      <div class="onb-dots">${L.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-      <button type="button" class="btn" id="obNext">${i + 1 < L.length ? 'Tiếp ▶' : S.lv === 0 ? '🗺️ Bắt đầu Hành trình' : '🛎️ Vào khách sạn'}</button><button type="button" class="linkbtn" id="obSkip">Bỏ qua giới thiệu</button>`);
-    const dest = ['bay', 'street', 'inside', 'street', 'street'][i]; if (Scene.W && !(dest === 'inside' && !hotelOpen())) Scene.flyTo(dest === 'inside' ? 'inside' : dest);
-    $('obNext').onclick = () => { Snd.play('ui'); if (++i < L.length) slide(); else done(); };
-    $('obSkip').onclick = done;
-  }
-  function done() {
-    hide(); S.intro = true; save();
-    if (S.lv === 0) { S.tut = 'done-hotel-later'; save(); Scene.flyTo('bay', () => mapCoach()); }
-    else Scene.flyTo('street', () => Tut.start());
+    hide(); S.intro = true; if (lv === 0) S.tut = 'done-hotel-later'; save();
+    Xiao.ca('&mo=' + (lv >= 3 ? 6 : lv >= 1 ? 3 : 1));
   }
   /** người mới: chỉ tay vào chương 1 trên bản đồ */
   function mapCoach() {
@@ -2720,7 +2719,7 @@ const Onboard = (() => {
       <button type="button" class="btn" id="obOk">Chơi tiếp ▶</button><button type="button" class="linkbtn" id="obPick">Chọn lại trình độ của tôi</button>`);
     $('obOk').onclick = () => { hide(); Snd.unlock(); }; $('obPick').onclick = pick;
   }
-  return { welcome, pick, whatsNew, mapCoach, hide };
+  return { welcome, pick, sauCa, vaoNgay: () => apply(0), whatsNew, mapCoach, hide };
 })();
 
 /* ===== GIÁO TRÌNH + ÔN THẺ KIỂU ANKI (SM-2 rút gọn) + NHẮC ÔN =====
@@ -2734,6 +2733,9 @@ const Learn = (() => {
   NEEDS.forEach(n => { C['n-' + n.id] = { id: 'n-' + n.id, zh: n.zh, py: n.py, vi: n.vi, src: 'need' }; });
   HALONG.forEach(k => { if (WORDS[k]) C['w-' + k] = { id: 'w-' + k, zh: WORDS[k][0], py: WORDS[k][1], vi: WORDS[k][2], src: 'halong' }; });
   STORY.forEach(c => c.words.forEach((w, k) => { C['s-' + c.id + '-' + k] = { id: 's-' + c.id + '-' + k, zh: w[0], py: w[1], vi: w[2], ex: w[3], src: 'story', chT: c.place }; }));
+  /* v8.8 · từ của Ca trực (ca-data.js): chữ Hán đã có thẻ thì dùng thẻ cũ (ALIAS), chưa có thì thêm thẻ mới */
+  const ALIAS = {};
+  if (window.BKCa) { const co = {}; Object.values(C).forEach(c => { if (!co[c.zh]) co[c.zh] = c.id; }); window.BKCa.TU.forEach(t => { if (C[t[0]]) return; if (co[t[1]]) { ALIAS[t[0]] = co[t[1]]; return; } const q = window.BKCa.CA.flatMap(c => c.cau).find(x => x[4] === t[0]); C[t[0]] = { id: t[0], zh: t[1], py: t[2], vi: t[3], lv: t[4], src: 'ca', ex: q ? q.slice(0, 3) : null }; }); }
   function dayStart(t = Date.now()) { const d = new Date(t); d.setHours(4, 0, 0, 0); if (t < d.getTime()) d.setDate(d.getDate() - 1); return d.getTime(); }
   const dueList = () => Object.keys(S.cards).filter(id => C[id] && S.cards[id].due < dayStart() + DAY).sort((a, b) => S.cards[a].due - S.cards[b].due);
   const dueNow = () => dueList().filter(id => S.cards[id].due <= Date.now());
@@ -2773,7 +2775,7 @@ const Learn = (() => {
   const hl = (s, w) => { const i = s.indexOf(w); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<b class="key">' + esc(w) + '</b>' + esc(s.slice(i + w.length)); };
   let curId = null;
   function cardFace(c) {
-    const tag = c.src === 'course' ? `Bài ${c.ui + 1} · ${COURSE[c.ui].lv}` : c.src === 'furn' ? 'Đồ trong khách sạn' : c.src === 'story' ? 'Hành trình · ' + c.chT : c.src === 'halong' ? 'Cảnh Hạ Long' : 'Đi chợ';
+    const tag = c.src === 'course' ? `Bài ${c.ui + 1} · ${COURSE[c.ui].lv}` : c.src === 'furn' ? 'Đồ trong khách sạn' : c.src === 'story' ? 'Hành trình · ' + c.chT : c.src === 'halong' ? 'Cảnh Hạ Long' : c.src === 'ca' ? 'Ca trực lễ tân' : 'Đi chợ';
     return `<div class="flip" id="flip"><div class="in">
       <div class="face f"><span class="lv">${tag}</span><button type="button" class="spk" data-say="1" aria-label="Nghe">🔊</button><div class="hz" lang="zh-CN">${esc(c.zh)}</div><span class="tap">Nhớ nghĩa rồi chạm để lật thẻ</span></div>
       <div class="face b"><button type="button" class="spk" data-say="1" aria-label="Nghe">🔊</button><div class="hz" lang="zh-CN" style="font-size:34px">${esc(c.zh)}</div><div class="py">${esc(c.py)}</div><div class="vi">${esc(c.vi)}</div>
@@ -2816,10 +2818,10 @@ const Learn = (() => {
     const lvOf = c => c.src === 'course' ? (+String(COURSE[c.ui].lv).replace(/\D/g, '') || 0)
       : c.src === 'furn' ? Math.max(0, ((ZONES[(FURNI[c.id.slice(2)] || {}).z] || {}).star || 1) - 1)
       : c.src === 'story' ? Math.max(0, (STORY.find(x => c.id.startsWith('s-' + x.id + '-')) || {}).part || 0)
-      : c.src === 'need' ? 1 : 0;
+      : c.src === 'need' ? 1 : c.src === 'ca' ? c.lv : 0;
     try { localStorage.setItem('bk_words_v1', JSON.stringify({ v: 1, at: Date.now(), cards: Object.values(C).filter(c => c.zh && c.vi).map(c => [c.id, c.zh, c.py || '', c.vi, lvOf(c)]) })); } catch (e) {}
   }
-  return { C, add, met, grade, dueList, dueNow, courseQuestion, html, bind, badge, dayStart, exportCat, has: id => !!C[id] };
+  return { C, add, met, grade, dueList, dueNow, courseQuestion, html, bind, badge, dayStart, exportCat, has: id => !!C[id], thuc: id => ALIAS[id] || id };
 })();
 /* ===== v8.3 · MINI-GAME Ā Bǎo 消消乐 (xiāoxiāolè · ghép 3 ôn từ, hotel/xiao.html) =====
    Mở trong khung sự kiện (#evt): mini-game gửi postMessage { type: 'bk-xiao', kind }:
@@ -2832,9 +2834,10 @@ const Xiao = (() => {
   let open = false, task = '', got = { coins: 0, learn: 0, rooms: 0 }, starTo = 0;
   const pub = () => ({ coins: S.coins, star: star(), card: S.card || null, cards: S.cards, muted: !!S.muted, pts: S.pts });
   function send() { try { const w = $('evtFrame').contentWindow; if (w) w.postMessage({ type: 'bk-xiao-state', hs: pub() }, location.origin); } catch (e) {} }
+  let trang = '';
   function show(q, t, page) {
-    if (open) return; Learn.exportCat(); open = true; task = t || ''; got = { coins: 0, learn: 0, rooms: 0, games: 0 };
-    $('evtTitle').innerHTML = page === 'arcade.html' ? '♨️ <span lang="zh-CN">温泉电玩城</span> · Khu trò chơi Suối nóng' : '✨ Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ'; $('evt').hidden = false; document.body.classList.add('ev-on');
+    if (open) return; Learn.exportCat(); open = true; trang = page || ''; task = t || ''; got = { coins: 0, learn: 0, rooms: 0, games: 0 };
+    $('evtTitle').innerHTML = page === 'ca.html' ? '🛎️ <span lang="zh-CN">前台值班</span> · Ca trực lễ tân' : page === 'arcade.html' ? '♨️ <span lang="zh-CN">温泉电玩城</span> · Khu trò chơi Suối nóng' : '✨ Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ'; $('evt').hidden = false; document.body.classList.add('ev-on');
     Scene.setActive(false); if (Inside.open) Inside.send({ bk: 'pause' }); Snd.suspend(); Voice.stop(); hideTipNow();
     $('evtFrame').src = (page || 'xiao.html') + '?in=1' + (q || '');
   }
@@ -2846,17 +2849,18 @@ const Xiao = (() => {
   }
   function close() {
     if (!open) return; open = false; $('evt').hidden = true; $('evtFrame').src = 'about:blank'; document.body.classList.remove('ev-on');
-    Scene.setActive(true); Snd.resume(); renderHud(); renderBuild(); if (Inside.open) Inside.card();
+    Scene.setActive(true); Snd.resume(); caUi(); renderHud(); renderBuild(); if (Inside.open) Inside.card();
     report(got);
+    if (trang === 'ca.html') Onboard.sauCa();
     if (starTo) { const s = starTo; starTo = 0; setTimeout(() => starUp(s), 900); }   // lên sao: báo sau khi đóng khung (không bị khung che)
   }
   function report(g) {
     if (!g.coins && !g.learn) return;
     if (g.coins) { Snd.coin(Math.min(6, 2 + g.rooms)); const r = rectOf($('serveBtn')); if (r) burstAt(r.left + r.width / 2, r.top, 30, 160); }
-    toast(g.games ? `♨️ 温泉电玩城 wēnquán diànwánchéng: +${g.coins} 🪙${g.rooms ? ` · dọn ${g.rooms} phòng 消消乐` : ''}${g.learn ? ` · ôn ${g.learn} thẻ` : ''}`
+    toast(trang === 'ca.html' || g.ca ? `🛎️ Ca trực: +${g.coins} 🪙${g.learn ? ` · ôn ${g.learn} lượt từ` : ''}` : g.games ? `♨️ 温泉电玩城 wēnquán diànwánchéng: +${g.coins} 🪙${g.rooms ? ` · dọn ${g.rooms} phòng 消消乐` : ''}${g.learn ? ` · ôn ${g.learn} thẻ` : ''}`
       : `✨ 消消乐 xiāoxiāolè: ${g.rooms ? `dọn ${g.rooms} phòng · +${g.coins} 🪙` : 'chưa dọn xong phòng'}${g.learn ? ` · ôn ${g.learn} thẻ` : ''}`);
   }
-  function learn(id, ok) { if (!Learn.has(id)) return; Learn.met(id, !!ok); got.learn++; }
+  function learn(id, ok) { id = Learn.thuc(id); if (!Learn.has(id)) return; Learn.met(id, !!ok); got.learn++; }
   function room(coins, pts, tag) {
     const c = Math.max(0, Math.min(COIN_CAP, coins | 0)), p = Math.max(0, Math.min(PTS_CAP, pts | 0));
     S.coins += c; S.pts += p; got.coins += c; if (typeof tag === 'number' || /^\d+$/.test(String(tag))) got.rooms++; else got.games++;
@@ -2878,16 +2882,16 @@ const Xiao = (() => {
   function pickup() {
     let b = null; try { b = JSON.parse(localStorage.getItem(INBOX) || 'null'); localStorage.removeItem(INBOX); } catch (e) { b = null; }
     if (!b || typeof b !== 'object') return;
-    const rooms = Math.max(0, Math.min(50, b.rooms | 0)), g = { coins: 0, learn: 0, rooms, games: b.last && !/^\d+$/.test(String(b.last.room)) ? 1 : 0 };
+    const rooms = Math.max(0, Math.min(50, b.rooms | 0)), g = { coins: 0, learn: 0, rooms, games: b.last && !/^\d+$/.test(String(b.last.room)) ? 1 : 0, ca: b.last && /^ca-/.test(String(b.last.room)) };
     g.coins = Math.max(0, Math.min(rooms * COIN_CAP, b.coins | 0)); const pts = Math.max(0, Math.min(rooms * PTS_CAP, b.pts | 0));
-    (Array.isArray(b.learn) ? b.learn.slice(-400) : []).forEach(x => { if (Array.isArray(x) && Learn.has(x[0])) { Learn.met(x[0], !!x[1]); g.learn++; } });
+    (Array.isArray(b.learn) ? b.learn.slice(-400) : []).forEach(x => { const id = Array.isArray(x) ? Learn.thuc(x[0]) : ''; if (Learn.has(id)) { Learn.met(id, !!x[1]); g.learn++; } });
     if (g.coins || pts) { S.coins += g.coins; S.pts += pts; S.xiao = S.xiao || { rooms: 0, coins: 0 }; S.xiao.rooms += rooms; S.xiao.coins += g.coins; const after = star(), before = S.star || 1; S.star = after; if (after > before) afterBoot(() => setTimeout(() => starUp(after), 1500)); }
-    save(); renderHud(); renderBuild(); Learn.badge();
+    save(); caUi(); renderHud(); renderBuild(); Learn.badge();
     afterBoot(() => report(g));
   }
   /** đợi màn chờ dựng phố xong mới báo (để người chơi thấy "+X 🪙" thay vì báo dưới màn chờ hay bị lời nhắc ôn đè) */
   function afterBoot(f, n = 0) { const b = document.getElementById('boot'); if (!b || b.classList.contains('done') || n > 120) setTimeout(f, Math.max(700, 3300 - performance.now())); else setTimeout(() => afterBoot(f, n + 1), 300); }   // sau lời nhắc ôn (2,5 giây) để không bị đè
-  return { show, close, pickup, arcade, get open() { return open; } };
+  return { show, close, pickup, arcade, ca: q => show(q || '', '', 'ca.html'), get open() { return open; } };
 })();
 /* --- nhắc ôn: thông báo (sw.js), lịch .ics, cài app --- */
 let installEvt = null, swReg = null;
@@ -3111,9 +3115,10 @@ function init() {
   $('zinBtn').onclick = () => { Snd.play('ui'); const W = Scene.W; if (W && W.zoomBy) W.zoomBy(.7); };
   $('zoutBtn').onclick = () => { Snd.play('ui'); const W = Scene.W; if (W && W.zoomBy) W.zoomBy(1.42); };
   $('insideBtn').onclick = () => { Snd.unlock(); Snd.play('ui'); if (Inside.open) Inside.close(); else Inside.show(); };
+  $('caChip').onclick = () => { Snd.unlock(); Snd.play('ui'); if (Inside.open) Inside.close(); Xiao.ca(); }; caUi();
   $('spaChip').onclick = () => { Snd.unlock(); Snd.play('ui'); Xiao.arcade(); }; if (S.spaSeen) $('spaNew').hidden = true;
   $('bootSkip').hidden = false; $('bootSkip').onclick = () => { Snd.unlock(); bootDone(); };
-  $('bootXiao').onclick = e => { e.preventDefault(); Snd.unlock(); bootDone(); Xiao.show('&lv=next'); };
+  $('bootXiao').onclick = e => { e.preventDefault(); Snd.unlock(); bootDone(); if (S.lv == null && !RAW.pts && !RAW.served) Onboard.vaoNgay(); else Xiao.ca(); };
   $('evtClose').onclick = () => { if (Xiao.open) return Xiao.close(); if (S.ev.pend && S.ev.pend.fid && FURNI[S.ev.pend.fid]) { S.coins += FURNI[S.ev.pend.fid].price; toast(`Đã quay về · hoàn ${FURNI[S.ev.pend.fid].price} 🪙`); } S.ev.pend = null; save(); Ev.close(); };
   $('insideSub').textContent = zoneBadge();
   Ev.pickup(); Ev.banner(); setInterval(() => Ev.banner(), 15000); Learn.badge();
@@ -3184,6 +3189,7 @@ function arrive(p) {
     n++; const busy = ovOpen || document.querySelector('.onb:not([hidden])') || Journey.open || Tut.active;
     if (H === 'the') { if (S.lv != null && !busy) { clearInterval(t); Gate.code(); } }
     else if (H === 'xiao') { if (S.lv != null && !busy) { clearInterval(t); Xiao.show('&lv=next'); } }
+    else if (H === 'ca') { if (S.lv != null && !busy) { clearInterval(t); Xiao.ca(); } }
     else if (H === 'arcade' || H === 'spa') { if (S.lv != null && !busy) { clearInterval(t); Xiao.arcade(); } }
     else { const W = Scene.W; if (W && W.places && !busy) { clearInterval(t); const p = W.places.find(q => q.id === H); if (p) { W.goPlace(H); arrive(p); } } }
     if (n > 240) clearInterval(t);
