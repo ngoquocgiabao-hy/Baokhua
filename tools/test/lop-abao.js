@@ -49,6 +49,7 @@ const fails = [], errs = [], ext = [];
       await hs[0].evaluate(i => Player.pick(i), dung); await hs[1].evaluate(i => Player.pick(i), (dung + 1) % 4);
       for (const p of hs) await p.waitForFunction(() => Player.st.phase === 'kq');
       if (!q) { await shot(hs[0], '9-dung'); await shot(hs[1], '10-sai'); }
+      await gv.waitForTimeout(900);   // đáp án vừa tự hiện: trang bỏ lần bấm trong 0,8 giây đầu (xem lop-gio.js mục B)
       await gv.evaluate(() => Host.primary()); await gv.waitForFunction(() => Host.st.phase === 'board'); await gv.waitForTimeout(400);
     }
     await gv.evaluate(() => Host.primary()); for (const p of hs) await p.waitForFunction(() => Player.st.phase === 'het');

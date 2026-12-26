@@ -1009,6 +1009,7 @@ function prepQuestions(set) {
   return out;
 }
 const showPyDuring = q => !!(q.han && q.pinyin && q.loai === 'chon');
+const docLoDapAn = q => q.loai === 'chon' && !!q.doc.trim() && q.doc.trim() === q.dap_an[q.dung].trim();   // câu "nghĩa → chữ Hán": đọc mẫu chính là đọc đáp án
 
 /* ---------- 11. TỰ SINH CÂU HỎI TỪ GIÁO TRÌNH ----------
    Mỗi từ / mẫu câu sinh nhiều kiểu câu; đáp án nhiễu lấy từ chính giáo trình (ưu tiên cùng bài).
@@ -1840,7 +1841,7 @@ const Host = {
     const st = this.st, p = st.players.get(pid); if (!p) return;
     if (!confirm('Mời “' + p.ten + '” ra khỏi phòng?')) return;
     st.players.delete(pid); st.ans.delete(pid); st.banned.add(pid);
-    this.send({t: 'kick', to: pid}); this.onPlayers(); this.saveSoon();
+    this.send({t: 'kick', to: pid}); this.onPlayers(); this.saveSoon(); this.checkAll();
   },
   addBots(n) {
     const st = this.st;
@@ -1894,7 +1895,7 @@ const Host = {
     st.phase = 'q'; if (!resume) st.ans.clear(); st.qStart = Date.now(); st.lastSec = -1;
     for (const p of st.players.values()) { p.gain = 0; }
     this.send(this.qPayload(q, false));
-    clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), q.giay * 1000 + 300);
+    clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(true), q.giay * 1000 + 300);
     st.botT.forEach(clearTimeout); st.botT = [];
     const acc = clamp(.88 - .1 * (q.do_kho - 1), .35, .95);
     for (const p of st.players.values()) {
@@ -1920,9 +1921,9 @@ const Host = {
   checkAll() {   // mọi người đang có mặt đã trả lời thì hiện đáp án luôn
     const st = this.st; if (!st || st.phase !== 'q') return;
     const act = this.active().length;
-    if (act && [...st.ans.keys()].filter(k => { const x = st.players.get(k); return x && !x.off; }).length >= act) { clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), 600); }
+    if (act && [...st.ans.keys()].filter(k => { const x = st.players.get(k); return x && !x.off; }).length >= act) { clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(true), 600); }
   },
-  reveal() {
+  reveal(tuDong) {
     const st = this.st; if (!st || st.phase !== 'q') return;
     clearTimeout(st.timer); clearInterval(st.tick); st.botT.forEach(clearTimeout); st.botT = [];
     const q = st.qs[st.qi], lim = q.giay * 1000;
@@ -1934,7 +1935,7 @@ const Host = {
       p.diem += pts; p.gain = pts; p.tg += a ? a.ms : lim;
       p.kq[st.qi] = {c: a ? a.chon : null, ok, ms: a ? a.ms : null, d: pts};
     }
-    st.phase = 'reveal';
+    st.phase = 'reveal'; if (tuDong) st.lastAct = Date.now() + 450;   // hết giờ đúng lúc giáo viên bấm "xem đáp án": bỏ lần bấm đó, không nhảy qua đáp án
     this.send(this.kqMsg()); this.save(); Sfx.reveal();
     this.render();
   },
@@ -1955,7 +1956,7 @@ const Host = {
     const rk = ranking(st.players.values());
     const ph = {id: uid(), pin: st.pin, setId: st.set.id, gt: st.set.gt, ten: st.set.ten, luc: st.luc, xong: Date.now(),
       qs: st.qs.map(q => ({id: q.id, k: q.k || null, loai: q.loai, nn: q.ngon_ngu, cau_hoi: q.cau_hoi, han: q.han, pinyin: q.pinyin, dap_an: q.dap_an, dung: q.dung, giay: q.giay})),
-      hs: rk.map(p => ({ten: p.ten, kind: p.kind, diem: p.diem, kq: st.qs.map((_, i) => p.kq[i] || {c: null, ok: false, ms: null, d: 0})}))};
+      hs: rk.filter(p => !p.off || p.kq.some(k => k && k.c != null)).map(p => ({ten: p.ten, kind: p.kind, diem: p.diem, kq: st.qs.map((_, i) => p.kq[i] || {c: null, ok: false, ms: null, d: 0})}))};
     Store.d.phien.unshift(ph); Store.d.phien = Store.d.phien.slice(0, MAX_PHIEN);
     // Thống kê câu tự sinh: chỉ tính học viên thật và tổ (bỏ học viên ảo), không gửi tên học viên.
     const items = [];
@@ -1975,7 +1976,7 @@ const Host = {
     rk.forEach((p, i) => { res[p.pid] = [i + 1, p.diem, p.kq.filter(k => k && k.ok).length]; });
     return {t: 'het', n: rk.length, nq: st.qs.length, top: rk.slice(0, 3).map(p => [p.ten, p.diem]), res};
   },
-  speak() { const st = this.st; if (!st || st.qi < 0) return; const q = st.qs[st.qi]; Voice.say(q.doc || q.han, q.ngon_ngu); },
+  speak() { const st = this.st; if (!st || st.qi < 0) return; const q = st.qs[st.qi]; if (st.phase === 'q' && docLoDapAn(q)) { toast('Câu này đọc mẫu sẽ lộ đáp án. Hiện đáp án rồi đọc nhé.'); return; } Voice.say(q.doc || q.han, q.ngon_ngu); },
   togglePy() { const st = this.st; st.showPy = !st.showPy; lsSet('bk_lop_py', st.showPy ? '1' : '0'); toast(st.showPy ? 'Hiện pinyin gợi ý' : 'Ẩn pinyin gợi ý'); if (st.phase === 'q') this.send(this.qPayload(st.qs[st.qi], true)); this.render(true); },
   toggleTone() { const st = this.st; st.tone = !st.tone; lsSet('bk_lop_tone', st.tone ? '1' : '0'); this.render(true); },
   toggleLight() { const on = !document.body.classList.contains('light'); document.body.classList.toggle('light', on); lsSet('bk_lop_light', on ? '1' : '0'); },
@@ -2093,7 +2094,7 @@ const Host = {
     st.teamBox = teams.length ? h('div', {class: 'teams'}) : null;
     if (st.teamBox) body.append(h('div', {class: 'card'}, h('div', {class: 'mut small', style: 'margin-bottom:6px'}, 'Tổ giơ thẻ – giáo viên bấm đáp án của từng tổ (bấm sớm được nhiều điểm hơn):'), st.teamBox));
     body.append(h('div', {class: 'row'}, h('span', {class: 'mut'}, 'Đã trả lời: ', st.cnt), h('div', {class: 'meter'}, st.meter), h('span', {class: 'grow'}),
-      q.doc || q.han ? h('button', {class: 'btn sm', onclick: () => this.speak()}, ic('sound'), 'Đọc mẫu') : null,
+      (q.doc || q.han) && !docLoDapAn(q) ? h('button', {class: 'btn sm', onclick: () => this.speak()}, ic('sound'), 'Đọc mẫu') : null,
       h('button', {class: 'btn sm pri', onclick: () => this.primary()}, 'Hết giờ, xem đáp án', ic('next'))));
     this.drawCount();
     if (!RM) requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.transition = `stroke-dashoffset ${left}ms linear`; fg.style.strokeDashoffset = C; }));
@@ -2121,7 +2122,7 @@ const Host = {
   drawReveal() {
     const st = this.st, q = st.qs[st.qi], body = st.body;
     const counts = q.dap_an.map(() => 0); for (const a of st.ans.values()) counts[a.chon]++;
-    const total = Math.max(1, st.ans.size), nOk = counts[q.dung] || 0, all = Math.max(1, this.active().length), pct = Math.round(100 * nOk / all);
+    const total = Math.max(1, st.ans.size), nOk = counts[q.dung] || 0, all = Math.max(1, [...st.players.values()].filter(p => !p.off || st.ans.has(p.pid)).length), pct = Math.round(100 * nOk / all);
     const pctEl = h('b', {text: '0%'});
     body.append(this.progress(), h('div', {class: 'qhead'}, h('div', {class: 'grow'}, h('p', {class: 'qtxt'}, zhSpan(q.cau_hoi)), this.qMedia(q, true)),
       h('div', {class: 'ring done'}, h('div', {style: 'position:absolute;inset:0;border-radius:50%;background:var(--ok);opacity:.18'}), pctEl)));
@@ -2362,12 +2363,12 @@ const Player = {
     const r = m.res[st.pid];
     if (!r) { this.drawWait('Bạn vào giữa chừng – chờ câu sau nhé.'); return; }
     const [ok, pts, tong, rank, streak] = r, before = st.diem; st.diem = tong; st.rank = rank; st.n = m.n;
-    const body = this.shell(), answered = st.chon != null, ptsEl = h('span', {text: '+0'});
+    const body = this.shell(), answered = !!st.q && st.q.qi === m.qi && st.chon != null, muon = !ok && answered && st.chon === m.dung, ptsEl = h('span', {text: '+0'});
     st.scoreEl.textContent = num(before) + ' điểm';
     body.append(h('div', {class: 'res'},
-      h('div', {class: 'abrow'}, h('div', {class: 'abres'}, abao(ok ? 'mung' : answered ? 'buon' : 'nghi', ok ? 'nhay' : '', 150), h('div', {class: 'dau ' + (ok ? 'ok' : 'no'), text: ok ? '✓' : '✗'})),
+      h('div', {class: 'abrow'}, h('div', {class: 'abres'}, abao(ok ? 'mung' : answered && !muon ? 'buon' : 'nghi', ok ? 'nhay' : '', 150), h('div', {class: 'dau ' + (ok ? 'ok' : 'no'), text: ok ? '✓' : '✗'})),
         h('div', {style: 'margin-left:14px'}, ok ? noi('太好了！', 'tài hǎo le', 'tốt quá') : noi('加油！', 'jiāyóu', 'cố lên'))),
-      h('h2', {text: ok ? 'Chính xác!' : (answered ? 'Chưa đúng' : 'Hết giờ')}),
+      h('h2', {text: ok ? 'Chính xác!' : (muon ? 'Trả lời muộn mất rồi' : answered ? 'Chưa đúng' : 'Hết giờ')}),
       ok ? h('p', {class: 'pts'}, ptsEl, ' điểm', streak >= 2 ? h('span', {style: 'margin-left:8px'}, '🔥 chuỗi ' + streak) : null) : null,
       h('p', null, 'Đáp án: ', h('b', null, KEYS[m.dung] + '. '), zhSpan(m.dap)),
       m.py ? h('p', {class: 'pyl', style: 'font-size:18px'}, PY.colorize(m.py)) : null,
