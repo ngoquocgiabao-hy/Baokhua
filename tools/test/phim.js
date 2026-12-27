@@ -10,7 +10,7 @@ const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H 
 const CU = { lv: 1, tut: 'done', intro: true, coins: 300, pts: 60, star: 2, served: 5, answered: 5, correct: 5, cardV: 1, muted: true };
 /** người chơi máy: chạm cửa, chọn đúng câu, soi từ, chọn nghĩa đúng; dừng ở màn hết tập */
 const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); window.__may = setInterval(() => { const q = s => document.querySelector('.ph:not([hidden]) ' + s); let e;
-  if ((e = q('.ph-cham'))) e.click(); else if ((e = q('.ph-chon .o[data-i="0"]:not([disabled])'))) e.click(); else if ((e = q('.ph-tam:not([hidden]) .thu .d.sang.kin')) && /Chạm vào chữ/.test(q('.ph-hoi').textContent)) e.click();
+  if ((e = q('.ph-tam:not([hidden]) .ph-ten .ph-nut'))) e.click(); else if ((e = q('.ph-cham'))) e.click(); else if ((e = q('.ph-chon .o[data-i="0"]:not([disabled])'))) e.click(); else if ((e = q('.ph-tam:not([hidden]) .thu .d.sang.kin')) && /Chạm vào chữ/.test(q('.ph-hoi').textContent)) e.click();
   else if ((e = q('.ph-tam:not([hidden]) .ph-tu [data-w]:not(.soi)'))) e.click(); else if ((e = q('.ph-tam:not([hidden]) .ph-dich [data-i="0"]:not([disabled])'))) e.click(); else if ((e = q('.ph-tam:not([hidden]) #phTiep'))) e.click(); else if ((e = q('.ph-tam:not([hidden]) [data-r="qua"]'))) e.click(); }, 90); };
 (async () => {
   const b = await chromium.launch(), res = { size: `${W}x${H}` }, errs = [], ext = [], can = (k, v) => { res[k] = v; };
@@ -19,7 +19,7 @@ const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); wind
   const anh = (p, n) => p.screenshot({ path: `${OUT}/phim-${n}-${W}.jpg`, type: 'jpeg', quality: 82 }), tran = p => p.evaluate(() => { const t = document.querySelector('.ph-tam'); return document.documentElement.scrollWidth <= innerWidth && t.scrollWidth <= t.clientWidth; });
   const the = { until: Date.now() + 9e9, plan: '3m' };
   const moi = async () => {
-    const p = await trang(); await p.goto(U); await p.waitForSelector('.ph:not([hidden]) .thu'); await p.waitForTimeout(400); can('moThu', await tran(p)); await anh(p, 'mo'); await p.evaluate(MAY, TOC);
+    const p = await trang(); await p.goto(U); await p.waitForSelector('.ph:not([hidden]) .ph-ten .ph-nut'); await p.waitForTimeout(500); can('moMan', await tran(p)); await anh(p, 'ten'); await p.evaluate(MAY, TOC); await p.waitForSelector('.ph-tam:not([hidden]) .thu'); await p.evaluate(() => clearInterval(__may)); await p.waitForTimeout(500); can('moThu', await tran(p)); await anh(p, 'mo'); await p.evaluate(MAY, TOC);
     await p.waitForFunction(() => { const w = document.getElementById('evtFrame').contentWindow; return w && w.__ca && w.__ca.G && w.__ca.G.chay; }); const f = p.frames().find(x => /ca\.html/.test(x.url())); can('vaoCa', await f.evaluate(() => __ca.G.c.id === 1));
     for (let i = 0; i < 160 && await f.evaluate(() => { __ca.buoc(.05, 12); __ca.dua(true); return __ca.G.chay; }); i++) await p.waitForTimeout(40);
     await f.waitForSelector('#xemtiep'); await p.waitForTimeout(500); await anh(p, 'ca'); await f.evaluate(() => document.getElementById('xemtiep').click());

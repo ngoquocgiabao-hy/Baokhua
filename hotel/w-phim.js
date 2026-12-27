@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { V3, clamp, lerp, sstep, easeIO, ZH, UI, INK, rb, cyl, sph, ol, M, put, planeG, sphG, rbox, canvasTex, signTex, TX, chibi, pose, walk, faceTo, hearts, sparkles, confetti, burst } from './w-kit.js';
 import { DIENVIEN as VAI, tick as castTick } from './w-cast.js';
 import { datMat, datHinh } from './w-mat.js';
+import { datMuc } from './w-nguoi.js';
 
 const RAD = Math.PI / 180;
 const PHONG = new V3(0, -80, 0);   // phòng 203 dựng dưới lòng đất, máy quay chuyển cảnh tới đây
@@ -138,10 +139,11 @@ export function taoPhim(env) {
     mg.attributes.position.needsUpdate = true;
   }
 
+  let sanh = null;
   const F = { bat: false, gio: 12, tam: new V3(8, 0, 10), S: 16, dan: true, cua: 0, mua: 0, muaDen: 0, chop: 0, xua: 0 };
   let phong = null, thuyen = null, xe = null, dien = {}, may = null, T = 0, den = [], hen = [];
   function vai(id) {
-    if (dien[id]) return dien[id]; const f = VAI[id] || VAI.k1, c = f(root); c.id = id; c.root.traverse(m => { if (m.isMesh && m.userData.outline) m.castShadow = false; }); c.root.visible = false; dien[id] = c;
+    if (dien[id]) return dien[id]; datMuc(env.low() ? 0 : 1); const f = VAI[id] || VAI.k1, c = f(root); c.id = id; c.root.traverse(m => { if (m.isMesh && m.userData.outline) m.castShadow = false; }); c.root.visible = false; dien[id] = c;
     return c;
   }
   function cha(id, ten) { const c = vai(id), p = ten === 'thuyen' ? thuyen.g : ten === 'phong' ? phong.g : root; if (c.root.parent !== p) p.add(c.root); c.o = ten || ''; return c; }
@@ -205,6 +207,9 @@ export function taoPhim(env) {
       if (c.nhay > 0) { c.nhay -= dt; c.root.position.y = (c.y0 || 0) + Math.abs(Math.sin(c.nhay * 9)) * .3; if (c.nhay <= 0) c.root.position.y = c.y0 || 0; } }
     for (const d of den) { d.t += dt; if (d.t < 0) continue; d.g.visible = true; d.g.position.y = d.y0 + d.t * d.v; d.g.position.x = d.x0 + Math.sin(d.t * .5 + d.ph) * .7; d.g.rotation.y = Math.sin(d.t * .3 + d.ph) * .5; }
     if (F.phao > 0) { F.phao -= dt; F.phaoT = (F.phaoT || 0) - dt; if (F.phaoT <= 0) { F.phaoT = .28 + Math.random() * .4; const o = F.phaoO; burst(o.x + (Math.random() - .5) * o.r * 2, o.y + (Math.random() - .5) * o.r * .7, o.z + (Math.random() - .5) * 8, ['#ff7fa0', '#FFD91F', '#7fd6ff', '#7fffb0', '#ff5a5a', '#ffffff'][(Math.random() * 6) | 0], env.low() ? 18 : 34, 6.5); if (F.khiNo) F.khiNo(); } }
+    /* cửa mở thì thấy sảnh ấm đèn phía trong, không nhìn xuyên ra đồi sau nhà */
+    if (F.cua && !sanh) { const t = canvasTex(256, 320, g => { const n = g.createLinearGradient(0, 0, 0, 320); n.addColorStop(0, '#a8662e'); n.addColorStop(.45, '#e9b469'); n.addColorStop(1, '#8a4f28'); g.fillStyle = n; g.fillRect(0, 0, 256, 320); const d = g.createRadialGradient(128, 92, 4, 128, 92, 120); d.addColorStop(0, 'rgba(255,244,205,.95)'); d.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = d; g.fillRect(0, 0, 256, 320); g.fillStyle = '#6b3b1e'; g.fillRect(30, 196, 196, 70); g.fillStyle = '#c98a4a'; g.fillRect(24, 186, 208, 14); g.fillStyle = '#5a3119'; for (let i = 0; i < 4; i++) g.fillRect(58 + i * 38, 118, 26, 34); }); sanh = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 3.1), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); sanh.position.set(9.25, 1.62, 7.7); root.add(sanh); }
+    if (sanh) sanh.visible = !!F.cua && !(phong && phong.g.visible);
     if (may) may.moi = false; buocMay(dt);
     const p = phong && phong.g.visible; if (p) { const d = env.dark(), t = F.denPhong; phong.veTroi(d, F.mua > .3, F.chop > .4); phong.chao.emissiveIntensity = t ? .9 : .05; phong.quang.material.opacity = t ? .55 + d * .35 : 0; if (phong.rung > 0) { phong.rung -= dt; phong.ong.rotation.z = Math.sin(T * 50) * .12; phong.ong.position.y = .17 + Math.abs(Math.sin(T * 40)) * .02; } else { phong.ong.rotation.z = 0; } }
     mua.visible = F.mua > .04 && !p; if (mua.visible) { mua.material.opacity = .62 * F.mua; roiMua(dt); }
@@ -216,7 +221,7 @@ export function taoPhim(env) {
     if (F.mua > 0) { o.hemi.intensity *= 1 - F.mua * .12; o.sun.intensity *= 1 - F.mua * .5; }
     if (p) { o.hemi.intensity = lerp(1.35, F.denPhong ? .95 : .55, env.dark()); o.sun.intensity = lerp(1.35, .25, env.dark()); o.lamp.position.set(PHONG.x - .3, PHONG.y + 1.35, PHONG.z - 1.1); o.lamp.intensity = F.denPhong ? lerp(.35, 2.1, env.dark()) : 0; o.lamp.distance = 15; }
     else o.lamp.position.set(5, 3, 4.2);
-    if (o.fill && may) { const ph = new V3().setFromMatrixColumn(cam.matrixWorld, 0), l = may.l1; o.fill.position.set(cam.position.x - l.x, 0, cam.position.z - l.z).normalize().multiplyScalar(6).addScaledVector(ph, -3.4).setY(3.2); if (o.fill.target.position.lengthSq()) o.fill.target.position.set(0, 0, 0); o.fill.color.set(p && F.denPhong ? '#ffdcae' : env.dark() > .5 ? '#ffe2c8' : '#fff2e2'); o.fill.intensity = lerp(.75, 1.15, env.dark()) * (p ? .85 : 1); }
+    if (o.fill && may) { const ph = new V3().setFromMatrixColumn(cam.matrixWorld, 0), l = may.l1; o.fill.position.set(cam.position.x - l.x, 0, cam.position.z - l.z).normalize().multiplyScalar(6).addScaledVector(ph, -3.4).setY(3.2); if (o.fill.target.position.lengthSq()) o.fill.target.position.set(0, 0, 0); o.fill.color.set(p && F.denPhong ? '#ffdcae' : env.dark() > .5 ? '#ffe2c8' : '#fff2e2'); o.fill.intensity = lerp(.46, 1.15, env.dark()) * (p ? .85 : 1); }
     if (F.chop > 0) { o.hemi.intensity += F.chop * 1.5; }
   }
   const v = a => new V3(a[0], a[1], a[2]);
@@ -238,6 +243,7 @@ export function taoPhim(env) {
     quay(id, goc) { const c = vai(id); c.huong = goc * RAD; },
     lam(id, k, s) { const c = vai(id); if (k === 'wave') c.wave = s || 1.6; else if (k === 'joy') c.joy = s || 1.2; else if (k === 'sad') c.sad = s || 2; else if (k === 'bow') { c.bow = 1; hen.push({ t: s || 1.2, f: () => { c.bow = 0; } }); } else if (k === 'ngoi') c.sit = true; else if (k === 'dung') { c.sit = false; c.nam = 0; c.act = null; } else if (k === 'nhay') c.nhay = s || 1; else if (k === 'an') an(c); else c.act = k; },
     /** nét mặt (bảng KIEU trong w-mat.js) và cử chỉ tay (bảng CU trong w-nguoi.js) */
+    co(id) { return !!(dien[id] && dien[id].root.visible); },
     mat(id, k, giay) { datMat(vai(id), k, giay); }, cu(id, k) { vai(id).cuchi = k || null; }, nghieng(id, a) { vai(id).nghieng = a || 0; }, cui(id, a) { vai(id).cui = a || 0; },
     /** nhìn theo một người (hoặc điểm): mắt liếc trước, đầu quay theo sau */
     nhin(id, ai) { vai(id).nhinToi = ai || null; },

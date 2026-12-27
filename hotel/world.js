@@ -38,8 +38,10 @@ let sig = '';
 let phim = null, phimNho = null;   // v9 · phim tương tác trong phố (w-phim.js): dựng khi xem lần đầu
 const dangPhim = () => !!(phim && phim.bat);
 let hauKy;   // xoá phông, sáng loang khi chiếu phim (w-hauky.js); null = máy không vẽ được
+let nacPhim = 0;   // máy không theo kịp lúc chiếu phim: giảm dần từng nấc (bớt điểm ảnh → bỏ xoá phông → chế độ nhẹ), không rơi thẳng xuống chế độ nhẹ
+function phimNhe() { nacPhim++; if (nacPhim === 1) { renderer.setPixelRatio(Math.min(1.25, devicePixelRatio || 1)); resize(); } else if (nacPhim >= 3 && hooks.onSlow) hooks.onSlow(); }
 function veKhung() {
-  if (!dangPhim() || low || REDUCED) return renderer.render(scene, dangPhim() ? phim.cam : cam);
+  if (!dangPhim() || low || REDUCED || nacPhim > 1) return renderer.render(scene, dangPhim() ? phim.cam : cam);
   if (hauKy === undefined) { try { hauKy = taoHauKy(renderer); } catch (e) { hauKy = null; } }
   if (hauKy) hauKy.ve(scene, phim.cam, phim.ongKinh()); else renderer.render(scene, phim.cam);
 }
@@ -912,7 +914,7 @@ function frame(now) {
   if (lastF && now - lastF < 1000 / cap - 2) return;
   const raw = lastF ? (now - lastF) / 1000 : .016, dt = Math.min(.05, raw); lastF = now; rdt = Math.min(.25, raw);
   perfAcc += dt; perfN++;
-  if (perfN >= 90) { const avg = perfAcc / perfN; perfAcc = 0; perfN = 0; if (!low && !sheetOn && avg > .03) { if (++perfBad >= 2 && hooks.onSlow) hooks.onSlow(); } else perfBad = 0; }
+  if (perfN >= 90) { const avg = perfAcc / perfN; perfAcc = 0; perfN = 0; if (dangPhim() && !low) { if (avg > .045) phimNhe(); } else if (!low && !sheetOn && avg > .03) { if (++perfBad >= 2 && hooks.onSlow) hooks.onSlow(); } else perfBad = 0; }
   update(dt, now); veKhung();
 }
 function update(dt, now) {
@@ -1076,14 +1078,15 @@ const World = {
   phimMo() {
     if (!ready) return null;
     if (!phim) { phim = taoPhim({ scene, wrap, low: () => low, dark: () => dark, nen: (x, z) => x > BR.a - 1 && x < BR.d + 1 && z > 8 && z < 18 ? roadY(x) + (z < 11.4 || z > 17 ? .14 : 0) : z < 11.4 ? .06 : z < 17 ? 0 : z < 19.4 ? .1 : z < 22.5 ? -.03 : z < 25.5 ? -.08 : -.13 }); }
-    if (!phim.bat) { phimNho = { at: view.at.clone(), S: view.S, st: Object.assign({}, ST), rooms, an: [] };
+    if (!phim.bat) { phimNho = { at: view.at.clone(), S: view.S, st: Object.assign({}, ST), rooms, an: [], den: { p: fill.position.clone(), c: fill.color.clone(), i: fill.intensity } }; if (nacPhim === 1 && !low) { renderer.setPixelRatio(Math.min(1.25, devicePixelRatio || 1)); resize(); }
       const giau = o => { if (o && o.visible) { o.visible = false; phimNho.an.push(o); } };
       queueRef.forEach(g => g._v && giau(g._v.root)); walkers.forEach(w => giau(w.v.root)); if (doorman) giau(doorman.root); if (mapHero) giau(mapHero.root); if (swim) { phimNho.boi = swim.g.userData.off; swim.g.userData.off = true; }
       phim.mo(); }
     return phim;
   },
   phimDong() {
-    if (!dangPhim()) return; phim.dong(); const n = phimNho; phimNho = null; lobbyLamp.position.set(5, 3, 4.2);
+    if (!dangPhim()) return; phim.dong(); const n = phimNho; phimNho = null; lobbyLamp.position.set(5, 3, 4.2); fill.position.copy(n.den.p); fill.color.copy(n.den.c); fill.intensity = n.den.i;
+    if (hauKy) { hauKy.bo(); hauKy = undefined; } if (nacPhim && !low) { renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); resize(); }
     n.an.forEach(o => { o.visible = true; }); if (swim) swim.g.userData.off = n.boi; cars.forEach(c => { c.g.visible = true; });
     World.setState(n.st); rooms = n.rooms; view.at.copy(n.at); view.S = n.S; clampView(); applyCam(); lastDN = lastOp = 0; hour = hooks.hour ? hooks.hour() : 12; dayNight(); shellOpacity(-1); paintRooms(); setModeFromS();
   },

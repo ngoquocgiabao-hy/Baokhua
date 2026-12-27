@@ -98,7 +98,7 @@ void guongMat(inout vec3 da, inout vec3 sang) {
     vec2 h1 = (q - vec2(-.34, .44)) / vec2(.31, .27); float a1 = 1. - mem(1. - aa * 4., 1. + aa * 4., length(h1)); vec2 h2 = (q - vec2(.40, -.44)) / vec2(.17, .15); float a2 = 1. - mem(1. - aa * 7., 1. + aa * 7., length(h2)); float a3 = 1. - mem(1. - aa * 9., 1. + aa * 9., length((q - vec2(.02, .66)) / .10));
     float lap = clamp(a1 + a2 * .85 + a3 * .7, 0., 1.); m = mix(m, vec3(1.), lap);
     /* rưng rưng: vệt nước đọng ở mí dưới, lấp lánh */
-    float uot = mem(.0, .35, uD.z) * mem(.026, .004, y - yD); m = mix(m, vec3(.86, .95, 1.), uot * (.55 + .35 * sin(P.x * 160. + uF.z * 5.))); 
+    float uot = mem(.0, .35, uD.z) * mem(.026, .004, y - yD); m = mix(m, mix(m * 1.5 + .12, vec3(.95, .97, 1.), .45), uot * (.42 + .28 * sin(P.x * 160. + uF.z * 5.))); 
     da = mix(da, m, trong); sang += trong * (lap * .55 + uot * .16);
   }
   /* mí mắt: đường mi trên dày dần ra đuôi, mi dưới mảnh, nếp mí */
@@ -115,7 +115,7 @@ void guongMat(inout vec3 da, inout vec3 sang) {
     da = mix(da, uMay, .94 * (1. - mem(day - px, day + px, n)) * mem(-1.05, -.86, bx) * (1. - mem(.82, 1.06, bx))); }
   /* nước mắt lăn trên má */
   if (uD.z > .4) for (int i = 0; i < 2; i++) { float fi = float(i); float t = fract(uF.z * .42 + fi * .5 + ben * .17); vec2 c = vec2(.150 + .018 * t, -.098 - t * .20); vec2 q = vec2(abs(P.x) - c.x, P.y - c.y); q.x *= 1. + max(0., q.y) * 46.; float r = .0125 * mem(.4, .8, uD.z) * mem(0., .12, t) * (1. - mem(.86, 1., t)); float l = length(q); float a = 1. - mem(r - px, r + px, l); da = mix(da, mix(vec3(.62, .82, .98), vec3(.93, .98, 1.), mem(-r, r, q.y + q.x)), a * .92); sang += a * .22 * (1. - mem(r * .2, r * .45, length(q - vec2(-r * .3, r * .25))));
-    float vet = (1. - mem(.0030, .0030 + px, abs(abs(P.x) - .150 - .09 * max(0., -.098 - P.y)))) * step(P.y, -.098) * step(c.y, P.y); da = mix(da, vec3(.80, .92, 1.), vet * .38 * mem(.4, .8, uD.z)); }
+    float vet = (1. - mem(.0042, .0042 + px, abs(abs(P.x) - .150 - .09 * max(0., -.098 - P.y)))) * step(P.y, -.098) * step(c.y, P.y); da = mix(da, da * .35 + vec3(.62, .66, .70), vet * .62 * mem(.4, .8, uD.z)); }
   /* ---- miệng ---- */
   { float W = .058 * uC.w, mx = P.x - uD.w * .012, u = mx / W, my = P.y + .188; float u2 = clamp(1. - u * u, 0., 1.); float cong = uD.x * .034 * (u * u - .42) + uD.w * .010 * u; float mo2 = uC.z;
     float tr = cong + mo2 * .016 * sqrt(u2), du = cong - mo2 * .066 * pow(u2, .62); float trongM = step(abs(u), 1.) * mem(du - px, du + px, my) * (1. - mem(tr - px, tr + px, my)) * mem(.02, .08, mo2);
@@ -145,6 +145,8 @@ export const KIEU = {
   khoc: { mt: .7, buon: .85, vui: .2, may: .25, cheo: -1.25, cong: -.62, ho: .22, rong: .88, hong: .62, le: 1, con: 1.06 },
   rung: { mt: .92, buon: .45, may: .35, cheo: -.95, cong: .25, rong: .85, hong: .55, le: .36, con: 1.1 },   // rưng rưng
   cuoikhoc: { mt: .42, vui: .8, buon: .4, may: .35, cheo: -1.05, cong: 1.15, ho: .4, rong: 1.2, hong: .8, le: 1 },   // cười trong nước mắt
+  goi: { mt: 1, buon: .5, may: .6, cheo: -1.25, ho: .42, cong: .05, rong: 1.05, hong: .75, le: 1, con: 1.04 },   // gọi với theo, nước mắt chảy
+  ngong: { mt: 1.04, buon: .3, vui: .12, may: .75, cheo: -1.05, ho: .26, cong: .4, rong: .85, hong: .6, le: .9, con: 1.12 },   // ngóng, vừa mừng vừa sợ nhầm
   ngac: { mt: 1.25, con: .74, may: 1.05, cheo: -.2, ho: .72, rong: .62, cong: -.2, hong: .2 },
   sung: { mt: 1.15, con: .9, may: .85, cheo: -.35, ho: .28, rong: .6, cong: 0 },             // sững người
   lo: { mt: 1, buon: .4, may: .3, cheo: -1, cong: -.45, rong: .8, hong: .2 },

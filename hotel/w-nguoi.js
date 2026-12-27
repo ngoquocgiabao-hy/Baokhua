@@ -206,7 +206,10 @@ function chuan(o) {   // đổi tuỳ chọn cũ của chibi sang bộ mới
   if (!r.ao) r.ao = o.tie ? 'dongphuc' : o.vest ? 'somi' : r.nu ? 'len' : 'thun'; if (r.ao === 'len' && r.trong === undefined && r.nu) r.trong = '#ffffff';
   return r;
 }
-export function nguoi(o0, parent, q = 1) {
+let MUC = 1;
+/** độ kỹ mặc định của diễn viên phim: 1 kỹ, 0 nhẹ cho máy yếu */
+export const datMuc = q => { MUC = q; };
+export function nguoi(o0, parent, q = MUC) {
   const o = chuan(o0); if (o.q != null) q = o.q;
   const k = JSON.stringify([q, o.skin, o.hair, o.shirt, o.pants, o.shoes, o.toc, o.ao, o.nu, o.gia, o.be, o.hat, o.hatBand, o.helm, o.non, o.quai, o.band, o.glasses, o.kinh, o.kep, o.tram, o.buiCao, o.buiR, o.hoatai, o.vest, o.tie, o.bag, o.trong, o.soc, o.quang, o.khan, o.vien, o.tapde, o.hoi, o.reP, o.ahoge, o.deGiay, o.dau]);
   const root = new THREE.Group(), hips = new THREE.Group(), torso = new THREE.Group(), head = new THREE.Group(); root.add(hips); hips.position.y = .47; hips.add(torso); head.position.y = .48; torso.add(head);

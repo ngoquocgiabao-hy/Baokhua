@@ -8,7 +8,7 @@ window.taoPhimUI = function (A) {
   const { THU, TAP, DEN } = window.BKPhim, { esc, speak, Voice, Snd, vib } = A, N = TAP.length;
   const BO = {}, VE = {};   // tín hiệu: bỏ qua đoạn phim này · rời phim
   const GIONG = { co: 1.22, lam: .92, lamgia: .74, ba: 1.02, batre: 1.18, ong: .72, be: 1.5, chiban: 1.12, anhho: .86, abao: 1.04 };
-  const TEN = { abao: 'Bạn', co: 'Cô gái áo vàng', ba: 'Bà', batre: 'Bà, hơn 20 năm trước', lam: 'Tiểu Lâm', lamgia: 'Ông Lâm', ong: 'Ông khách', laido: 'Bác lái đò', be: 'Em bé làng chài', chiban: 'Chị bán hàng', anhho: 'Anh họ' };
+  const TEN = { abao: 'Bạn', co: 'Cô gái áo vàng', ba: 'Bà', batre: 'Bà, hơn 20 năm trước', lam: 'Tiểu Lâm', lamao: 'Cậu khách trên tàu', lamgia: 'Ông Lâm', ong: 'Ông khách', laido: 'Bác lái đò', be: 'Em bé làng chài', chiban: 'Chị bán hàng', anhho: 'Anh họ' };
   const st = () => { const S = A.S; if (!S.phim || typeof S.phim !== 'object') S.phim = {}; const p = S.phim; p.xong = p.xong || {}; p.thu = p.thu || {}; return p; };
   const xong = n => !!st().xong[n], docDuoc = () => THU.filter((_, i) => st().thu[i + 1]).length;
   /** tập nên xem: tập đang dở, không thì tập đầu tiên chưa xong (0 = đã xem hết) */
@@ -64,6 +64,8 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
 .ph-tap{position:relative;border-radius:18px;overflow:hidden;background:#16213f}.ph-tap img{display:block;width:100%;height:210px;object-fit:cover}.ph-tap .c{padding:12px 14px 14px}.ph-tap h3{font-size:21px;font-weight:900;line-height:1.25}.ph-tap h3 small{display:block;font-size:14px;font-weight:700;color:#FFD91F}.ph-tap p{font-size:16px;line-height:1.45;margin-top:4px}
 .ph-kq{text-align:center;padding:4px 0 12px}.ph-kq h2{font-size:25px;font-weight:900}.ph-kq p{font-size:16px;line-height:1.45}.ph-cham12{display:flex;gap:4px;justify-content:center;margin:10px 0 2px}.ph-cham12 i{flex:1;max-width:30px;height:9px;border-radius:5px;background:#2b3a63}.ph-cham12 i.x{background:#FFD91F}
 .ph-tapds{display:grid;gap:9px;margin-top:12px}.ph-tapds button{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;background:#16213f;color:#fff;font:inherit;text-align:left;padding:8px;min-height:72px;cursor:pointer}.ph-tapds img{width:78px;height:62px;border-radius:9px;object-fit:cover;flex:none}.ph-tapds .kh img{filter:grayscale(1) brightness(.5)}.ph-tapds b{display:block;font-size:16.5px;line-height:1.25}.ph-tapds small{display:block;font-size:13.5px;color:#bcd0f5;line-height:1.35}.ph-tapds .n{flex:1}.ph-tapds u{text-decoration:none;font-size:20px;padding-right:6px}.ph-tapds .dang{outline:2.5px solid #FFD91F}
+.ph-ten{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;padding:0 22px;display:flex;flex-direction:column;align-items:center;gap:4px}.ph-ten b{font-size:clamp(34px,10.5vw,52px);font-weight:900;line-height:1.08;text-shadow:0 4px 26px rgba(0,0,0,.6)}.ph-ten span{font-size:24px;color:#FFD91F;letter-spacing:.12em;margin-top:6px}.ph-ten i{font-style:normal;font-size:15px;color:#cfe0ff}.ph-ten p{font-size:18px;line-height:1.4;max-width:22em;margin:12px 0 16px;text-wrap:balance}.ph-ten .ph-nut{width:min(340px,100%)}.ph-ten small{font-size:14px;color:#bcd0f5;margin-top:8px}
+.ph-bb .z.kin{letter-spacing:.06em}
 .ph-khung{position:absolute;left:50%;top:44%;width:min(290px,74vw);transform:translate(-50%,-50%) rotate(-3deg);background:#fffdf5;color:#231a2b;padding:10px 10px 12px;border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:5;text-align:center;animation:phA .5s cubic-bezier(.2,1.3,.4,1)}@keyframes phA{from{transform:translate(-50%,-30%) rotate(8deg) scale(.7);opacity:0}}.ph-khung img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:sepia(.45) contrast(1.04)}.ph-khung b{display:block;font-size:26px;margin-top:6px}.ph-khung i{font-style:normal;color:#1E5AA8;font-weight:700}
 @media (max-height:500px) and (orientation:landscape){.ph-ke{bottom:26px}.ph-chon{grid-template-columns:1fr 1fr;padding:22px 16px 6px;gap:7px 12px}.ph-chon>p,.ph-chon .pu,.ph-chon .ph-lk{grid-column:1/-1}.ph-chon>p{font-size:16px;max-width:none}.ph-chon .o{min-height:52px;padding:5px 12px}.ph-chon .o span{font-size:22px}.ph-chon .pu{min-height:0;max-width:none}.ph-chon .pu:not(:empty)+.ph-lk{display:none}
 .ph-tam.giua:has(.ph-duoi){flex-direction:row;justify-content:center;align-items:flex-start;gap:20px}.ph-tam.giua:has(.ph-duoi)>*{width:calc(50% - 10px)}.ph-duoi{position:sticky;top:0}.thu{padding-top:8px;padding-bottom:6px}.thu .d{min-height:27px;padding:0 2px}.thu .d button{min-height:26px}.thu .d .t{font-size:20px}}
@@ -93,6 +95,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   $('.ph-bo').onclick = () => { Snd.play('ui'); thoat(1); };
   $('.ph-ra').onclick = () => { Snd.play('ui'); thoat(2); };
 
+  let ghiTieng = null;   // tools/phim/quay.js gắn vào để biết tiếng nào kêu lúc nào khi quay video
   /* ---------- tiếng động: mưa tự tổng hợp, còn lại dùng nhạc cụ của game ---------- */
   const Tieng = (() => {
     let m = null;
@@ -106,10 +109,41 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       mua: () => mua(true), set: () => E((x, e, t) => { e.thump(e.sfx, t + .15, .34, 72, 26, 1.5); e.whoosh(e.sfx, t + .1, 1.7, .09, 420, 70, .5); }),
       cua: () => E((x, e, t) => { e.thump(e.sfx, t, .13, 160, 70, .16); e.chime(e.sfx, 84, t + .12, .04, 1.4); e.chime(e.sfx, 91, t + .26, .035, 1.6); }), den: () => E((x, e, t) => { e.mo(e.sfx, t, .09, 2100); e.chime(e.sfx, 79, t + .1, .03, 2.2); }),
       thu: () => E((x, e, t) => { e.whoosh(e.sfx, t, .28, .05, 3200, 1800, .8); e.whoosh(e.sfx, t + .22, .2, .035, 2400, 3600, .8); }), xong: () => E(x => x.win()), chuong: () => E((x, e, t) => { e.chime(e.sfx, 72, t, .06, 3); e.thump(e.sfx, t, .12, 240, 90, .12); [96, 101, 93].forEach((m2, i) => e.chime(e.sfx, m2, t + .04 + i * .05, .03, .5)); }),
+      song: () => E((x, e, t) => { for (let i = 0; i < 5; i++) e.whoosh(e.sfx, t + i * 2.7, 2.6, .045, 260, 620, .5); }),
+      coi: () => { const ac = Snd.ac; if (!ac) return; try { const t = ac.currentTime + .02, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.15, t + .16); g.gain.setValueAtTime(.15, t + 1.25); g.gain.exponentialRampToValueAtTime(.0008, t + 2.7); for (const h of [98, 123.5, 196.5]) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = h; o.connect(f); o.start(t); o.stop(t + 2.8); } f.connect(g); g.connect(Snd.ra); } catch (e) {} },
       dienthoai: () => E((x, e, t) => { for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) e.chime(e.sfx, i % 2 ? 88 : 84, t + r * 1.1 + i * .045, .03, .16); }), xe: () => E((x, e, t) => { e.whoosh(e.sfx, t, 2, .09, 220, 420, .7); e.whoosh(e.sfx, t + 1.9, .7, .06, 1800, 500, .8); }), no: () => Snd.boom()
     };
-    return { phat: k => K[k] && K[k](), mua };
+    return { phat: k => { if (ghiTieng) ghiTieng('tieng', k); if (K[k]) K[k](); }, mua: on => { if (ghiTieng && !on) ghiTieng('tieng', 'tanh'); mua(on); } };
   })();
+
+  /* ---------- giọng diễn viên: mp3 thu sẵn trong phim/giong/ (tools/phim/giong.py); câu chưa có tệp thì máy đọc bằng giọng của điện thoại ---------- */
+  const Giong = (() => {
+    const B = window.BKGiong || {}, tho = {}, kho = {}; let chay = null, lan = 0;
+    const tim = (ai, z) => B[(ai === 'lamao' ? 'lam' : ai) + '|' + z], url = b => 'phim/giong/' + b[0];
+    const tai = b => tho[b[0]] || (tho[b[0]] = fetch(url(b)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(() => { delete tho[b[0]]; return null; }));
+    const giai = (b, ac) => kho[b[0]] || (kho[b[0]] = tai(b).then(a => a && new Promise((r, x) => ac.decodeAudioData(a.slice(0), r, x))).catch(() => null).then(d => { if (!d) delete kho[b[0]]; return d; }));
+    function dung() { lan++; if (!chay) return; const c = chay; chay = null; clearTimeout(c.h); Snd.duck(false); try { c.n.onended = null; c.n.stop ? c.n.stop() : c.n.pause(); } catch (e) {} }
+    /** đọc câu z bằng giọng của vai; trả {giay, hinh} (hình = khẩu hình) hoặc null khi chưa có tệp. o.xa: gọi vọng từ xa; o.ep: đọc cả khi tắt tiếng */
+    async function phat(ai, z, o = {}) {
+      const b = tim(ai, z); if (!b) return null; dung(); Voice.stop(); const l = lan, ac = Snd.ac, kq = { giay: b[1], hinh: b[2] }; if (ghiTieng) ghiTieng('giong', b[0], !!o.xa);
+      if (!ac) { if (o.ep) { const a = new Audio(url(b)); chay = { n: a, h: 0 }; a.onended = () => { chay = null; }; a.play().catch(() => { chay = null; }); } return kq; }
+      const d = await Promise.race([giai(b, ac), new Promise(r => setTimeout(r, 1500))]); if (l !== lan) return kq; if (!d) return null;
+      try {
+        const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = d; g.gain.value = o.xa ? .95 : 1.25; n.connect(g);
+        if (o.xa) { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = .45; g.connect(f); f.connect(Snd.ra); for (const [s, k] of [[.21, .34], [.47, .17], [.8, .08]]) { const t = ac.createDelay(1), v = ac.createGain(); t.delayTime.value = s; v.gain.value = k; f.connect(t); t.connect(v); v.connect(Snd.ra); } } else g.connect(Snd.ra);
+        const me = chay = { n, h: 0 }; Snd.duck(true); n.onended = () => { if (chay === me) { chay = null; Snd.duck(false); } }; n.start();
+      } catch (e) { return null; }
+      return kq;
+    }
+    return { phat, dung, co: (ai, z) => !!tim(ai, z), get ban() { return !!chay; }, sam(ops) { for (const o of ops) { const k = o[0] === 'noi' || o[0] === 'kin' ? [[o[1], o[2]]] : o[0] === 'chon' ? o[2].map(c => ['abao', c[0]]) : o[0] === 'chu' ? [['dan', o[1]]] : (o[0] === 'cham' && o[3]) ? [['dan', o[3][0]]] : []; for (const [a, z] of k) { const b = tim(a, z); if (b) tai(b); } } } };
+  })();
+  /** đọc một từ, một câu mẫu: ưu tiên giọng thu sẵn */
+  function doc(z, ai, ep, o) { Giong.phat(ai || 'dan', z, { ep }).then(k => { if (!k) speak(z, !!ep, o); }); }
+  /** khẩu hình cho câu tiếng Việt (không có tiếng): mỗi chữ một nhịp theo nguyên âm chính */
+  function mieng(t, dai) {
+    const tu = t.split(/\s+/), ds = []; let g = .05; for (const w of tu) { const k = w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), v = (k.match(/[aeiouy]/) || ['e'])[0].replace('y', 'i'); if (/^[mbpv]/.test(k)) ds.push([g, 'm']); ds.push([g + .05, v]); g += .2; if (/[.,!?…]/.test(w)) { ds.push([g, 'm']); g += .26; } } ds.push([g, 'm']);
+    const k = Math.min(1, dai * .82 / g); return { giay: g * k, hinh: ds.map(x => [x[0] * k, x[1]]) };
+  }
 
   /* ---------- bong bóng lời ---------- */
   function datBB() {
@@ -120,9 +154,14 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   function hienBB(ai, h, dai) { bbAi = ai; bb.innerHTML = h; bb.classList.toggle('dai', !!dai); datBB(); bb.classList.add('on'); }
   function anBB() { bb.classList.remove('on'); bbAi = null; }
   const giay = (s, k) => Math.max(1.5, [...s].length * k + .7);
-  async function noi(ai, z, py, vi, them) {
-    const co = P && P.diem(ai); hienBB(ai, `${co ? '' : `<small>${esc(TEN[ai] || '')}</small>`}<span class="z" lang="zh-CN">${esc(z)}</span><i>${esc(py)}</i><em>${esc(vi)}</em>`, z.length > 9);
-    speak(z, false, { pitch: GIONG[ai] || 1, rate: z.length <= 4 ? .72 : .8 }); await cho(Math.max(giay(vi, .055), [...z].length * .34 + 1) + (them || 0), true); if (Voice.busy && !bo) await cho(.7, true); anBB();
+  /** nét mặt, cử chỉ đi cùng câu nói; hết câu thì buông tay, nét mặt giữ thêm một nhịp */
+  function dien(ai, o, s) { if (!P || !P.co(ai)) return () => {}; if (o.m) P.mat(ai, o.m, s + 1.6); if (o.c) P.cu(ai, o.c); return () => { if (!P || !P.co(ai)) return; P.imNoi(ai); if (o.c) P.cu(ai, null); }; }
+  async function noi(ai, z, py, vi, o = {}, them) {
+    const co = P && P.diem(ai), ten = co ? '' : `<small>${esc(TEN[ai] || '')}</small>`, doc1 = o.kin ? `<span class="z kin">${esc(o.kin)}</span>${/^\?/.test(o.kin) ? '<em>Bạn chưa hiểu câu này</em>' : ''}` : `<span class="z" lang="zh-CN">${esc(z)}</span><i>${esc(py)}</i><em>${esc(vi)}</em>`, xem = o.kin ? 1.6 : giay(vi, .055);
+    const g = await Giong.phat(ai, z, { xa: o.xa }); huy(); hienBB(ai, ten + doc1, (o.kin || z).length > 9);
+    if (!g && !o.kin) speak(z, false, { pitch: GIONG[ai] || 1, rate: z.length <= 4 ? .72 : .8 });
+    const dai = g ? g.giay : [...z].length * .34 + .3, het = dien(ai, o, dai); if (P && P.co(ai)) P.noi(ai, dai, g ? g.hinh : mieng(py || vi || z, dai).hinh);
+    try { await cho(Math.max(xem, dai + .55) + (them || 0), true); if (!g && Voice.busy && !bo) await cho(.7, true); } finally { Giong.dung(); het(); anBB(); }
   }
 
   /* ---------- lệnh phim ---------- */
@@ -142,49 +181,57 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     async doi(...ids) { if (!P) return; const het = cho(7); het.catch(() => {}); await Promise.race([Promise.all(ids.map(i => hua[i])), het]); huy(); },
     quay(id, g) { if (P) P.quay(id, g); }, lam(id, k, s) { if (P) P.lam(id, k, s); },
     may(p, l, f, o = {}) { if (!P) return; const c = A.REDUCED ? Object.assign({}, o, { p: null, l: null, s: 0 }) : o; P.may(p, l, f, c); if (canhMoi) { canhMoi = false; return toiMan(false, .45); } }, lia(p, l, s, f, v) { if (P) P.lia(p, l, A.REDUCED ? .01 : s, f, v); },
+    mat(id, k, s) { if (P) P.mat(id, k, s); }, cu(id, k) { if (P) P.cu(id, k); }, nhin(id, ai) { if (P) P.nhin(id, ai); }, cui(id, a) { if (P) P.cui(id, a); }, nghieng(id, a) { if (P) P.nghieng(id, a); },
     async ke(t) { sang(); ke.textContent = t; ke.classList.add('on'); await cho(giay(t, .058), true); ke.classList.remove('on'); await cho(.12); },
-    async viet(ai, t) { sang(); const co = P && P.diem(ai); hienBB(ai, `${co ? '' : `<small>${esc(TEN[ai] || '')}</small>`}<span class="v">${esc(t)}</span>`); await cho(giay(t, .062), true); anBB(); },
-    async noi(ai, z, py, vi) { sang(); await noi(ai, z, py, vi); },
+    async viet(ai, t, o = {}) { sang(); const s = giay(t, .062), k = mieng(t, s), het = dien(ai, o, k.giay); if (P && P.co(ai)) P.noi(ai, k.giay, k.hinh); const co = P && P.diem(ai); hienBB(ai, `${co ? '' : `<small>${esc(TEN[ai] || '')}</small>`}<span class="v">${esc(t)}</span>`); try { await cho(s, true); } finally { het(); anBB(); } },
+    async noi(ai, z, py, vi, o) { sang(); await noi(ai, z, py, vi, o); }, async kin(ai, z, hien, o) { sang(); await noi(ai, z, '', '', Object.assign({ kin: hien }, o)); },
     async nghi(s) { sang(); await cho(s, s > 1.5); }, tieng(k) { if (!bo) Tieng.phat(k); }, async set() { sang(); if (P) { P.chop(); P.rung(.8); } Tieng.phat('set'); await cho(.5); },
     den(i, on) { ksht.o = ksht.o.filter(x => x !== i); if (on) ksht.o.push(i); cuaSo(); }, denphong(on) { if (P) P.denPhong(on); }, gio(h) { if (P) P.gio(h); }, mua(k) { if (P) P.datMua(k); if (!k) Tieng.mua(false); }, cua(k) { if (P) P.F.cua = k; },
     ks(o) { if (P) { W().setState(Object.assign({ staff: 0 }, o)); cuaSo(); } }, xe(x, d) { if (P) P.xe(x, d); },
     fx(k, a, b2, c, d) { if (!P || A.REDUCED && k !== 'phaohoa') return; if (k === 'sang') P.lapLanh(a, b2, c, 26); else if (k === 'giay') { const o = P.F.S < 12 ? [a, b2 - 80, c] : [a, b2, c]; P.giay(o[0], o[1], o[2], 70); } else if (k === 'tim') P.tim(a); else if (k === 'chuong') P.chuong(2.4); else if (k === 'phaohoa') { P.F.khiNo = () => { if (Math.random() < .4) Tieng.phat('no'); }; P.phaoHoa(a, 4, 24, 62, 20); } },
-    async chu(z, py, vi) { sang(); chu.innerHTML = `<span lang="zh-CN">${esc(z)}</span><i>${esc(py)}</i><em>${esc(vi)}</em>`; chu.classList.add('on'); speak(z, false, { rate: .72 }); Snd.starUp(); await cho(3, true); chu.classList.remove('on'); await cho(.4); },
+    async chu(z, py, vi) { sang(); chu.innerHTML = `<span lang="zh-CN">${esc(z)}</span><i>${esc(py)}</i><em>${esc(vi)}</em>`; chu.classList.add('on'); doc(z, 'dan', false, { rate: .72 }); Snd.starUp(); await cho(3, true); chu.classList.remove('on'); await cho(.4); },
     async chuyen() { await toiMan(true, .5); }, async toi() { await toiMan(true, .9); await cho(.5); },
     async cham(p, nhan, w) {
       sang(); const b = el('ph-cham', `<b>${esc(nhan)}</b>`, 'button'); b.type = 'button'; b.setAttribute('aria-label', nhan); R.appendChild(b); chamAi = { p, e: b, le: Math.max(60, b.firstChild.offsetWidth / 2 + 12) };
       try { await new Promise((r, x) => { dangChon = { huy: r }; b.onclick = r; }); } finally { chamAi = null; dangChon = false; b.remove(); } huy();
-      vib(25); if (w) { chu.innerHTML = `<span lang="zh-CN">${esc(w[0])}</span><i>${esc(w[1])}</i><em>${esc(w[2])}</em>`; chu.classList.add('on'); Snd.discover(); speak(w[0], false, { rate: .72 }); await cho(1.7, true); chu.classList.remove('on'); }
+      vib(25); if (w) { chu.innerHTML = `<span lang="zh-CN">${esc(w[0])}</span><i>${esc(w[1])}</i><em>${esc(w[2])}</em>`; chu.classList.add('on'); Snd.discover(); doc(w[0], 'dan', false, { rate: .72 }); await cho(1.7, true); chu.classList.remove('on'); }
     },
-    async anh(t, w) { sang(); const k = el('ph-khung', `<img src="phim/anh.webp" alt="Tấm ảnh cũ: bà hồi trẻ đứng cạnh một người khách đeo kính, trước cửa nhà nghỉ"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])} · ${esc(w[2])}</i>`); R.appendChild(k); try { speak(w[0], false, { rate: .72 }); ke.textContent = t; ke.classList.add('on'); await cho(4.2, true); } finally { k.remove(); ke.classList.remove('on'); } },
+    async anh(t, w) { sang(); const k = el('ph-khung', `<img src="phim/anh.webp" alt="Tấm ảnh cũ: bà hồi trẻ đứng cạnh một người khách đeo kính, trước cửa nhà nghỉ"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])} · ${esc(w[2])}</i>`); R.appendChild(k); try { doc(w[0], 'dan', false, { rate: .72 }); ke.textContent = t; ke.classList.add('on'); await cho(4.2, true); } finally { k.remove(); ke.classList.remove('on'); } },
     async chon(th, ds, pu) {
       sang(); const e = el('ph-chon'), thu = ds.map((d, i) => ({ d, i })); for (let i = thu.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [thu[i], thu[j]] = [thu[j], thu[i]]; }
       e.innerHTML = `<p>${esc(th)}</p>${thu.map(t => `<button type="button" class="o" data-i="${t.i}"><span lang="zh-CN">${esc(t.d[0])}</span><i>${esc(t.d[1])}</i><em>${esc(t.d[2])}</em></button>`).join('')}<div class="pu" role="status"></div><button type="button" class="ph-lk">💡 Xem nghĩa</button>`;
       R.appendChild(e); let sai = 0; e.querySelector('.ph-lk').onclick = ev => { e.classList.add('nghia'); ev.target.style.visibility = 'hidden'; };
       try {
-        await new Promise(r => { dangChon = { huy: r }; e.querySelectorAll('.o').forEach(b => { b.onclick = () => { if (b.disabled) return; const i = +b.dataset.i; b.classList.add('lo'); speak(ds[i][0], false, { pitch: GIONG.abao });
+        await new Promise(r => { dangChon = { huy: r }; e.querySelectorAll('.o').forEach(b => { b.onclick = () => { if (b.disabled) return; const i = +b.dataset.i; b.classList.add('lo'); if (i) doc(ds[i][0], 'abao', false, { pitch: GIONG.abao });
           if (i) { sai++; b.disabled = true; b.classList.add('sai'); Snd.play('hurt', .6); vib([30, 30, 30]); e.querySelector('.pu').textContent = pu[i - 1] || pu[0]; if (P) P.lam('abao', 'nhay', .5); return; }
           b.classList.add('dung'); e.querySelectorAll('.o').forEach(x => { x.disabled = true; }); Snd.coin(2); vib(25); setTimeout(r, 550 / toc); }; }); });
       } finally { dangChon = false; e.remove(); } huy(); const p = st(); p.dung = (p.dung || 0) + (sai ? 0 : 1); p.hoi = (p.hoi || 0) + 1;
-      await noi('abao', ds[0][0], ds[0][1], ds[0][2], -.4);
+      await noi('abao', ds[0][0], ds[0][1], ds[0][2], { m: 'vui' }, -.3);
     },
-    /* mở màn: bức thư hiện trước, người chơi đọc được chữ đầu tiên */
+    /* màn tên phim: che lúc phố đang dựng, một cái chạm để trình duyệt cho phát tiếng */
+    async moMan() {
+      const T = TAP[tapN - 1]; tam.className = 'ph-tam giua'; tam.style.background = `linear-gradient(180deg,rgba(9,13,28,.05) 30%,rgba(9,13,28,.55) 62%,#0a0f20 92%),#0a0f20 url(phim/${tapN === 1 ? 'ten' : 'tap' + tapN}.webp) 50% 0/cover no-repeat`;
+      tam.innerHTML = `<div class="ph-ten"><b>Bức thư phòng 203</b><span lang="zh-CN">二零三号房的信</span><i>èr líng sān hào fáng de xìn</i><p>${esc(T.moc)}</p><button type="button" class="ph-nut">▶ Xem tập ${tapN}</button><small>🔊 Bật tiếng lên nhé</small></div>`; tam.hidden = false; den.classList.remove('on');
+      const n = tam.querySelector('button'); try { n.focus({ preventScroll: true }); } catch (e) {} await new Promise(r => { dangChon = { huy: r }; n.onclick = r; }); dangChon = false; huy(); Snd.unlock(); Snd.play('ui'); if (P === null && !A.dang3D()) moP();
+      den.classList.remove('ngay'); den.classList.add('on'); await cho(.45); tam.hidden = true; tam.style.background = '';
+    },
+    /* bức thư hiện ra, người chơi đọc được chữ đầu tiên */
     async moThu() {
       tam.className = 'ph-tam giua'; tam.style.background = '#070a14'; tam.innerHTML = `<div>${toThu(0, { mo: 1 })}</div><p class="ph-hoi" style="min-height:52px"></p><button type="button" class="ph-lk" style="align-self:center">Đã biết tiếng Trung? Chọn trình độ</button>`; canThu(); tam.hidden = false; den.classList.remove('on'); Tieng.phat('mua');
       const h = tam.querySelector('.ph-hoi'), lk = tam.querySelector('.ph-lk'); if (A.S.phim.xong[1] || A.S.placed) lk.style.visibility = 'hidden';
       let chonTD = false; lk.onclick = () => { chonTD = true; thoat(2); setTimeout(A.chonTrinhDo, 350); };
       const noiCau = async (t, s) => { h.innerHTML = t; await cho(s, true); };
-      await noiCau('Bức thư này nằm trong phòng 203 hơn hai mươi năm.', 3); await noiCau('Cả nhà không ai đọc được.', 2.2);
+      await noiCau('Mười hai dòng. Cả nhà không ai đọc được.', 2.6);
       h.innerHTML = 'Chạm vào chữ đang sáng.'; const d = tam.querySelector('.d'); d.classList.add('sang');
       await new Promise(r => { dangChon = { huy: r }; d.style.cursor = 'pointer'; d.onclick = r; tam.querySelector('.thu').onclick = r; }); dangChon = false; huy();
-      Snd.unlock(); Tieng.phat('mua'); Snd.discover(); vib(25); speak('您好', false, { rate: .7 }); d.classList.remove('kin'); d.classList.add('ro', 'mo'); d.querySelector('small').innerHTML = '<i>…nín hǎo!…</i>…xin chào!…';
-      h.innerHTML = `${zh('您好')} nín hǎo<small>nghĩa là "xin chào"</small>`; await cho(2.6, true); await noiCau('Bạn vừa đọc được chữ đầu tiên.<small>Còn mười hai dòng nữa.</small>', 2.6);
+      Snd.unlock(); Tieng.phat('mua'); Snd.discover(); vib(25); doc('您好', 'dan', false, { rate: .7 }); d.classList.remove('kin'); d.classList.add('ro', 'mo'); d.querySelector('small').innerHTML = '<i>…nín hǎo!…</i>…xin chào!…';
+      h.innerHTML = `${zh('您好')} nín hǎo<small>nghĩa là "xin chào"</small>`; await cho(2.6, true); await noiCau('Bạn vừa đọc được chữ đầu tiên.<small>Học tới đâu, bạn đọc được tới đó.</small>', 2.6);
       den.classList.remove('ngay'); den.classList.add('on'); await cho(.5); tam.hidden = true; tam.style.background = '';
     },
     /* cảnh kết: đọc to cả bức thư, mỗi dòng thành một chiếc đèn trời */
     async docThu() {
       sang();
-      for (const [i, t] of THU.entries()) { if (P) P.denTroi([DEN[i]], 1.1, -1, 36, i); ke.innerHTML = `<span lang="zh-CN" style="display:block;font-size:1.15em">${esc(t.zh)}</span><span style="font-size:.86em">${esc(t.vi)}</span>`; ke.classList.add('on'); speak(t.zh, false, { rate: .86, pitch: .8 }); await cho(Math.max(2.4, [...t.zh].length * .27 + .7), true); if (Voice.busy) await cho(.8, true); }
+      for (const [i, t] of THU.entries()) { if (P) P.denTroi([DEN[i]], 1.1, -1, 36, i); ke.innerHTML = `<span lang="zh-CN" style="display:block;font-size:1.15em">${esc(t.zh)}</span><span style="font-size:.86em">${esc(t.vi)}</span>`; ke.classList.add('on'); const g = await Giong.phat('lam', t.zh); huy(); if (!g) speak(t.zh, false, { rate: .86, pitch: .8 }); await cho(Math.max(2.4, g ? g.giay + .5 : [...t.zh].length * .27 + .7), true); if (!g && Voice.busy) await cho(.8, true); }
       ke.classList.remove('on');
     },
     ketPhim() {}
@@ -194,9 +241,9 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   function moP() { P = W() ? W().phimMo() : null; nenAnh.hidden = !!P; if (!P) nenAnh.style.backgroundImage = `url(phim/tap${tapN}.webp)`; }
   async function chieu(ops) {
     bo = 0; hua = {}; moP(); A.Scene.setActive(true); $('.ph-bo').hidden = false; R.classList.remove('xua'); den.classList.add('on');
-    try { for (const o of ops) { huy(); await (L[o[0]] || (() => {}))(...o.slice(1)); } }
+    Giong.sam(ops); try { for (const o of ops) { huy(); await (L[o[0]] || (() => {}))(...o.slice(1)); } }
     catch (e) { if (e !== BO && e !== VE) { console.error('phim', tapN, e); } if (e === VE) throw e; }
-    finally { dem = []; tiep = null; dangChon = false; chamAi = null; anBB(); ke.classList.remove('on'); chu.classList.remove('on'); R.querySelectorAll('.ph-chon,.ph-cham,.ph-khung').forEach(x => x.remove()); tam.hidden = true; tam.style.background = ''; Tieng.mua(false); Voice.stop(); $('.ph-bo').hidden = true; }
+    finally { dem = []; tiep = null; dangChon = false; chamAi = null; anBB(); ke.classList.remove('on'); chu.classList.remove('on'); R.querySelectorAll('.ph-chon,.ph-cham,.ph-khung').forEach(x => x.remove()); tam.hidden = true; tam.style.background = ''; Tieng.mua(false); Voice.stop(); Giong.dung(); $('.ph-bo').hidden = true; }
     bo = 0; den.classList.remove('ngay'); den.classList.add('on'); await cho(.35); R.classList.remove('xua');
   }
   function dongPhim(giu) { const w = W(); if (w && w.dangPhim) w.phimDong(); P = null; A.Scene.setActive(!giu); }   // giu: sắp mở màn che kín, cho phố nghỉ để máy mát
@@ -206,13 +253,13 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   function toThu(dong, o = {}) { const p = st(); return `<div class="thu">${THU.map((t, i) => { const n = i + 1, ro = !o.mo && p.thu[n] && n !== dong; return `<div class="d ${ro ? 'ro' : 'kin'}${n === dong ? ' sang' : ''}" data-d="${n}">${ro ? '<button type="button">' : ''}<span class="t" lang="zh-CN">${esc(t.zh)}</span><small>${ro ? `<i>${esc(t.py)}</i>${esc(t.vi)}` : ''}</small>${ro ? '</button>' : ''}</div>`; }).join('')}</div>`; }
   /** dòng dài thì nén ngang vừa khổ giấy, như chữ viết dồn cuối dòng */
   function canThu() { const f = () => tam.querySelectorAll('.thu .t').forEach(t => { t.style.display = 'inline-block'; t.style.transform = ''; const w = t.parentNode.clientWidth - 4, k = w / t.offsetWidth; if (k < 1) t.style.transform = `scaleX(${Math.max(.6, k)})`; }); f(); if (document.fonts && document.fonts.load) document.fonts.load('20px "BK Thu"', '您').then(() => { if (!tam.hidden) f(); }).catch(() => {}); }
-  function ganThu() { tam.querySelectorAll('.thu .d.ro button').forEach(b => { b.onclick = () => { const d = b.parentNode, n = +d.dataset.d; d.classList.toggle('mo'); speak(THU[n - 1].zh, true, { rate: .8 }); }; }); canThu(); }
+  function ganThu() { tam.querySelectorAll('.thu .d.ro button').forEach(b => { b.onclick = () => { const d = b.parentNode, n = +d.dataset.d; d.classList.toggle('mo'); doc(THU[n - 1].zh, 'lam', true, { rate: .8 }); }; }); canThu(); }
   function docDong(n) {
     return new Promise(xongDoc => {
       const t = THU[n - 1]; tam.className = 'ph-tam giua'; tam.innerHTML = `<div>${toThu(n)}</div><div class="ph-duoi"></div>`; tam.hidden = false; tam.scrollTop = 0; den.classList.remove('on'); ganThu(); Tieng.phat('thu');
       const D = tam.querySelector('.ph-duoi'), soi = new Set();
       D.innerHTML = `<p class="ph-hoi">Dòng thứ ${n} hiện ra.<small>Chạm từng từ để soi nghĩa</small></p><div class="ph-tu">${t.tu.map((w, i) => `<button type="button" data-w="${i}"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])}</i><em>${esc(w[2])}</em></button>`).join('')}</div><div class="ph-dich"></div>`;
-      D.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { const i = +b.dataset.w; soi.add(i); b.classList.add('soi'); Snd.click(); speak(t.tu[i][0].replace(/…/g, '，'), true, { rate: .75 }); if (soi.size === t.tu.length) setTimeout(hoi, 650 / toc); }; });
+      D.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { const i = +b.dataset.w; soi.add(i); b.classList.add('soi'); Snd.click(); doc(t.tu[i][0].replace(/…/g, '，'), 'dan', true, { rate: .75 }); if (soi.size === t.tu.length) setTimeout(hoi, 650 / toc); }; });
       let daHoi = false;
       function hoi() {
         if (daHoi) return; daHoi = true; D.querySelector('.ph-hoi').innerHTML = 'Vậy cả dòng nói gì?'; const ds = [t.vi, ...t.nhieu].map((v, i) => ({ v, i })).sort(() => Math.random() - .5), B = D.querySelector('.ph-dich');
@@ -316,5 +363,5 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     dem = []; an(); ban = false; A.sau(kq === 'sau' ? 'the' : kq === VE ? 'do' : 've', n);
   }
   async function ds() { if (ban) return; ban = true; hien(); A.truoc(); const n = await danhSach(); an(); ban = false; if (n) xem(n); else A.sau('do', 0); }
-  return { xem, ds, tapKe, docDuoc, troDong, khoe, N, TAP, nghi(v) { dungLai = v; }, get mo() { return mo || ban; }, get choTro() { return !!choDong; }, _: { chieu: ops => { hien(); return chieu(ops); }, L, set toc(v) { toc = v; }, get toc() { return toc; }, get P() { return P; }, docDong: n => { hien(); return docDong(n); }, hetTap: n => { hien(); return hetTap(n, { thuong: '+25 🪙' }); }, ds: () => { hien(); return danhSach(); }, an, dungHinh: (n, ops) => { tapN = n; hien(); return chieu(ops); }, thoat, st } };
+  return { xem, ds, tapKe, docDuoc, troDong, khoe, N, TAP, nghi(v) { dungLai = v; }, get mo() { return mo || ban; }, get choTro() { return !!choDong; }, _: { set ghi(f) { ghiTieng = f; }, chieu: ops => { hien(); return chieu(ops); }, L, set toc(v) { toc = v; }, get toc() { return toc; }, get P() { return P; }, docDong: n => { hien(); return docDong(n); }, hetTap: n => { hien(); return hetTap(n, { thuong: '+25 🪙' }); }, ds: () => { hien(); return danhSach(); }, an, dungHinh: (n, ops) => { tapN = n; hien(); return chieu(ops); }, thoat, st } };
 };
