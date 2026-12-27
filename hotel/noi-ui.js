@@ -2,14 +2,15 @@
    CẢNH NÓI 开口说 (kāikǒu shuō) · giao diện của noi.html
    noi.html                → cảnh "Sếp gọi lúc 7:30"
    noi.html?canh=<mã>      → cảnh khác trong noi-data.js
-   noi.html?in=1&canh=chao | quaylai | venha → mở trong khung của phim (cần <iframe allow="microphone">); xong thì gửi
+   noi.html?in=1&canh=sep730 | chao | quaylai | venha → mở trong khung của game (#evtFrame, Xiao.show); thêm &phim=1 khi đang giữa một tập phim
+                            (có nút "Xem tiếp chuyện"; bước {noi:'mã'} trong phim-data.js); xong thì gửi
                              postMessage {type:'bk-xiao', kind:'noi', canh, diem} rồi {kind:'close'}
    Giọng nói chỉ nằm trong bộ nhớ của trang, tải lại là mất. Chỉ lưu điểm: localStorage bk_noi_v1.
    Cảnh 3D và "Phim của bạn" ở noi-san.js (San, Phim); thử không có 3D: ?phang=1; ép chất lượng: ?muc=0|1|2
    ===================================================================== */
 (function () {
   'use strict';
-  const { Store, Bridge, IN_FRAME, QS, esc, vib } = BKMini, D = BKNoi, San = window.BKSan, Phim = window.BKPhimBan, MAU = window.BKNoiMau || {}, $ = id => document.getElementById(id);
+  const { Store, Bridge, IN_FRAME, QS, esc, vib } = BKMini, D = BKNoi, San = window.BKSan, Phim = window.BKPhimBan, TRUYEN = IN_FRAME && QS.get('phim') === '1', MAU = window.BKNoiMau || {}, $ = id => document.getElementById(id);
   const MA = D.CANH[QS.get('canh')] ? QS.get('canh') : 'sep730', C = D.CANH[MA], KHOA = 'bk_noi_v1', NGAN = !!C.ngan;
   const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`, zh = (t, c) => `<span lang="zh-CN"${c ? ` class="${c}"` : ''}>${esc(t)}</span>`, py = (t, c) => `<span lang="zh-Latn"${c ? ` class="${c}"` : ''}>${esc(t)}</span>`;
   const cho = ms => new Promise(r => setTimeout(r, ms)), kep = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -123,7 +124,7 @@
       <div class="dau"><button class="tron" id="moVe" aria-label="Về khách sạn">${ic('ve')}</button></div></div>
       <div class="bang duoi" data-che><h1>${esc(C.mo)}</h1>${NGAN ? `<p>${zh(C.zh)} · ${py(C.py)} · ${esc(C.vi)}</p>` : `<p>Bạn trả lời bằng chính giọng của mình, tiếng Trung. Sếp hiểu tới đâu thì phản ứng tới đó.</p><ul class="viec">${C.viec.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
       <div class="vai" role="group" aria-label="Bạn vào vai" id="vai" hidden>${[['nam', 'Vai anh tổ trưởng'], ['nu', 'Vai chị tổ trưởng']].map(([k, t]) => `<button data-vai="${k}" aria-pressed="${G.vai === k}">${t}</button>`).join('')}</div>`}
-      <div class="hang"><button class="nut nghe" id="nghe">${ic(NGAN ? 'mic' : 'dt')} ${NGAN ? 'Nói thôi' : 'Nghe máy'}</button>${NGAN ? '<button class="nut phu" id="boqua">Để sau</button>' : ''}</div>
+      <div class="hang"><button class="nut nghe" id="nghe">${ic(NGAN ? 'mic' : 'dt')} ${NGAN ? 'Nói thôi' : 'Nghe máy'}</button>${NGAN ? '<button class="nut phu" id="boqua">Để sau</button>' : ''}</div>${TRUYEN && !NGAN ? '<button class="nut toi" id="boqua" style="width:100%;margin-top:8px">Để sau, xem tiếp chuyện</button>' : ''}
       <p class="kin">${ic('khoa')}<span>Máy chấm giọng ngay trên điện thoại này. Giọng của bạn không gửi đi đâu.${cu ? ` Điểm cao nhất của bạn: <b>${cu.best}</b>.` : ''}</span></p><div class="tai" id="taiB"><i></i></div></div>`;
     Sep.ve(); $('moVe').onclick = roi; if ($('boqua')) $('boqua').onclick = roi; $('nghe').onclick = ngheMay; San.man('mo');
     document.querySelectorAll('[data-vai]').forEach(b => b.onclick = () => { G.vai = b.dataset.vai; const k = kho(); k.vai = G.vai; Store.set(KHOA, k); document.querySelectorAll('[data-vai]').forEach(e => e.setAttribute('aria-pressed', e === b)); San.vai(G.vai); San.dien('toi', { mat: 'vui', cu: 'vay2' }); San.quay('toiVua', true); clearTimeout(G.henVai); G.henVai = setTimeout(canhMo, 1800); });
@@ -303,10 +304,10 @@
       ${hay ? `<h2>Câu bạn nói hay nhất</h2><div class="the">${zh(hay.c.zh, 'z')}<br>${py(hay.c.py, 'p')}<br>${esc(hay.c.vi)}<div class="hang" style="margin-top:10px"><button class="nut phu" id="kHay">${ic('loa')} Nghe lại · ${hay.diem} điểm</button></div></div>` : ''}
       ${ba.length ? `<h2>${ba.length} chữ nên sửa trước</h2>${ba.map(([a, k], i) => `<div class="the sua"><div class="chu">${zh(a.zh)}<small>${py(a.py)}</small></div><div>${loiGon(a)}</div><button class="nut phu" data-sua="${i}">Sửa</button></div>`).join('')}` : ''}
       <h2>Cách bạn xử lý việc</h2>${G.kq.map(k => `<div class="the xl c${k.y}"><div>${zh(k.c.zh)}<i>${esc(k.c.py)}</i><em>${esc(k.c.vi)}</em>${k.bo ? 'Bạn đã bỏ qua câu này.' : esc(k.c.sao)}</div></div>`).join('')}
-      <div class="hang" style="margin-top:14px"><button class="nut" id="kLai">${ic('lai')} Gọi lại</button>${t.tong === null ? '' : `<button class="nut phu" id="kKhoe">${ic('anh')} Lưu kết quả</button>`}</div>
+      <div class="hang" style="margin-top:14px"><button class="nut" id="kLai">${ic('lai')} Gọi lại</button>${t.tong === null ? '' : `<button class="nut phu" id="kKhoe">${ic('anh')} Lưu kết quả</button>`}</div>${TRUYEN ? '<button class="nut nghe" id="kTiep" style="width:100%;margin-top:10px">Xem tiếp chuyện</button>' : ''}
       <div class="ban2"><h2>Mai sếp lại gọi thì sao?</h2><p>Muốn trả lời trơn thì phải có sẵn câu trong đầu. Trong game Khách sạn Vịnh Ā Bǎo, ngày nào bạn cũng gặp khách Trung. Thẻ tự học 99.000đ dùng 3 tháng, 299.000đ dùng 1 năm.</p><a class="nut" href="../membership.html" target="_top">Xem thẻ tự học</a></div>
       <p class="ghi" style="margin-top:12px">Điểm do máy chấm theo giọng phổ thông, để bạn tự luyện, không phải chứng chỉ. Giọng nói không được lưu: đóng trang là mất.</p></div>`;
-    Sep.ve(); $('kVe').onclick = roi; $('kLai').onclick = () => { G.chay++; batDau(); }; if ($('kHay')) $('kHay').onclick = () => Tieng.giong(hay.pcm); if ($('kKhoe')) $('kKhoe').onclick = khoe; San.man('kq');
+    Sep.ve(); $('kVe').onclick = roi; if ($('kTiep')) $('kTiep').onclick = roi; $('kLai').onclick = () => { G.chay++; batDau(); }; if ($('kHay')) $('kHay').onclick = () => Tieng.giong(hay.pcm); if ($('kKhoe')) $('kKhoe').onclick = khoe; San.man('kq');
     if (coPhim) { $('kPhim').onclick = xemPhim; const a = San.anh('toiGan', 148, 224, { ai: 'toi', truoc: S => S.dien('toi', { mat: 'cuoi', cu: 'phone' }) }); if (a) $('kPhimA').getContext('2d').drawImage(a, 0, 0); }
     document.querySelectorAll('#kq [data-sua]').forEach(b => b.onclick = () => luyen(...ba[+b.dataset.sua]));
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#kq [data-w]').forEach(u => { u.style.width = u.dataset.w + '%'; })));

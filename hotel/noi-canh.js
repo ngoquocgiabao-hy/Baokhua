@@ -6,7 +6,7 @@
      duong đường ven vịnh: chiếc xe tải hỏng, người chơi đứng nghe điện thoại
      hien  hiên nhà nghỉ ban đêm: bà, ông Lâm, khách
    Dùng:  const S = moTruong(canvas, { ai: 'abao' });  S.quay('sepGan'); S.dien('sep', { mat: 'gian', cu: 'chong' }); S.noi('sep', hinh, giây)
-   S.buoc(dt) + S.ve() để bước tay từng khung (kiểm thử, quay phim). sepVuong(parent) xuất riêng cho phim dùng.
+   S.buoc(dt) + S.ve() để bước tay từng khung (kiểm thử, quay phim). Sếp Vương ở w-sep.js, dùng chung với phim (DIENVIEN.sep).
    ===================================================================== */
 import * as THREE from 'three';
 import { V3, clamp, lerp, easeIO, rng, ZH, UI, rb, cyl, sph, ol, M, planeG, rbox, canvasTex, TX, sprite, stepFx, fxRoot, puff, sparkles, confetti, chibi, pose, bake, REDUCED } from './w-kit.js';
@@ -21,30 +21,6 @@ const basic = (c, o) => new THREE.MeshBasicMaterial(Object.assign({ color: c }, 
 const sang = (o, x, y, z, s, m, a = .8) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: a, color: m || '#ffffff' })); q.position.set(x, y, z); q.scale.setScalar(s); o.add(q); return q; };
 /** bảng chữ Hán luôn kèm pinyin và nghĩa */
 const bang = (zh, py, vi, w, h, o = {}) => canvasTex(w, h, g => { g.fillStyle = o.nen || '#1E5AA8'; g.fillRect(0, 0, w, h); if (o.vien) { g.strokeStyle = o.vien; g.lineWidth = h * .05; g.strokeRect(h * .05, h * .05, w - h * .1, h - h * .1); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = o.chu || '#fff'; g.font = `900 ${h * .46}px ${ZH}`; g.fillText(zh, w / 2, h * .36); g.font = `800 ${h * .17}px ${UI}`; g.fillText(`${py} · ${vi}`, w / 2, h * .78); });
-
-/* ---------- Quản lý Vương 王经理 Wáng jīnglǐ ---------- */
-export function sepVuong(parent) {
-  const c = nguoi({ skin: '#efc6a0', hair: '#25232b', toc: 're', glasses: true, kinh: '#26222a', ao: 'dongphuc', shirt: '#3d5f96', tie: '#c8102e', pants: '#27324a', shoes: '#2b2430', gia: .28, day: 1.45, mi: .2, coMat: .88, mong: ['#24130c', '#6e4526'], cao: 1.02, dau: { rx: .322, ham: .06, ma: .034, duoi: .322, cam: .034 } }, parent);
-  /* mũ bảo hộ trắng úp sát đầu, chữ 王 trên trán */
-  const mu = new THREE.Group(); mu.position.set(0, .434, -.010); mu.rotation.x = -.13; mu.scale.set(1.0, 1.04, 1.0); c.head.add(mu); c.mu = mu;
-  const vom = ol(M(new THREE.SphereGeometry(.388, 36, 16, 0, 6.2832, 0, Math.PI / 2), '#fbfbfd', 0, 0, 0), .014); vom.scale.set(1, .93, 1.06); mu.add(vom);
-  const ganh = M(new THREE.TorusGeometry(.392, .017, 8, 44), '#ffffff', 0, .002, 0); ganh.rotation.x = Math.PI / 2; ganh.scale.y = 1.06; mu.add(ganh);
-  const vanh = ol(M(new THREE.CylinderGeometry(.300, .315, .020, 32, 1, false, -1.15, 2.3), '#ffffff', 0, .000, .185), .007); mu.add(vanh);
-  for (const x of [-.10, 0, .10]) { const g = M(new THREE.TorusGeometry(.366, .014, 6, 24, 2.3), '#eceff5', x, .006, 0); g.rotation.set(0, Math.PI / 2, 0); g.rotateZ(.42); g.scale.set(1.075, .95, 1); mu.add(g); }
-  const dau = new THREE.Mesh(new THREE.CircleGeometry(.070, 30), new THREE.MeshToonMaterial({ map: canvasTex(128, 128, g => { g.fillStyle = '#1E5AA8'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.beginPath(); g.arc(64, 64, 55, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = `900 70px ${ZH}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('王', 64, 68); }), transparent: true })); dau.position.set(0, .176, .398); dau.rotation.x = -.46; mu.add(dau);
-  /* ria mép hai cánh, nằm giữa mũi và miệng */
-  const ria = new THREE.Group(); ria.position.set(0, .156, .323); c.head.add(ria); for (const s of [-1, 1]) { const r = M(new THREE.CapsuleGeometry(.0125, .052, 4, 8), '#25232b', s * .035, 0, -.004); r.rotation.set(.1, 0, s * (Math.PI / 2 - .26)); r.scale.z = .7; ria.add(r); }
-  /* sọc phản quang trên áo, thẻ tên */
-  for (const s of [-1, 1]) { const d = rb(.022, .30, .010, '#FFD91F', s * .098, .185, .108, .004); d.rotation.set(-.02, s * .52, s * .05); c.torso.add(d); }
-  const the = new THREE.Mesh(planeG(.074, .054), new THREE.MeshToonMaterial({ map: canvasTex(96, 70, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 96, 70); g.fillStyle = '#1E5AA8'; g.fillRect(0, 0, 96, 20); g.fillStyle = '#2b2233'; g.font = `900 30px ${ZH}`; g.textAlign = 'center'; g.fillText('王经理', 48, 55); }) })); the.position.set(-.060, .235, .128); the.rotation.set(-.05, -.34, 0); c.torso.add(the);
-  /* tai nghe có mic: gọi điện mà hai tay vẫn rảnh */
-  const tn = new THREE.Group(); c.head.add(tn); const op = cyl(.060, .066, .040, '#2b2d3a', .345, .235, .02, 20); op.rotation.z = Math.PI / 2; tn.add(op); const cg = cyl(.034, .034, .012, '#FFD91F', .370, .235, .02, 16); cg.rotation.z = Math.PI / 2; tn.add(cg);
-  const can = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(.352, .205, .05), V(.335, .125, .17), V(.250, .062, .285), V(.165, .058, .345)]), 18, .0085, 7), new THREE.MeshToonMaterial({ color: '#2b2d3a' })); tn.add(can); const mic = sph(.024, '#2b2d3a', .160, .060, .350, 12); mic.scale.set(1.25, .9, .9); tn.add(mic);
-  /* kính và mũ không in vệt bóng lên mặt: đầu đổ bóng bằng một khối tròn nằm gọn bên trong */
-  c.head.traverse(m => { m.castShadow = false; }); bongDau(c); c.kind = 'sep'; return c;
-}
-
-function bongDau(c) { const b = new THREE.Mesh(new THREE.SphereGeometry(.30, 16, 10), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); b.position.set(0, .28, -.02); b.castShadow = true; c.head.add(b); }
 
 /* ---------- người chơi: Ā Bǎo, hoặc chị tổ trưởng kho ---------- */
 export function toTruong(parent) { return nguoi({ nu: true, skin: '#f7d6b8', hair: '#2a1f26', toc: 'duoi', ao: 'dongphuc', shirt: '#2a9d8f', tie: '#FFD91F', pants: '#2f3a56', shoes: '#ffffff', mong: ['#2f160c', '#b06a34'], son: .6, mauSon: '#dd5468', mi: .9, cao: .98 }, parent); }
@@ -162,7 +138,7 @@ function dungHien(root) {
 }
 function sphG_(r) { return new THREE.SphereGeometry(r, 18, 12); }
 
-const DAU = .92;   // cả khuôn mặt cao .92 m: bảng che nửa dưới màn hình thì máy tự lùi để mặt không bị cắt trán
+const DAU = 1.08;   // cả đầu (kể tóc, mũ) cao 1,08 m: bảng che nửa dưới màn hình thì máy tự lùi để mặt không bị cắt trán
 /* ---------- góc máy: p vị trí, l nhìn vào, rong/cao: phần khung hình phải lọt (mét, tại chỗ nhìn) ---------- */
 export const MAY = {
   sepGan: { o: 'kho', p: [.10, 1.36, 2.55], l: [0, 1.25, 0], rong: 1.06, cao: 1.08, net: .3, troi: [-.16, 0, -.10], s: 9 },
@@ -191,7 +167,7 @@ export function moTruong(cv, o = {}) {
   nang.castShadow = true; nang.shadow.mapSize.set(1024, 1024); nang.shadow.bias = -.0012; nang.shadow.normalBias = .025; nang.shadow.radius = 4; Object.assign(nang.shadow.camera, { left: -3, right: 3, top: 3.2, bottom: -1.2, near: .5, far: 16 });
   let hk; const cho = {}, nv = {}; let noi = null, may = null, W = 1, H = 1, T = 0, lac = 0, chop = 0;
   const truong = n => cho[n] || (cho[n] = DUNG[n](scene));
-  const nguoiNao = { sep: p => sepVuong(p), abao: DIENVIEN.abao, nu: toTruong, co: DIENVIEN.co, ba: DIENVIEN.ba, lamgia: DIENVIEN.lamgia, k1: DIENVIEN.k1 };
+  const nguoiNao = { sep: DIENVIEN.sep, abao: DIENVIEN.abao, nu: toTruong, co: DIENVIEN.co, ba: DIENVIEN.ba, lamgia: DIENVIEN.lamgia, k1: DIENVIEN.k1 };
   function dat(id, ten, noiO, x, z, goc, d = {}) { let c = nv[id]; if (!c || c.ten !== ten) { if (c) c.root.parent.remove(c.root); c = nv[id] = nguoiNao[ten](truong(noiO).g); c.ten = ten; c.idle = 1; } if (c.root.parent !== truong(noiO).g) truong(noiO).g.add(c.root); c.root.position.set(x, 0, z); c.face = goc * RAD; c.root.rotation.set(0, c.face, 0); c.sit = !!d.ngoi; c.cuchi = d.cu || null; if (c.suitcase) c.suitcase.visible = !!d.vali; if (d.mat) datMat(c, d.mat); return c; }
   /** điện thoại trong tay */
   function dienThoai(c, co = true) { if (c.dt) { c.dt.visible = co; return; } if (!co) return; const p = new THREE.Group(); p.position.set(0, -.205, .034); p.rotation.set(.12, 0, .1); p.add(ol(rb(.022, .145, .074, '#1d2230', 0, 0, 0, .012), .005)); p.add(rb(.004, .125, .062, '#8fd8ff', .0115, 0, 0, .002)); p.add(rb(.006, .034, .034, '#3a4258', -.012, .042, .012, .006)); c.tayR.add(p); c.dt = p; }

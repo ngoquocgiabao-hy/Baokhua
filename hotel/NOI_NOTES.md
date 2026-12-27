@@ -28,7 +28,7 @@ Không máy chủ, không tốn tiền theo lượt, giọng không rời khỏi
 - **Chưa đo trên người Việt thật.** Việc cần làm trước khi bán: 10 người nói thử, Bảo nghe lại và so với máy.
 
 ## Tệp
-- `noi.html` giao diện · `noi-ui.js` cuộc gọi, micro, kết quả · `noi-san.js` bật 3D, cắt cảnh, Phim của bạn · `noi-canh.js` phim trường, góc máy, `sepVuong()` · `noi-data.js` lời thoại · `noi-may.js` Worker · `noi-core.js` máy chấm
+- `noi.html` giao diện · `noi-ui.js` cuộc gọi, micro, kết quả · `noi-san.js` bật 3D, cắt cảnh, Phim của bạn · `noi-canh.js` phim trường, góc máy · `w-sep.js` sếp Vương, một bản dùng chung với phim · `noi-data.js` lời thoại · `noi-may.js` Worker · `noi-core.js` máy chấm
 - `noi/`: mô hình `.gz`, `sep.webp` (3 mặt × 5 miệng), `tieng/*.mp3`, `mau.js`, `GIAY_PHEP.txt`
 
 ## Thêm cảnh mới
@@ -44,3 +44,11 @@ Khi ghép cần sửa ở phía game: `#evtFrame` thêm `allow="microphone"`; `s
 
 ## Chưa kiểm được
 Điện thoại thật (iPhone, Android máy yếu), giọng người Việt thật, tai nghe có micro, chỗ ồn.
+
+## Nằm trong game và phim (27/12)
+- Phim gọi bằng một bước `{ noi: 'mã' }` trong `phim-data.js` (đọc trong `chayTap` của `phim.js` → `A.moNoi` → `Xiao.noi(mã, true)` → khung `#evtFrame`). Khung có `&phim=1` nên cảnh nói hiện thêm "Để sau, xem tiếp chuyện" và "Xem tiếp chuyện".
+- Đang gắn: Tập 7 `sep730` (sếp Vương nhờ đi cùng chuyến hàng, xe hỏng, 7:30 gọi) · Tập 9 `quaylai` (ngay sau dòng thư 9: nói câu ấy cho bà nghe, nhắn ông Lâm; cảnh sau là "Bố cháu đã lên đường rồi") · Tập 12 `venha` (nói hộ bà câu cuối, thay cho câu chọn cũ). Cảnh `chao` chưa gắn: Tập 1 không nên xin micro và tải 6,7 MB. Tên cô gái là bí mật tới Tập 11 nên cảnh nói không được nói ra.
+- Lối vào ngoài phim: menu 📍 "Sếp Trung gọi lúc 7:30", đường dẫn `hotel/#noi`.
+- Xong cảnh thì thưởng xu trong game qua `Bridge.reward` như 消消乐. `sw.js` không lưu tệp `.gz` (Worker đã tự lưu trong kho riêng).
+- Kiểm: `node tools/test/noi-phim.js <ảnh> 390 844 [7|9|12]` (nói thật bằng giọng giả lập rồi truyện chạy tiếp) · `node tools/test/phim.js` (bấm Để sau).
+- Phim mẫu để gửi duyệt: `node tools/noi/phim-mau.js ra.mp4 --chon 2b` (vẽ từng khung, khoảng 8 phút trên máy không có card đồ hoạ; `--anh 1,8,20` chỉ chụp vài giây).

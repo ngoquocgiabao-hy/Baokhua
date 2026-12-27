@@ -3,7 +3,7 @@
    12 tập, mỗi tập ứng với 1 chương Hành trình (STORY c1–c12), 1 ca trực (ca-data.js) và 1 dòng thư.
    Truyện hư cấu. Bà không biết tiếng Trung; người chơi học tới đâu thì đọc được thư tới đó.
    THU : 12 dòng thư {zh, py, vi, tu: [[chữ, pinyin, nghĩa]…], nhieu: [2 cách hiểu sai]}
-   TAP : 12 tập {vi, zh, py, moc (câu mời xem), buoc: […]}; mỗi bước là {phim:[lệnh…]} | {ca:n} | {tro:'xiao'|'chill'} | {thu:n}
+   TAP : 12 tập {vi, zh, py, moc (câu mời xem), buoc: […]}; mỗi bước là {phim:[lệnh…]} | {ca:n} | {tro:'xiao'|'chill'} | {thu:n} | {noi:'mã cảnh nói'} (người chơi nói ra miệng, noi.html)
    Lệnh phim (chạy lần lượt, hotel/phim.js đọc):
      ['canh', nơi, {gio, mua, dan, ks:{star, floors, open, own}, den:[ô cửa sổ], xua, cua, bui}]   nơi: pho | phong | thuyen
      ['dat', vai, x, z, hướng°, {ngoi, nam, tren, khongvali, act}] · ['di', vai, x, z, tốc độ] · ['doi', vai…] · ['quay', vai, hướng°] · ['lam', vai, động tác, giây]
@@ -235,7 +235,12 @@
         ['chuyen'],
         ['canh', 'pho', { gio: 7.2, dan: 0, tam: [238, 0, 86] }], ['dat', 'anhho', 238.4, 84, 60, { y: 0 }], ['dat', 'abao', 239.9, 84.2, -60, { y: 0 }], ['dat', 'co', 241.1, 84, -80, { y: 0, khongvali: 1 }],
         ['may', [256, 26, 108], [238, 6, 62], 40, { p: [246, 10, 98], l: [239.5, 4, 76], s: 6, vao: ['anhho', 'co'] }], ['ke', 'Cẩm Phả, bảy giờ sáng. Nhà máy cũ của ông Lâm.'],
-        ['may', [240, 1.7, 90.6], [239.8, 1.2, 84], 30, { vao: ['anhho', 'abao', 'co'] }], ['noi', 'anhho', '早上好！我们七点上班。', 'zǎoshang hǎo! wǒmen qī diǎn shàngbān.', 'Chào buổi sáng! Bảy giờ bọn anh vào ca.'], ['lam', 'anhho', 'wave'], ['ke', 'Kỹ sư Lâm từng làm ở đây. Mưa bão, ông lạc đường tới nhà bà.'], ['ke', 'Tối nay, đồng nghiệp cũ của ông kéo tới khách sạn.']
+        ['may', [240, 1.7, 90.6], [239.8, 1.2, 84], 30, { vao: ['anhho', 'abao', 'co'] }], ['noi', 'anhho', '早上好！我们七点上班。', 'zǎoshang hǎo! wǒmen qī diǎn shàngbān.', 'Chào buổi sáng! Bảy giờ bọn anh vào ca.'], ['lam', 'anhho', 'wave'], ['ke', 'Kỹ sư Lâm từng làm ở đây. Mưa bão, ông lạc đường tới nhà bà.'],
+        ['dat', 'sep', 238.2, 85.4, 80, { y: 0 }], ['may', [237.0, 1.6, 89.8], [238.9, 1.2, 84.8], 32, { vao: ['sep', 'abao'] }], ['mat', 'sep', 'cuoi', 3], ['cu', 'sep', 'vay2'], ['ke', 'Quản lý Vương là bạn cũ của ông. Ông ấy nhờ bạn đi cùng một chuyến hàng.'], ['cu', 'sep', null], ['ke', 'Sáng hôm sau, xe hỏng giữa đường. Bảy rưỡi, điện thoại rung.']
+      ] },
+      { noi: 'sep730' },
+      { phim: [
+        ['canh', 'pho', { gio: 18.6, dan: 0, ks: KS2, den: [3, O203] }], ['dat', 'sep', 9.1, 10.2, 70], ['dat', 'anhho', 7.9, 10.0, 60], ['dat', 'abao', 10.6, 10.1, -90], ['may', [9.6, 1.4, 15.2], [9.3, 1.15, 10], 30, { vao: ['sep', 'anhho', 'abao'] }], ['mat', 'sep', 'cuoi', 4], ['cu', 'sep', 'vay2'], ['ke', 'Hàng tới kịp. Tối nay sếp Vương kéo cả đồng nghiệp cũ của ông Lâm tới khách sạn.']
       ] },
       { ca: 7 },
       { phim: [
@@ -282,6 +287,7 @@
         ['viet', 'batre', 'Về với vợ con đi! Đi cẩn thận nhé!'], ['may', [2.6, 1.7, 5.4], [-.3, 1.35, .2], 30, { tren: 'thuyen' }], ['lam', 'lam', 'wave', 1.6], ['noi', 'lam', '再见！我一定回来！', 'zàijiàn! wǒ yídìng huílái!', 'Tạm biệt! Cháu nhất định sẽ quay lại!'], ['may', [-1.2, 1.7, 21.6], [-1.2, 1.4, 30], 30, { s: 6, p: [-1.2, 2.1, 20.4], vao: ['batre'] }], ['ke', 'Bà không hiểu câu ấy. Nên bà đợi.']
       ] },
       { thu: 9 },
+      { noi: 'quaylai' },
       { phim: [
         ['canh', 'pho', { gio: 20.2, dan: 0, ks: KS3, den: [3, 4, O203, 7] }], ['dat', 'co', 10.2, 10, -60, { khongvali: 1, act: 'phone' }], ['dat', 'abao', 8.7, 10, 80], ['may', [9.4, 1.35, 13.6], [9.4, 1.1, 10], 34, { vao: ['co', 'abao'] }], ['noi', 'co', '爸爸已经出发了！', 'bàba yǐjīng chūfā le!', 'Bố cháu đã lên đường rồi!'], ['lam', 'abao', 'joy'], ['ke', 'Đừng nói cho bà biết vội.']
       ] }
@@ -330,8 +336,11 @@
       { phim: [
         ['canh', 'pho', { gio: 20.4, dan: 0, ks: KS3, mua: 1, den: [O203] }], ['tieng', 'mua'], ['xe', 23, null], ['dat', 'lamgia', 11.2, 11.2, -100], ['may', [14.4, .9, 17], [10, 3.8, 8.8], 36, { p: [13.2, 1, 16], l: [10, 2.6, 9], s: 6 }], ['set'],
         ['ke', 'Hơn hai mươi năm sau. Lại một đêm mưa.'], ['di', 'lamgia', 10.5, 10, 1.1], ['doi', 'lamgia'], ['cua', 1], ['dat', 'ba', 9.1, 8.9, 50], ['tieng', 'cua'], ['may', [9.4, 1.3, 14.2], [9.8, 1.05, 9.6], 30, { vao: ['lamgia', 'ba'] }], ['quay', 'lamgia', -110],
-        ['noi', 'lamgia', '阿姨，您好！我是小林。', 'āyí, nín hǎo! wǒ shì Xiǎo Lín.', 'Chào cô ạ! Cháu là Tiểu Lâm.'], ['ke', 'Câu đầu tiên của bức thư.'], ['lam', 'ba', 'sad', 3], ['viet', 'ba', 'Cháu ơi… "mừng con về nhà" nói thế nào?'],
-        ['chon', 'Chọn câu cho bà nói.', [['欢迎回家！', 'huānyíng huí jiā!', 'Mừng con về nhà!'], ['欢迎光临！', 'huānyíng guānglín!', 'Kính chào quý khách!']], ['Đó là câu chào khách. Mà cậu Lâm đâu phải khách.']],
+        ['noi', 'lamgia', '阿姨，您好！我是小林。', 'āyí, nín hǎo! wǒ shì Xiǎo Lín.', 'Chào cô ạ! Cháu là Tiểu Lâm.'], ['ke', 'Câu đầu tiên của bức thư.'], ['lam', 'ba', 'sad', 3], ['ke', 'Bà quay sang bạn. Bà muốn nói một câu mà bà chưa từng biết nói.']
+      ] },
+      { noi: 'venha' },
+      { phim: [
+        ['canh', 'pho', { gio: 20.4, dan: 0, ks: KS3, mua: 1, den: [O203], cua: 1 }], ['tieng', 'mua'], ['dat', 'ba', 9.1, 8.9, 50], ['dat', 'lamgia', 10.5, 10, -110],
         ['may', [10.9, 1.25, 13], [9.3, 1.15, 9.1], 24], ['noi', 'ba', '欢迎……回家！', 'huānyíng… huí jiā!', 'Mừng con về nhà!'], ['fx', 'tim', 'ba'],
         ['dat', 'co', 11.9, 9.9, -100, { khongvali: 1 }], ['dat', 'abao', 7.9, 9.9, 70], ['may', [9.9, 1.45, 15.4], [9.9, 1.2, 9.6], 31, { s: 6, p: [9.9, 2.2, 17.5], l: [9.8, 2.2, 9], vao: ['abao', 'ba', 'lamgia', 'co'] }], ['lam', 'lamgia', 'bow', 2.4], ['fx', 'tim', 'lamgia'], ['mua', 0], ['lam', 'co', 'joy', 2], ['lam', 'abao', 'joy', 2], ['ke', 'Mưa tạnh.'], ['ke', 'Tối nay khách sạn mở tiệc. Ca trực lớn nhất đời bạn!']
       ] },

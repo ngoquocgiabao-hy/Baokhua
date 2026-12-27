@@ -349,6 +349,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       else if (x.thu) { dongPhim(1); await docDong(x.thu); }
       else if (x.ca) { dongPhim(1); const da = A.caDa(x.ca); if (await hoiCa(x.ca, da) === 'choi') for (;;) { await moTro(() => A.moCa(x.ca)); if (A.caDa(x.ca)) break; p.ho = (p.ho || 0) + 1; const k = await truotCa(x.ca, p.ho); if (k === 've') return VE; if (k === 'qua') break; } p.ho = 0; }
       else if (x.tro) { dongPhim(1); if (await hoiTro(x) === 'choi') await moTro(() => A.moTro(x.tro)); }
+      else if (x.noi) { dongPhim(1); await moTro(() => A.moNoi(x.noi)); }
       tam.hidden = true; den.classList.add('on');
     }
     const moi = xong(n) ? null : A.xongTap(n - 1); p.xong[n] = p.xong[n] || 1; p.b = 0; p.t = 0; A.save(); dongPhim(1); Snd.starUp(); return hetTap(n, moi);

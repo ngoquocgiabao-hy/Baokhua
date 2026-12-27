@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { chibi, pose, toon, rb, sph, cyl, M, ol, put, canvasTex, sphG, ZH, INK } from './w-kit.js';
 import { nguoi } from './w-nguoi.js';
+import { sepVuong } from './w-sep.js';
 
 /** bảng màu chuẩn – sổ tay nhân vật lấy đúng các mã này */
 export const PAL = {
@@ -91,7 +92,7 @@ export const DIENVIEN = {
   be: p => nguoi({ be: true, skin: '#dea77a', hair: '#241c22', toc: 'bat', ao: 'thun', shirt: '#ff9f7a', pants: '#35507f', shoes: '#ffffff', cao: .74, mi: .6 }, p),
   anhho: p => nguoi({ skin: '#e9be96', hair: '#1c1a20', toc: 're', helm: '#FFD91F', ao: 'dongphuc', shirt: '#3a6ea5', pants: '#2b2d42', shoes: '#2b2430' }, p),
   /* sếp Vương 王经理 Wáng jīnglǐ: quản lý nhà máy, đồng nghiệp cũ của ông Lâm; cũng là người gọi điện trong cảnh nói (noi.html) */
-  sep: p => { const c = nguoi({ gia: .25, skin: '#efc39b', hair: '#1c1a20', toc: 're', helm: '#f7f8fa', glasses: true, kinh: '#2a2329', ao: 'dongphuc', shirt: '#2f4a7c', tie: '#c8102e', pants: '#2b2d42', shoes: '#2b2430', day: 1.25, cao: 1.01, mong: ['#1d100a', '#6b4022'] }, p); for (const s of [-1, 1]) { const r = rb(.062, .017, .020, '#1c1a20', s * .030, .163, .372, .008); r.rotation.set(0, s * .22, s * -.20); c.head.add(r); } const m = new THREE.Mesh(new THREE.CircleGeometry(.058, 24), new THREE.MeshToonMaterial({ map: chuTex('王', '#1E5AA8', '#ffffff'), transparent: true })); m.position.set(0, .640, .352); m.rotation.x = -.50; c.head.add(m); return c; },
+  sep: p => sepVuong(p),
   ong: p => nguoi({ gia: .75, skin: '#f2c9a0', hair: '#e8e6e2', toc: 're', hat: '#f4e6b8', hatBand: '#c8553d', ao: 'somi', shirt: '#ffb38a', pants: '#40506a', bag: '#7c8f5a', shoes: '#6b4a3a', cao: .97 }, p),
   k1: p => nguoi({ nu: true, skin: '#ffe6cf', hair: '#5a3a28', toc: 'bui', buiCao: true, ao: 'len', shirt: '#ff7fa0', soc: '#ffd0da', pants: '#4a4060', suitcase: '#3a86ff', shoes: '#ffffff', mong: ['#3a2012', '#8a7a34'] }, p),
   k2: p => nguoi({ skin: '#f6cfab', hair: '#2b2028', toc: 're', reP: .5, glasses: true, kinh: '#6b3a2a', ao: 'khoac', shirt: '#3f9d8a', trong: '#ffffff', pants: '#3a3a52', suitcase: '#ff9a3d', shoes: '#ffffff' }, p),

@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Quản lý Vương · xuất hình ghép</title><style>html,body{margin:0;background:#789}canvas{display:block}</style></head><body>
 <script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
 <script type="module">
-/* Hình sếp cho máy không có 3D: chụp chính diễn viên sepVuong() của hotel/noi-canh.js trên nền trong suốt.
+/* Hình sếp cho máy không có 3D: chụp chính diễn viên sepVuong() của hotel/w-sep.js trên nền trong suốt.
    ve(mặt, miệng 0..3, nhắm) → dataURL 660×720. Xuất cả tấm bằng tools/noi/sep.js */
 import * as THREE from 'three';
-import { sepVuong } from '../../hotel/noi-canh.js';
+import { sepVuong } from '../../hotel/w-sep.js';
 import { tick } from '../../hotel/w-cast.js';
 import { datMat, datHinh } from '../../hotel/w-mat.js';
 const W = 660, H = 720, R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.setClearAlpha(0); R.toneMapping = THREE.NoToneMapping; document.body.append(R.domElement);
