@@ -6,12 +6,15 @@
      - abao('game')  bộ cũ (áo xanh, gi-lê vàng) – đã thôi dùng từ 11/12, giữ để so
      - guide()       Na 黑糖娜娜 Hēitáng Nàna ("Na đường đen", Bảo chốt 11/12): hướng dẫn viên 导游 dǎoyóu
                      đi giày trượt patin, da rám nắng màu lúa mì, nhãn 娜 trên mũ – chuỗi hoạt hình kênh của chị
-   Dựng trên chibi() của w-kit.js nên cùng nét vẽ với mọi người trong phố.
+   v10 (27/12, Bảo: nhân vật phải đẹp và có cảm xúc hơn): Ā Bǎo và cả dàn diễn viên phim dựng bằng nguoi() của w-nguoi.js
+   (tóc từng lọn, bàn tay có ngón, mặt diễn cảm xúc). Giữ đúng dấu nhận ra trong sổ tay: tóc vuốt, chỏm tóc, con dấu 宝, hai bộ đồ.
+   Na (guide) và bộ cũ vẫn dựng trên chibi() quả cầu (cu: true) cho tới khi chuỗi Na chạy lại.
    Game Khách sạn nạp tệp này: sảnh (w-lobby.js) và bản đồ Hành trình (world.js) dùng abao('somi'),
    ngoài vịnh Bãi Cháy có abao('phao') bơi ban ngày (world.js buildSwimmer). tools/cast dùng cho video.
    ===================================================================== */
 import * as THREE from 'three';
 import { chibi, pose, toon, rb, sph, cyl, M, ol, put, canvasTex, sphG, ZH, INK } from './w-kit.js';
+import { nguoi } from './w-nguoi.js';
 
 /** bảng màu chuẩn – sổ tay nhân vật lấy đúng các mã này */
 export const PAL = {
@@ -49,68 +52,50 @@ function labelTex(zh, sub, bg, fg, w = 256, h = 128) {
 }
 
 /* ---------- Ā Bǎo ---------- */
-function brows(c, col) {
-  for (const s of [-1, 1]) { const b = rb(.12, .035, .03, col, s * .135, .43, .335, .012); b.rotation.z = s * -.18; c.head.add(b); c.brows = (c.brows || []).concat(b); }
-}
-/** tóc Ā Bǎo: bỏ 3 lọn mái bằng của chibi, thay bằng mái vuốt lên lệch phải như tóc thật; giữ chỏm tóc (dấu hiệu nhận ra từ xa) */
-function quiff(c, col) {
-  const drop = []; c.head.children.forEach(m => { if (m.isMesh && m.geometry.type === 'SphereGeometry' && Math.abs(m.position.y - .55) < .01 && m.geometry.parameters.radius === .11) drop.push(m); });
-  drop.forEach(m => c.head.remove(m));
-  const a = ol(M(new THREE.CapsuleGeometry(.1, .34, 4, 12), col, .03, .6, .25), .02); a.rotation.z = Math.PI / 2 - .25; a.rotation.x = -.5; c.head.add(a);
-  const b = ol(M(new THREE.CapsuleGeometry(.085, .2, 4, 10), col, -.2, .57, .22), .02); b.rotation.z = Math.PI / 2 + .5; b.rotation.x = -.4; c.head.add(b);
-}
 export function abao(look = 'somi', parent, o = {}) {
-  let c;
-  if (look === 'game') {
-    c = chibi({ skin: '#ffe0c7', hair: '#2b2233', shirt: '#1E5AA8', pants: INK, band: '#FFD91F', vest: '#FFD91F', ahoge: true }, parent);
-  } else if (look === 'phao') {
-    c = chibi({ skin: PAL.skinBao, hair: PAL.hairBao, shirt: PAL.skinBao, pants: PAL.skinBao, shoes: PAL.skinBao, ahoge: true }, parent);
-    // quần bơi xanh có sọc vàng hai bên
-    const sh = put(c.hips, ol(rb(.47, .2, .36, PAL.shorts, 0, -.04, 0, .08), .02));
-    for (const s of [-1, 1]) put(c.hips, rb(.025, .19, .07, PAL.stripe, s * .236, -.04, 0, .008));
-    // kính bơi đẩy lên trán (giữ mắt lộ ra để biểu cảm): dây vòng quanh đầu, 2 mắt kính xanh gương
-    const band = M(new THREE.TorusGeometry(.405, .022, 8, 36), '#2b2d36', 0, .42, -.01); band.rotation.x = Math.PI / 2 - .25; c.head.add(band);
-    for (const s of [-1, 1]) {
-      const fr = ol(M(sphG(.09, 16), '#2b2d36', s * .125, .52, .355), .012); fr.scale.set(1.25, .9, .45); fr.rotation.x = -.3; fr.rotation.y = s * .25; c.head.add(fr);
-      const l = M(sphG(.072, 16), '#4cc3f0', s * .127, .522, .375); l.scale.set(1.25, .88, .4); l.rotation.x = -.3; l.rotation.y = s * .25; c.head.add(l);
-      const gl = new THREE.Mesh(sphG(.02, 8), GLOSS); gl.position.set(s * .127 - .03, .55, .4); c.head.add(gl);
-    }
-    c.head.add(rb(.06, .03, .03, '#2b2d36', 0, .52, .385, .01));
-    // phao hồng ôm trước ngực + dây đỏ qua vai
-    const fl = new THREE.Group(); fl.position.set(0, .1, .36); c.torso.add(fl);
-    fl.add(ol(rb(.56, .34, .28, PAL.float, 0, 0, 0, .13), .03));
-    const hi = new THREE.Mesh(sphG(.05, 10), GLOSS); hi.scale.set(1.8, .7, .5); hi.position.set(-.15, .1, .14); fl.add(hi);
-    const st = seal(.075); st.position.set(.12, -.02, .142); fl.add(st);
-    const strap = rb(.04, .52, .025, PAL.strap, .12, .3, .2, .01); strap.rotation.z = .38; c.torso.add(strap);
-    c.float = fl;
+  let c; const chungBao = { skin: '#f7d3b4', hair: PAL.hairBao, toc: 'quiff', ahoge: true, mong: ['#2b130b', '#a8622c'], mi: .42, q: o.q == null ? 1 : o.q };
+  if (look === 'game') c = chibi({ cu: true, skin: '#ffe0c7', hair: '#2b2233', shirt: '#1E5AA8', pants: INK, band: '#FFD91F', vest: '#FFD91F', ahoge: true }, parent);
+  else if (look === 'phao') {
+    c = nguoi(Object.assign({}, chungBao, { ao: 'tran', shirt: chungBao.skin, pants: PAL.shorts, chanTran: true }), parent);
+    for (const s of [-1, 1]) c.hips.add(rb(.012, .15, .09, PAL.stripe, s * .143, -.045, 0, .005));
+    /* kính bơi đẩy lên trán */
+    const band = M(new THREE.TorusGeometry(.368, .016, 8, 40), '#2b2d36', 0, .47, -.01); band.rotation.x = Math.PI / 2 - .30; c.head.add(band);
+    for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * .098, .565, .345); g.rotation.set(-.42, s * .26, 0); c.head.add(g); const v = ol(M(sphG(.076, 18), '#2b2d36', 0, 0, 0), .01); v.scale.set(1.2, .86, .42); g.add(v); const k = M(sphG(.064, 18), '#3db8ee', 0, 0, .014); k.scale.set(1.2, .84, .42); g.add(k); const b = new THREE.Mesh(sphG(.014, 8), GLOSS); b.position.set(-.028, .024, .040); b.scale.set(1.7, 1, .5); g.add(b); }
+    /* phao hồng ôm trước ngực, dây đỏ qua vai */
+    const fl = new THREE.Group(); fl.position.set(0, .14, .265); c.torso.add(fl); fl.add(ol(rb(.50, .30, .22, PAL.float, 0, 0, 0, .10), .018)); const hi = new THREE.Mesh(sphG(.04, 10), GLOSS); hi.scale.set(1.9, .6, .4); hi.position.set(-.13, .09, .108); fl.add(hi); const st = seal(.066); st.position.set(.11, -.02, .1115); fl.add(st);
+    const dai = rb(.032, .42, .018, PAL.strap, .10, .27, .125, .008); dai.rotation.z = .42; dai.rotation.x = -.16; c.torso.add(dai); c.float = fl;
   } else {
-    c = chibi({ skin: PAL.skinBao, hair: PAL.hairBao, shirt: PAL.shirt, pants: PAL.trousers, shoes: PAL.shoe, ahoge: true }, parent);
-    // cổ áo hai vạt, nẹp áo, cúc
-    for (const s of [-1, 1]) { const k = ol(rb(.13, .055, .04, PAL.shirt, s * .075, .47, .15, .015), .012); k.rotation.z = s * .65; k.rotation.x = -.35; c.torso.add(k); }
-    c.torso.add(rb(.028, .3, .02, '#dfe3ea', 0, .25, .195, .008));
-    for (const y of [.37, .28, .19]) c.torso.add(sph(.014, '#c3c8d2', 0, y, .205, 8));
-    // thắt lưng da + khoá bạc
-    const belt = M(new THREE.TorusGeometry(.198, .03, 8, 28), PAL.belt, 0, .01, 0); belt.rotation.x = Math.PI / 2; c.torso.add(belt);
-    c.torso.add(rb(.085, .055, .03, PAL.buckle, 0, .01, .205, .01));
-    // ghim con dấu 宝 trên ngực trái
-    const pin = seal(.05); pin.position.set(-.1, .34, .2); pin.rotation.x = -.15; c.torso.add(pin);
-    // giày da đen bóng: 2 vệt sáng trên mũi giày
-    c.gloss = [];
-    for (const lg of [c.legL, c.legR]) {
-      const a = new THREE.Mesh(sphG(.03, 8), GLOSS); a.scale.set(1.9, .45, 1); a.position.set(.035, -.297, .12); lg.add(a);
-      const b = new THREE.Mesh(sphG(.014, 6), GLOSS); b.position.set(-.04, -.3, .155); lg.add(b); c.gloss.push(a, b);
-    }
+    c = nguoi(Object.assign({}, chungBao, { ao: 'somi', shirt: PAL.shirt, pants: PAL.trousers, shoes: PAL.shoe, tie: o.tie }), parent);
+    const pin = seal(.030); pin.position.set(-.086, .305, .1105); pin.rotation.set(-.12, -.42, 0); c.torso.add(pin);   // ghim con dấu 宝 trên ngực trái
+    if (o.bow) { for (const s of [-1, 1]) { const w = ol(M(new THREE.ConeGeometry(.034, .062, 4), PAL.belt, s * .034, .385, .100), .006); w.rotation.z = s * Math.PI / 2; c.torso.add(w); } c.torso.add(sph(.015, PAL.belt, 0, .385, .106, 8)); }
   }
-  if (look !== 'game') { brows(c, PAL.hairBao); quiff(c, PAL.hairBao); }
-  // nơ đen cho lúc dạ tiệc / sự kiện (tuỳ chọn)
-  if (look === 'somi' && o.bow) { for (const s of [-1, 1]) { const w = ol(M(new THREE.ConeGeometry(.06, .1, 4), PAL.belt, s * .05, .47, .2), .01); w.rotation.z = s * Math.PI / 2; c.torso.add(w); } c.torso.add(sph(.025, PAL.belt, 0, .47, .21, 8)); }
-  c.kind = 'abao'; c.look = look; c.root.name = 'abao-' + look;
+  c.kind = 'abao'; c.look2 = look; c.root.name = 'abao-' + look;
   return c;
 }
 
+/* ---------- dàn diễn viên truyện "Bức thư phòng 203" ----------
+   Dấu nhận ra từng người (giữ nguyên khi sửa): 小雨 Xiǎoyǔ áo mưa vàng, kẹp tóc giọt mưa, va li đỏ; bà áo tím, tóc búi cài trâm;
+   小林 Xiǎo Lín kính tròn, va li nâu cũ. Hai cha con có cùng MỘT NỐT RUỒI dưới mắt: manh mối để người xem tự nhận ra. */
+export const DIENVIEN = {
+  abao: p => abao('somi', p), phao: p => abao('phao', p),
+  co: p => nguoi({ nu: true, skin: '#ffe7d8', hair: '#33222b', toc: 'bob', kep: '#4fb4ff', ao: 'aomua', shirt: '#FFCE1F', pants: '#3b5688', shoes: '#e8343a', suitcase: '#e8343a', ruoi: true, mong: ['#3d1a0c', '#cf8238'], son: .75, mauSon: '#e8556a', mi: 1, cao: .975 }, p),
+  ba: p => nguoi({ nu: true, gia: .85, skin: '#f1caa8', hair: '#dedbdc', toc: 'bui', buiCao: false, buiR: .115, tram: '#3f9d7a', hoatai: '#3f9d7a', ao: 'khoac', shirt: '#8d5a86', trong: '#fbeedd', pants: '#2c2430', shoes: '#6b4a3a', mong: ['#2a1710', '#7a5334'], son: .35, mauSon: '#c9606a', mi: .35, cao: .915, gu: .075 }, p),
+  batre: p => nguoi({ nu: true, skin: '#f6d0ae', hair: '#1f181e', toc: 'bui', buiCao: false, buiR: .130, tram: '#3f9d7a', hoatai: '#3f9d7a', ao: 'baba', shirt: '#b0529a', vien: '#8f3d7c', pants: '#2c2430', shoes: '#6b4a3a', mong: ['#2a1710', '#8a5a34'], son: .6, mauSon: '#d9485f', cao: .965 }, p),
+  lam: p => nguoi({ skin: '#f9ddc6', hair: '#1c1a20', toc: 're', glasses: true, ao: 'len', shirt: '#6f8fb0', trong: '#ffffff', pants: '#40506a', shoes: '#4a3428', suitcase: '#8a5a34', valiCu: true, ruoi: true, mong: ['#3d1a0c', '#a86a34'] }, p),
+  lamgia: p => nguoi({ gia: .8, skin: '#f0cfb4', hair: '#b4b6c0', toc: 're', hoi: true, glasses: true, ao: 'khoac', shirt: '#55657c', trong: '#f2f3f6', quang: '#c8102e', pants: '#3a3f4a', shoes: '#33261f', suitcase: '#8a5a34', valiCu: true, ruoi: true, mong: ['#3d1a0c', '#a86a34'], cao: .985, gu: .03 }, p),
+  laido: p => nguoi({ gia: .6, rau: .75, skin: '#c98f62', hair: '#6a6468', toc: 're', non: true, ao: 'baba', shirt: '#7a5a3a', vien: '#5c4028', pants: '#3a3a44', shoes: '#4a3428' }, p),
+  chiban: p => nguoi({ nu: true, skin: '#e6b78e', hair: '#2b2028', toc: 'duoi', non: true, quai: '#e8556a', ao: 'thun', shirt: '#2a9d8f', tapde: '#fff0bd', pants: '#3a3a44', shoes: '#e06a7c' }, p),
+  be: p => nguoi({ be: true, skin: '#dea77a', hair: '#241c22', toc: 'bat', ao: 'thun', shirt: '#ff9f7a', pants: '#35507f', shoes: '#ffffff', cao: .74, mi: .6 }, p),
+  anhho: p => nguoi({ skin: '#e9be96', hair: '#1c1a20', toc: 're', helm: '#FFD91F', ao: 'dongphuc', shirt: '#3a6ea5', pants: '#2b2d42', shoes: '#2b2430' }, p),
+  ong: p => nguoi({ gia: .75, skin: '#f2c9a0', hair: '#e8e6e2', toc: 're', hat: '#f4e6b8', hatBand: '#c8553d', ao: 'somi', shirt: '#ffb38a', pants: '#40506a', bag: '#7c8f5a', shoes: '#6b4a3a', cao: .97 }, p),
+  k1: p => nguoi({ nu: true, skin: '#ffe6cf', hair: '#5a3a28', toc: 'bui', buiCao: true, ao: 'len', shirt: '#ff7fa0', soc: '#ffd0da', pants: '#4a4060', suitcase: '#3a86ff', shoes: '#ffffff', mong: ['#3a2012', '#8a7a34'] }, p),
+  k2: p => nguoi({ skin: '#f6cfab', hair: '#2b2028', toc: 're', reP: .5, glasses: true, kinh: '#6b3a2a', ao: 'khoac', shirt: '#3f9d8a', trong: '#ffffff', pants: '#3a3a52', suitcase: '#ff9a3d', shoes: '#ffffff' }, p),
+  k3: p => nguoi({ nu: true, skin: '#e7bb92', hair: '#3b2a1f', toc: 'dai', hat: '#7fd6c2', hatBand: '#FFD91F', ao: 'thun', shirt: '#c9a0ff', pants: '#3d405b', shoes: '#ffffff', bag: '#ff9f7a' }, p)
+};
+
 /* ---------- cô hướng dẫn viên trượt patin ---------- */
 export function guide(parent, o = {}) {
-  const c = chibi({ skin: PAL.skinNa, hair: PAL.hairNa, shirt: PAL.jacket, pants: PAL.leggings, shoes: '#ffffff' }, parent);
+  const c = chibi({ cu: true, skin: PAL.skinNa, hair: PAL.hairNa, shirt: PAL.jacket, pants: PAL.leggings, shoes: '#ffffff' }, parent);
   // áo phông trắng trong áo khoác mở
   c.torso.add(rb(.2, .24, .04, PAL.tee, 0, .26, .185, .03));
   // dây đeo + thẻ 导游 dǎoyóu
@@ -165,9 +150,8 @@ let T = 0;
 export function tick(c, dt) {
   T += dt / 3;
   if (c.kind === 'guide') return skatePose(c, dt);
-  if (c.swim) return swimPose(c, dt);
-  pose(c, dt);
-  if (c.gloss) { const k = .55 + .45 * Math.max(0, Math.sin(T * 9 + c.root.position.x)); c.gloss.forEach(g => { g.material.opacity = .5 + .45 * k; }); }
+  pose(c, dt);   // bơi, đứng, đi, cử chỉ: đều trong poseMoi của w-nguoi.js
+  if (c.swim && c.float) c.float.rotation.z = Math.sin(c.idle * 2.1) * .06;
 }
 /** trượt patin: đẩy chân sang ngang–ra sau, thân đổ tới, tay đánh chéo, người lướt không bước */
 function skatePose(c, dt) {
@@ -187,16 +171,6 @@ function skatePose(c, dt) {
   if (c.pony) { c.pony.rotation.x = -.25 - v * .7 + Math.sin(c.skPh * 2) * .12 * v; c.pony.rotation.z = -s * .25 * v; }
   if (c.cloth) c.cloth.rotation.y = Math.sin(T * 30) * .25 * (.3 + v);
   for (const w of c.wheels) w.rotation.x += dt * 14 * v;
-}
-/** bơi ôm phao: nổi dập dềnh, tay ôm phao, đạp chân dưới nước (không thấy) */
-function swimPose(c, dt) {
-  c.speed = 0; pose(c, dt);
-  const t = c.idle;
-  c.hips.position.y = .4 + Math.sin(t * 2.1) * .035;
-  c.torso.rotation.x = .12 + Math.sin(t * 1.3) * .04; c.torso.rotation.z = Math.sin(t * 1.7) * .05;
-  if (!c.wave && !c.joy) { c.armL.rotation.x = -1.15 + Math.sin(t * 3) * .12; c.armR.rotation.x = -1.15 - Math.sin(t * 3) * .12; c.armL.rotation.z = .35; c.armR.rotation.z = -.35; }
-  c.legL.rotation.x = Math.sin(t * 7) * .5; c.legR.rotation.x = -Math.sin(t * 7) * .5;
-  if (c.float) c.float.rotation.z = Math.sin(t * 2.1) * .06;
 }
 /** vòng sóng nước lan ra quanh người đang bơi */
 export function ripples(parent, x, z, y = -.3) {

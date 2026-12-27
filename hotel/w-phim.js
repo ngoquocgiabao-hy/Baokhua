@@ -7,41 +7,12 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { V3, clamp, lerp, sstep, easeIO, ZH, UI, INK, rb, cyl, sph, ol, M, put, planeG, sphG, rbox, canvasTex, signTex, TX, chibi, pose, walk, faceTo, hearts, sparkles, confetti, burst } from './w-kit.js';
-import { abao, tick as castTick } from './w-cast.js';
+import { DIENVIEN as VAI, tick as castTick } from './w-cast.js';
+import { datMat, datHinh } from './w-mat.js';
 
 const RAD = Math.PI / 180;
 const PHONG = new V3(0, -80, 0);   // phòng 203 dựng dưới lòng đất, máy quay chuyển cảnh tới đây
 const GLOSS = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85 });
-
-/* ---------- dàn diễn viên ---------- */
-const VAI = {
-  abao: p => abao('somi', p),
-  /* cô gái áo mưa vàng, va li đỏ: nhận ra từ xa ngay cả khi phố đông */
-  co: p => {
-    const c = chibi({ skin: '#ffe6d2', hair: '#2b2233', shirt: '#FFD21F', pants: '#35507f', shoes: '#e8343a', twin: true, suitcase: '#e8343a' }, p);
-    c.torso.add(ol(M(new THREE.CylinderGeometry(.19, .33, .3, 18), '#FFD21F', 0, .02, 0), .025));
-    c.torso.add(rb(.03, .34, .02, '#e0ab00', 0, .13, .265, .008)); for (const y of [.3, .2, .08]) c.torso.add(sph(.022, '#fffaf0', .045, y, .235 + (.3 - y) * .18, 8));
-    const mu = ol(M(new THREE.SphereGeometry(.2, 14, 10, 0, Math.PI * 2, 0, Math.PI * .6), '#FFD21F', 0, .5, -.19), .02); mu.rotation.x = -1.9; c.torso.add(mu);
-    for (const [i, e] of c.eyes.entries()) { const s = i ? 1 : -1, l = rb(.055, .018, .02, INK, .055 * s, .05, .012, .006); l.rotation.z = s * .7; e.add(l); }
-    return c;
-  },
-  /* bà: áo tím, tóc bạc búi · bà hơn hai mươi năm trước: vẫn màu tím ấy, tóc đen */
-  ba: p => { const c = chibi({ skin: '#efc6a0', hair: '#dcd9d6', shirt: '#8d5a86', pants: '#2b2233', shoes: '#6b4a3a', bun: true }, p); aoBaBa(c, '#74466e'); c.root.scale.setScalar(.93); c.com = .1; return c; },
-  batre: p => { const c = chibi({ skin: '#f3cfae', hair: '#1d1820', shirt: '#b0529a', pants: '#2b2233', shoes: '#6b4a3a', bun: true }, p); aoBaBa(c, '#8f3d7c'); return c; },
-  /* Tiểu Lâm: kính tròn, va li nâu – cả khi trẻ và khi già */
-  lam: p => { const c = chibi({ skin: '#f6d8c0', hair: '#1b1b1f', shirt: '#f4f1e8', pants: '#40506a', glasses: true, suitcase: '#8a5a34' }, p); vaLi(c); return c; },
-  lamgia: p => { const c = chibi({ skin: '#efcdb2', hair: '#bfc0c6', shirt: '#6f7f93', pants: '#3a3f4a', glasses: true, suitcase: '#8a5a34' }, p); vaLi(c); c.torso.add(ol(rb(.3, .08, .2, '#c8102e', 0, .44, .06, .03), .015)); return c; },
-  laido: p => chibi({ skin: '#c98f62', hair: '#2b2233', shirt: '#7a5a3a', pants: '#3a3a44', non: true }, p),
-  chiban: p => { const c = chibi({ skin: '#e2b186', hair: '#2b2233', shirt: '#2a9d8f', pants: '#3a3a44', non: true }, p); c.torso.add(rb(.34, .3, .05, '#fff3c4', 0, .14, .19, .04)); return c; },
-  be: p => { const c = chibi({ skin: '#d9a273', hair: '#1d1820', shirt: '#ff9f7a', pants: '#35507f' }, p); c.root.scale.setScalar(.74); return c; },
-  anhho: p => chibi({ skin: '#e7bb92', hair: '#1b1b1b', shirt: '#3a6ea5', pants: '#2b2d42', helm: '#FFD91F' }, p),
-  ong: p => chibi({ skin: '#f2c9a0', hair: '#e8e6e2', shirt: '#ffb38a', pants: '#40506a', hat: '#fff3c4' }, p),
-  k1: p => chibi({ skin: '#ffe6cf', hair: '#5a3a28', shirt: '#ff7fa0', pants: '#4a4060', bun: true, suitcase: '#3a86ff' }, p),
-  k2: p => chibi({ skin: '#f6cfab', hair: '#2b2233', shirt: '#7fd6c2', pants: '#3a3a52', glasses: true, suitcase: '#ff9a3d' }, p),
-  k3: p => chibi({ skin: '#e7bb92', hair: '#3b2a1f', shirt: '#c9a0ff', pants: '#3d405b', hat: '#7fd6c2', hatBand: '#FFD91F' }, p)
-};
-function aoBaBa(c, vien) { c.torso.add(rb(.026, .32, .02, vien, 0, .24, .2, .006)); for (const y of [.35, .26, .17]) c.torso.add(sph(.016, '#fff3c4', 0, y, .212, 8)); c.torso.add(ol(M(new THREE.CylinderGeometry(.2, .27, .16, 18), vien, 0, .02, 0), .02)); }
-function vaLi(c) { if (!c.suitcase) return; for (const x of [-.09, .09]) c.suitcase.add(rb(.03, .52, .22, '#5a3820', x, .3, 0, .01)); }
 
 /* ---------- phòng 203 ---------- */
 function dungPhong(root) {
@@ -171,12 +142,17 @@ export function taoPhim(env) {
   let phong = null, thuyen = null, xe = null, dien = {}, may = null, T = 0, den = [], hen = [];
   function vai(id) {
     if (dien[id]) return dien[id]; const f = VAI[id] || VAI.k1, c = f(root); c.id = id; c.root.traverse(m => { if (m.isMesh && m.userData.outline) m.castShadow = false; }); c.root.visible = false; dien[id] = c;
-    for (const [a, x] of [[c.armL, -.235], [c.armR, .235]]) { const m = a && a.children.find(o => o.isMesh && !o.userData.outline); if (m && c.kind !== 'abao') { const v2 = new THREE.Mesh(new THREE.SphereGeometry(.072, 10, 8), m.material); v2.position.set(x, .34, 0); c.torso.add(v2); } }   // khớp vai: giơ tay nhìn từ sau lưng không bị hở
     return c;
   }
   function cha(id, ten) { const c = vai(id), p = ten === 'thuyen' ? thuyen.g : ten === 'phong' ? phong.g : root; if (c.root.parent !== p) p.add(c.root); c.o = ten || ''; return c; }
-  const an = c => { c.root.visible = false; c.target = null; c.path = []; c.sit = false; c.act = null; c.nam = 0; c.speed = 0; c.wave = c.joy = c.sad = c.bow = 0; };
+  const an = c => { c.root.visible = false; c.target = null; c.path = []; c.sit = false; c.act = null; c.nam = 0; c.speed = 0; c.wave = c.joy = c.sad = c.bow = c.noi = 0; c.cuchi = null; c.cui = c.nghieng = 0; c.nhinToi = null; c.nhin = c.nhinDau = null; datMat(c, 'thuong'); };
 
+  const nq = new V3();
+  function nhinTheo(c, dt) {   // góc từ mặt tới người được nhìn, trong hệ của thân; quá 70° thì chỉ liếc hết cỡ
+    const a = c.nhinToi, d = typeof a === 'string' ? dien[a] : null; if (typeof a === 'string') { if (!d || !d.root.visible) return; d.head.getWorldPosition(nq); nq.y += .28 * d.root.scale.y; } else nq.set(a[0], a[1], a[2]);
+    c.torso.worldToLocal(nq); nq.y -= .76; const g = Math.atan2(nq.x, nq.z), l = Math.atan2(nq.y, Math.hypot(nq.x, nq.z)), k = 1 - Math.exp(-dt * 14), n = c.nhin || (c.nhin = { x: 0, y: 0 }), h = c.nhinDau || (c.nhinDau = { x: 0, y: 0 });
+    h.y += (clamp(g, -.85, .85) * .72 - h.y) * (1 - Math.exp(-dt * 5)); h.x += (clamp(-l, -.45, .5) * .7 - h.x) * (1 - Math.exp(-dt * 5)); n.x += (clamp((g - h.y) * 1.9, -1, 1) - n.x) * k; n.y += (clamp((l + h.x) * 1.9, -.9, .9) - n.y) * k;
+  }
   function buocMay(dt) {
     if (!may) return; may.t = Math.min(may.d || 1, may.t + dt); const k = may.d ? may.kieu === 'deu' ? may.t / may.d : easeIO(may.t / may.d) : 1;
     const p = may.p0.clone().lerp(may.p1, k), l = may.l0.clone().lerp(may.l1, k);
@@ -212,9 +188,9 @@ export function taoPhim(env) {
     for (const id in dien) { const c = dien[id]; if (!c.root.visible) continue;
       if (c.target || c.path.length) { const xong = walk(c, dt, c.spd || 1.7, false); if (xong && c.xong) { const f = c.xong; c.xong = null; c.speed = 0; f(); } }
       else { c.speed = 0; if (c.huong != null) faceTo(c, c.huong, dt); }
+      if (c.nhinToi) nhinTheo(c, dt); else if (c.nhinDau) c.nhin = c.nhinDau = null;
       if (c.kind === 'abao') castTick(c, dt); else pose(c, dt);
-      if (c.com && !c.sit) { c.torso.rotation.x += c.com; }
-      if (c.nam) { c.root.rotation.set(-Math.PI / 2, 0, 0); c.legL.rotation.x = c.legR.rotation.x = 0; } else if (c.root.rotation.x) c.root.rotation.set(0, c.face, 0);
+      if (c.nam) { c.root.rotation.set(-Math.PI / 2, 0, 0); c.legL.rotation.x = c.legR.rotation.x = c.goiL.rotation.x = c.goiR.rotation.x = 0; } else if (c.root.rotation.x) c.root.rotation.set(0, c.face, 0);
       if (c.nhay > 0) { c.nhay -= dt; c.root.position.y = (c.y0 || 0) + Math.abs(Math.sin(c.nhay * 9)) * .3; if (c.nhay <= 0) c.root.position.y = c.y0 || 0; } }
     for (const d of den) { d.t += dt; if (d.t < 0) continue; d.g.visible = true; d.g.position.y = d.y0 + d.t * d.v; d.g.position.x = d.x0 + Math.sin(d.t * .5 + d.ph) * .7; d.g.rotation.y = Math.sin(d.t * .3 + d.ph) * .5; }
     if (F.phao > 0) { F.phao -= dt; F.phaoT = (F.phaoT || 0) - dt; if (F.phaoT <= 0) { F.phaoT = .28 + Math.random() * .4; const o = F.phaoO; burst(o.x + (Math.random() - .5) * o.r * 2, o.y + (Math.random() - .5) * o.r * .7, o.z + (Math.random() - .5) * 8, ['#ff7fa0', '#FFD91F', '#7fd6ff', '#7fffb0', '#ff5a5a', '#ffffff'][(Math.random() * 6) | 0], env.low() ? 18 : 34, 6.5); if (F.khiNo) F.khiNo(); } }
@@ -247,6 +223,12 @@ export function taoPhim(env) {
     toi(id, x, z) { const c = vai(id); if (c.xong) { const f = c.xong; c.xong = null; f(); } c.target = null; c.path = []; c.root.position.x = x; c.root.position.z = z; },
     quay(id, goc) { const c = vai(id); c.huong = goc * RAD; },
     lam(id, k, s) { const c = vai(id); if (k === 'wave') c.wave = s || 1.6; else if (k === 'joy') c.joy = s || 1.2; else if (k === 'sad') c.sad = s || 2; else if (k === 'bow') { c.bow = 1; hen.push({ t: s || 1.2, f: () => { c.bow = 0; } }); } else if (k === 'ngoi') c.sit = true; else if (k === 'dung') { c.sit = false; c.nam = 0; c.act = null; } else if (k === 'nhay') c.nhay = s || 1; else if (k === 'an') an(c); else c.act = k; },
+    /** nét mặt (bảng KIEU trong w-mat.js) và cử chỉ tay (bảng CU trong w-nguoi.js) */
+    mat(id, k, giay) { datMat(vai(id), k, giay); }, cu(id, k) { vai(id).cuchi = k || null; }, nghieng(id, a) { vai(id).nghieng = a || 0; }, cui(id, a) { vai(id).cui = a || 0; },
+    /** nhìn theo một người (hoặc điểm): mắt liếc trước, đầu quay theo sau */
+    nhin(id, ai) { vai(id).nhinToi = ai || null; },
+    /** mở miệng nói trong `giay` giây; ds là khẩu hình theo pinyin (phim.js tính) */
+    noi(id, giay, ds) { const c = vai(id); c.noi = giay; if (ds) datHinh(c, ds, giay); }, imNoi(id) { const c = vai(id); c.noi = 0; if (c.guong) c.guong.hinh = null; },
     tim(id, n) { const c = vai(id), p = c.root.getWorldPosition(new V3()); hearts(p.x, p.y + 1.7, p.z, n || 5); },
     lapLanh(x, y, z, n) { sparkles(x, y, z, n || 14, .7, .3); },
     giay(x, y, z, n) { confetti(x, y, z, n || 60, 1.4); },
@@ -258,7 +240,7 @@ export function taoPhim(env) {
     /** thả đèn trời; bat: đèn thứ mấy (thả từng chiếc theo từng dòng thư) */
     denTroi(ds, x, y, z, bat = 0) { ds.forEach((zh, k) => { const i = bat + k, g = denTroi(zh); g.visible = false; root.add(g); const x0 = x + ((i % 3) - 1) * 2.7 + Math.sin(i * 2.1) * .8, z0 = z + Math.cos(i * 1.7) * 3; g.position.set(x0, y, z0); den.push({ g, x0, y0: y, v: .52 + (i % 4) * .06, ph: i, t: -k * 1.5 }); }); },
     /** vị trí trên màn hình (tỉ lệ 0–1) của đầu diễn viên hoặc một điểm */
-    diem(a) { const p = new V3(); if (typeof a === 'string') { const c = dien[a]; if (!c || !c.root.visible) return null; c.head.getWorldPosition(p); p.y += .78; } else { p.set(a[0], a[1], a[2]); if (may && may.phong) p.add(PHONG); if (may && may.tren) p.add(may.tren.g.position); } p.project(cam); return { x: (p.x + 1) / 2, y: (1 - p.y) / 2, thay: p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 }; },
+    diem(a) { const p = new V3(); if (typeof a === 'string') { const c = dien[a]; if (!c || !c.root.visible) return null; c.head.getWorldPosition(p); p.y += .74; } else { p.set(a[0], a[1], a[2]); if (may && may.phong) p.add(PHONG); if (may && may.tren) p.add(may.tren.g.position); } p.project(cam); return { x: (p.x + 1) / 2, y: (1 - p.y) / 2, thay: p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 }; },
     buoc, anhSang, get tenVai() { return Object.keys(VAI); }, _dien: dien
   };
   root.visible = false;
