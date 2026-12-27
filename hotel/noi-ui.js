@@ -152,13 +152,15 @@
     $('loi').querySelector('button').onclick = () => { if (!G.dangThu) Sep.doc(c); }; return doc ? Sep.doc(c) : Promise.resolve();
   }
   const chamTien = () => `<div class="cham" aria-hidden="true">${C.luot.map((_, i) => `<i class="${i < G.kq.length ? (G.kq[i].y === 2 ? 'x' : G.kq[i].y ? 'n' : 'd') : i === G.i ? 'n' : ''}" style="${i > G.i ? 'opacity:.55' : ''}"></i>`).join('')}</div>`;
+  /** việc cần xong trong cuộc gọi, tích dần; mục cuối chỉ biết khi sếp cúp máy */
+  const bangViec = tot => C.viec ? `<ul class="viec">${C.viec.map((v, i) => { const l = C.viecLuot[i], x = l === null ? tot : G.kq[l] && G.kq[l].y === 2; return `<li class="${x ? 'x' : ''}">${esc(v)}</li>`; }).join('')}</ul>` : '';
   const theCau = (c, chon) => `<div class="cau${G.an ? ' an' : ''}" data-id="${c.id}">${zh(c.zh, 'z')}${py(c.py, 'p')}<span class="v">${esc(c.vi)}</span><button class="loa" data-mau="${c.id}" aria-label="Nghe mẫu: ${esc(c.vi)}">${ic('loa')}</button></div>${chon ? `<button class="nut phu" style="width:100%;margin:-2px 0 10px" data-chon="${c.id}">Chọn câu này</button>` : ''}`;
   const ganLoa = () => document.querySelectorAll('#ban [data-mau]').forEach(b => b.onclick = e => { e.stopPropagation(); if (!G.dangThu) Tieng.mau(b.dataset.mau); });
 
   async function luot() {
     const l = C.luot[G.i], dot = G.chay; G.lan = 0; G.hut = 0; G.tot = null;
     $('phieuBox').innerHTML = l.phieu ? `<div class="phieu"><h4>PHIẾU HÀNG HÔM NAY</h4>${l.phieu.dong.map(d => `<div><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join('')}</div>` : '';
-    if (l.sep) { $('ban').innerHTML = chamTien() + `<h2>${esc(C.ai.ten)} đang nói…</h2>`; await loi(l.sep); if (dot !== G.chay) return; } else { $('loi').innerHTML = `<span class="v" style="font-size:16px;color:#fff">${esc(l.nhac)}</span>`; }
+    if (l.sep) { $('ban').innerHTML = chamTien() + `<h2>${esc(C.ai.ten)} đang nói…</h2>` + bangViec(); await loi(l.sep); if (dot !== G.chay) return; } else { $('loi').innerHTML = `<span class="v" style="font-size:16px;color:#fff">${esc(l.nhac)}</span>`; }
     G.tu = performance.now(); banNoi();
   }
   /** bảng câu + nút micro */
@@ -244,11 +246,11 @@
 
   /** sếp phản ứng rồi sang lượt sau */
   async function tiep(c) {
-    Tieng.dung(); $('goi').classList.remove('nx'); const dot = G.chay, x = G.kq[G.i]; $('ban').innerHTML = chamTien() + (NGAN ? '' : `<h2>${esc(C.ai.ten)} trả lời…</h2>`); $('phieuBox').innerHTML = '';
-    if (!NGAN) { const d = x.diem; veLong((x.y === 2 ? 12 : x.y === 1 ? -4 : -30) + (d === null ? 0 : d >= 80 ? 5 : d < 55 ? -5 : 0)); if (c && c.dap) { await loi(c.dap); if (dot !== G.chay) return; await cho(320); } }
+    Tieng.dung(); $('goi').classList.remove('nx'); const dot = G.chay, x = G.kq[G.i]; $('ban').innerHTML = chamTien() + (NGAN ? '' : `<h2>${esc(C.ai.ten)} trả lời…</h2><div class="chi">${x.bo ? 'Câu này để lần sau nói lại nhé.' : esc(x.c.sao)}</div>`); $('phieuBox').innerHTML = '';
+    if (!NGAN) { const d = x.diem; veLong((x.y === 2 ? 12 : x.y === 1 ? -4 : -30) + (d === null || !x.y ? 0 : d >= 80 ? 5 : d < 55 ? -5 : 0)); if (c && c.dap) { await loi(c.dap); if (dot !== G.chay) return; await cho(320); } }
     if (++G.i < C.luot.length) return luot();
     if (NGAN) { const ds = G.kq.filter(k => k.diem != null), tb = ds.length ? Math.round(ds.reduce((a, k) => a + k.diem, 0) / ds.length) : 0; luu(tb); Bridge.reward(6, 2, 'noi-' + MA); if (IN_FRAME) Bridge.post({ kind: 'noi', canh: MA, diem: tb }); $('loi').innerHTML = `<span class="v" style="font-size:17px;color:#fff">${tb ? `Giọng của bạn được ${tb} điểm.` : 'Xong rồi.'}</span>`; await cho(1300); return roi(); }
-    const tot = G.long >= 55; await loi(tot ? C.ket.tot : C.ket.vua); if (dot !== G.chay) return; KEU.cup(); $('ban').innerHTML = chamTien() + '<h2>Sếp đã cúp máy</h2>'; await cho(1300); if (dot === G.chay) ketQua(tot);
+    const tot = G.long >= 55; await loi(tot ? C.ket.tot : C.ket.vua); if (dot !== G.chay) return; KEU.cup(); $('ban').innerHTML = chamTien() + '<h2>Sếp đã cúp máy</h2>' + bangViec(tot); await cho(1300); if (dot === G.chay) ketQua(tot);
   }
   function luu(d) { const k = kho(), m = k[MA] || { best: 0, lan: 0 }; m.lan++; m.best = Math.max(m.best, d); m.ngay = new Date().toISOString().slice(0, 10); k[MA] = m; Store.set(KHOA, k); return m; }
 

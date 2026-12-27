@@ -15,7 +15,7 @@
       ten: 'Sếp gọi lúc 7:30', zh: '老板来电', py: 'lǎobǎn láidiàn', vi: 'sếp gọi tới', nghe: 'Nhà máy, kho hàng', muc: 'HSK 2–3',
       gio: '07:30', nen: 'sep', ai: { ten: 'Quản lý Vương', zh: '王经理', py: 'Wáng jīnglǐ' },
       mo: 'Hàng hôm nay chưa tới. Quản lý người Trung gọi cho bạn, tổ trưởng kho.',
-      viec: ['Nói được vì sao hàng trễ', 'Hẹn được giờ hàng tới', 'Để sếp yên tâm cúp máy'],
+      viec: ['Nói được vì sao hàng trễ', 'Hẹn được giờ hàng tới', 'Để sếp yên tâm cúp máy'], viecLuot: [1, 2, null],   // xong khi lượt này trả lời khéo; null = lúc cúp máy
       luot: [
         { sep: { a: 's1', zh: '喂，早上好。你到公司了吗？', py: 'Wéi, zǎoshang hǎo. Nǐ dào gōngsī le ma?', vi: 'A lô, chào buổi sáng. Em tới công ty chưa?' },
           chon: [
