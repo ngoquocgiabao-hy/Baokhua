@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const TMP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sep-')), ROOT = path.resolve(__dirname, '../..');
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 330, height: 360 } });
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 330, height: 360 } });
   p.on('pageerror', e => { console.error(String(e)); process.exitCode = 1; });
   await p.goto('http://127.0.0.1:8765/tools/noi/sep.html'); await p.waitForFunction('window.__ready', null, { timeout: 60000 });
   for (const [r, m] of ['thuong', 'nong', 'vui'].entries()) for (let c = 0; c < 5; c++) fs.writeFileSync(path.join(TMP, `${r}_${c}.png`), Buffer.from((await p.evaluate(a => ve(a[0], a[1], a[2]), [m, c === 4 ? 0 : c, c === 4])).split(',')[1], 'base64'));

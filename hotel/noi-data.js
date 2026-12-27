@@ -14,20 +14,20 @@
     sep730: {
       ten: 'Sếp gọi lúc 7:30', zh: '老板来电', py: 'lǎobǎn láidiàn', vi: 'sếp gọi tới', nghe: 'Nhà máy, kho hàng', muc: 'HSK 2–3',
       gio: '07:30', nen: 'sep', ai: { ten: 'Quản lý Vương', zh: '王经理', py: 'Wáng jīnglǐ' },
-      mo: 'Hàng hôm nay chưa tới. Quản lý người Trung gọi cho bạn, tổ trưởng kho.',
+      mo: 'Xe chở hàng hỏng giữa đường. Bạn là tổ trưởng kho, và sếp đang gọi.',
       viec: ['Nói được vì sao hàng trễ', 'Hẹn được giờ hàng tới', 'Để sếp yên tâm cúp máy'], viecLuot: [1, 2, null],   // xong khi lượt này trả lời khéo; null = lúc cúp máy
       luot: [
-        { sep: { a: 's1', zh: '喂，早上好。你到公司了吗？', py: 'Wéi, zǎoshang hǎo. Nǐ dào gōngsī le ma?', vi: 'A lô, chào buổi sáng. Em tới công ty chưa?' },
+        { sep: { a: 's1', zh: '喂，早上好。你在哪里？', py: 'Wéi, zǎoshang hǎo. Nǐ zài nǎlǐ?', vi: 'A lô, chào buổi sáng. Em đang ở đâu?' },
           chon: [
-            { id: '1a', zh: '王经理早上好，我到了。', py: 'Wáng jīnglǐ zǎoshang hǎo, wǒ dào le.', vi: 'Chào quản lý Vương, em tới rồi ạ.', y: 2, sao: 'Chào có chức danh rồi trả lời thẳng.',
+            { id: '1a', zh: '王经理早上好，我在路上。', py: 'Wáng jīnglǐ zǎoshang hǎo, wǒ zài lùshang.', vi: 'Chào quản lý Vương, em đang trên đường ạ.', y: 2, sao: 'Chào có chức danh rồi nói ngay mình đang ở đâu.',
               dap: { a: 'r1a', zh: '好。', py: 'Hǎo.', vi: 'Tốt.' } },
-            { id: '1b', zh: '我还在路上。', py: 'Wǒ hái zài lùshang.', vi: 'Em còn đang trên đường.', y: 1, sao: 'Nói thật, nhưng 7:30 mà còn trên đường thì sếp sốt ruột.',
-              dap: { a: 'r1b', zh: '快一点！', py: 'Kuài yìdiǎn!', vi: 'Nhanh lên!' } } ] },
+            { id: '1b', zh: '我还没起床。', py: 'Wǒ hái méi qǐchuáng.', vi: 'Em chưa ngủ dậy.', y: 0, sao: '7:30 rồi. Câu này chỉ nên nói với mẹ.',
+              dap: { a: 'r1b', zh: '什么？七点半了！', py: 'Shénme? Qī diǎn bàn le!', vi: 'Cái gì? Bảy rưỡi rồi!' } } ] },
         { sep: { a: 's2', zh: '今天的货为什么还没到？', py: 'Jīntiān de huò wèishénme hái méi dào?', vi: 'Hàng hôm nay sao vẫn chưa tới?' },
           chon: [
             { id: '2a', zh: '对不起，车坏了。', py: 'Duìbuqǐ, chē huài le.', vi: 'Xin lỗi, xe bị hỏng ạ.', y: 2, sao: 'Xin lỗi rồi nói ngay lý do.',
               dap: { a: 'r2a', zh: '车坏了？', py: 'Chē huài le?', vi: 'Xe hỏng à?' } },
-            { id: '2b', zh: '我不知道。', py: 'Wǒ bù zhīdào.', vi: 'Em không biết.', y: 0, sao: 'Câu này làm sếp nóng nhất. Chưa rõ thì nói 我马上去问 (wǒ mǎshàng qù wèn · em đi hỏi ngay).',
+            { id: '2b', zh: '我不知道。', py: 'Wǒ bù zhīdào.', vi: 'Em không biết.', y: 0, sao: 'Xe hỏng ngay sau lưng mà nói không biết thì sếp nóng nhất. Chưa rõ thì nói 我马上去问 (wǒ mǎshàng qù wèn · em đi hỏi ngay).',
               dap: { a: 'r2b', zh: '不知道？马上去问！', py: 'Bù zhīdào? Mǎshàng qù wèn!', vi: 'Không biết? Đi hỏi ngay!' } } ] },
         { sep: { a: 's3', zh: '那什么时候能到？', py: 'Nà shénme shíhou néng dào?', vi: 'Thế bao giờ mới tới được?' },
           chon: [
@@ -58,18 +58,42 @@
         vua: { a: 'kv', zh: '下次早一点告诉我。', py: 'Xià cì zǎo yìdiǎn gàosu wǒ.', vi: 'Lần sau báo tôi sớm hơn một chút.' },
       },
     },
-    /* hai cảnh rất ngắn để phim "Bức thư phòng 203" gọi trong khung: noi.html?in=1&canh=chao | venha */
-    chao: { ten: 'Chào khách', ngan: true, zh: '你好', py: 'nǐ hǎo', vi: 'xin chào', nen: 'phim/tap1.webp', mo: 'Khách vừa bước vào sảnh. Chào khách bằng giọng của bạn.', luot: [
-      { nhac: 'Khách vừa bước vào. Chào khách đi.', chon: [{ id: 'c1', zh: '你好！', py: 'Nǐ hǎo!', vi: 'Xin chào!', y: 2 }] },
-      { nhac: 'Khách nhận chìa khoá, quay đi. Chào tạm biệt.', chon: [{ id: 'c2', zh: '再见！', py: 'Zàijiàn!', vi: 'Hẹn gặp lại!', y: 2 }] } ] },
-    venha: { ten: 'Mừng về nhà', ngan: true, zh: '欢迎回家', py: 'huānyíng huí jiā', vi: 'mừng về nhà', nen: 'phim/tap12.webp', mo: 'Người khách năm xưa đứng trước cửa. Câu cuối cùng là của bạn.', luot: [
-      { nhac: 'Ông đứng trước cửa. Nói câu cuối cùng của bức thư.', chon: [{ id: 'v1', zh: '欢迎回家。', py: 'Huānyíng huí jiā.', vi: 'Mừng về nhà.', y: 2 }] } ] },
+    /* ba cảnh ngắn để phim "Bức thư phòng 203" gọi trong khung: noi.html?in=1&canh=chao | quaylai | venha
+       truoc / sau: lời dẫn bằng tiếng Việt [ai nói, câu, nét mặt, cử chỉ, góc máy]; ai = 'ke' là lời kể */
+    chao: { ten: 'Chào khách', ngan: true, zh: '你好', py: 'nǐ hǎo', vi: 'xin chào', nen: 'phim/tap1.webp', noi: 'hien', nv: [['toi', 'abao', .48, 0, -38], ['co', 'co', -.46, 0, 40, { vali: 1 }]], mo: 'Khách vừa bước vào sảnh. Chào khách bằng giọng của bạn.', luot: [
+      { nhac: 'Khách vừa bước vào. Chào khách đi.', chon: [{ id: 'c1', zh: '你好！', py: 'Nǐ hǎo!', vi: 'Xin chào!', y: 2, dap: { a: 'rc1', ai: 'co', zh: '你好！我叫小雨。', py: 'Nǐ hǎo! Wǒ jiào Xiǎoyǔ.', vi: 'Chào bạn! Mình là Tiểu Vũ.' } }] },
+      { nhac: 'Khách nhận chìa khoá, quay đi. Chào tạm biệt.', chon: [{ id: 'c2', zh: '再见！', py: 'Zàijiàn!', vi: 'Hẹn gặp lại!', y: 2, dap: { a: 'rc2', ai: 'co', zh: '明天见！', py: 'Míngtiān jiàn!', vi: 'Mai gặp nhé!' } }] } ] },
+    quaylai: { ten: 'Câu bà nhớ hơn hai mươi năm', ngan: true, zh: '我一定回来', py: 'wǒ yídìng huílái', vi: 'cháu nhất định quay lại', nen: 'phim/tap9.webp', noi: 'hien', nv: [['toi', 'abao', .48, 0, -38], ['ba', 'ba', -.42, 0, 40]], mo: 'Câu cậu Lâm hét trên tàu, bà nhớ mà không hiểu. Hôm nay bạn nói được rồi.', luot: [
+      { truoc: [['ba', 'Câu cậu ấy hét trên tàu, bà nhớ hơn hai mươi năm rồi.', 'nghi', 'omnguc', 'hienKia'], ['ba', 'Cháu nói lại cho bà nghe thử xem.', 'hien', 'dua', 'hienHai']],
+        nhac: 'Nói to lên, như đang đứng trên con tàu ấy.', chon: [{ id: 'q1', zh: '我一定回来！', py: 'Wǒ yídìng huílái!', vi: 'Cháu nhất định quay lại!', y: 2 }],
+        sau: [['ba', 'Đúng rồi… Đúng câu ấy!', 'ngac', 'chap', 'hienKia'], ['toi', 'Bà ơi, câu đó nghĩa là: cháu nhất định quay lại.', 'hien', 'omnguc', 'hienToi'], ['ba', 'Vậy là cậu ấy có hứa… Mà bà cứ tưởng câu chào.', 'cuoikhoc', 'omnguc', 'hienKia']] },
+      { truoc: [['ba', 'Cháu nhắn cho cậu ấy một câu giúp bà. Nói là bà vẫn đợi.', 'rung', 'cam', 'hienKia']],
+        nhac: 'Gửi tin thoại cho ông Lâm, bằng giọng của bạn.', chon: [{ id: 'q2', zh: '奶奶一直在等您。', py: 'Nǎinai yìzhí zài děng nín.', vi: 'Bà vẫn luôn đợi ông.', y: 2 }],
+        sau: [['ke', 'Đã gửi.', null, null, 'hienHai'], ['ba', 'Không biết cậu ấy còn nhớ bà không…', 'buon', 'nghi', 'hienKia']] } ] },
+    venha: { ten: 'Mừng về nhà', ngan: true, zh: '欢迎回家', py: 'huānyíng huí jiā', vi: 'mừng về nhà', nen: 'phim/tap12.webp', noi: 'hien', nv: [['ba', 'ba', -.42, 0, 40], ['lamgia', 'lamgia', .50, 0, -40], ['toi', 'abao', -1.25, -.35, 48]], mo: 'Người khách năm xưa đứng trước cửa. Câu cuối cùng là của bạn.', luot: [
+      { truoc: [['ba', 'Cháu ơi… "mừng con về nhà" nói thế nào?', 'rung', 'cam', 'hienKia']],
+        nhac: 'Nói hộ bà câu cuối cùng của bức thư.', chon: [{ id: 'v1', zh: '欢迎回家。', py: 'Huānyíng huí jiā.', vi: 'Mừng con về nhà.', y: 2, dap: { a: 'rv1', ai: 'lamgia', zh: '阿姨，我回来了。', py: 'Āyí, wǒ huílái le.', vi: 'Cô ơi, cháu về rồi.' } }],
+        sau: [['ba', 'Đi đâu mà lâu thế hả con.', 'cuoikhoc', 'om', 'hienHai']] } ] },
   };
   /** khi máy nghe chưa ra câu nào */
   const HOI_LAI = [
     { a: 'h1', zh: '你说什么？再说一遍。', py: 'Nǐ shuō shénme? Zài shuō yí biàn.', vi: 'Em nói gì? Nói lại một lần nữa.' },
     { a: 'h2', zh: '我没听清楚，慢慢说。', py: 'Wǒ méi tīng qīngchu, mànmàn shuō.', vi: 'Tôi nghe chưa rõ, nói từ từ thôi.' },
   ];
+
+  /** diễn xuất từng câu: [nét mặt (w-mat.js), cử chỉ (w-nguoi.js), góc máy (MAY trong noi-canh.js)] */
+  const DIEN = {
+    s1: ['thuong', null, 'sepGan'], r1a: ['hien', null, 'sepGan'], r1b: ['ngac', 'stretch', 'sepSat'],
+    s2: ['lo', 'chong', 'sepVua'], r2a: ['ngac', null, 'sepSat'], r2b: ['gian', 'tro', 'sepSat'],
+    s3: ['lo', 'tro', 'sepXa'], r3a: ['hien', null, 'sepGan'], r3b: ['gian', 'chong', 'sepVua'],
+    s4: ['nghi', 'docthu', 'sepXa'], r4a: ['vui', null, 'sepGan'], r4b: ['xau', 'chong', 'sepSat'],
+    s5: ['lo', 'omnguc', 'sepVua'], r5a: ['vui', 'tro', 'sepGan'], r5b: ['gian', 'stretch', 'sepSat'],
+    s6: ['hien', null, 'sepGan'], kt: ['cuoi', 'vay2', 'hangVe'], kv: ['met', 'chong', 'sepVua'], h1: ['ngac', 'nghi', 'sepSat'], h2: ['nghi', 'dua', 'sepGan'],
+    rc1: ['cuoi', 'vay2', 'hienKia'], rc2: ['vui', 'vay2', 'hienKia'], rv1: ['cuoikhoc', 'chap', 'hienToi'],
+    '1a': ['vui', 'phone', 'toiVua'], '1b': ['met', 'phone', 'toiGan'], '2a': ['lo', 'phone', 'toiXa'], '2b': ['ngac', 'phone', 'toiGan'], '3a': ['quyet', 'phone', 'toiGan'], '3b': ['xau', 'phone', 'toiVua'],
+    '4a': ['quyet', 'phone', 'toiVua'], '4b': ['nghi', 'phone', 'toiGan'], '5a': ['quyet', 'phone', 'toiGan'], '5b': ['lo', 'phone', 'toiVua'], '6a': ['vui', 'phone', 'toiGan'], '6b': ['thuong', 'phone', 'toiVua'],
+    c1: ['vui', 'vay2', 'hienToi'], c2: ['vui', 'vay2', 'hienToi'], q1: ['quyet', 'chemieng', 'hienToi'], q2: ['hien', 'cam', 'hienToi'], v1: ['cuoi', 'dua', 'hienHai'],
+  };
 
   /* ---- tách pinyin thành âm tiết → ký hiệu của máy chấm ---- */
   const DAU = { '\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4 };
@@ -98,6 +122,20 @@
     if (am.length !== chu.length) throw new Error(`${c.zh}: ${chu.length} chữ mà ${am.length} âm tiết (${am.join(' ')})`);
     return am.map((a, i) => { let t = thanh(a), nhan = [t], noi = a; if (t === 3 && i + 1 < am.length && thanh(am[i + 1]) === 3) { nhan = [2, 3]; noi = doiThanh(a, 2); } return { zh: chu[i], py: a, t, nhan, kh: tach(noi) }; });
   }
-  const api = { CANH, HOI_LAI, amTiet, tach, thanh, boDau, doiThanh, cauCham };
+  /** khẩu hình theo pinyin: am = âm tiết từ cauCham, moc = lúc bắt đầu từng âm (giây), dai = câu dài bao lâu → [[giây, 'a|e|i|o|u|v|m|n']…] cho w-mat.js */
+  function khauHinh(am, moc, dai) {
+    const ra = [[0, 'm']];
+    am.forEach((a, i) => {
+      const t0 = Math.max(0, moc[i]), t1 = Math.min(i + 1 < moc.length ? moc[i + 1] : dai, t0 + .42), d = Math.max(.08, t1 - t0), b = boDau(a.py), m = b.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(.*)$/), dau = m[1] || '', van = m[2] || b, ds = [];
+      if ('bpmf'.includes(dau) && dau) ds.push('m'); else if (['zh', 'ch', 'sh', 'r', 'w'].includes(dau)) ds.push('u'); else if (dau) ds.push('i');
+      const g = [...van.replace(/ng$/, 'N').replace(/n$/, 'N')].map(c => c === 'ü' ? 'v' : c === 'N' ? 'n' : c); if (['j', 'q', 'x', 'y'].includes(dau) && g[0] === 'u') g[0] = 'v'; ds.push(...g.filter(c => 'aeiouvn'.includes(c)));
+      const w = ds.map((c, k) => k === 0 && dau ? .22 : 'ae'.includes(c) ? 1.3 : c === 'o' ? 1.1 : .55), W = w.reduce((x, y) => x + y, 0); let t = t0; ds.forEach((c, k) => { ra.push([+t.toFixed(3), c]); t += d * w[k] / W; });
+      if (i + 1 >= moc.length || moc[i + 1] - t1 > .06) ra.push([+t1.toFixed(3), 'm']);
+    });
+    return ra;
+  }
+  /** câu có tiếng Trung → danh sách âm tiết; gọn cho giao diện */
+  const amCau = c => c.am || (c.am = cauCham(c));
+  const api = { CANH, HOI_LAI, DIEN, khauHinh, amCau, amTiet, tach, thanh, boDau, doiThanh, cauCham };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKNoi = api;
 })(typeof self !== 'undefined' ? self : this);

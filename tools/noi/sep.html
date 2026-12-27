@@ -1,46 +1,15 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Cảnh nói · Quản lý Vương 王经理, nền trong suốt</title>
-<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Quản lý Vương · xuất hình ghép</title><style>html,body{margin:0;background:#789}canvas{display:block}</style></head><body>
 <script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
 <script type="module">
-/* Quản lý Vương trong khung gọi hình của hotel/noi.html. ve(mặt, miệng, nhắm) với mặt: thuong|nong|vui, miệng 0..3. Xuất: node tools/noi/sep.js */
+/* Hình sếp cho máy không có 3D: chụp chính diễn viên sepVuong() của hotel/noi-canh.js trên nền trong suốt.
+   ve(mặt, miệng 0..3, nhắm) → dataURL 660×720. Xuất cả tấm bằng tools/noi/sep.js */
 import * as THREE from 'three';
-import { chibi, pose, toon, rb, sph, cyl, M, ol, canvasTex, sphG, ZH, INK } from '../../hotel/w-kit.js';
-const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
-R.setPixelRatio(2); R.setSize(innerWidth, innerHeight, false); R.setClearColor(0, 0);
-const O = (m, t = .02) => ol(m, t), HAIR = '#23232c', SKIN = '#efc49d';
-function sep(mat, mieng, nham) {
-  const s = new THREE.Scene(); s.add(new THREE.HemisphereLight('#ffffff', '#ffd9b0', 1.2)); const d = new THREE.DirectionalLight('#ffffff', 1.55); d.position.set(3, 6, 5); s.add(d);
-  const c = chibi({ skin: SKIN, hair: HAIR, shirt: '#31507e', pants: '#22304d' }, s); c.blink = 9; c.idle = 0; pose(c, 0); c.root.rotation.y = -.1; c.head.rotation.set(0, 0, 0);
-  // bỏ má hồng, miệng, mắt mặc định: sếp có nét riêng
-  c.head.children.filter(m => m === c.mouth || (m.isMesh && m.position.y > .18 && m.position.y < .2 && Math.abs(m.position.x) > .2)).forEach(m => m.visible = false);
-  c.head.children.filter(m => m.isMesh && m.geometry.type === 'SphereGeometry' && m.geometry.parameters.radius === .11).forEach(m => c.head.remove(m));
-  // vai rộng hơn, cổ áo sơ mi, cà vạt, áo bảo hộ, thẻ nhân viên
-  c.torso.children[0].scale.set(1.22, 1, 1.08); c.armL.position.x = -.33; c.armR.position.x = .33;
-  for (const k of [-1, 1]) { const v = O(rb(.15, .065, .05, '#ffffff', k * .08, .455, .17, .015), .012); v.rotation.set(-.35, 0, k * .62); c.torso.add(v); const ve = rb(.028, .36, .03, '#FFD91F', k * .165, .24, .205, .01); ve.rotation.z = k * .04; c.torso.add(ve); }
-  const tie = O(M(new THREE.ConeGeometry(.052, .27, 4), '#c8102e', 0, .28, .235), .01); tie.rotation.x = -.05; c.torso.add(tie); c.torso.add(O(rb(.06, .05, .04, '#c8102e', 0, .43, .222, .012), .01));
-  // mũ bảo hộ trắng thay 3 lọn mái; tóc mai hai bên
-  for (const k of [-1, 1]) c.head.add(rb(.06, .17, .12, HAIR, k * .345, .3, .07, .03));
-  const mu = O(M(new THREE.SphereGeometry(.445, 32, 16, 0, 6.283, 0, 1.45), '#ffffff', 0, .41, -.05), .022); mu.rotation.x = -.18; c.head.add(mu);
-  c.head.add(O(cyl(.3, .32, .09, '#ffffff', 0, .535, .13, 32), .004)); const vanh = O(cyl(.33, .33, .035, '#ffffff', 0, .5, .19, 32), .016); vanh.rotation.x = .1; c.head.add(vanh);
-  const logo = new THREE.Mesh(new THREE.CircleGeometry(.075, 28), new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, g => { g.fillStyle = '#1E5AA8'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `900 76px ${ZH}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('王', 64, 68); }), transparent: true })); logo.position.set(0, .69, .372); logo.rotation.x = -.5; c.head.add(logo);
-  // kính gọng đen, lông mày rậm, ria mép, tai
-  for (const k of [-1, 1]) { c.head.add(M(new THREE.TorusGeometry(.098, .013, 8, 26), INK, k * .135, .29, .372)); const t = O(sph(.07, SKIN, k * .37, .27, .02, 14), .014); t.scale.set(.6, 1, .8); c.head.add(t); }
-  c.head.add(rb(.075, .016, .02, INK, 0, .3, .39, .006));
-  const mui = sph(.036, '#e3ae84', 0, .215, .372, 12); mui.scale.set(1, .85, .8); c.head.add(mui);
-  for (const k of [-1, 1]) { const b = rb(.145, .042, .035, HAIR, k * .137, mat === 'vui' ? .432 : .418, .352, .014); b.rotation.z = k * (mat === 'nong' ? .42 : mat === 'vui' ? -.22 : -.04); if (mat === 'nong') b.position.y -= .012; c.head.add(b); }
-  for (const e of c.eyes) { e.position.z += .012; if (nham) { e.children.forEach(m => m.visible = false); e.add(rb(.095, .018, .02, INK, 0, 0, .03, .008)); } else { e.scale.setScalar(mat === 'nong' ? .92 : 1); } }
-  // miệng: 4 độ mở, dáng theo tâm trạng
-  const g = new THREE.Group(); g.position.set(0, mat === 'nong' ? .118 : .125, .352); g.rotation.x = .22; c.head.add(g);
-  if (mieng === 0) { const m = M(new THREE.TorusGeometry(mat === 'thuong' ? .16 : .06, .0135, 8, 18, mat === 'thuong' ? .62 : Math.PI * .86), '#7a2a2a'); if (mat === 'nong') { m.rotation.z = .22; m.position.y = -.035; } else if (mat === 'vui') { m.rotation.z = Math.PI + .22; m.position.y = .015; } else { m.rotation.z = Math.PI + 1.26; m.position.y = .148; } g.add(m); }
-  else { const w = [0, .058, .07, .046][mieng] * (mat === 'vui' ? 1.2 : mat === 'nong' ? 1.12 : 1), h = [0, .024, .05, .044][mieng] * (mat === 'nong' ? 1.12 : 1); const m = M(sphG(1, 24), '#6b1f24'); m.scale.set(w, h, .02); g.add(m); if (mieng === 2) { const r = M(sphG(1, 18), '#ffffff'); r.scale.set(w * .7, h * .28, .02); r.position.set(0, h * .58, .006); g.add(r); } if (mieng !== 3) { const l = M(sphG(1, 18), '#e0636b'); l.scale.set(w * .55, h * .34, .02); l.position.set(0, -h * .5, .006); g.add(l); } }
-  // ria
-  for (const k of [-1, 1]) { const r = rb(.085, .026, .026, HAIR, k * .04, .176, .362, .012); r.rotation.z = k * -.2; c.head.add(r); }
-  if (mat === 'nong') { for (const k of [-1, 1]) { const r = M(sphG(.07, 12), '#ff7a66', k * .235, .175, .285); r.scale.set(1, .6, .3); c.head.add(r); } c.head.rotation.x = .05; }
-  if (mat === 'vui') { for (const k of [-1, 1]) { const r = M(sphG(.055, 12), '#ff9fb4', k * .235, .18, .285); r.scale.set(1, .6, .3); c.head.add(r); } c.head.rotation.z = .05; }
-  // tay: nóng thì dang ra; không vẽ ngón tay (bàn tay tròn dễ thành cử chỉ xấu)
-  c.armL.rotation.set(-.25, 0, mat === 'nong' ? -.5 : -.16); c.armR.rotation.set(-.25, 0, mat === 'nong' ? .5 : .16);
-  return s;
-}
-window.ve = (mat, mieng, nham) => { const s = sep(mat, mieng, nham), a = innerWidth / innerHeight, H = 1.36, y = 1.24; const cam = new THREE.OrthographicCamera(-H * a / 2, H * a / 2, H / 2, -H / 2, .1, 50); cam.position.set(0, y + .25, 8); cam.lookAt(0, y, 0); R.render(s, cam); return cv.toDataURL('image/png'); };
-window.__ready = true;
+import { sepVuong } from '../../hotel/noi-canh.js';
+import { tick } from '../../hotel/w-cast.js';
+import { datMat, datHinh } from '../../hotel/w-mat.js';
+const W = 660, H = 720, R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.setClearAlpha(0); R.toneMapping = THREE.NoToneMapping; document.body.append(R.domElement);
+const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(24.5, W / H, .1, 30); C.position.set(.08, 1.36, 2.95); C.lookAt(.0, 1.255, 0); S.add(new THREE.HemisphereLight('#fff6e6', '#8f9dbb', 1.35)); const a = new THREE.DirectionalLight('#fff0d2', 1.9); a.position.set(2.6, 5.3, 4.2); const b = new THREE.DirectionalLight('#ffd79a', 1.15); b.position.set(-3.2, 2.4, -4.5); S.add(a, b);
+const c = sepVuong(S), MAT = { thuong: ['thuong', null], nong: ['gian', 'chong'], vui: ['cuoi', null] }, MIENG = ['m', 'i', 'a', 'o'];
+window.ve = (m, k, nham) => { const [mat, cu] = MAT[m]; datMat(c, mat); c.cuchi = cu; c.root.rotation.y = 0; if (k) datHinh(c, [[0, MIENG[k]]], 99); else if (c.guong) c.guong.hinh = null; c.noi = 0; c.idle = 1; for (let i = 0; i < 50; i++) { c.idle = 1; if (c.guong && !nham) { c.guong.cT = 0; c.guong.chop = 9; } tick(c, .05); } if (nham && c.guong) { c.guong.chop = 0; c.guong.cT = 0; for (let i = 0; i < 4; i++) tick(c, .02); } R.render(S, C); return R.domElement.toDataURL('image/png'); };
+window.__ready = 1;
 </script></body></html>

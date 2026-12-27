@@ -1,7 +1,14 @@
 # Cảnh nói 开口说 (kāikǒu shuō) · "Sếp gọi lúc 7:30"
 
 Bảo 27/12: vẫn làm app, phải khác biệt, phải hơn app lớn, phải bán được, và kết hợp cả hai hướng. Hướng đã chọn: một app, cửa vào là game và phim, lõi là mở miệng nói với sếp Trung, khách Trung, đầu ra là "kết quả nói".
-Trạng thái: chạy trên nhánh riêng, CHƯA đăng, chờ Bảo "duyệt đăng". Trang để `noindex`, chưa có nút nào trong game dẫn tới.
+Trạng thái: bản 1 (hình ghép) ĐÃ ĐĂNG 27/12, Bảo "duyệt đăng đi nha", `main` 076576c, trang để `noindex`, chưa có nút nào dẫn tới. **Bản 2 (trường quay 3D, giọng có cảm xúc, "Phim của bạn", cảnh `quaylai`) CHƯA đăng**: Bảo muốn duyệt một lần cùng bản cập nhật phim "Bức thư phòng 203".
+
+## Bản 2: người học là diễn viên
+- Cùng dàn nhân vật, gương mặt, ống kính với phim (`w-nguoi.js`, `w-mat.js`, `w-cast.js`, `w-hauky.js`). `noi-canh.js` dựng ba phim trường nhỏ riêng, không tải cả phố: `kho` (nhà kho của sếp, ô A-07 trống, hàng về khi kết đẹp), `duong` (đường ven vịnh, xe tải hỏng), `hien` (hiên nhà nghỉ ban đêm).
+- Cuộc gọi cắt cảnh như phim: sếp hỏi thì thấy sếp, tới lượt mình thì thấy mình; miệng nhân vật mở theo micro lúc đang nói, sếp đổi nét mặt, cử chỉ theo từng câu. Sửa diễn xuất ở bảng `DIEN` trong `noi-data.js` (nét mặt, cử chỉ, góc máy), góc máy ở `MAY` trong `noi-canh.js`.
+- Chọn vai anh hoặc chị tổ trưởng ở màn chuông.
+- **Phim của bạn** (`noi-san.js`, `Phim`): xong cuộc gọi, máy diễn lại cả cảnh bằng chính giọng người học, khớp miệng theo mốc từng chữ, quay phim dọc 720×1280 ngay trên điện thoại (MediaRecorder). Phim chỉ rời máy khi người học bấm gửi hoặc tải.
+- Máy yếu tự hạ: xoá phông + bóng (2) → vẽ thẳng (1) → nhẹ nhất (0) → tắt 3D, dùng `noi/sep.webp`. Thử: `?muc=0|1|2`, `?phang=1`.
 
 ## Người học thấy gì
 Điện thoại đổ chuông lúc 7:30, Quản lý Vương 王经理 (Wáng jīnglǐ) hỏi vì sao hàng trễ. Sáu lượt, mỗi lượt hiện hai câu trả lời, người học **nói to một câu**, không phải chạm chọn. Máy tự nhận ra họ nói câu nào, chấm từng chữ (âm đầu, vần, thanh), vẽ đường giọng của họ chồng lên giọng mẫu. Sếp phản ứng theo câu đã chọn: "không biết" thì nổi nóng, hẹn giờ rõ thì dịu lại. Nói không ra thì sếp hỏi lại 你说什么？ (nǐ shuō shénme). Cuối cuộc gọi có điểm nói, câu hay nhất, ba chữ nên sửa trước (bấm Sửa để nói lại), cách xử lý việc, ảnh 1080×1920 để khoe.
@@ -21,19 +28,19 @@ Không máy chủ, không tốn tiền theo lượt, giọng không rời khỏi
 - **Chưa đo trên người Việt thật.** Việc cần làm trước khi bán: 10 người nói thử, Bảo nghe lại và so với máy.
 
 ## Tệp
-- `noi.html` giao diện · `noi-ui.js` cuộc gọi, micro, kết quả · `noi-data.js` lời thoại · `noi-may.js` Worker · `noi-core.js` máy chấm
+- `noi.html` giao diện · `noi-ui.js` cuộc gọi, micro, kết quả · `noi-san.js` bật 3D, cắt cảnh, Phim của bạn · `noi-canh.js` phim trường, góc máy, `sepVuong()` · `noi-data.js` lời thoại · `noi-may.js` Worker · `noi-core.js` máy chấm
 - `noi/`: mô hình `.gz`, `sep.webp` (3 mặt × 5 miệng), `tieng/*.mp3`, `mau.js`, `GIAY_PHEP.txt`
 
 ## Thêm cảnh mới
-1. Viết lời trong `noi-data.js` (câu khéo đứng đầu mỗi lượt). 2. `python3 tools/noi/tieng.py <kokoro>` đọc giọng. 3. `… --tin <thư mục>` rồi `node tools/noi/do-tin.js <thư mục>`. 4. `node tools/noi/mau.js`. 5. `node tools/test/noi-data.js --in` để người soát đọc.
-Vẽ lại sếp: `tools/noi/sep.html`, xuất bằng `node tools/noi/sep.js`.
+1. Viết lời trong `noi-data.js` (câu khéo đứng đầu mỗi lượt), thêm dòng `DIEN`. 2. Thêm lời dặn diễn xuất ở `LOI_DAN` trong `tools/noi/giong.py` rồi chạy: đọc mỗi câu nhiều lần. 3. `node tools/noi/chon-giong.js <thư mục>` chọn lần đúng âm, đúng thanh nhất, ghi mp3. 4. Câu người học phải nói thì đo độ tin: `tools/noi/tieng.py … --tin <thư mục> <mã>` rồi `node tools/noi/do-tin.js <thư mục> --them`. 5. `node tools/noi/mau.js`. 6. `node tools/test/noi-data.js --in` để người soát đọc.
+Xem góc máy: `node tools/noi/canh.js` (cách dùng ở đầu tệp). Vẽ lại hình ghép dự phòng: `node tools/noi/sep.js`.
 
 ## Ghép vào phim "Bức thư phòng 203"
-Mở trong khung: `noi.html?in=1&canh=chao` (Tập 1, chào khách: 你好 nǐ hǎo, 再见 zàijiàn) và `noi.html?in=1&canh=venha` (Tập 12: 欢迎回家 huānyíng huí jiā). Khung phải có `allow="microphone"`. Trang gửi `{type:'bk-xiao', kind:'done', coins, pts, room:'noi-<mã>'}`, `{kind:'noi', canh, diem}` (0 tới 100) rồi `{kind:'close'}`. Có nút "Để sau"; không có micro thì chơi bằng cách chạm nên phim không bao giờ bị kẹt.
+Mở trong khung: `noi.html?in=1&canh=chao` (Tập 1, chào khách: 你好 nǐ hǎo, 再见 zàijiàn) , `noi.html?in=1&canh=quaylai` (Tập 9: nói lại câu cậu Lâm hét trên tàu 我一定回来 wǒ yídìng huílái, rồi nhắn 奶奶一直在等您 nǎinai yìzhí zài děng nín), `noi.html?in=1&canh=venha` (Tập 12: 欢迎回家 huānyíng huí jiā) và `noi.html?in=1` (Tập 7: sếp gọi lúc 7:30). Khung phải có `allow="microphone"`. Trang gửi `{type:'bk-xiao', kind:'done', coins, pts, room:'noi-<mã>'}`, `{kind:'noi', canh, diem}` (0 tới 100) rồi `{kind:'close'}`. Có nút "Để sau"; không có micro thì chơi bằng cách chạm nên phim không bao giờ bị kẹt.
 Khi ghép cần sửa ở phía game: `#evtFrame` thêm `allow="microphone"`; `sw.js` bỏ qua `/noi/*.gz` (trang tự lưu rồi, khỏi lưu hai lần).
 
 ## Kiểm
-`node tools/test/noi-data.js` · `node tools/test/noi.js tools/test/out 390 844` (thêm `--giong <thư mục wav>` để đóng vai người nói sai) · `node tools/test/noi-loi.js tools/test/out` (chặn micro, nói câu khác, im lặng, mất mạng, trong khung phim).
+`node tools/test/noi-data.js` · `node tools/test/noi.js tools/test/out 390 844` (thêm `--giong <thư mục wav>` để đóng vai người nói sai, `--q phang=1` cho lối không 3D, `--phim` quay thử phim) · `node tools/test/noi-loi.js tools/test/out` (chặn micro, nói câu khác, im lặng, mất mạng, trong khung phim).
 
 ## Chưa kiểm được
 Điện thoại thật (iPhone, Android máy yếu), giọng người Việt thật, tai nghe có micro, chỗ ồn.
