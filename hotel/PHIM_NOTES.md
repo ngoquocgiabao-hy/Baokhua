@@ -1,9 +1,20 @@
-# v9 · Phim tương tác "Bức thư phòng 203" 二零三号房的信 èr líng sān hào fáng de xìn
+# v10 · Phim tương tác "Bức thư phòng 203" 二零三号房的信 èr líng sān hào fáng de xìn
 
 Bảo 27/12: game đang có đã hay, hãy kết hợp với cốt truyện và cái mới; không ai đọc hết 7 trang giới thiệu; muốn sản phẩm hoàn chỉnh và một cái kết hoành tráng.
-Cách làm: bỏ hẳn trang giới thiệu. Người mới mở game là thấy bức thư, chạm một chữ, rồi phim chạy ngay trong phố 3D của game.
+Cách làm: bỏ hẳn trang giới thiệu. Người mới mở game là thấy màn tên phim, chạm một cái (để trình duyệt cho phát tiếng) rồi phim chạy ngay trong phố 3D của game.
+Bảo 27/12 tối (18:50): ưng ý tưởng phim và cách mỗi tập dẫn vào game; chưa ưng nhân vật 3D (mặt thiếu cảm xúc), giọng đọc (muốn chất bản địa, có diễn cảm), kết cấu truyện. v10 làm lại ba thứ đó. **Mới xong trọn Tập 1**; tập 2 tới 12 đã dùng nhân vật và máy quay mới nhưng lời, giọng vẫn là bản cũ, chờ Bảo xem Tập 1 rồi dựng tiếp.
 
-## Truyện (hư cấu)
+## Đường dây truyện v10
+Trên tàu, cậu Lâm hét một câu bà không hiểu (我一定回来 wǒ yídìng huílái · cháu nhất định quay lại). Bà nhớ âm thanh ấy hơn hai mươi năm và đang quên dần mọi thứ; người chơi phải học kịp để dịch cho bà. Năm bí mật mở ở tập 1: câu trên tàu (đóng tập 9), Hải là ai (con trai bà đi biển không về, tập 10), cô gái là ai (tập 6, 7), tên cô ấy (tập 11), cậu Lâm có về kịp không (tập 12). Vật nối: **áo mưa vàng** của Hải, bà cho cậu Lâm (vai `lamao`), con gái cậu mặc lại; **nốt ruồi** giống nhau của hai cha con. Kết: bão làm tắt đèn 203, cả phố bật đèn dẫn tàu về, bà quên hết nhưng nói đúng 欢迎回家 (huānyíng huí jiā · mừng con về nhà).
+Khi viết lại tập 2 tới 12: câu trên tàu luôn dùng lệnh `kin` (chỉ nghe tiếng, không hiện chữ Hán) cho tới tập 9; mỗi tập bà quên thêm một thứ; ít lời dẫn, tập dừng đúng chỗ người chơi phải ra tay.
+
+## Nhân vật, máy quay, giọng (v10)
+- `w-nguoi.js` tạc người (`nguoi(o, cha, q)`, q = 1 kỹ cho phim, 0 nhẹ cho khách trong game và máy yếu), cử chỉ tay theo đích bàn tay (`CU`). `w-mat.js` vẽ mặt bằng shader: nét mặt `KIEU`, khẩu hình `HINH`. `w-cast.js` `DIENVIEN`: từng vai. `chibi()` trong `w-kit.js` tự chuyển sang người mới nên khách, nhân viên trong game cũng đổi theo.
+- `w-hauky.js`: xoá phông, sáng loang, tối góc khi chiếu phim. Tự tắt khi máy yếu (`low`) hoặc bật giảm chuyển động.
+- Diễn viên trong `vao` tự mở thân về phía máy, mắt nhìn bạn diễn; muốn khác thì `nhin`.
+- Giọng: `phim/giong/*.mp3` + `phim-giong.js` do `python3 tools/phim/giong.py --tap n` tạo (Qwen3-TTS, Apache 2.0, chạy trên CPU). Là **giọng máy**, đừng quảng cáo là người thật thu. Câu chưa có tệp thì dùng giọng đọc của điện thoại. Sửa một câu tiếng Trung trong kịch bản thì chạy lại lệnh này. Không dùng giọng CapCut trong game: giấy phép chỉ cho dùng trong video xuất từ CapCut.
+
+## Truyện bản v9 (tập 2 tới 12 hiện còn theo bản này)
 Hơn hai mươi năm trước, một đêm bão, anh Lâm (小林 Xiǎo Lín) ở phòng 203 nhà nghỉ của bà ba ngày rồi đi, để lại bức thư tiếng Trung không ai trong nhà đọc được. Đêm mưa nào bà cũng bật đèn phòng ấy. Nay người chơi (Ā Bǎo) giữ chìa khoá và bức thư. Cô gái áo mưa vàng tới thuê đúng phòng 203: cô là 小雨 Xiǎoyǔ, đứa con sinh ra trong ba ngày đó. Tập 12 ông Lâm quay lại; cả nhà thả 12 đèn trời khi người chơi đọc to bức thư.
 12 tập trùng 12 chương Hành trình (`STORY`) và 12 ca trực (`BKCa.CA`): xem xong tập n là xong chương n, được từ của chương vào Sổ ôn, xu và sao như trước.
 
@@ -19,13 +30,15 @@ Tập 1 tới 6 mở sẵn (chặng 1, 2 như `FREE_PARTS`); tập 7 tới 12 c�
 - `phim/`: ảnh bìa (`node tools/phim/khung.js bia` dựng lại), phông chữ viết tay `thu.woff2` cắt từ Ma Shan Zheng (giấy phép OFL, `thu-OFL.txt`; thêm chữ mới vào thư thì phải cắt lại phông).
 
 ## Lệnh phim
-`canh` nơi (`pho`, `phong`, `thuyen`) và giờ, mưa, trạng thái khách sạn · `dat` `di` `doi` `quay` `lam` diễn viên · `may` máy quay [vị trí, nhìn vào, góc mở, {p, l, s: trôi tới đâu trong mấy giây, vao}] · `lia` · `ke` lời dẫn · `viet` nói tiếng Việt · `noi` nói tiếng Trung · `chon` câu trả lời (câu đầu là đúng, máy tự xáo) kèm câu phản ứng khi sai · `cham` chạm vật · `chu` chữ lớn · `anh` tấm ảnh cũ · `den` đèn ô cửa thứ i · `mua` `gio` `set` `tieng` `fx` `ks` `xe` `docThu`.
+`canh` nơi (`pho`, `phong`, `thuyen`) và giờ, mưa, trạng thái khách sạn · `dat` `di` `doi` `quay` `lam` diễn viên · `may` máy quay [vị trí, nhìn vào, góc mở, {p, l, s: trôi tới đâu trong mấy giây, vao}] · `lia` · `ke` lời dẫn · `viet` nói tiếng Việt · `noi` nói tiếng Trung · `kin` câu nhân vật chưa hiểu · `mat` nét mặt · `cu` cử chỉ · `nhin` nhìn ai · `moMan` màn tên phim · `moThu` chạm chữ đầu tiên · `chon` câu trả lời (câu đầu là đúng, máy tự xáo) kèm câu phản ứng khi sai · `cham` chạm vật · `chu` chữ lớn · `anh` tấm ảnh cũ · `den` đèn ô cửa thứ i · `mua` `gio` `set` `tieng` `fx` `ks` `xe` `docThu`.
 Máy yếu, không có WebGL: phim vẫn chạy trên ảnh bìa, đủ lời và câu chọn. Giảm chuyển động: máy quay đứng yên.
 
 ## Công cụ
 - `node tools/phim/khung.js 1,2,3 <thư mục> [rộng cao]`: mỗi góc máy một ảnh.
+- `node tools/phim/quay.js <tệp .mp4> <tập>`: quay cả tập đúng như người chơi thấy, có giọng (khoảng 8 phút).
+- `node tools/cast/nguoi.js <ảnh> …`: bảng nhân vật, nét mặt.
 - `node tools/phim/trailer.js <tệp .mp4>`: trailer dọc 1080×1920; sửa cảnh ở `tools/phim/trailer-canh.js`, xem trước chữ bằng `--anh <thư mục>`.
 - Kiểm: `node tools/test/phim-data.js`, `node tools/test/phim.js tools/test/out 390 844`.
 
 ## Chưa kiểm được
-Chưa chạy trên điện thoại thật và chưa nghe giọng tiếng Trung thật (máy thử không có giọng đọc).
+Chưa chạy trên điện thoại thật. Giọng chỉ được máy nghe soát đúng chữ (Whisper), chưa có người bản xứ nghe; Bảo nghe giúp. Trailer cũ (`trailer.js`) và `v4/home/phim-203.*` còn hình nhân vật cũ, dựng lại sau khi Bảo ưng Tập 1.

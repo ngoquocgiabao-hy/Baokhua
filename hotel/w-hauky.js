@@ -21,7 +21,7 @@ export function taoHauKy(R) {
   const mGop = S(`uniform sampler2D b, c; void main(){ vec3 m = texture2D(a, v).rgb; vec4 q = texture2D(b, v); float k = nhoe(xa(v)); m = mix(m, q.rgb / max(q.a, .0005), smoothstep(.02, .55, k));
     m += texture2D(c, v).rgb * .55; float g = dot(m, vec3(.2126, .7152, .0722)); m = mix(vec3(g), m, 1.07);
     vec2 o = v - .5; float goc = 1. - dot(o, o) * .62; m *= mix(1., goc, .9);
-    m = mix(m, m * vec3(1.10, .97, .78) * .75 + vec3(g * 1.14, g * .95, g * .70) * .27, xua * .85); m = m / (1. + max(m - .82, 0.) * .55);
+    m = mix(m, m * vec3(1.10, .97, .78) * .75 + vec3(g * 1.14, g * .95, g * .70) * .27, xua * .85); m = m / (1. + max(m - .78, 0.) * .72);
     gl_FragColor = vec4(m, 1.);\n#include <colorspace_fragment>\n float hat = fract(sin(dot(gl_FragCoord.xy + t * 61., vec2(12.9898, 78.233))) * 43758.5453) - .5; gl_FragColor.rgb += hat * (.012 + xua * .03); }`, { b: { value: mo.texture }, c: { value: l1.texture } });
   const cu = new THREE.Vector2(), k = new THREE.Vector2();
   const ve = (m, tu, dich) => { man.material = m; chung.a.value = tu.texture; m.uniforms.a.value = tu.texture; R.setRenderTarget(dich); R.render(sc, cam2); };

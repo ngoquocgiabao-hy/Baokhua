@@ -39,7 +39,7 @@ function sealTex() {
     g.fillStyle = PAL.sealInk; g.font = `900 78px ${ZH}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('宝', 64, 68);
   });
 }
-function seal(r) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshToonMaterial({ map: sealTex(), transparent: true })); m.castShadow = false; return m; }
+function seal(r) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshToonMaterial({ map: sealTex(), color: '#a8a8a8', emissive: '#ffffff', emissiveMap: sealTex(), emissiveIntensity: .42, transparent: true })); m.castShadow = false; return m; }
 
 /** chữ trên cờ / thẻ: canvas nhỏ, chữ Hán + dòng phụ */
 function labelTex(zh, sub, bg, fg, w = 256, h = 128) {
@@ -53,7 +53,7 @@ function labelTex(zh, sub, bg, fg, w = 256, h = 128) {
 
 /* ---------- Ā Bǎo ---------- */
 export function abao(look = 'somi', parent, o = {}) {
-  let c; const chungBao = { skin: '#f7d3b4', hair: PAL.hairBao, toc: 'quiff', ahoge: true, mong: ['#2b130b', '#a8622c'], mi: .42, q: o.q == null ? 1 : o.q };
+  let c; const chungBao = { skin: '#f7d3b4', hair: PAL.hairBao, toc: 'quiff', ahoge: true, mong: ['#2b130b', '#a8622c'], mi: .42 }; if (o.q != null) chungBao.q = o.q;
   if (look === 'game') c = chibi({ cu: true, skin: '#ffe0c7', hair: '#2b2233', shirt: '#1E5AA8', pants: INK, band: '#FFD91F', vest: '#FFD91F', ahoge: true }, parent);
   else if (look === 'phao') {
     c = nguoi(Object.assign({}, chungBao, { ao: 'tran', shirt: chungBao.skin, pants: PAL.shorts, chanTran: true }), parent);
@@ -76,6 +76,7 @@ export function abao(look = 'somi', parent, o = {}) {
 /* ---------- dàn diễn viên truyện "Bức thư phòng 203" ----------
    Dấu nhận ra từng người (giữ nguyên khi sửa): 小雨 Xiǎoyǔ áo mưa vàng, kẹp tóc giọt mưa, va li đỏ; bà áo tím, tóc búi cài trâm;
    小林 Xiǎo Lín kính tròn, va li nâu cũ. Hai cha con có cùng MỘT NỐT RUỒI dưới mắt: manh mối để người xem tự nhận ra. */
+function chuTex(z, nen, chu) { return canvasTex(128, 128, g => { g.fillStyle = nen; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.fillStyle = chu; g.font = `900 78px ${ZH}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(z, 64, 68); }); }
 export const DIENVIEN = {
   abao: p => abao('somi', p), phao: p => abao('phao', p),
   co: p => nguoi({ nu: true, skin: '#ffe7d8', hair: '#33222b', toc: 'bob', kep: '#4fb4ff', ao: 'aomua', shirt: '#FFCE1F', pants: '#3b5688', shoes: '#e8343a', suitcase: '#e8343a', ruoi: true, mong: ['#3d1a0c', '#cf8238'], son: .75, mauSon: '#e8556a', mi: 1, cao: .975 }, p),
@@ -89,6 +90,8 @@ export const DIENVIEN = {
   chiban: p => nguoi({ nu: true, skin: '#e6b78e', hair: '#2b2028', toc: 'duoi', non: true, quai: '#e8556a', ao: 'thun', shirt: '#2a9d8f', tapde: '#fff0bd', pants: '#3a3a44', shoes: '#e06a7c' }, p),
   be: p => nguoi({ be: true, skin: '#dea77a', hair: '#241c22', toc: 'bat', ao: 'thun', shirt: '#ff9f7a', pants: '#35507f', shoes: '#ffffff', cao: .74, mi: .6 }, p),
   anhho: p => nguoi({ skin: '#e9be96', hair: '#1c1a20', toc: 're', helm: '#FFD91F', ao: 'dongphuc', shirt: '#3a6ea5', pants: '#2b2d42', shoes: '#2b2430' }, p),
+  /* sếp Vương 王经理 Wáng jīnglǐ: quản lý nhà máy, đồng nghiệp cũ của ông Lâm; cũng là người gọi điện trong cảnh nói (noi.html) */
+  sep: p => { const c = nguoi({ gia: .25, skin: '#efc39b', hair: '#1c1a20', toc: 're', helm: '#f7f8fa', glasses: true, kinh: '#2a2329', ao: 'dongphuc', shirt: '#2f4a7c', tie: '#c8102e', pants: '#2b2d42', shoes: '#2b2430', day: 1.25, cao: 1.01, mong: ['#1d100a', '#6b4022'] }, p); for (const s of [-1, 1]) { const r = rb(.062, .017, .020, '#1c1a20', s * .030, .163, .372, .008); r.rotation.set(0, s * .22, s * -.20); c.head.add(r); } const m = new THREE.Mesh(new THREE.CircleGeometry(.058, 24), new THREE.MeshToonMaterial({ map: chuTex('王', '#1E5AA8', '#ffffff'), transparent: true })); m.position.set(0, .640, .352); m.rotation.x = -.50; c.head.add(m); return c; },
   ong: p => nguoi({ gia: .75, skin: '#f2c9a0', hair: '#e8e6e2', toc: 're', hat: '#f4e6b8', hatBand: '#c8553d', ao: 'somi', shirt: '#ffb38a', pants: '#40506a', bag: '#7c8f5a', shoes: '#6b4a3a', cao: .97 }, p),
   k1: p => nguoi({ nu: true, skin: '#ffe6cf', hair: '#5a3a28', toc: 'bui', buiCao: true, ao: 'len', shirt: '#ff7fa0', soc: '#ffd0da', pants: '#4a4060', suitcase: '#3a86ff', shoes: '#ffffff', mong: ['#3a2012', '#8a7a34'] }, p),
   k2: p => nguoi({ skin: '#f6cfab', hair: '#2b2028', toc: 're', reP: .5, glasses: true, kinh: '#6b3a2a', ao: 'khoac', shirt: '#3f9d8a', trong: '#ffffff', pants: '#3a3a52', suitcase: '#ff9a3d', shoes: '#ffffff' }, p),

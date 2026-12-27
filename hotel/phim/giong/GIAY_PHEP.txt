@@ -1,0 +1,3 @@
+Các tệp mp3 trong thư mục này là giọng tổng hợp bằng Qwen3-TTS-12Hz-1.7B (CustomVoice, VoiceDesign) của Alibaba Qwen, giấy phép Apache License 2.0.
+https://github.com/QwenLM/Qwen3-TTS  ·  https://www.apache.org/licenses/LICENSE-2.0
+Tạo bằng tools/phim/giong.py. Không phải giọng của một người thật cụ thể nào do dự án thu.
