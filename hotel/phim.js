@@ -236,6 +236,8 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       tam.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { Snd.play('ui'); r(b.dataset.r); }; });
     });
   }
+  /** chưa qua ca: thử lại; trượt từ 2 lần thì cho xem tiếp chuyện, không ai bị kẹt ở giữa phim */
+  function truotCa(c, lan) { return new Promise(r => { man(`<div class="ph-kq"><p style="font-size:44px;line-height:1.2">🛎️</p><h2>Chưa xong ca ${c}</h2><p>${lan > 1 ? 'Ca này khó thật. Bạn xem tiếp chuyện trước cũng được, ca trực vẫn chờ ở quầy.' : 'Khách vẫn đang đợi ở quầy.'}</p></div><button type="button" class="ph-nut" data-r="lai">🛎️ Thử lại ca ${c}</button>${lan > 1 ? '<button type="button" class="ph-nut p" data-r="qua">Xem tiếp chuyện ▶</button>' : ''}<button type="button" class="ph-lk" data-r="ve" style="align-self:center">Về khách sạn</button>`, 1); tam.querySelectorAll('[data-r]').forEach(x => { x.onclick = () => { Snd.play('ui'); r(x.dataset.r); }; }); }); }
   function hoiTro(b) { return new Promise(r => { man(`<div class="ph-kq"><p style="font-size:44px;line-height:1.2">${b.tro === 'xiao' ? '🧹' : '♨️'}</p><h2>${esc(b.vi)}</h2><p>${zh(b.zh)} <i style="font-style:normal;color:#9fd0ff">${esc(b.py)}</i></p><p>${esc(b.loi)}</p></div><button type="button" class="ph-nut" data-r="choi">▶ Chơi</button><button type="button" class="ph-nut p" data-r="qua">Để sau, xem tiếp chuyện</button>`, 1); tam.querySelectorAll('[data-r]').forEach(x => { x.onclick = () => { Snd.play('ui'); r(x.dataset.r); }; }); }); }
   let choDong = null;
   /** mở trò trong khung rồi chờ người chơi quay lại */
@@ -298,7 +300,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       if (!xong(n)) { p.b = b; A.save(); } const x = T.buoc[b];
       if (x.phim) await chieu(x.phim);
       else if (x.thu) { dongPhim(1); await docDong(x.thu); }
-      else if (x.ca) { dongPhim(1); const da = A.caDa(x.ca); if (await hoiCa(x.ca, da) === 'choi') { await moTro(() => A.moCa(x.ca)); if (!A.caDa(x.ca)) { A.toast(`Qua ca ${x.ca} là xem tiếp được chuyện`); return VE; } } }
+      else if (x.ca) { dongPhim(1); const da = A.caDa(x.ca); if (await hoiCa(x.ca, da) === 'choi') for (;;) { await moTro(() => A.moCa(x.ca)); if (A.caDa(x.ca)) break; p.ho = (p.ho || 0) + 1; const k = await truotCa(x.ca, p.ho); if (k === 've') return VE; if (k === 'qua') break; } p.ho = 0; }
       else if (x.tro) { dongPhim(1); if (await hoiTro(x) === 'choi') await moTro(() => A.moTro(x.tro)); }
       tam.hidden = true; den.classList.add('on');
     }

@@ -2,7 +2,7 @@
    node tools/test/phim.js <thư mục ảnh> <rộng> <cao> [moi|cu|ket|le]
    moi: người mới mở game → bức thư → Tập 1 → Ca trực 1 → dòng thư đầu → bìa Tập 2 → về khách sạn đã mở cửa
    cu:  người có thẻ xem liền tập 2 → 7 (ca trực coi như đã qua); ket: tập 8 → 12 tới cảnh kết, đọc hết 12 dòng thư
-   le:  lối vào lẻ: hết tập 6 chưa có thẻ, máy không vẽ được 3D, rời giữa chừng rồi xem tiếp, người đã biết tiếng Trung
+   le:  lối vào lẻ: hết tập 6 chưa có thẻ, máy không vẽ được 3D, rời giữa chừng rồi xem tiếp, trượt ca trực, người đã biết tiếng Trung
    Không ghi gì thì chạy tất cả cùng lúc. Phim chạy nhanh gấp TOC lần. */
 'use strict';
 const { chromium } = require('playwright');
@@ -46,11 +46,16 @@ const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); wind
     /* rời giữa chừng rồi mở lại: vẫn ở đúng tập */
     await p.evaluate(() => { clearInterval(__may); document.querySelector('.ph-tam [data-r="ve"]').click(); }); await p.waitForTimeout(500);
     const q = await trang(null, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : g.call(this, k, o); }; }); await q.goto(U); await q.waitForSelector('.ph:not([hidden]) .thu'); await q.waitForTimeout(300); await q.evaluate(() => document.querySelector('.ph-ra').click()); await q.waitForTimeout(900); await anh(q, 'roi'); can('roi', await q.evaluate(() => !__hotel.Phim.mo && /Tập 1/.test(document.getElementById('caChip').textContent) && document.getElementById('caChip').offsetWidth > 0));
+    /* trượt ca trực: lần 1 chỉ mời thử lại, lần 2 cho xem tiếp chuyện */
+    const s = await trang(Object.assign({}, CU, { caDat: 1, phim: { xong: { 1: 1 }, thu: { 1: 1 }, t: 0, b: 0 }, story: { done: { c1: 2 } } }), () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : g.call(this, k, o); }; });
+    await s.goto(U + '#tap2'); await s.waitForFunction(() => window.__hotel && __hotel.Phim.mo); await s.evaluate(MAY, 30); const dong = async () => { await s.waitForFunction(() => __hotel.Phim.choTro && !document.getElementById('evt').hidden); await s.waitForTimeout(600); await s.evaluate(() => document.getElementById('evtClose').click()); };
+    await dong(); await s.waitForSelector('.ph-tam:not([hidden]) [data-r="lai"]'); await s.waitForTimeout(300); const l1 = await s.evaluate(() => !document.querySelector('.ph-tam [data-r="qua"]')); await anh(s, 'truot'); await s.evaluate(() => document.querySelector('.ph-tam [data-r="lai"]').click()); await dong();
+    await s.waitForFunction(() => /Hết tập 2/.test(document.querySelector('.ph-tam').textContent)); can('truot', l1);
     /* đã biết tiếng Trung: chọn trình độ */
     const r = await trang(null, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : g.call(this, k, o); }; }); await r.goto(U); await r.waitForSelector('.ph:not([hidden]) .thu'); await r.waitForTimeout(300); await r.evaluate(() => [...document.querySelectorAll('.ph-lk')].find(x => /Chọn trình độ/.test(x.textContent)).click()); await r.waitForTimeout(900); await anh(r, 'trinhdo'); can('trinhDo', await r.evaluate(() => !document.getElementById('onb').hidden && !__hotel.Phim.mo));
   };
   const chay = { moi, cu: () => lien(2, 7), ket: () => lien(8, 12), le }, kq = await Promise.all((MUC ? [MUC] : Object.keys(chay)).map(k => chay[k]().then(() => true, e => { errs.push(k + ': ' + e.message.slice(0, 300)); return false; })));
-  res.errs = errs; res.ext = ext; const phai = { moi: ['moThu', 'vaoCa', 'thuTran', 'hetTap', 'hetTran', 'moCua', 'chiMua', 'nutTap2'], cu: [], ket: ['dsTran', 'veKS'], le: ['the', 'khong3D', 'roi', 'trinhDo'] };
+  res.errs = errs; res.ext = ext; const phai = { moi: ['moThu', 'vaoCa', 'thuTran', 'hetTap', 'hetTran', 'moCua', 'chiMua', 'nutTap2'], cu: [], ket: ['dsTran', 'veKS'], le: ['the', 'khong3D', 'roi', 'truot', 'trinhDo'] };
   res.ok = kq.every(Boolean) && (MUC ? [MUC] : Object.keys(phai)).every(k => phai[k].every(x => res[x] === true)) && (res.qua || 0) === { cu: 6, ket: 5, moi: 0, le: 0, '': 11 }[MUC] && (MUC && MUC !== 'ket' || res.docHet === 12) && !errs.length && !ext.length;
   console.log(JSON.stringify(res)); await b.close(); process.exit(res.ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });
