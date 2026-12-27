@@ -904,10 +904,29 @@ const Store = {
     if (ch) this.save();
   },
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.d)); return true; } catch (e) { toast('Không lưu được: bộ nhớ trình duyệt đầy hoặc đang ẩn danh.'); return false; } },
+  // Tab khác của cùng trình duyệt vừa lưu (vd. tab này soạn bài, tab kia chạy phòng): nhận bản mới, để lần lưu sau của tab này không ghi đè mất.
+  nhan(raw) {
+    let d = null; try { d = JSON.parse(raw); } catch (e) {} if (!d || typeof d !== 'object') return;
+    const gop = (cu, moi, f) => (Array.isArray(moi) ? moi : []).map(n => { const o = cu.find(x => x.id === n.id); if (!o) return n; f(o, n); return o; });
+    this.d.sets = gop(this.d.sets, d.sets, (o, n) => Object.assign(o, n));
+    this.d.phien = gop(this.d.phien, d.phien, () => {});
+    this.d.gts = gop(this.d.gts, (Array.isArray(d.gts) ? d.gts : []).map(g => normGt(g, true)), (o, n) => { if (n.sua_luc > o.sua_luc && location.hash !== '#gt-sua/' + o.id) Object.assign(o, n); else o.dong_bo = Math.max(o.dong_bo || 0, n.dong_bo || 0); });
+    if (d.tk && typeof d.tk === 'object') this.d.tk = d.tk;
+  },
   set(id) { return id === 'tam' ? this.d.tam : this.d.sets.find(s => s.id === id); },
   phien(id) { return this.d.phien.find(p => p.id === id); },
   gt(id) { return this.d.gts.find(g => g.id === id); }
 };
+
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) Store.nhan(e.newValue); });
+/* Đang gõ dở thì lần lưu chờ vài trăm mili giây; tắt trang, chuyển ứng dụng hay sang màn khác thì lưu ngay. */
+const Cho = {
+  t: 0, f: null,
+  hen(f, ms) { clearTimeout(this.t); this.f = f; this.t = setTimeout(() => this.ngay(), ms); },
+  ngay() { clearTimeout(this.t); const f = this.f; this.f = null; if (f) f(); }
+};
+addEventListener('pagehide', () => Cho.ngay());
+document.addEventListener('visibilitychange', () => { if (document.hidden) Cho.ngay(); });
 
 /* ---------- 9. MÁY CHỦ: tài khoản giáo viên, đồng bộ giáo trình, thống kê ---------- */
 const DIEU_KHOAN = [
@@ -941,6 +960,7 @@ const Cloud = {
       catch (e) { hong++; if (e.status === 401) this.setMe(null); else if (!e.status || e.status >= 500) this.q.add(id); this.status('loi', e.message); }
     }
     if (this.q.size) { clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 30000); }   // mất mạng / máy chủ bận: thử lại, hoặc ngay khi có mạng
+    else if (!hong && this.st.s === 'dang') this.status('ok');   // giáo trình đang chờ lưu đã bị xoá
     return !hong;
   },
   async pushAll() { Store.d.gts.forEach(g => this.q.add(g.id)); return this.flush(); },
@@ -1166,6 +1186,7 @@ const ranking = ps => [...ps].sort((a, b) => b.diem - a.diem || a.tg - b.tg || a
 /* ---------- 14. ĐIỀU HƯỚNG (chuyển trang mượt bằng View Transitions khi trình duyệt hỗ trợ) ---------- */
 let curHash = location.hash;
 function route() {
+  Cho.ngay();
   if (Host.st && location.hash !== curHash) {
     if (Host.busy() && !confirm('Đang chạy phòng chơi. Thoát thì học viên mất kết nối. Thoát?')) { history.replaceState(null, '', curHash); return; }
     Host.close();
@@ -1557,16 +1578,16 @@ const GtEdit = {
   view(app, id) {
     const g = Store.gt(id);
     if (!g) { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy giáo trình.'), h('a', {class: 'btn', href: '#'}, 'Về thư viện'))); return; }
-    let t = 0; const counter = h('span', {class: 'chip ok'});
+    const counter = h('span', {class: 'chip ok'});
     const refresh = () => { const c = gtCount(g); counter.replaceChildren(ic('bolt'), `${c.bai} bài · ${c.tu} từ · ${c.cau} câu mẫu → ${c.bank} câu tự sinh`); };
-    const save = () => { g.sua_luc = Date.now(); refresh(); clearTimeout(t); t = setTimeout(() => { Store.save(); Cloud.push(g); }, 400); };
+    const save = () => { g.sua_luc = Date.now(); refresh(); Cho.hen(() => { if (!Store.gt(g.id)) Store.d.gts.unshift(g); Store.save(); Cloud.push(g); }, 400); };
     const list = h('div', null);
     const draw = open => { list.textContent = ''; g.bai.forEach((b, i) => list.append(this.lessonCard(g, b, i, save, draw, i === open))); };
     app.append(h('div', {class: 'wrap page'},
       topbar('#gt/' + g.id, 'Soạn giáo trình', cloudSlot()),
       h('div', {class: 'row', style: 'margin-bottom:6px'}, counter,
         h('a', {class: 'btn sm', href: '#gt/' + g.id}, ic('cube'), 'Xem 3D'),
-        h('button', {class: 'btn sm pri', onclick: () => { Store.save(); Play.setup(g); }}, ic('play'), 'Thi đua')),
+        h('button', {class: 'btn sm pri', onclick: () => { Cho.ngay(); Store.save(); Play.setup(g); }}, ic('play'), 'Thi đua')),
       h('label', {class: 'f'}, 'Tên giáo trình'),
       h('input', {class: 'i', value: g.ten, maxlength: 80, oninput: e => { g.ten = e.target.value; save(); }}),
       h('div', {class: 'row', style: 'align-items:flex-end'},
@@ -1670,14 +1691,14 @@ const Editor = {
     const s0 = Store.set(id);
     if (!s0 || id === 'tam') { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy bộ câu hỏi.'), h('a', {class: 'btn', href: '#bo'}, 'Về thư viện'))); return; }
     const s = normSet(s0); s.id = s0.id;
-    let saveT = 0;
-    const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) { Store.d.sets[i] = s; Store.save(); } }, 300); };
+    const luu = () => { const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) Store.d.sets[i] = s; else Store.d.sets.unshift(s); Store.save(); };
+    const save = () => Cho.hen(luu, 300);
     const list = h('div', null);
     const draw = open => { list.textContent = ''; s.cau.forEach((q, i) => list.append(this.qCard(s, q, i, save, draw, i === open))); };
     app.append(h('div', {class: 'wrap page'},
       topbar('#bo', 'Soạn bộ câu hỏi',
         h('button', {class: 'btn sm', onclick: () => download(slug(s.ten) + '.json', JSON.stringify({ten: s.ten, ngon_ngu: s.ngon_ngu, cau: s.cau}, null, 1), 'application/json')}, ic('download'), 'JSON'),
-        h('button', {class: 'btn sm pri', onclick: () => { clearTimeout(saveT); const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) Store.d.sets[i] = s; Store.save(); location.hash = '#phong/' + s.id; }}, ic('play'), 'Mở phòng')),
+        h('button', {class: 'btn sm pri', onclick: () => { Cho.ngay(); luu(); location.hash = '#phong/' + s.id; }}, ic('play'), 'Mở phòng')),
       h('label', {class: 'f'}, 'Tên bộ câu hỏi'), h('input', {class: 'i', value: s.ten, maxlength: 80, oninput: e => { s.ten = e.target.value; save(); }}),
       h('label', {class: 'f'}, 'Ngôn ngữ chính'), h('select', {class: 'i', onchange: e => { s.ngon_ngu = e.target.value; save(); }}, Object.keys(NN).map(k => h('option', {value: k, selected: k === s.ngon_ngu}, NN[k]))),
       h('p', {class: 'mut small'}, 'Tự lưu khi gõ. Pinyin gõ số cũng được: ', h('b', null, 'ni3 hao3'), ' → ', h('b', null, 'nǐ hǎo'), '. Màu: ',
@@ -1870,7 +1891,7 @@ const Host = {
   sync(p) {
     const st = this.st, to = p.pid;
     if (st.phase === 'q') { const m = this.qPayload(st.qs[st.qi], true); m.to = to; const a = st.ans.get(to); if (a) m.chon = a.chon; this.send(m); }
-    else if (st.phase === 'reveal') this.send(Object.assign(this.kqMsg(), {to}));
+    else if (st.phase === 'reveal') { const a = st.ans.get(to); this.send(Object.assign(this.kqMsg(), {to, chon: a ? a.chon : null})); }
     else if (st.phase === 'board') this.send(Object.assign(this.bangMsg(), {to}));
     else if (st.phase === 'end') this.send(Object.assign(this.hetMsg(), {to}));
   },
@@ -1941,7 +1962,7 @@ const Host = {
   },
   kqMsg() {
     const st = this.st, q = st.qs[st.qi], rk = ranking(st.players.values()), res = {};
-    rk.forEach((p, i) => { const k = p.kq[st.qi] || {}; res[p.pid] = [k.ok ? 1 : 0, k.d || 0, p.diem, i + 1, p.streak]; });
+    rk.forEach((p, i) => { const k = p.kq[st.qi]; if (k) res[p.pid] = [k.ok ? 1 : 0, k.d || 0, p.diem, i + 1, p.streak]; });
     return {t: 'kq', qi: st.qi, dung: q.dung, dap: q.dap_an[q.dung], py: q.pinyin, han: q.han, gt: q.giai_thich, n: rk.length, res};
   },
   board() { const st = this.st; st.phase = 'board'; this.send(this.bangMsg()); this.save(); this.render(); },
@@ -2122,7 +2143,7 @@ const Host = {
   drawReveal() {
     const st = this.st, q = st.qs[st.qi], body = st.body;
     const counts = q.dap_an.map(() => 0); for (const a of st.ans.values()) counts[a.chon]++;
-    const total = Math.max(1, st.ans.size), nOk = counts[q.dung] || 0, all = Math.max(1, [...st.players.values()].filter(p => !p.off || st.ans.has(p.pid)).length), pct = Math.round(100 * nOk / all);
+    const total = Math.max(1, st.ans.size), nOk = counts[q.dung] || 0, all = Math.max(1, [...st.players.values()].filter(p => p.kq[st.qi] && (!p.off || st.ans.has(p.pid))).length), pct = Math.round(100 * nOk / all);
     const pctEl = h('b', {text: '0%'});
     body.append(this.progress(), h('div', {class: 'qhead'}, h('div', {class: 'grow'}, h('p', {class: 'qtxt'}, zhSpan(q.cau_hoi)), this.qMedia(q, true)),
       h('div', {class: 'ring done'}, h('div', {style: 'position:absolute;inset:0;border-radius:50%;background:var(--ok);opacity:.18'}), pctEl)));
@@ -2359,11 +2380,12 @@ const Player = {
     if (st.status) st.status.replaceChildren('Đã chọn ' + KEYS[i] + '. Chờ cả lớp ', h('span', {class: 'waitdots'}, h('i'), h('i'), h('i')));
   },
   drawKq(m) {
-    const st = this.st; st.phase = 'kq';
-    const r = m.res[st.pid];
+    const st = this.st, r = m.res[st.pid];
+    if (r && st.phase === 'kq' && st.kqQi === m.qi) return;   // vừa nối lại, nhận lại đáp án đang hiện: không rung, không kêu lần nữa
+    st.phase = 'kq'; st.kqQi = m.qi;
     if (!r) { this.drawWait('Bạn vào giữa chừng – chờ câu sau nhé.'); return; }
     const [ok, pts, tong, rank, streak] = r, before = st.diem; st.diem = tong; st.rank = rank; st.n = m.n;
-    const body = this.shell(), answered = !!st.q && st.q.qi === m.qi && st.chon != null, muon = !ok && answered && st.chon === m.dung, ptsEl = h('span', {text: '+0'});
+    const body = this.shell(), coQ = !!st.q && st.q.qi === m.qi, chon = coQ ? st.chon : m.chon, answered = chon != null, muon = !ok && answered && chon === m.dung, ptsEl = h('span', {text: '+0'});
     st.scoreEl.textContent = num(before) + ' điểm';
     body.append(h('div', {class: 'res'},
       h('div', {class: 'abrow'}, h('div', {class: 'abres'}, abao(ok ? 'mung' : answered && !muon ? 'buon' : 'nghi', ok ? 'nhay' : '', 150), h('div', {class: 'dau ' + (ok ? 'ok' : 'no'), text: ok ? '✓' : '✗'})),
@@ -2387,7 +2409,8 @@ const Player = {
     body.append(b, h('p', {class: 'mut', style: 'text-align:center'}, m.last ? 'Sắp công bố kết quả' : 'Chờ câu tiếp theo', h('span', {class: 'waitdots', style: 'margin-left:6px'}, h('i'), h('i'), h('i'))));
   },
   drawHet(m) {
-    const st = this.st; st.phase = 'het';
+    const st = this.st; if (st.phase === 'het') return;
+    st.phase = 'het';
     const r = m.res[st.pid], body = this.shell(), s = st.net && st.net.mode === 'may_chu' ? Acc.get() : null;
     st.hetBoard = h('div', {class: 'board', style: 'max-width:420px'}, m.top.map(([ten, d], i) => h('div', {class: 'brow' + (ten === st.ten ? ' me' : ''), style: 'font-size:18px'}, h('span', {class: 'rk', text: ['🥇', '🥈', '🥉'][i]}), h('span', {class: 'grow ell', text: ten}), h('span', {class: 'sc', text: num(d)}))));
     body.append(st.hetBox = h('div', {class: 'res'},
