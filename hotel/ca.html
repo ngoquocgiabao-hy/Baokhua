@@ -164,6 +164,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 (() => {
 'use strict';
 const { Store, Bridge, Words, Tasks, IN_FRAME, QS, esc, vib } = window.BKMini, { KHACH, DO, NHIEU, TEN, TU, CA, DAP, NHOM, THU } = window.BKCa;
+const TAP = Math.max(0, Math.min(CA.length, parseInt(QS.get('tap'), 10) || 0));   // đang trực ca này theo tập phim
 const SAVE = 'bk_ca_v1', $ = id => document.getElementById(id), REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TIM = 3, SAI = .25, NGHE_TU = 5;   // số khách được để bỏ đi · đưa sai mất 25% kiên nhẫn · từ mức này khách chỉ nói, không hiện chữ
 const SV = Object.assign({ best: {}, w: {}, hieu: 0, plays: 0, mute: false, ngay: { d: '', diem: 0 }, kl: 0, chuoi: { d: '', n: 0 }, mo: 1 }, Store.get(SAVE, {}));
@@ -381,9 +382,9 @@ function het(xong) {
     <h2>${dau && c.id === 1 ? 'Bạn vừa hoàn thành ca trực đầu tiên!' : `Xong ca ${c.id}!`}</h2><p>${dau && c.id === 1 ? `Khách nói tiếng Trung và bạn đã hiểu đúng ngay <b>${G.hieu} câu</b>.` : sao === 3 ? 'Không khách nào phải chờ lâu. Hoàn hảo!' : sao === 2 ? 'Không ai bỏ đi. Đưa nhầm tối đa 1 lần là được 3 sao.' : 'Giữ được mọi khách là có 2 sao.'}</p>
     <div class="so"><div><b>${so(G.diem)}</b>điểm${klm ? ' · kỷ lục!' : ''}</div><div><b>${G.maxC}</b>liên tiếp</div><div><b>+${xu} 🪙</b>cho khách sạn</div></div>
     ${theTu(tu, 6)}<p class="ghi">Vạch xanh càng dài, khách càng ít cho xem pinyin. Đủ 5 vạch là bạn nghe được mà không cần chữ.</p>
-    ${sau ? `<button type="button" class="nut" id="tiep">${khoa ? `🎫 Ca ${sau.id}: ${esc(sau.vi)}` : `Ca ${sau.id}: ${esc(sau.vi)} ▶`}</button>` : '<p><b>Bạn đã trực đủ 12 ca.</b> Giữ phong độ ở ca hôm nay nhé!</p>'}
-    ${IN_FRAME ? '<button type="button" class="nut p" id="veks">🏨 Mang xu về xây khách sạn</button>' : ''}${nut}`);
-  gan(); if (sau) $('tiep').onclick = () => khoa ? the() : gioiThieu(sau); if ($('veks')) $('veks').onclick = () => Bridge.close();
+    ${TAP === c.id ? '<button type="button" class="nut" id="xemtiep">▶ Xem tiếp chuyện</button>' : sau ? `<button type="button" class="nut" id="tiep">${khoa ? `🎫 Ca ${sau.id}: ${esc(sau.vi)}` : `Ca ${sau.id}: ${esc(sau.vi)} ▶`}</button>` : '<p><b>Bạn đã trực đủ 12 ca.</b> Giữ phong độ ở ca hôm nay nhé!</p>'}
+    ${IN_FRAME && TAP !== c.id ? '<button type="button" class="nut p" id="veks">🏨 Mang xu về xây khách sạn</button>' : ''}${nut}`);
+  gan(); if ($('xemtiep')) $('xemtiep').onclick = roi; if ($('tiep')) $('tiep').onclick = () => khoa ? the() : gioiThieu(sau); if ($('veks')) $('veks').onclick = () => Bridge.close();
   Am.go(f => sao === 3 ? f.star() : f.win()); for (let i = 1; i <= sao; i++) setTimeout(() => toHat(innerWidth / 2 + (i - 2) * 60, innerHeight * .25, 18), 200 + i * 220);
 }
 function hetNgay(tu) {
@@ -432,10 +433,11 @@ window.onHotelState = () => { if (!$('ds').hidden) danhSach(); };
 
 /* ---------- mở trang ---------- */
 const DAU = Math.max(0, Math.min(999999, parseInt(QS.get('dau'), 10) || 0));
-const mo = Math.max(1, Math.min(THU, parseInt(QS.get('mo'), 10) || 1)); if (mo > SV.mo) { SV.mo = mo; for (const c of CA) if (c.id < mo) c.cau.forEach(q => { if (!SV.w[q[4]]) SV.w[q[4]] = 1; }); save(); }
+const mo = Math.max(1, Math.min(CA.length, TAP || parseInt(QS.get('mo'), 10) || 1)); if (mo > SV.mo) { SV.mo = mo; for (const c of CA) if (c.id < mo) c.cau.forEach(q => { if (!SV.w[q[4]]) SV.w[q[4]] = 1; }); save(); }
 if (IN_FRAME) Bridge.post({ kind: 'ready' });
 nen('sang');
 if (DAU) { danhSach(); moPhu(`<img src="ca/chao.webp" alt="" height="120"><h2>Bạn của bạn được ${so(DAU)} điểm</h2><p>Khách nói tiếng Trung, bạn đưa đúng món trước khi họ bỏ đi. Chưa biết chữ nào cũng chơi được.</p><button type="button" class="nut" id="nhan">🔥 Nhận lời thách</button><button type="button" class="nut p" id="tap">Tập ca 1 trước</button>`); $('nhan').onclick = () => vao(caHomNay()); $('tap').onclick = () => vao(CA[0]); }
+else if (TAP) { const c = CA[TAP - 1]; TAP === 1 && !qua(1) ? vao(c) : gioiThieu(c); }   // mở từ tập phim: vào đúng ca của tập
 else if (!SV.plays && !qua(1)) { const c = CA[SV.mo - 1]; c.id === 1 ? vao(c) : gioiThieu(c); }
 else danhSach();
 
