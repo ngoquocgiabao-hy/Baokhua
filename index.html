@@ -405,8 +405,8 @@ section>.wrap{position:relative;z-index:1}
 .phone.is-live .phone__notch{opacity:0;transition:opacity .4s}
 .phone__screen iframe{position:absolute;left:0;top:0;width:360px;height:calc(var(--ph) / var(--k,1));border:0;transform-origin:0 0;transform:scale(var(--k,1));z-index:1;background:#0b3d5c}
 .poster{position:absolute;inset:0;z-index:2;display:block;width:100%;cursor:pointer;transition:opacity .5s var(--ease-out)}
-.poster img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;transition:transform 1.4s var(--ease-out)}
-.poster:hover img{transform:scale(1.04)}
+.poster img,.poster video{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;transition:transform 1.4s var(--ease-out)}
+.poster:hover img,.poster:hover video{transform:scale(1.04)}
 .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,26,49,0) 30%,rgba(7,26,49,.55) 55%,rgba(7,26,49,.96) 88%)}
 .poster.is-gone{opacity:0;pointer-events:none}
 .poster__cta{position:absolute;left:16px;right:16px;bottom:30px;z-index:3;display:grid;justify-items:center;gap:8px;text-align:center;color:#fff}
@@ -1040,7 +1040,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <a href="#lop-dua-top">Lớp đua top</a><a href="#tu-hoc">Tự học</a><a href="#game">Game 3D</a><a href="#hsk">HSK 3.0</a><a href="#goi-hoc">Gói học</a><a href="#doanh-nghiep">Doanh nghiệp</a><a href="#ve-minh">Về Bảo</a>
     </nav>
     <div class="nav__act">
-      <a class="nav__play" id="navPlay" href="hotel/" data-warm><span class="nav__dot" aria-hidden="true"></span><span id="navPlayTxt">Chơi game 3D</span></a>
+      <a class="nav__play" id="navPlay" href="hotel/" data-warm><span class="nav__dot" aria-hidden="true"></span><span id="navPlayTxt">Xem Tập 1</span></a>
       <a class="btn btn--main btn--sm nav__zalo" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo</a>
       <a class="acc is-out" id="accChip" href="tai-khoan/" data-acc aria-label="Đăng nhập hoặc tạo tài khoản đua top" title="Đăng nhập · tạo tài khoản đua top"><span class="acc__av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span><span class="acc__txt"><b>Đăng nhập</b></span></a>
       <button class="nav__menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Mở menu"><i></i><i></i></button>
@@ -1054,7 +1054,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <a href="#lop-dua-top" style="--i:0"><small>01</small>Lớp đua top · giáo trình cho giáo viên</a>
     <a href="#dua-top" style="--i:1"><small>02</small><span>Đua top tuần <span class="han" lang="zh-CN">排行榜</span> <i class="mnav__py">páihángbǎng</i></span></a>
     <a href="#tu-hoc" style="--i:2"><small>03</small>Tự học 4 bước</a>
-    <a href="#game" style="--i:3"><small>04</small>Game 3D Khách sạn</a>
+    <a href="#game" style="--i:3"><small>04</small>Phim tương tác · game 3D</a>
     <a href="#hsk" style="--i:4"><small>05</small>Lộ trình HSK 3.0</a>
     <a href="#goi-hoc" style="--i:5"><small>06</small>Gói học</a>
     <a href="#doanh-nghiep" style="--i:6"><small>07</small>Doanh nghiệp · nhà máy</a>
@@ -1064,7 +1064,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   <div class="mnav__foot">
     <a class="acc macc is-out" id="mAcc" href="tai-khoan/" data-acc aria-label="Đăng nhập hoặc tạo tài khoản đua top"><span class="acc__av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span><span class="acc__txt"><b>Đăng nhập</b><small>Tạo tài khoản đua top tuần</small></span><span class="macc__go" aria-hidden="true">→</span></a>
     <a class="btn btn--main" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo học cùng Bảo</a>
-    <a class="btn btn--glass" href="hotel/" data-warm>▶ Vào game 3D</a>
+    <a class="btn btn--glass" href="hotel/" data-warm>▶ Xem Tập 1</a>
   </div>
 </div>
 
@@ -1083,10 +1083,10 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
         <span class="line"><span style="--i:2"><em>Tự học mỗi ngày,</em></span></span>
         <span class="line"><span style="--i:3"><em>đua top cả lớp.</em></span><svg class="squig" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 4, 110 24, 170 12 S 260 6, 296 14"/></svg></span>
       </h1>
-      <p class="sub fade" style="--dl:.85s">Tự học bằng game 3D trên điện thoại, vào Lớp đua top cùng thầy cô, hoặc mở lớp theo đúng nghề cho cả xưởng, cả khách sạn. Lộ trình theo HSK 3.0, câu nào cũng có pinyin và nghĩa Việt.</p>
+      <p class="sub fade" style="--dl:.85s">Tự học bằng phim tương tác 3D trên điện thoại, vào Lớp đua top cùng thầy cô, hoặc mở lớp theo đúng nghề cho cả xưởng, cả khách sạn. Lộ trình theo HSK 3.0, câu nào cũng có pinyin và nghĩa Việt.</p>
       <div class="hero__cta fade" style="--dl:1.05s">
-        <a class="btn btn--main btn--ring magnet" href="#tu-hoc">
-          Bắt đầu tự học
+        <a class="btn btn--main btn--ring magnet" id="heroTap" href="hotel/" data-warm>
+          <span id="heroTapTxt">Xem Tập 1, học luôn</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <a class="btn btn--glass" href="#lop-dua-top"><span aria-hidden="true">🏆</span> Lớp đua top</a>
@@ -1094,13 +1094,13 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <a class="hero__by fade" style="--dl:1.2s" href="#ve-minh">Người dạy: <b>Bảo · <span class="han" lang="zh-CN">阿宝</span> Ā Bǎo</b> · HSK6 · 5 năm đi làm ở Trung Quốc</a>
       <a class="sale-pill fade" style="--dl:1.35s" href="#goi-hoc"><span class="sale-pill__tag">Gói học</span><span>Tự học từ <b>99k</b> · lớp 8 buổi cùng Bảo <b>1,2tr</b></span></a>
     </div>
-    <aside class="hero__side fade" style="--dl:1.5s" aria-label="Game Khách sạn Vịnh Ā Bǎo">
+    <aside class="hero__side fade" style="--dl:1.5s" aria-label="Phim tương tác Bức thư phòng 203 trong game Khách sạn Vịnh Ā Bǎo">
       <a class="gcard" id="gcard" href="hotel/" data-warm>
-        <span class="gcard__pic"><img src="v4/game-poster-v8.jpg" alt="" width="540" height="1074" decoding="async"></span>
+        <span class="gcard__pic"><img src="v4/home/phim-203.jpg" alt="" width="540" height="960" decoding="async"></span>
         <span class="gcard__txt">
-          <small id="gcTag">Game 3D · chơi ngay trên web</small>
-          <b id="gcTitle">Khách sạn Vịnh Ā Bǎo</b>
-          <span id="gcSub">Xây khách sạn bên vịnh từ 1★ lên 5★, học tiếng Trung qua từng vị khách.</span>
+          <small id="gcTag">Phim tương tác · Tập 1</small>
+          <b id="gcTitle">Bức thư phòng 203</b>
+          <span id="gcSub">Bức thư tiếng Trung không ai đọc được. Mỗi tập, bạn tự đọc thêm một dòng.</span>
           <span class="gcard__bar" id="gcBar" hidden><i></i></span>
         </span>
         <span class="gcard__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 001.5.86l12.4-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z"/></svg></span>
@@ -1159,7 +1159,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
         <h3>Tự học bằng game 3D</h3>
         <p>Mở trên điện thoại là học, không cần tải ứng dụng, không cần đăng ký. Đón khách Trung trong game Khách sạn Vịnh Ā Bǎo, ôn từ bằng trò chơi nhanh.</p>
         <ul>
-          <li><i aria-hidden="true">🎮</i>Chơi tới 2★ không cần thẻ</li>
+          <li><i aria-hidden="true">🎬</i>Phim tương tác 12 tập, 6 tập đầu không cần thẻ</li>
           <li><i aria-hidden="true">🔁</i><span>Sổ ôn tự nhắc từ đến hạn, ôn bằng <span class="han" lang="zh-CN">消消乐</span> xiāoxiāolè</span></li>
           <li><i aria-hidden="true">🎫</i>Thẻ tự học 99.000đ/3 tháng mở 3★ → 5★</li>
         </ul>
@@ -1305,7 +1305,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <h2 class="reveal" style="--i:1" id="tuTitle">Tự học 15 phút mỗi ngày. <em>Biết rõ hôm nay học gì.</em></h2>
     <p class="lead reveal" style="--i:2">Không cần đăng ký để bắt đầu. Bốn bước dưới đây là cả lộ trình tự học; tiến độ lưu trên máy bạn.</p>
     <div class="steps">
-      <div class="step scrub"><h3>Chơi game Khách sạn Vịnh Ā Bǎo</h3><p>Mở trên điện thoại, không cần tải ứng dụng. Đi Hành trình 12 chương bắt đầu từ pinyin, rồi đón khách Trung để có xu. Chơi tới 2★ không cần thẻ.</p><a class="step__go" href="hotel/" data-warm>▶ Chơi ngay</a></div>
+      <div class="step scrub"><h3>Xem phim, tự trả lời khách</h3><p>Mở trên điện thoại, không cần tải ứng dụng. Mỗi tập phim bạn trực một ca lễ tân bằng tiếng Trung, rồi đọc thêm một dòng của bức thư phòng 203. Sáu tập đầu không cần thẻ.</p><a class="step__go" href="hotel/" data-warm>▶ Xem Tập 1</a></div>
       <div class="step scrub"><h3>Ôn 10 phút mỗi tối</h3><p>Sổ ôn tự đưa lên những từ đến hạn. Ôn bằng Ā Bǎo <span class="han" lang="zh-CN">消消乐</span> xiāoxiāolè (ghép 3 ôn từ) hoặc Ngâm chill trong Khu trò chơi Suối nóng.</p><a class="step__go" href="hotel/arcade.html" data-warm>Mở Khu trò chơi</a></div>
       <div class="step scrub"><h3>Tạo tài khoản, lên bảng đua top</h3><p>Chỉ cần @biệt danh và PIN 6 số, không cần email hay số điện thoại. Điểm danh mỗi ngày +10 XP, ôn từ trong game cũng có XP. XP chỉ để xếp hạng.</p><a class="step__go" href="tai-khoan/#dang-ky/hv">Tạo tài khoản học viên</a></div>
       <div class="step scrub"><h3>Mở thẻ tự học khi thấy hợp</h3><p>99.000đ/3 tháng hoặc 299.000đ/năm: mở 3★ → 5★, chặng 3–4, Thử thách Boss và bài trong nhóm Zalo. Mã thẻ hiện ngay trên trang khi tiền về.</p><a class="step__go" href="#goi-hoc">Xem gói tự học</a></div>
@@ -1329,20 +1329,20 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   <span class="bg-han" data-speed=".12" data-rot="-8" aria-hidden="true">玩</span>
   <div class="wrap game__grid">
     <div>
-      <span class="eyebrow reveal">Học bằng game 3D · chơi ngay trên trang</span>
-      <h2 class="reveal" style="--i:1">Mở <em>Khách sạn Vịnh Ā Bǎo.</em></h2>
-      <p class="lead reveal" style="--i:2">Cả phố Bãi Cháy dựng 3D bên vịnh Hạ Long. Đi Hành trình học từ HSK0, mở lại nhà nghỉ của bà, rồi đón khách Trung: trả lời đúng để có xu và xây khách sạn từ 1★ lên 5★. Chạm vào người dân, xe, quán xá để học từ mới.</p>
+      <span class="eyebrow reveal">Phim tương tác · chơi ngay trên trang</span>
+      <h2 class="reveal" style="--i:1">Một bức thư tiếng Trung. <em>Hơn hai mươi năm không ai đọc được.</em></h2>
+      <p class="lead reveal" style="--i:2">Đêm bão năm ấy, một người khách lạ ở phòng 203 ba ngày rồi đi, để lại bức thư. Bây giờ bạn giữ chìa khoá nhà nghỉ cũ bên vịnh. Đón khách, trả lời bằng tiếng Trung, và mỗi tập tự đọc thêm một dòng.</p>
       <ul class="feats">
-        <li class="reveal"><i aria-hidden="true">🗺️</i><b>Hành trình Hạ Long 12 chương</b><span>Chuyện lịch sử, văn hoá, địa phương: rồng hạ, Hòn Gà Chọi, Bạch Đằng… Mỗi chương 6 từ có câu mẫu.</span></li>
-        <li class="reveal" style="--i:1"><i aria-hidden="true">🛎️</i><b>Câu đúng trình độ của bạn</b><span>Chọn trình độ khi vào game, khách nói câu vừa sức. Câu nào cũng có pinyin và nghĩa Việt.</span></li>
-        <li class="reveal" style="--i:2"><i aria-hidden="true">🎡</i><b>Phố sống ngày đêm</b><span>Chợ đêm, khu vui chơi, vòng quay trên đồi, cầu sang Hòn Gai, nhạc lofi đàn tranh.</span></li>
-        <li class="reveal" style="--i:3"><i aria-hidden="true">🎫</i><b>Chơi tới 2★ không cần thẻ</b><span>Từ 3★ đến 5★, chặng 3–4 và Thử thách Boss dùng thẻ tự học.</span></li>
+        <li class="reveal"><i aria-hidden="true">🎬</i><b>12 tập, mỗi tập vài phút</b><span>Đang xem thì đến lượt bạn nói. Chọn sai, chuyện rẽ sang hướng buồn cười. Câu nào cũng có pinyin và nghĩa Việt.</span></li>
+        <li class="reveal" style="--i:1"><i aria-hidden="true">🛎️</i><b>Bạn đứng quầy thật</b><span>Khách nói tiếng Trung, bạn đưa đúng món trước khi khách hết kiên nhẫn.</span></li>
+        <li class="reveal" style="--i:2"><i aria-hidden="true">🏨</i><b>Phim trường là khách sạn của bạn</b><span>Cả phố Bãi Cháy dựng 3D. Xem xong một tập, bạn ở lại xây khách sạn từ 1★ lên 5★, đi chợ đêm, qua cầu, ra vịnh.</span></li>
+        <li class="reveal" style="--i:3"><i aria-hidden="true">🎫</i><b>6 tập đầu không cần thẻ</b><span>6 tập cuối, khách sạn 3★ đến 5★ và Thử thách Boss dùng thẻ tự học.</span></li>
       </ul>
       <div class="game__cta reveal" style="--i:4">
-        <a class="btn btn--main" href="hotel/" data-warm>Chơi toàn màn hình
+        <a class="btn btn--main" id="xemTap" href="hotel/" data-warm><span id="xemTapTxt">Xem Tập 1 toàn màn hình</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a>
-        <a class="btn btn--ghost" href="game.html">⚔️ Chế độ Đánh Boss</a>
         <a class="btn btn--ghost" href="hotel/#the" data-warm>🎫 Có mã thẻ? Nhập tại đây</a>
+        <a class="btn btn--ghost" href="game.html">⚔️ Chế độ Đánh Boss</a>
       </div>
       <a class="xcard reveal" style="--i:5" href="hotel/arcade.html" data-warm>
         <img src="v4/home/spa-card.webp" alt="Toà suối nước nóng và quán game 温泉电玩城 cuối bãi biển Bãi Cháy trong game 3D, biển neon sáng ban đêm" width="264" height="264" loading="lazy" decoding="async">
@@ -1353,16 +1353,16 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <div class="phone" id="phone">
         <div class="phone__screen" id="phoneScreen">
           <span class="phone__notch" aria-hidden="true"></span>
-          <button class="poster" id="playHere" type="button" aria-label="Chơi game Khách sạn Vịnh Ā Bǎo ngay trong trang">
-            <img src="v4/game-poster-v8.jpg" alt="Khách sạn Vịnh Ā Bǎo 5 sao lúc chiều tối trên phố Bãi Cháy trong game 3D" width="540" height="1074" loading="lazy" decoding="async">
+          <button class="poster" id="playHere" type="button" aria-label="Xem Tập 1 phim Bức thư phòng 203 ngay trong trang">
+            <video class="lazyvid" muted loop playsinline preload="none" poster="v4/home/phim-203.jpg" data-src-mp4="v4/home/phim-203.mp4" aria-hidden="true"></video>
             <span class="poster__cta"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 001.5.86l12.4-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z"/></svg></span>
-              <b>Chơi ngay tại đây</b><small>Không cần tải ứng dụng · tiến độ lưu trên máy bạn</small></span>
+              <b>Xem Tập 1 tại đây</b><small>Không cần tải ứng dụng · tiến độ lưu trên máy bạn</small></span>
           </button>
         </div>
       </div>
-      <span class="pbadge" style="left:-2%;top:9%"><span aria-hidden="true">😍</span> Hài lòng 94%</span>
+      <span class="pbadge" style="left:-2%;top:9%"><span aria-hidden="true">📜</span> <span id="dongThu">Đọc được 1/12 dòng thư</span></span>
       <span class="pbadge pbadge--gold" style="right:-3%;top:31%;--t:-2s">+59 🪙 ⚡</span>
-      <span class="pbadge pbadge--ink pbadge--zh" style="left:-7%;bottom:24%;--t:-4s"><b class="han" lang="zh-CN">欢迎光临</b>huānyíng guānglín · Hoan nghênh quý khách</span>
+      <span class="pbadge pbadge--ink pbadge--zh" style="left:-7%;bottom:24%;--t:-4s"><b class="han" lang="zh-CN">您好</b>nín hǎo · Xin chào (lễ phép)</span>
       <span class="pbadge pbadge--stars" style="right:2%;bottom:9%;--t:-1s">⭐⭐⭐⭐⭐</span>
     </div>
   </div>
@@ -1893,7 +1893,7 @@ const CONFIG = {
 
   /* ---- bấm sang game: tải trước thư viện 3D khi người dùng rê chuột / chạm vào nút game (mở game nhanh hơn) ---- */
   let warmed = false;
-  const warm = () => { if (warmed) return; warmed = true; ['hotel/', 'hotel/lib/three.module.min.js', 'hotel/world.js', 'hotel/w-kit.js', 'hotel/w-life.js', 'hotel/w-lobby.js', 'hotel/xiao.html', 'hotel/xiao-core.js', 'hotel/xiao-words.js', 'hotel/arcade.html', 'hotel/mini.js', 'hotel/bk-audio.js'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); };
+  const warm = () => { if (warmed) return; warmed = true; ['hotel/', 'hotel/lib/three.module.min.js', 'hotel/world.js', 'hotel/w-kit.js', 'hotel/w-life.js', 'hotel/w-lobby.js', 'hotel/w-phim.js', 'hotel/phim.js', 'hotel/phim-data.js', 'hotel/phim/thu.woff2', 'hotel/ca.html', 'hotel/ca-data.js', 'hotel/xiao.html', 'hotel/xiao-core.js', 'hotel/xiao-words.js', 'hotel/arcade.html', 'hotel/mini.js', 'hotel/bk-audio.js'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); };
   // 18/11: tải trước game khi trang đã rảnh (không đợi người dùng chạm nút), trừ máy bật tiết kiệm dữ liệu hoặc mạng 2G
   const cn = navigator.connection, thrifty = !!(cn && (cn.saveData || /2g/.test(cn.effectiveType || '')));
   if (!thrifty) { const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(warm, { timeout: 5000 }); if (document.readyState === 'complete') setTimeout(idle, 2500); else addEventListener('load', () => setTimeout(idle, 2500), { once: true }); }
@@ -1909,7 +1909,7 @@ const CONFIG = {
     poster.addEventListener('click', () => {
       if (frame) return;
       frame = document.createElement('iframe');
-      frame.src = 'hotel/'; frame.title = 'Game Khách sạn Vịnh Ā Bǎo'; frame.allow = 'autoplay; fullscreen';
+      frame.src = ($('#xemTap') || {}).href || 'hotel/'; frame.title = 'Bức thư phòng 203 · Khách sạn Vịnh Ā Bǎo'; frame.allow = 'autoplay; fullscreen';
       scr.appendChild(frame); phone.classList.add('is-live');
       if (innerWidth < 900) document.body.classList.add('gaming');
       const r = phone.getBoundingClientRect();
@@ -2077,12 +2077,14 @@ const CONFIG = {
     const card = !!(G.card && G.card.until > Date.now());
     const set = (s, t) => { const el = $(s); if (el) el.textContent = t; };
     set('#gcTag', 'Chơi tiếp · tiến độ lưu trên máy này');
-    set('#gcTitle', `Khách sạn của bạn · ${star}★`);
-    set('#gcSub', `🪙 ${coins} xu · Hành trình ${ch}/12 chương${card ? ' · 🎫 đã có thẻ' : ''}`);
-    const bar = $('#gcBar'); if (bar) { bar.hidden = false; bar.firstElementChild.style.setProperty('--w', Math.round(ch / 12 * 100) + '%'); }
-    set('#navPlayTxt', `Chơi tiếp ${star}★`);
-    const dg = $('#dockGame'); if (dg) { dg.textContent = `▶ Chơi tiếp ${star}★`; dg.href = 'hotel/'; }
-    set('#playHere .poster__cta b', 'Chơi tiếp tại đây');
+    const ph = G.phim || {}, dem = o => Math.min(12, Object.values(o || {}).filter(Boolean).length), dong = dem(ph.thu); let tap = 1; while (tap < 13 && ph.xong && ph.xong[tap]) tap++;   // tập phim kế tiếp (13: đã xem hết)
+    set('#gcTitle', tap < 13 ? `Tập ${tap} · Khách sạn ${star}★` : `Khách sạn của bạn · ${star}★`);
+    set('#gcSub', `📜 Đọc được ${dong}/12 dòng thư · 🪙 ${coins} xu${card ? ' · 🎫 đã có thẻ' : ''}`);
+    const bar = $('#gcBar'); if (bar) { bar.hidden = false; bar.firstElementChild.style.setProperty('--w', Math.round(Math.max(ch, dong) / 12 * 100) + '%'); }
+    const tiep = tap < 13 ? (tap > 1 ? `Xem tiếp Tập ${tap}` : 'Xem Tập 1') : `Chơi tiếp ${star}★`, toi = tap < 13 ? `hotel/#tap${tap}` : 'hotel/';
+    set('#navPlayTxt', tiep); set('#xemTapTxt', `${tiep} toàn màn hình`); set('#heroTapTxt', tap > 1 ? tiep : 'Xem Tập 1, học luôn'); set('#dongThu', `Đọc được ${dong}/12 dòng thư`); ['#gcard', '#navPlay', '#xemTap', '#heroTap'].forEach(q => { const a = $(q); if (a) a.href = toi; });
+    const dg = $('#dockGame'); if (dg) { dg.textContent = `▶ ${tiep}`; dg.href = toi; }
+    set('#playHere .poster__cta b', `${tiep} tại đây`);
     set('#playHere .poster__cta small', `Khách sạn ${star}★ · ${coins} 🪙 · tiến độ lưu trên máy bạn`);
     document.documentElement.classList.add('is-back');
   }

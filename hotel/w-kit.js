@@ -126,7 +126,11 @@ export function stepFx(dt) {
 /* =====================================================================
    NHÂN VẬT CHIBI (khớp thật, viền, chớp mắt) · lite = bản nhẹ cho người đi đường
    ===================================================================== */
+/* v10: chỗ nhìn gần dùng người tạc kỹ của w-nguoi.js (đăng ký qua datNguoi); chibi quả cầu còn cho người đi đường ở xa và nhân vật cũ (o.cu) */
+let NGUOI = null;
+export function datNguoi(f) { NGUOI = f; }
 export function chibi(o, parent, lite) {
+  if (NGUOI && !lite && !o.cu) return NGUOI(o, parent, o.q == null ? 0 : o.q);
   const root = new THREE.Group(), hips = new THREE.Group(); root.add(hips); hips.position.y = .4;
   const O = lite ? (m => m) : ol;
   const legL = new THREE.Group(), legR = new THREE.Group();
@@ -163,6 +167,7 @@ export function chibi(o, parent, lite) {
 let T = 0;
 export function tickClock(dt) { T += dt; return T; }
 export function pose(c, dt) {
+  if (c.moi) return c.moi(c, dt);
   c.ph += dt * (c.speed > .1 ? 10 : 0);
   const mv = Math.min(1, c.speed / 1.6), s = Math.sin(c.ph), bob = Math.abs(Math.cos(c.ph));
   c.legL.rotation.x = s * .75 * mv; c.legR.rotation.x = -s * .75 * mv;

@@ -14,6 +14,8 @@ import { buildLobby, ROOM, DESK_SPOT, GUEST_SPOT, DOOR_IN, DOOR_OUT, LIFT } from
 import { buildLife, roadY, roadSlope, BR, LANE, ROUTE, mini, lifePose, LOOK, vcMerge } from './w-life.js';
 import { buildSpa, SPA } from './w-spa.js';
 import { abao, tick as castTick, ripples } from './w-cast.js';
+import { taoPhim } from './w-phim.js';
+import { taoHauKy } from './w-hauky.js';
 
 const LOBBY_H = 3.8, FLOOR_H = 3.0, DOOR_X = 9.25;
 const SLOT = i => new V3(DOOR_X + .15 + i * 1.05, 0, 9.85 + (i % 2) * .32);
@@ -33,6 +35,14 @@ const lampGlows = [], nightMats = [], dayHide = [];
 let lobby = null, hotel = null, shellMats = [], shellGlows = [], roomWins = {}, hotelBox = new THREE.Box3(), doorPanels = [], liftCab = null, liftTop = 6;
 let ST = { star: 1, floors: 1, own: {}, furn: [], staff: 0, open: true };
 let sig = '';
+let phim = null, phimNho = null;   // v9 · phim tương tác trong phố (w-phim.js): dựng khi xem lần đầu
+const dangPhim = () => !!(phim && phim.bat);
+let hauKy;   // xoá phông, sáng loang khi chiếu phim (w-hauky.js); null = máy không vẽ được
+function veKhung() {
+  if (!dangPhim() || low || REDUCED) return renderer.render(scene, dangPhim() ? phim.cam : cam);
+  if (hauKy === undefined) { try { hauKy = taoHauKy(renderer); } catch (e) { hauKy = null; } }
+  if (hauKy) hauKy.ve(scene, phim.cam, phim.ongKinh()); else renderer.render(scene, phim.cam);
+}
 
 /* =====================================================================
    ĐỊA HÌNH: đất, phố, bãi biển, biển, đồi, các vùng quanh vịnh
@@ -903,40 +913,43 @@ function frame(now) {
   const raw = lastF ? (now - lastF) / 1000 : .016, dt = Math.min(.05, raw); lastF = now; rdt = Math.min(.25, raw);
   perfAcc += dt; perfN++;
   if (perfN >= 90) { const avg = perfAcc / perfN; perfAcc = 0; perfN = 0; if (!low && !sheetOn && avg > .03) { if (++perfBad >= 2 && hooks.onSlow) hooks.onSlow(); } else perfBad = 0; }
-  update(dt, now); renderer.render(scene, cam);
+  update(dt, now); veKhung();
 }
 function update(dt, now) {
   T += dt; tickClock(dt);
-  hour = hooks.hour ? hooks.hour() : 12;
+  const PH = dangPhim();
+  hour = PH ? phim.F.gio : hooks.hour ? hooks.hour() : 12;
   // camera bay mượt
-  if (fly) { fly.t += rdt / fly.d; const t = easeIO(Math.min(1, fly.t)); view.at.lerpVectors(fly.a0, fly.a1, t); view.S = Math.exp(lerp(fly.s0, fly.s1, t)); if (fly.t >= 1) { const cb = fly.cb; fly = null; if (cb) cb(); } }
+  if (PH) { fly = null; vel.set(0, 0, 0); phim.buoc(Math.min(.1, rdt)); view.at.copy(phim.F.tam); view.S = phim.F.S; }
+  else if (fly) { fly.t += rdt / fly.d; const t = easeIO(Math.min(1, fly.t)); view.at.lerpVectors(fly.a0, fly.a1, t); view.S = Math.exp(lerp(fly.s0, fly.s1, t)); if (fly.t >= 1) { const cb = fly.cb; fly = null; if (cb) cb(); } }
   else if (!ptrs.size && vel.lengthSq() > .01) { view.at.addScaledVector(vel, dt); vel.multiplyScalar(Math.pow(.02, dt)); }
   else if (view.S < 9 && lobby && now - lastUser > 2600) {   // trong sảnh: máy quay đi theo Ā Bǎo / món vừa mua
     const f = lobby.focus, hp = lobby.hero.root.position, tx = clamp(f ? f.x : hp.x * .6 + 5 * .4, 2.6, 8), tz = clamp(f ? f.z : hp.z * .6 + 4.6 * .4, 2.4, 7.2);
     view.at.x += (tx - view.at.x) * Math.min(1, dt * 2); view.at.z += (tz - view.at.z) * Math.min(1, dt * 2);
   }
-  clampView(); applyCam(); setModeFromS(); shellOpacity();
+  if (!PH) { clampView(); setModeFromS(); } applyCam(); shellOpacity();
   const S = view.S, near = S < 45;
   // nắng & bóng đổ đi theo máy quay (xa quá thì thôi vẽ bóng)
   sun.target.position.copy(view.at); sun.position.copy(view.at).add(new V3(8, 14, 11));
   if (sun.castShadow) { const e = clamp(S * 1.5, 8, 40); const sc = sun.shadow.camera; if (Math.abs(sc.right - e) > .5) { sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.updateProjectionMatrix(); } renderer.shadowMap.autoUpdate = S < 32; if (S >= 32) renderer.shadowMap.needsUpdate = false; }
-  if (now - lastDN > 400) { lastDN = now; dayNight(); }
+  if (PH || now - lastDN > 400) { lastDN = now; dayNight(); if (PH) phim.anhSang({ hemi, sun, fill, lamp: lobbyLamp }); }
   if (now - roomT > 600) { roomT = now; paintRooms(); }
-  if (hooks.tick) hooks.tick(dt);
-  // khách
-  syncQueue(dt); walkerTick(dt);
+  if (hooks.tick && !PH) hooks.tick(dt);
+  // khách (đang chiếu phim thì khách của game đứng chờ ngoài khung hình)
+  if (!PH) { syncQueue(dt); walkerTick(dt); }
   if (lobby) lobby.update(dt, S < 12);
-  if (doorman) { faceTo(doorman, .3, dt); if (queueRef[0] && queueRef[0].here && Math.random() < dt * .3) doorman.bow = 1; doorman.bow = Math.max(0, doorman.bow - dt * 1.4); pose(doorman, dt); }
+  if (doorman && !PH) { faceTo(doorman, .3, dt); if (queueRef[0] && queueRef[0].here && Math.random() < dt * .3) doorman.bow = 1; doorman.bow = Math.max(0, doorman.bow - dt * 1.4); pose(doorman, dt); }
   // cửa kính tự mở khi có người
-  let near2 = 0; const dp = new V3(DOOR_X, 0, 8.3);
-  for (const w of walkers) if (w.v.root.position.distanceTo(dp) < 1.7) near2 = 1;
-  if (queueRef[0] && queueRef[0]._v && queueRef[0]._v.root.position.distanceTo(dp) < 1.4) near2 = 1;
+  let near2 = PH ? phim.F.cua : 0; const dp = new V3(DOOR_X, 0, 8.3);
+  if (!PH) for (const w of walkers) if (w.v.root.position.distanceTo(dp) < 1.7) near2 = 1;
+  if (!PH && queueRef[0] && queueRef[0]._v && queueRef[0]._v.root.position.distanceTo(dp) < 1.4) near2 = 1;
   doorPanels.forEach(d => { const goal = d.userData.x0 + d.userData.sx * .7 * near2; d.position.x += (goal - d.position.x) * Math.min(1, dt * 6); });
   if (beams.length) { const on = dark > .45 && view.S > 9; beams.forEach(b => { b.visible = on; if (on) { b.rotation.z = Math.sin(T * .35 + b.userData.ph) * .45; b.rotation.x = -.25 + Math.cos(T * .27 + b.userData.ph) * .2; } }); }
   if (blinkGlow) blinkGlow.material.opacity = (Math.sin(T * 3.2) > .55 ? 1 : .08) * Math.max(.25, sstep(.25, .6, dark)) * sstep(7.2, 11.5, view.S);
   if (liftCab) { const goal = (Math.sin(T * .35) * .5 + .5) * (liftTop - 2); liftCab.position.y += (goal - liftCab.position.y) * Math.min(1, dt * 2); }
   // phố
-  people.visible = S < 60;
+  const DAN = !PH || phim.F.dan;   // phim cần phố vắng thì ẩn người đi đường và xe
+  people.visible = S < 60 && DAN;
   pedT -= dt; carT -= dt; boatT -= dt;
   const pedCap = low ? 4 : 9, carCap = low ? 3 : 7, rate = inH(hour, 22.5, 5) ? .25 : 1;
   if (near && pedT <= 0 && peds.length < pedCap) { pedT = rnd(1.5, 4) / rate; spawnPed(); }
@@ -948,7 +961,7 @@ function update(dt, now) {
     else { p.x += c.dir * c.spd * dt; c.speed = c.spd; if (!c.prom) { p.z = sideZ(p.x, c.z0); p.y = walkY(p.x); } }
     if (p.x < c.lo || p.x > c.hi || Math.abs(p.x - view.at.x) > 110 || (!near && Math.abs(p.x - view.at.x) > 40)) { people.remove(c.root); peds.splice(i, 1); dropTap(c); continue; }
     if (near) lifePose(c, dt, T); }
-  for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i], x = c.g.position.x += c.dir * c.sp * dt;
+  for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; c.g.visible = DAN && !(PH && c.g.position.distanceTo(phim.cam.position) < 9); const x = c.g.position.x += c.dir * c.sp * dt;
     c.g.position.y = roadY(x); c.g.rotation.z = c.dir * Math.atan(roadSlope(x));
     if (x < ROUTE.x0 - 2 || x > ROUTE.x1 + 2 || Math.abs(x - view.at.x) > 120) { dyn.remove(c.g); cars.splice(i, 1); dropTap(c); } }
   if (life) life.update(dt, T, view, dark, cam);
@@ -966,7 +979,7 @@ function update(dt, now) {
   if (extras.yacht && extras.boat.visible) { extras.yacht.position.y = Math.sin(T * 1.2) * .08; extras.yacht.rotation.z = Math.sin(T * .9) * .03; }
   // pháo hoa trên vịnh 20:00–21:30
   if (ST.own.fireworks && inH(hour, 20, 21.5) && now > nextFw && S < 80) { nextFw = now + rnd(900, 1700); const col = pick(['#ff7fa0', '#FFD91F', '#7fd6ff', '#7fffb0', '#ff5a5a', '#ffffff']); burst(rnd(-25, 40), rnd(18, 28), rnd(38, 54), col, low ? 18 : 34, 6); if (hooks.onBoom && !sheetOn) hooks.onBoom(); }
-  stepFx(dt); overlayTick(dt);
+  stepFx(dt); if (!PH) overlayTick(dt);
 }
 
 /* =====================================================================
@@ -1059,6 +1072,25 @@ const World = {
   nodeScreen(i) { const n = story.nodes[i]; if (!n) return null; const r = cv.getBoundingClientRect(), s = toScr(new V3(n.x, 1, n.z)); return { x: r.left + s.x, y: r.top + s.y, vis: s.vis }; },
   /** các khu để bay nhanh tới (nút 📍) */
   places: PLACES,
+  /** v9 · phim tương tác: World.phimMo() trả về bộ điều khiển (w-phim.js); phimDong() trả phố lại cho game */
+  phimMo() {
+    if (!ready) return null;
+    if (!phim) { phim = taoPhim({ scene, wrap, low: () => low, dark: () => dark, nen: (x, z) => x > BR.a - 1 && x < BR.d + 1 && z > 8 && z < 18 ? roadY(x) + (z < 11.4 || z > 17 ? .14 : 0) : z < 11.4 ? .06 : z < 17 ? 0 : z < 19.4 ? .1 : z < 22.5 ? -.03 : z < 25.5 ? -.08 : -.13 }); }
+    if (!phim.bat) { phimNho = { at: view.at.clone(), S: view.S, st: Object.assign({}, ST), rooms, an: [] };
+      const giau = o => { if (o && o.visible) { o.visible = false; phimNho.an.push(o); } };
+      queueRef.forEach(g => g._v && giau(g._v.root)); walkers.forEach(w => giau(w.v.root)); if (doorman) giau(doorman.root); if (mapHero) giau(mapHero.root); if (swim) { phimNho.boi = swim.g.userData.off; swim.g.userData.off = true; }
+      phim.mo(); }
+    return phim;
+  },
+  phimDong() {
+    if (!dangPhim()) return; phim.dong(); const n = phimNho; phimNho = null; lobbyLamp.position.set(5, 3, 4.2);
+    n.an.forEach(o => { o.visible = true; }); if (swim) swim.g.userData.off = n.boi; cars.forEach(c => { c.g.visible = true; });
+    World.setState(n.st); rooms = n.rooms; view.at.copy(n.at); view.S = n.S; clampView(); applyCam(); lastDN = lastOp = 0; hour = hooks.hour ? hooks.hour() : 12; dayNight(); shellOpacity(-1); paintRooms(); setModeFromS();
+  },
+  get dangPhim() { return dangPhim(); },
+  sonPhong() { paintRooms(); },
+  /** đi n bước phim bằng tay rồi vẽ 1 khung (tools/phim: chụp ảnh từng cảnh, ảnh bìa tập) */
+  _phimBuoc(dt, n = 1, ve = true) { for (let i = 0; i < n; i++) { rdt = dt; update(dt, performance.now() + i * dt * 1000); } if (ve) veKhung(); },
   goPlace(id) { const p = PLACES.find(q => q.id === id); if (!p) return; vel.set(0, 0, 0); flyTo(new V3(p.x, 0, p.z), p.S, 1.25); },
   zoomBy(f) { vel.set(0, 0, 0); flyTo(view.at.clone(), clamp(view.S * f, minS(), 280), .35); },
   /** ảnh chụp khách sạn ở hạng sao bất kỳ (cho màn nhắc mở thẻ: "khách sạn 3★ của bạn sẽ như thế này") */

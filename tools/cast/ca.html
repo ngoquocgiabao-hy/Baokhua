@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Ca trực lễ tân · khách và đồ vật, nền trong suốt</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+/* Khách và đồ vật cho hotel/ca.html. draw('guest', tên, mặt) | draw('item', tên). Xuất: node tools/cast/ca.js (rồi tự ghép 2 tấm ảnh trong hotel/ca/) */
+import * as THREE from 'three';
+import { chibi, pose, toon, rb, sph, cyl, M, ol, canvasTex, sphG, ZH, INK } from '../../hotel/w-kit.js';
+import { abao, tick } from '../../hotel/w-cast.js';
+const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(innerWidth, innerHeight, false); R.setClearColor(0, 0);
+const G = () => new THREE.Group(), O = (m, t = .025) => ol(m, t);
+const add = (g, ...a) => { a.forEach(m => g.add(m)); return g; };
+const rot = (m, x = 0, y = 0, z = 0) => { m.rotation.set(x, y, z); return m; };
+const lathe = (pts, c) => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 36), toon(c)); m.material = m.material.clone(); m.material.side = THREE.DoubleSide; return m; };
+const txt = (t, w, h, bg, fg, f = .6) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: canvasTex(256, Math.round(256 * h / w), g => { const W = 256, H = Math.round(256 * h / w); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.font = `900 ${H * f}px ${ZH}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, W / 2, H * .54); }) }));
+
+const GUESTS = {
+  du:   { skin: '#ffdcc0', hair: '#5a3524', shirt: '#ff8fb1', pants: '#5b7bd5', hat: '#ffe08a', bag: '#2ec4b6' },
+  ly:   { skin: '#f3cfae', hair: '#23232c', shirt: '#2f4a7a', pants: '#22304d', tie: '#e8343a', glasses: true },
+  sv:   { skin: '#ffe0c7', hair: '#3b2a55', shirt: '#ffd34d', pants: '#3d6bb3', twin: true, bag: '#ff7043' },
+  ong:  { skin: '#eec39d', hair: '#e8e8ee', shirt: '#7fb069', pants: '#5a5146', glasses: true },
+  ba:   { skin: '#f6d2b3', hair: '#d9d4e0', shirt: '#b56fd6', pants: '#51456b', bun: true },
+  blog: { skin: '#ffe0c7', hair: '#e2703a', shirt: '#ffffff', pants: '#2ec4b6', band: '#e8343a', twin: true },
+  kysu: { skin: '#e9b98f', hair: '#2a1d17', shirt: '#4a90d9', pants: '#34495e', mu: '#ff9a3d', vest: '#ffd91f' },
+  vip:  { skin: '#f3cfae', hair: '#17181f', shirt: '#f2c230', pants: '#7a1d10', tie: '#c8102e', vip: true }
+};
+function guest(k, mood, sc) {
+  const o = GUESTS[k], c = chibi({ ...o }, sc); c.blink = 9; c.idle = 0; pose(c, 0); c.head.rotation.set(0, 0, 0);
+  const arm = (a, x, z) => { a.rotation.x = x; a.rotation.z = z; };
+  if (o.mu) { const h = O(M(new THREE.SphereGeometry(.44, 24, 12, 0, 6.283, 0, 1.45), o.mu, 0, .4, -.06), .02); h.rotation.x = -.22; c.head.add(h); const br = O(cyl(.3, .3, .035, o.mu, 0, .5, .2, 28), .015); br.rotation.x = .12; c.head.add(br); c.head.add(rb(.1, .06, .5, '#ffffff', 0, .83, -.1, .03)); c.head.children.forEach(m => { if (m.geometry && m.geometry.type === 'SphereGeometry' && Math.abs(m.position.y - .55) < .01 && m.geometry.parameters.radius === .11) m.visible = false; }); }
+  if (o.vip) { const cr = G(); cr.position.set(0, .72, -.02); c.head.add(cr); cr.add(O(cyl(.2, .22, .1, '#FFD91F', 0, 0, 0, 20), .02)); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; cr.add(O(sph(.045, i % 2 ? '#e8343a' : '#FFD91F', Math.cos(a) * .2, .1, Math.sin(a) * .2, 10), .012)); }
+    for (const s of [-1, 1]) c.head.add(rb(.19, .12, .04, '#17181f', s * .125, .3, .365, .03)); c.head.add(rb(.1, .025, .03, '#17181f', 0, .32, .37, .01)); }
+  const brow = z => { for (const s of [-1, 1]) { const b = rb(.13, .035, .03, o.vip ? o.hair : INK, s * .135, o.vip ? .41 : .425, .34, .012); b.rotation.z = s * z; c.head.add(b); } };
+  if (mood === 'ok') { arm(c.armR, -.5, .15); arm(c.armL, -.1, -.12); }
+  if (mood === 'vui') { arm(c.armL, 0, -2.3); arm(c.armR, 0, 2.3); c.mouth.scale.set(1.6, 1.9, 1); c.head.rotation.z = .08; }
+  if (mood === 'buc') { brow(.45); c.mouth.rotation.z = 0; c.mouth.position.y = .12; c.mouth.scale.set(1.3, 1.1, 1); arm(c.armL, -.2, -.75); arm(c.armR, -.2, .75); c.head.rotation.x = .08; for (const s of [-.22, .22]) { const r = M(sphG(.075, 12), '#ff6b5e', s, .19, .3); r.scale.set(1, .7, .3); c.head.add(r); } }
+  c.root.rotation.y = -.12; return 1.98;
+}
+const steam = g => { for (const x of [-.12, .1]) { const cu = new THREE.CatmullRomCurve3([[x, .62, 0], [x + .07, .74, 0], [x - .05, .86, 0], [x + .04, .98, 0]].map(p => new THREE.Vector3(...p))); g.add(M(new THREE.TubeGeometry(cu, 16, .026, 8), '#ffffff')); } };
+const bowl = (c, r = .5) => { const g = G(); add(g, O(lathe([[.16, 0], [.2, .04], [r * .85, .25], [r, .5]], c), .02), rot(M(new THREE.TorusGeometry(r, .022, 8, 40), '#ffffff', 0, .5, 0), Math.PI / 2)); return g; };
+const glass = (liq, h = .8) => { const g = G(), w = new THREE.Mesh(new THREE.CylinderGeometry(.3, .24, h, 32, 1, true), new THREE.MeshToonMaterial({ color: '#e6f7ff', transparent: true, opacity: .45, side: THREE.DoubleSide })); w.position.y = h / 2; g.add(cyl(.275, .23, h * .74, liq, 0, h * .4, 0, 32)); g.add(w); g.add(rot(M(new THREE.TorusGeometry(.3, .022, 8, 36), '#ffffff', 0, h, 0), Math.PI / 2)); g.add(O(cyl(.25, .25, .05, '#bfe3f5', 0, .02, 0, 32), .02)); return g; };
+const brolly = c => { const g = G(); const can = new THREE.Mesh(new THREE.SphereGeometry(.62, 8, 10, 0, 6.283, 0, 1.35), toon(c).clone()); can.material.side = THREE.DoubleSide; can.position.y = .32; can.scale.y = .8; add(g, O(can, .02), cyl(.025, .025, 1.0, '#6b4a1e', 0, .3, 0, 10), M(new THREE.TorusGeometry(.09, .028, 8, 16, Math.PI), '#6b4a1e', .09, -.2, 0), O(sph(.04, '#ffd91f', 0, .84, 0, 10), .01)); g.children[2].rotation.z = Math.PI; return rot(g, .25, 0, -.35); };
+const towel = c => { const g = G(); for (let i = 0; i < 3; i++) { g.add(O(rb(.95, .19, .62, i === 1 ? new THREE.Color(c).lerp(new THREE.Color('#fff'), .25).getStyle() : c, 0, .1 + i * .2, 0, .09), .022)); } g.add(rb(.12, .62, .64, '#ffffff', .25, .3, .001, .05)); return rot(g, .35, -.5, 0); };
+const key = n => { const g = G(); add(g, O(M(new THREE.TorusGeometry(.17, .055, 10, 28), '#e8b92e', -.32, .62, 0), .018), O(rb(.09, .62, .07, '#e8b92e', -.32, .17, 0, .02), .018), O(rb(.17, .08, .07, '#e8b92e', -.2, -.02, 0, .02), .018), O(rb(.13, .08, .07, '#e8b92e', -.22, .13, 0, .02), .018)); const t = O(rb(.62, .76, .08, '#e8343a', .24, .3, .06, .1), .022); g.add(t); const p = txt(n, .5, .56, '#e8343a', '#ffffff', .95); p.position.set(.24, .29, .105); g.add(p); return g; };
+const cup = (c, liq, st) => { const g = G(); add(g, O(cyl(.3, .22, .42, c, 0, .32, 0, 32), .022), cyl(.265, .265, .02, liq, 0, .53, 0, 32), O(M(new THREE.TorusGeometry(.12, .035, 8, 20), c, .34, .33, 0), .015), O(cyl(.46, .36, .06, '#ffffff', 0, .06, 0, 36), .02)); if (st) steam(g); return g; };
+const ITEMS = {
+  hi() { return null; },
+  shui: () => glass('#7fd0f7'),
+  bing() { const g = glass('#8fd8ff'); [[-.1, .66, .06, .3], [.1, .7, -.04, .9], [0, .62, .14, 1.6]].forEach(a => g.add(O(rot(rb(.17, .17, .17, '#ffffff', a[0], a[1], a[2], .03), a[3], a[3], 0), .012))); [[-.55, .75], [.52, .35]].forEach(p => { for (let i = 0; i < 3; i++) g.add(rot(rb(.2, .035, .03, '#4cb8f0', p[0], p[1], .1, .01), 0, 0, i * 1.047)); }); return g; },
+  nong() { const g = glass('#ff9d7a', .62); steam(g); return g; },
+  cha: () => cup('#ffffff', '#6fae4a', true),
+  kafei: () => cup('#c8102e', '#5a3320', true),
+  niunai() { const g = G(); add(g, O(rb(.5, .72, .5, '#ffffff', 0, .36, 0, .04), .022), rb(.51, .24, .51, '#4cb8f0', 0, .3, 0, .04)); const roof = O(M(new THREE.CylinderGeometry(.06, .36, .24, 4), '#4cb8f0', 0, .84, 0), .02); roof.rotation.y = Math.PI / 4; g.add(roof, O(rb(.46, .1, .05, '#ffffff', 0, .98, 0, .02), .015)); const t = null; for (const q of [[-.12, .6, .09], [.1, .52, .07], [.14, .64, .045], [-.05, .49, .05]]) { const d = sph(q[2], '#2b2d36', q[0], q[1], .25, 14); d.scale.z = .15; g.add(d); }; return rot(g, 0, .45, 0); },
+  mian() { const g = bowl('#e8343a'); g.add(cyl(.46, .42, .05, '#f0b04a', 0, .45, 0, 32)); for (let i = 0; i < 9; i++) g.add(rot(M(new THREE.TorusGeometry(.1 + (i % 3) * .07, .028, 6, 24), '#ffe59a', Math.cos(i * 2.1) * .14, .49 + (i % 2) * .03, Math.sin(i * 2.1) * .14), 1.45, 0, i)); g.add(O(rot(cyl(.12, .12, .03, '#ffffff', .2, .54, .14, 20), .25), .01), rot(cyl(.06, .06, .035, '#ffb52e', .2, .555, .15, 16), .25)); for (const x of [-.06, .06]) g.add(O(rot(cyl(.018, .024, 1, '#8b3a1e', -.22 + x, .82, -.05, 8), 0, 0, .55), .008)); return g; },
+  fan() { const g = bowl('#4a90d9'); const m = sph(.44, '#ffffff', 0, .46, 0, 24); m.scale.y = .75; g.add(O(m, .02)); for (let i = 0; i < 16; i++) g.add(rot(rb(.06, .025, .03, '#e6e9f2', Math.cos(i * 2.4) * (.08 + i * .018), .77 - i * .012, .1 + Math.sin(i * 2.4) * (.06 + i * .014), .01), 0, i, 0)); return g; },
+  dan() { const g = G(); add(g, O(cyl(.56, .42, .07, '#4a90d9', 0, .05, 0, 40), .02)); [[0, 0, .33], [.2, .1, .2], [-.18, .13, .22], [.04, -.2, .22]].forEach(p => { const m = cyl(p[2], p[2] + .02, .06, '#ffffff', p[0], .12, p[1], 28); g.add(m); }); const y = sph(.16, '#ffb52e', 0, .15, 0, 20); y.scale.y = .7; g.add(O(y, .012), sph(.03, '#fff3c4', -.05, .25, .06, 8)); return rot(g, .45, 0, 0); },
+  maojin: () => towel('#f4f6fb'), mjR: () => towel('#e8343a'), mjB: () => towel('#2f6fd6'),
+  san: () => brolly('#8e5bd6'), sanR: () => brolly('#e8343a'), sanB: () => brolly('#2f6fd6'),
+  ka() { const g = G(); g.add(O(rb(1.0, .64, .06, '#1E5AA8', 0, .36, 0, .07), .022)); const t = txt('宝', .26, .24, '#1E5AA8', '#FFD91F', .95); t.position.set(-.28, .47, .036); g.add(t, rb(.2, .15, .02, '#FFD91F', .32, .47, .03, .03), rb(.84, .05, .02, '#7fb4ea', 0, .22, .03, .01), rb(.5, .04, .02, '#7fb4ea', -.17, .13, .03, .01)); return rot(g, -.12, -.35, .16); },
+  k2: () => key('2'), k3: () => key('3'), k5: () => key('5'), k8: () => key('8'),
+  vali() { const g = G(); add(g, O(rb(.66, .78, .3, '#ff8a3d', 0, .5, 0, .1), .025)); for (const x of [-.2, 0, .2]) g.add(rb(.04, .7, .02, '#e06a1f', x, .5, .155, .01)); for (const x of [-.14, .14]) g.add(cyl(.02, .02, .3, '#4a4f5e', x, 1.0, 0, 8)); g.add(O(rb(.36, .07, .07, '#4a4f5e', 0, 1.15, 0, .03), .012)); for (const x of [-.22, .22]) g.add(O(sph(.06, '#2b2d36', x, .07, .05, 10), .01)); return rot(g, 0, -.4, 0); },
+  goi() { const m = O(rb(1.1, .66, .34, '#eef3ff', 0, .4, 0, .17), .025), g = G(); g.add(m); for (const x of [-.3, 0, .3]) g.add(rb(.05, .6, .03, '#9fc3f5', x, .4, .165, .015)); return rot(g, -.25, -.35, .15); },
+  chan() { const g = G(); ['#ff8fb1', '#ffc2d4', '#ff8fb1', '#ffc2d4'].forEach((c, i) => g.add(O(rb(1.05 - i * .03, .2, .78 - i * .03, c, 0, .1 + i * .19, 0, .1), .022))); for (let i = 0; i < 5; i++) g.add(sph(.05, '#ffffff', -.38 + i * .19, .78, .2 - (i % 2) * .3, 10)); return rot(g, .4, -.45, 0); },
+  thuoc() { const g = G(); add(g, O(cyl(.3, .3, .58, '#ff9a3d', 0, .32, 0, 32), .022), O(cyl(.32, .32, .17, '#ffffff', 0, .72, 0, 32), .02), cyl(.305, .305, .32, '#ffffff', 0, .32, 0, 32), rb(.24, .07, .04, '#e8343a', 0, .32, .3, .01), rb(.07, .24, .04, '#e8343a', 0, .32, .3, .01)); const p = G(); add(p, O(M(new THREE.CapsuleGeometry(.08, .16, 6, 14), '#e8343a', 0, 0, 0), .012)); p.position.set(.44, .09, .2); p.rotation.z = 1.4; g.add(p); return g; },
+  wifi() { const g = G(); g.add(O(rb(.98, .8, .07, '#ffffff', 0, .42, 0, .1), .022)); for (let i = 1; i < 4; i++) g.add(rot(M(new THREE.TorusGeometry(i * .13, .035, 8, 24, Math.PI / 2), '#2f6fd6', 0, .3, .05), 0, 0, Math.PI / 4)); g.add(sph(.055, '#2f6fd6', 0, .31, .05, 12)); for (let i = 0; i < 5; i++) g.add(sph(.032, '#e8343a', -.24 + i * .12, .13, .05, 8)); return rot(g, -.1, -.3, .08); },
+  taxi() { const g = G(); add(g, O(rb(1.2, .34, .6, '#FFD91F', 0, .3, 0, .11), .025), O(rb(.66, .34, .52, '#FFD91F', -.03, .57, 0, .12), .022), rb(.56, .2, .54, '#8fd3f2', -.03, .59, 0, .05), rb(.05, .28, .56, '#FFD91F', -.03, .59, 0, .01), O(rb(.24, .11, .13, '#ffffff', -.03, .8, 0, .03), .012)); for (const x of [-.35, .35]) g.add(O(rot(cyl(.13, .13, .1, '#2b2d36', x, .15, .28, 20), Math.PI / 2), .012), rot(cyl(.06, .06, .11, '#e9edf5', x, .15, .285, 14), Math.PI / 2)); g.add(sph(.05, '#fff6c9', .59, .34, .18, 10)); const t = txt('TAXI', .4, .13, '#17181f', '#FFD91F', .9); t.position.set(0, .32, .306); g.add(t); return rot(g, .15, -.35, 0); },
+  hd() { const g = G(); g.add(O(rb(.72, .95, .04, '#ffffff', 0, .5, 0, .03), .022)); const t = txt('¥', .3, .2, '#ffffff', '#c8102e', 1); t.position.set(0, .8, .026); g.add(t); for (let i = 0; i < 3; i++) g.add(rb(.5, .035, .02, '#b8bfcc', 0, .62 - i * .11, .025, .01)); g.add(M(new THREE.TorusGeometry(.12, .02, 8, 24), '#e8343a', .16, .2, .03)); return rot(g, -.1, -.3, -.08); },
+  tho() { const g = G(); add(g, O(rb(.17, .82, .1, '#9aa5b5', 0, .35, 0, .05), .022), O(M(new THREE.TorusGeometry(.17, .075, 10, 24, 4.6), '#9aa5b5', 0, .88, 0), .02), rb(.13, .42, .13, '#e8343a', 0, .2, 0, .05)); g.children[1].rotation.z = 2.4; return rot(g, 0, -.2, -.65); }
+};
+window.GUESTS = Object.keys(GUESTS); window.ITEMS = Object.keys(ITEMS);
+window.draw = (kind, name, mood) => {
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#ffd9b0', 1.25)); const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(3, 6, 5); sc.add(sun);
+  let cam;
+  if (kind === 'guest') { guest(name, mood, sc); const H = 2.1, hw = H / 2 * innerWidth / innerHeight; cam = new THREE.OrthographicCamera(-hw, hw, H / 2, -H / 2, .1, 50); cam.position.set(0, 1.75, 8); cam.lookAt(0, .98, 0); }
+  else {
+    let g = ITEMS[name](); const H = { v: 0 };
+    if (!g) { const c = abao('somi', sc); c.blink = 9; c.idle = 0; tick(c, 0); c.head.rotation.set(0, 0, -.07); c.armR.rotation.z = 2.5; c.armR.rotation.x = 0; c.mouth.scale.set(1.4, 1.5, 1); c.root.rotation.y = -.2; cam = new THREE.OrthographicCamera(-.66, .66, .66, -.66, .1, 50); cam.position.set(.1, 1.55, 8); cam.lookAt(.1, 1.22, 0); }
+    else { sc.add(g); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), h = Math.max(s.x, s.y + s.z * .3) * (/^san/.test(name) ? .42 : .56) + .02; cam = new THREE.OrthographicCamera(-h, h, h, -h, .1, 50); cam.position.set(c.x, c.y + 2.6, c.z + 7); cam.lookAt(c); }
+  }
+  R.render(sc, cam); return cv.toDataURL('image/png');
+};
+window.__ready = true;
+</script></body></html>
