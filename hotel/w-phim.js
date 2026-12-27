@@ -148,10 +148,20 @@ export function taoPhim(env) {
   const an = c => { c.root.visible = false; c.target = null; c.path = []; c.sit = false; c.act = null; c.nam = 0; c.speed = 0; c.wave = c.joy = c.sad = c.bow = c.noi = 0; c.cuchi = null; c.cui = c.nghieng = 0; c.nhinToi = null; c.nhin = c.nhinDau = null; datMat(c, 'thuong'); };
 
   const nq = new V3();
-  function nhinTheo(c, dt) {   // góc từ mặt tới người được nhìn, trong hệ của thân; quá 70° thì chỉ liếc hết cỡ
-    const a = c.nhinToi, d = typeof a === 'string' ? dien[a] : null; if (typeof a === 'string') { if (!d || !d.root.visible) return; d.head.getWorldPosition(nq); nq.y += .28 * d.root.scale.y; } else nq.set(a[0], a[1], a[2]);
+  /** không dặn gì thì diễn viên tự nhìn: người nghe nhìn người nói, người nói nhìn người gần nhất trước mặt */
+  function tuNhin(c) {
+    if (!may || !may.vao.includes(c.id) || c.speed > .3) return null; if (F.noi && F.noi !== c.id && dien[F.noi] && dien[F.noi].root.visible && dien[F.noi].root.position.distanceTo(c.root.position) < 5) return F.noi;
+    let g = null, d0 = 4.2; for (const id in dien) { const o = dien[id]; if (o === c || !o.root.visible || o.root.parent !== c.root.parent) continue; const d = o.root.position.distanceTo(c.root.position); if (d > d0) continue; let a = Math.atan2(o.root.position.x - c.root.position.x, o.root.position.z - c.root.position.z) - c.face; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) < 1.7) { d0 = d; g = id; } } return g;
+  }
+  /** diễn viên đứng "mở" về phía máy quay như trên sân khấu: thân xoay bớt ra ngoài để thấy mặt, mắt vẫn nhìn bạn diễn */
+  function moMay(c, dt) {
+    let k = 0; if (may && may.vao.includes(c.id) && !c.nam && c.speed < .2 && !c.path.length && !c.target) { c.root.getWorldPosition(nq); const dx = cam.position.x - nq.x, dz = cam.position.z - nq.z; if (dx * dx + dz * dz < 130) { let a = Math.atan2(dx, dz) - c.face - (c.o === 'thuyen' ? thuyen.g.rotation.y : 0); a = Math.atan2(Math.sin(a), Math.cos(a)); k = Math.abs(a) < 2.5 ? clamp(a * .62, -.98, .98) : 0; } }
+    c.mo = c.mo == null || may && may.moi ? k : c.mo + (k - c.mo) * (1 - Math.exp(-dt * 4)); c.hips.rotation.y = c.mo;
+  }
+  function nhinTheo(c, dt, ai) {   // góc từ mặt tới người được nhìn, trong hệ của thân; quá 70° thì chỉ liếc hết cỡ
+    const a = ai, d = typeof a === 'string' ? dien[a] : null; if (typeof a === 'string') { if (!d || !d.root.visible) return; d.head.getWorldPosition(nq); nq.y += .28 * d.root.scale.y; } else nq.set(a[0], a[1], a[2]);
     c.torso.worldToLocal(nq); nq.y -= .76; const g = Math.atan2(nq.x, nq.z), l = Math.atan2(nq.y, Math.hypot(nq.x, nq.z)), k = 1 - Math.exp(-dt * 14), n = c.nhin || (c.nhin = { x: 0, y: 0 }), h = c.nhinDau || (c.nhinDau = { x: 0, y: 0 });
-    h.y += (clamp(g, -.85, .85) * .72 - h.y) * (1 - Math.exp(-dt * 5)); h.x += (clamp(-l, -.45, .5) * .7 - h.x) * (1 - Math.exp(-dt * 5)); n.x += (clamp((g - h.y) * 1.9, -1, 1) - n.x) * k; n.y += (clamp((l + h.x) * 1.9, -.9, .9) - n.y) * k;
+    h.y += (clamp(g, -.95, .95) * (c.mo ? .34 : .72) - h.y) * (1 - Math.exp(-dt * 5)); h.x += (clamp(-l, -.45, .5) * .7 - h.x) * (1 - Math.exp(-dt * 5)); n.x += (clamp((g - h.y) * 1.7, -1, 1) - n.x) * k; n.y += (clamp((l + h.x) * 1.9, -.9, .9) - n.y) * k;
   }
   function buocMay(dt) {
     if (!may) return; may.t = Math.min(may.d || 1, may.t + dt); const k = may.d ? may.kieu === 'deu' ? may.t / may.d : easeIO(may.t / may.d) : 1;
@@ -188,13 +198,14 @@ export function taoPhim(env) {
     for (const id in dien) { const c = dien[id]; if (!c.root.visible) continue;
       if (c.target || c.path.length) { const xong = walk(c, dt, c.spd || 1.7, false); if (xong && c.xong) { const f = c.xong; c.xong = null; c.speed = 0; f(); } }
       else { c.speed = 0; if (c.huong != null) faceTo(c, c.huong, dt); }
-      if (c.nhinToi) nhinTheo(c, dt); else if (c.nhinDau) c.nhin = c.nhinDau = null;
+      const ai = c.nhinToi || tuNhin(c); if (ai && c.act !== 'phone' && c.act !== 'docthu' && !(c.bow > 0) && !(c.sad > 0)) nhinTheo(c, dt, ai); else if (c.nhinDau) c.nhin = c.nhinDau = null;
+      moMay(c, dt);
       if (c.kind === 'abao') castTick(c, dt); else pose(c, dt);
       if (c.nam) { c.root.rotation.set(-Math.PI / 2, 0, 0); c.legL.rotation.x = c.legR.rotation.x = c.goiL.rotation.x = c.goiR.rotation.x = 0; } else if (c.root.rotation.x) c.root.rotation.set(0, c.face, 0);
       if (c.nhay > 0) { c.nhay -= dt; c.root.position.y = (c.y0 || 0) + Math.abs(Math.sin(c.nhay * 9)) * .3; if (c.nhay <= 0) c.root.position.y = c.y0 || 0; } }
     for (const d of den) { d.t += dt; if (d.t < 0) continue; d.g.visible = true; d.g.position.y = d.y0 + d.t * d.v; d.g.position.x = d.x0 + Math.sin(d.t * .5 + d.ph) * .7; d.g.rotation.y = Math.sin(d.t * .3 + d.ph) * .5; }
     if (F.phao > 0) { F.phao -= dt; F.phaoT = (F.phaoT || 0) - dt; if (F.phaoT <= 0) { F.phaoT = .28 + Math.random() * .4; const o = F.phaoO; burst(o.x + (Math.random() - .5) * o.r * 2, o.y + (Math.random() - .5) * o.r * .7, o.z + (Math.random() - .5) * 8, ['#ff7fa0', '#FFD91F', '#7fd6ff', '#7fffb0', '#ff5a5a', '#ffffff'][(Math.random() * 6) | 0], env.low() ? 18 : 34, 6.5); if (F.khiNo) F.khiNo(); } }
-    buocMay(dt);
+    if (may) may.moi = false; buocMay(dt);
     const p = phong && phong.g.visible; if (p) { const d = env.dark(), t = F.denPhong; phong.veTroi(d, F.mua > .3, F.chop > .4); phong.chao.emissiveIntensity = t ? .9 : .05; phong.quang.material.opacity = t ? .55 + d * .35 : 0; if (phong.rung > 0) { phong.rung -= dt; phong.ong.rotation.z = Math.sin(T * 50) * .12; phong.ong.position.y = .17 + Math.abs(Math.sin(T * 40)) * .02; } else { phong.ong.rotation.z = 0; } }
     mua.visible = F.mua > .04 && !p; if (mua.visible) { mua.material.opacity = .62 * F.mua; roiMua(dt); }
     vom.position.copy(cam.position); sao.position.copy(cam.position);
@@ -205,6 +216,7 @@ export function taoPhim(env) {
     if (F.mua > 0) { o.hemi.intensity *= 1 - F.mua * .12; o.sun.intensity *= 1 - F.mua * .5; }
     if (p) { o.hemi.intensity = lerp(1.35, F.denPhong ? .95 : .55, env.dark()); o.sun.intensity = lerp(1.35, .25, env.dark()); o.lamp.position.set(PHONG.x - .3, PHONG.y + 1.35, PHONG.z - 1.1); o.lamp.intensity = F.denPhong ? lerp(.35, 2.1, env.dark()) : 0; o.lamp.distance = 15; }
     else o.lamp.position.set(5, 3, 4.2);
+    if (o.fill && may) { const ph = new V3().setFromMatrixColumn(cam.matrixWorld, 0), l = may.l1; o.fill.position.set(cam.position.x - l.x, 0, cam.position.z - l.z).normalize().multiplyScalar(6).addScaledVector(ph, -3.4).setY(3.2); if (o.fill.target.position.lengthSq()) o.fill.target.position.set(0, 0, 0); o.fill.color.set(p && F.denPhong ? '#ffdcae' : env.dark() > .5 ? '#ffe2c8' : '#fff2e2'); o.fill.intensity = lerp(.75, 1.15, env.dark()) * (p ? .85 : 1); }
     if (F.chop > 0) { o.hemi.intensity += F.chop * 1.5; }
   }
   const v = a => new V3(a[0], a[1], a[2]);
@@ -214,7 +226,9 @@ export function taoPhim(env) {
     mo() { F.bat = true; root.visible = true; },
     dong() { F.bat = false; root.visible = false; P.xoa(); F.mua = F.muaDen = F.chop = F.phao = 0; may = null; },
     /** dọn cảnh: ẩn mọi diễn viên, thuyền, xe, phòng */
-    xoa() { for (const id in dien) { an(dien[id]); dien[id].xong = null; } if (thuyen) thuyen.g.visible = false; if (xe) xe.g.visible = false; if (phong) phong.g.visible = false; for (const d of den) root.remove(d.g); den = []; hen = []; F.cua = 0; F.denPhong = 0; F.phao = 0; F.khiNo = null; },
+    xoa() { for (const id in dien) { an(dien[id]); dien[id].xong = null; } if (thuyen) thuyen.g.visible = false; if (xe) xe.g.visible = false; if (phong) phong.g.visible = false; for (const d of den) root.remove(d.g); den = []; hen = []; F.cua = 0; F.denPhong = 0; F.phao = 0; F.khiNo = null; F.noi = null; },
+    /** ống kính cho hậu kỳ: lấy nét vào người trong khung, cảnh càng gần phông càng nhoè */
+    ongKinh() { let d = 0, n = 0; const q = new V3(); if (may) for (const id of may.vao) { const c = dien[id]; if (!c || !c.root.visible) continue; c.head.getWorldPosition(q); q.applyMatrix4(cam.matrixWorldInverse); if (q.z < -.4) { d = Math.max(d, -q.z); n++; } } if (!n && may) d = cam.position.distanceTo(may.l1); return { net: d + .35, xoa: n ? 1 - sstep(8, 16, d) : d < 5 ? .7 * (1 - sstep(3.5, 5, d)) : 0, xua: F.xua ? 1 : 0 }; },
     phong(on, bui, sang) { if (!phong) phong = dungPhong(root); phong.g.visible = !!on; phong.bui.visible = !!bui; F.denPhong = sang == null ? 1 : sang; return PHONG; },
     thuyen(x, z, goc, vt) { if (!thuyen) thuyen = dungThuyen(root); thuyen.g.visible = true; thuyen.g.position.set(x, 0, z); thuyen.g.rotation.y = (goc || 0) * RAD; thuyen.v = vt || 0; },
     xe(x, dich, z) { if (!xe) xe = dungXe(root); xe.g.visible = true; xe.g.position.set(x, 0, z || 13.0); xe.dich = dich; },
@@ -228,11 +242,11 @@ export function taoPhim(env) {
     /** nhìn theo một người (hoặc điểm): mắt liếc trước, đầu quay theo sau */
     nhin(id, ai) { vai(id).nhinToi = ai || null; },
     /** mở miệng nói trong `giay` giây; ds là khẩu hình theo pinyin (phim.js tính) */
-    noi(id, giay, ds) { const c = vai(id); c.noi = giay; if (ds) datHinh(c, ds, giay); }, imNoi(id) { const c = vai(id); c.noi = 0; if (c.guong) c.guong.hinh = null; },
+    noi(id, giay, ds) { const c = vai(id); F.noi = id; c.noi = giay; if (ds) datHinh(c, ds, giay); }, imNoi(id) { const c = vai(id); F.noi = null; c.noi = 0; if (c.guong) c.guong.hinh = null; },
     tim(id, n) { const c = vai(id), p = c.root.getWorldPosition(new V3()); hearts(p.x, p.y + 1.7, p.z, n || 5); },
     lapLanh(x, y, z, n) { sparkles(x, y, z, n || 14, .7, .3); },
     giay(x, y, z, n) { confetti(x, y, z, n || 60, 1.4); },
-    may(p, l, fov, o = {}) { const p0 = v(p), l0 = v(l), of = o.phong ? PHONG : null; if (of) { p0.add(of); l0.add(of); } const p1 = o.p ? v(o.p) : p0.clone(), l1 = o.l ? v(o.l) : l0.clone(); if (of) { if (o.p) p1.add(of); if (o.l) l1.add(of); } may = { p0, l0, p1, l1, f0: fov || 34, f1: o.fov || fov || 34, d: o.s || 0, t: 0, lac: o.lac == null ? 1 : o.lac, kieu: o.kieu, vao: o.vao || [], ong: null, theo: o.theo ? vai(o.theo) : null, tren: o.tren === 'thuyen' ? thuyen : null, phong: !!o.phong }; F.S = o.S || 16; buocMay(0); },
+    may(p, l, fov, o = {}) { const p0 = v(p), l0 = v(l), of = o.phong ? PHONG : null; if (of) { p0.add(of); l0.add(of); } const p1 = o.p ? v(o.p) : p0.clone(), l1 = o.l ? v(o.l) : l0.clone(); if (of) { if (o.p) p1.add(of); if (o.l) l1.add(of); } may = { p0, l0, p1, l1, f0: fov || 34, f1: o.fov || fov || 34, d: o.s || 0, t: 0, lac: o.lac == null ? 1 : o.lac, kieu: o.kieu, vao: o.vao || [], ong: null, moi: true, theo: o.theo ? vai(o.theo) : null, tren: o.tren === 'thuyen' ? thuyen : null, phong: !!o.phong }; F.S = o.S || 16; buocMay(0); },
     lia(p, l, s, fov, vao) { if (!may) return; if (vao) may.vao = vao; const k = may.d ? easeIO(may.t / may.d) : 1, of = may.phong ? PHONG : null; may.p0 = may.p0.clone().lerp(may.p1, k); may.l0 = may.l0.clone().lerp(may.l1, k); may.f0 = lerp(may.f0, may.f1, k); may.p1 = v(p); may.l1 = v(l); if (of) { may.p1.add(of); may.l1.add(of); } may.f1 = fov || may.f0; may.d = s || 1; may.t = 0; },
     gio(h) { F.gio = h; }, datMua(k, ngay) { F.muaDen = k; if (ngay) F.mua = k; }, chop() { F.chop = 1; hen.push({ t: .32, f: () => { F.chop = .8; } }); }, rung(k) { F.rung = k || 1; },
     chuong(s) { if (phong) phong.rung = s || 2; }, denPhong(on) { F.denPhong = on ? 1 : 0; },
