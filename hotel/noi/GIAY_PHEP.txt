@@ -1,0 +1,5 @@
+Phần mềm và mô hình của người khác trong thư mục này
+- nghe-enc/dec/joi.onnx.gz, nghe-bang.txt: sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01 (k2-fsa, pkufool), Apache License 2.0. Nén gzip, không sửa.
+- ort.wasm.min.js, ort-wasm-simd.wasm.gz: onnxruntime-web 1.18.0 (Microsoft), MIT License.
+- fflate.min.js: fflate 0.8.4 (Arjun Barrett), MIT License.
+- tieng/*.mp3: đọc bằng Kokoro v1.0 (hexgrad), mô hình Apache License 2.0, qua sherpa-onnx.
