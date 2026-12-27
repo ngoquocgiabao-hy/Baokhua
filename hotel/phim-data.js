@@ -290,7 +290,7 @@
       { phim: [
         ['canh', 'pho', { gio: 15.2, dan: 0, tam: [-168, 0, -26] }], ['dat', 'abao', -167.6, -20, 40], ['dat', 'co', -166, -19.8, -30, { khongvali: 1 }], ['dat', 'ong', -164.6, -20.2, -60, { khongvali: 1 }],
         ['may', [-140, 16, 14], [-176, 1, -36], 40, { p: [-156, 7, 0], l: [-172, 1, -30], s: 6 }], ['ke', 'Bãi cọc Bạch Đằng, phía tây vịnh.'], ['may', [-165.8, 1.7, -12.8], [-166, 1.2, -20], 30], ['noi', 'ong', '他们为什么赢了？', 'tāmen wèishénme yíng le?', 'Vì sao họ thắng?'],
-        ['chon', 'Quân ta cắm cọc dưới sông, chờ nước rút. Trả lời sao?', [['因为他们很聪明！', 'yīnwèi tāmen hěn cōngming!', 'Vì họ rất mưu trí!'], ['因为他们很便宜！', 'yīnwèi tāmen hěn piányi!', 'Vì họ rất rẻ!']], ['"Vì họ rất rẻ." Ông khách tưởng bạn đang rao hàng.']], ['lam', 'ong', 'joy'], ['ke', 'Chiều xuống. Mây đen kéo về vịnh.']
+        ['chon', 'Quân ta cắm cọc dưới sông, chờ nước rút. Trả lời sao?', [['因为他们很聪明！', 'yīnwèi tāmen hěn cōngming!', 'Vì họ rất mưu trí!'], ['因为今天很热！', 'yīnwèi jīntiān hěn rè!', 'Vì hôm nay rất nóng!']], ['"Vì hôm nay rất nóng." Ông khách gật gù, lấy khăn lau mồ hôi.']], ['lam', 'ong', 'joy'], ['ke', 'Chiều xuống. Mây đen kéo về vịnh.']
       ] },
       { ca: 11 },
       { phim: [
