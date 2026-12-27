@@ -162,6 +162,7 @@ function dungHien(root) {
 }
 function sphG_(r) { return new THREE.SphereGeometry(r, 18, 12); }
 
+const DAU = .92;   // cả khuôn mặt cao .92 m: bảng che nửa dưới màn hình thì máy tự lùi để mặt không bị cắt trán
 /* ---------- góc máy: p vị trí, l nhìn vào, rong/cao: phần khung hình phải lọt (mét, tại chỗ nhìn) ---------- */
 export const MAY = {
   sepGan: { o: 'kho', p: [.10, 1.36, 2.55], l: [0, 1.25, 0], rong: 1.06, cao: 1.08, net: .3, troi: [-.16, 0, -.10], s: 9 },
@@ -203,7 +204,7 @@ export function moTruong(cv, o = {}) {
     if (!may) return; may.t += dt; const m = may.m, q = REDUCED ? 0 : may.t, k = 1 - Math.exp(-q / (m.s || 8) * 2.2); cam.position.copy(may.p).addScaledVector(may.tr, k);
     if (!REDUCED) { cam.position.x += Math.sin(q * .9) * .010 + Math.sin(q * 2.3) * .004; cam.position.y += Math.sin(q * 1.25 + 1) * .008; }
     if (lac > 0) { lac = Math.max(0, lac - dt); const g = lac * lac * .16; cam.position.x += Math.sin(T * 71) * g; cam.position.y += Math.cos(T * 63) * g; }
-    cam.lookAt(may.l); const d = cam.position.distanceTo(may.l), a = W / H; cam.aspect = a; cam.fov = 2 * Math.atan(Math.max(m.cao / 2, m.rong / 2 / a) / d) / RAD; if (chop > 0) { chop = Math.max(0, chop - dt * 2.6); cam.fov *= 1 - chop * chop * .10; }
+    cam.lookAt(may.l); const d = cam.position.distanceTo(may.l), a = W / H; cam.aspect = a; cam.fov = 2 * Math.atan(Math.max(m.cao / 2, m.rong / 2 / a, DAU / 2 / Math.max(.22, 1 - lech * 2)) / d) / RAD; if (chop > 0) { chop = Math.max(0, chop - dt * 2.6); cam.fov *= 1 - chop * chop * .10; }
     /* phần dưới khung bị bảng lời che: đẩy cảnh lên */
     cam.setViewOffset(W, H, 0, H * lech, W, H); cam.updateProjectionMatrix(); may.d = d;
   }

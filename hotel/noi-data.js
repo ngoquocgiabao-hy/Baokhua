@@ -61,7 +61,7 @@
     /* ba cảnh ngắn để phim "Bức thư phòng 203" gọi trong khung: noi.html?in=1&canh=chao | quaylai | venha
        truoc / sau: lời dẫn bằng tiếng Việt [ai nói, câu, nét mặt, cử chỉ, góc máy]; ai = 'ke' là lời kể */
     chao: { ten: 'Chào khách', ngan: true, zh: '你好', py: 'nǐ hǎo', vi: 'xin chào', nen: 'phim/tap1.webp', noi: 'hien', nv: [['toi', 'abao', .48, 0, -38], ['co', 'co', -.46, 0, 40, { vali: 1 }]], mo: 'Khách vừa bước vào sảnh. Chào khách bằng giọng của bạn.', luot: [
-      { nhac: 'Khách vừa bước vào. Chào khách đi.', chon: [{ id: 'c1', zh: '你好！', py: 'Nǐ hǎo!', vi: 'Xin chào!', y: 2, dap: { a: 'rc1', ai: 'co', zh: '你好！我叫小雨。', py: 'Nǐ hǎo! Wǒ jiào Xiǎoyǔ.', vi: 'Chào bạn! Mình là Tiểu Vũ.' } }] },
+      { nhac: 'Khách vừa bước vào. Chào khách đi.', chon: [{ id: 'c1', zh: '你好！', py: 'Nǐ hǎo!', vi: 'Xin chào!', y: 2, dap: { a: 'rc1', ai: 'co', zh: '你好！请问有房间吗？', py: 'Nǐ hǎo! Qǐngwèn yǒu fángjiān ma?', vi: 'Chào bạn! Cho mình hỏi còn phòng không?' } }] },
       { nhac: 'Khách nhận chìa khoá, quay đi. Chào tạm biệt.', chon: [{ id: 'c2', zh: '再见！', py: 'Zàijiàn!', vi: 'Hẹn gặp lại!', y: 2, dap: { a: 'rc2', ai: 'co', zh: '明天见！', py: 'Míngtiān jiàn!', vi: 'Mai gặp nhé!' } }] } ] },
     quaylai: { ten: 'Câu bà nhớ hơn hai mươi năm', ngan: true, zh: '我一定回来', py: 'wǒ yídìng huílái', vi: 'cháu nhất định quay lại', nen: 'phim/tap9.webp', noi: 'hien', nv: [['toi', 'abao', .48, 0, -38], ['ba', 'ba', -.42, 0, 40]], mo: 'Câu cậu Lâm hét trên tàu, bà nhớ mà không hiểu. Hôm nay bạn nói được rồi.', luot: [
       { truoc: [['ba', 'Câu cậu ấy hét trên tàu, bà nhớ hơn hai mươi năm rồi.', 'nghi', 'omnguc', 'hienKia'], ['ba', 'Cháu nói lại cho bà nghe thử xem.', 'hien', 'dua', 'hienHai']],

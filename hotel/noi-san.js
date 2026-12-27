@@ -48,7 +48,7 @@
       no(id) { if (!S || !S.nv[id]) return; const r = S.nv[id].root.position; S.no(r.x, 1.75, r.z + .2); },
       hang(k) { if (S) S.truong('kho').hangVe(k); }, xe(k) { if (S) { const t = S.truong('duong'); t.xong(k); t.chay(k); } },
       /** ảnh tĩnh từ cảnh: vẽ một khung w×h rồi trả canvas */
-      anh(may, w, h, d = {}) { if (!S) return null; ban = true; const t = S.may; S.co(w, h, 1); S.che(0); if (d.truoc) d.truoc(S); S.quay(may, { lai: 1 }); for (let i = 0; i < (d.buoc || 24); i++) S.buoc(.05); const nv = S.nv[d.ai || 'sep']; if (nv && nv.guong) { nv.guong.cT = 0; nv.guong.chop = 9; S.buoc(.001); } S.ve(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0, w, h); ban = false; if (t) S.quay(t, { lai: 1 }); co(); return c; },
+      anh(may, w, h, d = {}) { if (!S) return null; ban = true; const t = S.may; S.co(w, h, 1); S.che(d.che || 0); if (d.truoc) d.truoc(S); S.quay(may, { lai: 1 }); for (let i = 0; i < (d.buoc || 24); i++) S.buoc(.05); const nv = S.nv[d.ai || 'sep']; if (nv && nv.guong) { nv.guong.cT = 0; nv.guong.chop = 9; S.buoc(.001); } S.ve(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0, w, h); ban = false; if (t) S.quay(t, { lai: 1 }); co(); return c; },
       giu(k) { ban = k; if (!k) { truoc = performance.now(); co(); } }, canvas: cv, hinhMau, hinhViet, tatHan
     };
     return o;
