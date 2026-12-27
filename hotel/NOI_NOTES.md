@@ -1,0 +1,39 @@
+# Cảnh nói 开口说 (kāikǒu shuō) · "Sếp gọi lúc 7:30"
+
+Bảo 27/12: vẫn làm app, phải khác biệt, phải hơn app lớn, phải bán được, và kết hợp cả hai hướng. Hướng đã chọn: một app, cửa vào là game và phim, lõi là mở miệng nói với sếp Trung, khách Trung, đầu ra là "kết quả nói".
+Trạng thái: chạy trên nhánh riêng, CHƯA đăng, chờ Bảo "duyệt đăng". Trang để `noindex`, chưa có nút nào trong game dẫn tới.
+
+## Người học thấy gì
+Điện thoại đổ chuông lúc 7:30, Quản lý Vương 王经理 (Wáng jīnglǐ) hỏi vì sao hàng trễ. Sáu lượt, mỗi lượt hiện hai câu trả lời, người học **nói to một câu**, không phải chạm chọn. Máy tự nhận ra họ nói câu nào, chấm từng chữ (âm đầu, vần, thanh), vẽ đường giọng của họ chồng lên giọng mẫu. Sếp phản ứng theo câu đã chọn: "không biết" thì nổi nóng, hẹn giờ rõ thì dịu lại. Nói không ra thì sếp hỏi lại 你说什么？ (nǐ shuō shénme). Cuối cuộc gọi có điểm nói, câu hay nhất, ba chữ nên sửa trước (bấm Sửa để nói lại), cách xử lý việc, ảnh 1080×1920 để khoe.
+Điểm = 65% điểm nói các câu + 25% xử lý việc + 10% phản xạ. Gọi là "kết quả nói", không gọi là chứng chỉ.
+
+## Máy chấm chạy trên điện thoại người học
+Không máy chủ, không tốn tiền theo lượt, giọng không rời khỏi máy. Lần đầu tải khoảng 6,7 MB, lưu lại trong bộ nhớ trình duyệt (`bk-noi-may-1`), lần sau mở là có.
+1. `noi-core.js`: đổi về 16 kHz, 80 dải mel, bộ nghe zipformer 3,3 triệu tham số (tính ngay trong lúc người ta nói), trải câu đúng lên tiếng nói, xác suất từng âm đầu, vần.
+2. Hai lớp nghe thanh (`noi/thanh.bin`, 92 KB) do mình dạy: bộ nghe gốc hay tự sửa hộ thanh sai theo ngữ cảnh nên cần lớp chỉ nghe cao độ. Cách dạy: `tools/noi/day-thanh/`.
+3. `diemCau()` và `NGUONG`: đổi xác suất ra điểm và lỗi. Muốn chấm gắt hay nhẹ hơn thì sửa `NGUONG`.
+4. `tin` trong `noi/mau.js`: chữ nào giọng chuẩn mà máy còn chấm nhầm thì không bắt lỗi người học.
+
+### Đo được (giọng đọc máy, 27/12)
+- 8 giọng chuẩn × 15 câu: nhận đúng câu 120/120. Bắt nhầm lỗi ở chữ đúng: 2,1% (7 giọng; giọng thứ 8 đọc thanh không chuẩn nên bỏ). Con số này hơi đẹp vì độ tin cũng đo trên chính 7 giọng đó.
+- 129 câu cố ý sai một thanh: bắt được 74% ở những chữ máy tin được, 58% tính hết. Bộ nghe gốc chỉ khoảng 24%, ở mức báo nhầm 5%.
+- 29 người nói để riêng khi dạy: báo nhầm 5% thì bắt được 61 tới 64% lỗi thanh.
+- **Chưa đo trên người Việt thật.** Việc cần làm trước khi bán: 10 người nói thử, Bảo nghe lại và so với máy.
+
+## Tệp
+- `noi.html` giao diện · `noi-ui.js` cuộc gọi, micro, kết quả · `noi-data.js` lời thoại · `noi-may.js` Worker · `noi-core.js` máy chấm
+- `noi/`: mô hình `.gz`, `sep.webp` (3 mặt × 5 miệng), `tieng/*.mp3`, `mau.js`, `GIAY_PHEP.txt`
+
+## Thêm cảnh mới
+1. Viết lời trong `noi-data.js` (câu khéo đứng đầu mỗi lượt). 2. `python3 tools/noi/tieng.py <kokoro>` đọc giọng. 3. `… --tin <thư mục>` rồi `node tools/noi/do-tin.js <thư mục>`. 4. `node tools/noi/mau.js`. 5. `node tools/test/noi-data.js --in` để người soát đọc.
+Vẽ lại sếp: `tools/noi/sep.html`, xuất bằng `node tools/noi/sep.js`.
+
+## Ghép vào phim "Bức thư phòng 203"
+Mở trong khung: `noi.html?in=1&canh=chao` (Tập 1, chào khách: 你好 nǐ hǎo, 再见 zàijiàn) và `noi.html?in=1&canh=venha` (Tập 12: 欢迎回家 huānyíng huí jiā). Khung phải có `allow="microphone"`. Trang gửi `{type:'bk-xiao', kind:'done', coins, pts, room:'noi-<mã>'}`, `{kind:'noi', canh, diem}` (0 tới 100) rồi `{kind:'close'}`. Có nút "Để sau"; không có micro thì chơi bằng cách chạm nên phim không bao giờ bị kẹt.
+Khi ghép cần sửa ở phía game: `#evtFrame` thêm `allow="microphone"`; `sw.js` bỏ qua `/noi/*.gz` (trang tự lưu rồi, khỏi lưu hai lần).
+
+## Kiểm
+`node tools/test/noi-data.js` · `node tools/test/noi.js tools/test/out 390 844` (thêm `--giong <thư mục wav>` để đóng vai người nói sai) · `node tools/test/noi-loi.js tools/test/out` (chặn micro, nói câu khác, im lặng, mất mạng, trong khung phim).
+
+## Chưa kiểm được
+Điện thoại thật (iPhone, Android máy yếu), giọng người Việt thật, tai nghe có micro, chỗ ồn.
