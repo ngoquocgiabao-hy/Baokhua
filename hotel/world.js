@@ -509,7 +509,7 @@ function buildExtras() {
 let swim = null;
 function buildSwimmer() {
   const g = new THREE.Group(); g.name = 'abao-swim'; g.position.set(-3, 0, 31); dyn.add(g);   // tools/cast tắt bằng userData.off khi tự dựng cảnh
-  const c = abao('phao', g); c.swim = true; c.root.position.y = -.85; c.face = .8; c.root.rotation.y = .8;
+  const c = abao('phao', g); c.swim = true; c.root.position.y = -.74; c.face = .8; c.root.rotation.y = .8;
   c.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
   swim = { g, c, rip: ripples(g, 0, 0, -.28), ph: 0, waveT: 3 };
 }

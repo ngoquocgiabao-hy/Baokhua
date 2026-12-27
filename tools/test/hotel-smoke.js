@@ -39,10 +39,10 @@ const SEED = { lv: 1, tut: 'done', intro: true, coins: 300, pts: 60, star: 2, se
   res.xiaoOpen = await p.evaluate(() => !document.getElementById('evt').hidden);
   await p.evaluate(() => document.getElementById('evtClose').click()); await p.waitForTimeout(600);
   res.xiaoClosed = await p.evaluate(() => document.getElementById('evt').hidden && !__hotel.Xiao.open);
-  /* người mới: vào thẳng phim Tập 1 (bức thư), không có trang giới thiệu */
+  /* người mới: vào thẳng phim Tập 1 (màn tên phim), không có trang giới thiệu */
   await p.goto('http://127.0.0.1:8765/404.html'); await p.evaluate(() => localStorage.clear());
   await p.goto('http://127.0.0.1:8765/hotel/'); await p.waitForTimeout(6000);
-  res.newUser = await p.evaluate(() => !!document.querySelector('.ph:not([hidden]) .thu'));
+  res.newUser = await p.evaluate(() => !!document.querySelector('.ph:not([hidden]) .ph-ten .ph-nut'));
   await p.screenshot({ path: `${OUT}/hotel-new-${W}.png` });
   res.errs = errs; res.ext = ext;
   res.ok = res.served >= 4 && res.coins[1] > res.coins[0] && !res.hscroll && res.menu.includes('pmXiao') && !res.menu.includes('../tone10s.html') && /bừa bộn/.test(res.evTitle) && res.xiaoOpen && res.xiaoClosed && res.newUser && !errs.length && !ext.length;
