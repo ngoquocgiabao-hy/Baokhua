@@ -4,3 +4,4 @@ Phần mềm và mô hình của người khác trong thư mục này
 - fflate.min.js: fflate 0.8.4 (Arjun Barrett), MIT License.
 - tieng/*.mp3: đọc bằng Qwen3-TTS-12Hz-1.7B-CustomVoice (Alibaba Qwen), mô hình Apache License 2.0; giọng có sẵn của bộ (uncle_fu, serena, vivian), không bắt chước giọng người thật nào.
 - sep.webp: chụp từ nhân vật 3D của Bảo Khựa (noi-canh.js), không phải ảnh AI.
+- tieng/v-*.mp3: tiếng Việt của bà và người kể, đọc bằng VieNeu-TTS v3 Turbo (Phạm Nguyễn Ngọc Bảo, https://github.com/pnnbao97/VieNeu-TTS), Apache License 2.0, giọng có sẵn "Quỳnh Anh" đã chỉnh cho lớn tuổi (tools/noi/viet.py). Tác giả bộ giọng ghi rõ người cho giọng đã đồng ý và được dùng cho sản phẩm bán. Là giọng máy.

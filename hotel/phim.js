@@ -12,7 +12,9 @@ window.taoPhimUI = function (A) {
   const st = () => { const S = A.S; if (!S.phim || typeof S.phim !== 'object') S.phim = {}; const p = S.phim; p.xong = p.xong || {}; p.thu = p.thu || {}; return p; };
   const xong = n => !!st().xong[n], docDuoc = () => THU.filter((_, i) => st().thu[i + 1]).length;
   /** tập nên xem: tập đang dở, không thì tập đầu tiên chưa xong (0 = đã xem hết) */
-  const tapKe = () => { for (let n = 1; n <= N; n++) if (!xong(n)) return n; return 0; };
+  /** số tập đang chiếu: các tập sau còn lời cũ nên để "đang quay". Quay xong tập nào thì tăng số này (tập kiểm và bản chơi thử đặt window.BK_CHIEU = 12) */
+  const CHIEU = Math.min(N, +window.BK_CHIEU || 1), dangChieu = n => n <= CHIEU || xong(n);
+  const tapKe = () => { for (let n = 1; n <= CHIEU; n++) if (!xong(n)) return n; return 0; };
   const moKhoa = n => A.partFree(A.STORY[n - 1].part);
   const zh = s => `<span lang="zh-CN">${esc(s)}</span>`;
   const el = (c, h, t = 'div') => { const e = document.createElement(t); e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -63,7 +65,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
 .ph-mo{position:relative;height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .ph-tap{position:relative;border-radius:18px;overflow:hidden;background:#16213f}.ph-tap img{display:block;width:100%;height:210px;object-fit:cover}.ph-tap .c{padding:12px 14px 14px}.ph-tap h3{font-size:21px;font-weight:900;line-height:1.25}.ph-tap h3 small{display:block;font-size:14px;font-weight:700;color:#FFD91F}.ph-tap p{font-size:16px;line-height:1.45;margin-top:4px}
 .ph-kq{text-align:center;padding:4px 0 12px}.ph-kq h2{font-size:25px;font-weight:900}.ph-kq p{font-size:16px;line-height:1.45}.ph-cham12{display:flex;gap:4px;justify-content:center;margin:10px 0 2px}.ph-cham12 i{flex:1;max-width:30px;height:9px;border-radius:5px;background:#2b3a63}.ph-cham12 i.x{background:#FFD91F}
-.ph-tapds{display:grid;gap:9px;margin-top:12px}.ph-tapds button{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;background:#16213f;color:#fff;font:inherit;text-align:left;padding:8px;min-height:72px;cursor:pointer}.ph-tapds img{width:78px;height:62px;border-radius:9px;object-fit:cover;flex:none}.ph-tapds .kh img{filter:grayscale(1) brightness(.5)}.ph-tapds b{display:block;font-size:16.5px;line-height:1.25}.ph-tapds small{display:block;font-size:13.5px;color:#bcd0f5;line-height:1.35}.ph-tapds .n{flex:1}.ph-tapds u{text-decoration:none;font-size:20px;padding-right:6px}.ph-tapds .dang{outline:2.5px solid #FFD91F}
+.ph-tapds{display:grid;gap:9px;margin-top:12px}.ph-tap img.quay{filter:saturate(.35) brightness(.72)}.ph-dq{font:700 12.5px/1.2 var(--UIF,system-ui);color:#9db1da;white-space:nowrap}.ph-tapds button{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;background:#16213f;color:#fff;font:inherit;text-align:left;padding:8px;min-height:72px;cursor:pointer}.ph-tapds img{width:78px;height:62px;border-radius:9px;object-fit:cover;flex:none}.ph-tapds .kh img{filter:grayscale(1) brightness(.5)}.ph-tapds b{display:block;font-size:16.5px;line-height:1.25}.ph-tapds small{display:block;font-size:13.5px;color:#bcd0f5;line-height:1.35}.ph-tapds .n{flex:1}.ph-tapds u{text-decoration:none;font-size:20px;padding-right:6px}.ph-tapds .dang{outline:2.5px solid #FFD91F}
 .ph-ten{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;padding:0 22px;display:flex;flex-direction:column;align-items:center;gap:4px}.ph-ten b{font-size:clamp(34px,10.5vw,52px);font-weight:900;line-height:1.08;text-shadow:0 4px 26px rgba(0,0,0,.6)}.ph-ten span{font-size:24px;color:#FFD91F;letter-spacing:.12em;margin-top:6px}.ph-ten i{font-style:normal;font-size:15px;color:#cfe0ff}.ph-ten p{font-size:18px;line-height:1.4;max-width:22em;margin:12px 0 16px;text-wrap:balance}.ph-ten .ph-nut{width:min(340px,100%)}.ph-ten small{font-size:14px;color:#bcd0f5;margin-top:8px}
 .ph-bb .z.kin{letter-spacing:.06em}
 .ph-khung{position:absolute;left:50%;top:44%;width:min(290px,74vw);transform:translate(-50%,-50%) rotate(-3deg);background:#fffdf5;color:#231a2b;padding:10px 10px 12px;border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:5;text-align:center;animation:phA .5s cubic-bezier(.2,1.3,.4,1)}@keyframes phA{from{transform:translate(-50%,-30%) rotate(8deg) scale(.7);opacity:0}}.ph-khung img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:sepia(.45) contrast(1.04)}.ph-khung b{display:block;font-size:26px;margin-top:6px}.ph-khung i{font-style:normal;color:#1E5AA8;font-weight:700}
@@ -296,10 +298,11 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   /* ---------- hết tập ---------- */
   function hetTap(n, moi) {
     return new Promise(r => {
-      const c = A.STORY[n - 1], sau = n < N ? n + 1 : 0, t2 = sau && TAP[sau - 1], can = sau && !moKhoa(sau);
+      const c = A.STORY[n - 1], sau = n < N ? n + 1 : 0, t2 = sau && TAP[sau - 1], quay = sau && !dangChieu(sau), can = sau && !quay && !moKhoa(sau);
       man(`<div class="ph-kq"><h2>${sau ? `Hết tập ${n}` : 'Bạn đã đọc hết bức thư'}</h2><div class="ph-cham12">${THU.map((_, i) => `<i class="${st().thu[i + 1] ? 'x' : ''}"></i>`).join('')}</div><p>${sau ? `Đọc được <b>${docDuoc()}/${N}</b> dòng thư` : 'Mười hai dòng tiếng Trung, tự bạn đọc, không cần ai dịch.'}${moi && moi.thuong ? `${sau ? ' ·' : '<br>'} ${moi.thuong}` : ''}</p></div>
         <div class="ph-tu" style="margin:0 0 14px">${c.words.map((w, i) => `<button type="button" class="soi" data-w="${i}"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])}</i><em>${esc(w[2])}</em></button>`).join('')}</div>
-        ${sau ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt=""><div class="c"><h3><small>Tập ${sau} · ${zh(t2.zh)} ${esc(t2.py)}</small>${esc(t2.vi)}</h3><p>${esc(t2.moc)}</p></div></div>
+        ${quay ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt="" class="quay"><div class="c"><h3><small>Đang quay</small>Tập ${sau}. ${esc(t2.vi)}</h3><p>Trong lúc chờ, sếp Vương đang gọi cho bạn. Trả lời bằng chính giọng của mình nhé.</p></div></div>
+        <button type="button" class="ph-nut" data-r="noi">📞 Nghe máy, nói tiếng Trung</button>` : sau ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt=""><div class="c"><h3><small>Tập ${sau} · ${zh(t2.zh)} ${esc(t2.py)}</small>${esc(t2.vi)}</h3><p>${esc(t2.moc)}</p></div></div>
         <button type="button" class="ph-nut" data-r="sau">${can ? '🎫 Mở 6 tập cuối' : `▶ Xem tập ${sau}`}</button>` : `<div class="ph-tap"><img src="phim/ket.webp" alt=""></div><button type="button" class="ph-nut" data-r="thu">📜 Đọc lại bức thư</button>`}
         <div class="ph-hang"><button type="button" class="ph-nut p" data-r="khoe">📤 Khoe</button><button type="button" class="ph-nut p" data-r="ve">🏨 Khách sạn</button></div>`);
       tam.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => speak(c.words[+b.dataset.w][0].replace(/…/g, '，'), true); });
@@ -332,10 +335,10 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     return new Promise(r => {
       const ke2 = tapKe(); man(`<div class="ph-hang" style="grid-template-columns:1fr 48px;align-items:center"><div><h2 style="font-size:24px;font-weight:900;line-height:1.2">Bức thư phòng 203</h2><p style="font-size:14.5px;color:#bcd0f5">${zh('二零三号房的信')} èr líng sān hào fáng de xìn</p></div><button type="button" class="ph-lk" data-r="ve" aria-label="Về khách sạn" style="font-size:24px;text-decoration:none;padding:0">✕</button></div>
         <div style="margin-top:12px">${toThu(0)}</div><p class="ph-hoi">Đọc được ${docDuoc()}/${N} dòng<small>${docDuoc() ? 'Chạm dòng đã đọc để nghe và xem nghĩa' : 'Mỗi tập phim mở thêm một dòng'}</small></p>
-        <div class="ph-tapds">${TAP.map((t, i) => { const n = i + 1, x = xong(n), kh = !x && n !== ke2, the = !x && !moKhoa(n); return `<button type="button" data-t="${n}" class="${kh ? 'kh' : ''}${n === ke2 ? ' dang' : ''}"><img src="${anhTap(n)}" alt="" loading="lazy"><span class="n"><b>Tập ${n}. ${esc(t.vi)}</b><small>${zh(t.zh)} ${esc(t.py)}</small></span><u>${x ? '✓' : the ? '🎫' : n === ke2 ? '▶' : '🔒'}</u></button>`; }).join('')}</div>
+        <div class="ph-tapds">${TAP.map((t, i) => { const n = i + 1, x = xong(n), q = !dangChieu(n), kh = !x && n !== ke2, the = !x && !q && !moKhoa(n); return `<button type="button" data-t="${n}" class="${kh ? 'kh' : ''}${n === ke2 ? ' dang' : ''}"><img src="${anhTap(n)}" alt="" loading="lazy"><span class="n"><b>Tập ${n}. ${esc(t.vi)}</b><small>${zh(t.zh)} ${esc(t.py)}</small></span><u>${x ? '✓' : q ? '<small class="ph-dq">đang quay</small>' : the ? '🎫' : n === ke2 ? '▶' : '🔒'}</u></button>`; }).join('')}</div>
         <button type="button" class="ph-nut p" data-r="khoe">📤 Khoe bức thư</button><p style="font-size:13px;color:#9db1da;text-align:center;margin-top:12px;line-height:1.45">Truyện hư cấu. Luyện tập theo khung HSK, không phải đề thi chính thức.</p>`);
       ganThu(); tam.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { Snd.play('ui'); if (b.dataset.r === 'khoe') return khoe(); r(0); }; });
-      tam.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { const n = +b.dataset.t; Snd.play('ui'); if (!xong(n) && n !== ke2) { A.toast(moKhoa(n) ? `Xem tập ${n - 1} trước nhé` : 'Sáu tập cuối dùng thẻ tự học'); return; } r(n); }; });
+      tam.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { const n = +b.dataset.t; Snd.play('ui'); if (!xong(n) && n !== ke2) { A.toast(!dangChieu(n) ? `Tập ${n} đang quay, chưa chiếu` : moKhoa(n) ? `Xem tập ${n - 1} trước nhé` : 'Sáu tập cuối dùng thẻ tự học'); return; } r(n); }; });
     });
   }
 
@@ -359,12 +362,12 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   let ban = false;
   /** mở phim: n = tập (0 hay trống: tập nên xem) */
   async function xem(n) {
-    if (ban) return; n = n || tapKe() || 1; if (!moKhoa(n) && !xong(n)) { A.moThe(A.STORY[n - 1].part); return; }
+    if (ban) return; n = n || tapKe() || 1; if (!dangChieu(n)) { ds(); return; } if (!moKhoa(n) && !xong(n)) { A.moThe(A.STORY[n - 1].part); return; }
     ban = true; let kq = null; A.truoc();
-    try { for (;;) { kq = await chayTap(n); if (kq === 'sau') { if (!moKhoa(n + 1)) break; n++; continue; } if (kq === 'thu') { const t = await danhSach(); if (t) { n = t; continue; } } break; } }
+    try { for (;;) { kq = await chayTap(n); if (kq === 'sau') { if (!moKhoa(n + 1)) break; n++; continue; } if (kq === 'noi') { await moTro(() => A.moNoi('sep730', false)); break; } if (kq === 'thu') { const t = await danhSach(); if (t) { n = t; continue; } } break; } }
     catch (e) { if (e !== VE) console.error(e); kq = VE; }
     dem = []; an(); ban = false; A.sau(kq === 'sau' ? 'the' : kq === VE ? 'do' : 've', n);
   }
   async function ds() { if (ban) return; ban = true; hien(); A.truoc(); const n = await danhSach(); an(); ban = false; if (n) xem(n); else A.sau('do', 0); }
-  return { xem, ds, tapKe, docDuoc, troDong, khoe, N, TAP, nghi(v) { dungLai = v; }, get mo() { return mo || ban; }, get choTro() { return !!choDong; }, _: { set ghi(f) { ghiTieng = f; }, chieu: ops => { hien(); return chieu(ops); }, L, set toc(v) { toc = v; }, get toc() { return toc; }, get P() { return P; }, docDong: n => { hien(); return docDong(n); }, hetTap: n => { hien(); return hetTap(n, { thuong: '+25 🪙' }); }, ds: () => { hien(); return danhSach(); }, an, dungHinh: (n, ops) => { tapN = n; hien(); return chieu(ops); }, thoat, st } };
+  return { xem, ds, tapKe, docDuoc, CHIEU, troDong, khoe, N, TAP, nghi(v) { dungLai = v; }, get mo() { return mo || ban; }, get choTro() { return !!choDong; }, _: { set ghi(f) { ghiTieng = f; }, chieu: ops => { hien(); return chieu(ops); }, L, set toc(v) { toc = v; }, get toc() { return toc; }, get P() { return P; }, docDong: n => { hien(); return docDong(n); }, hetTap: n => { hien(); return hetTap(n, { thuong: '+25 🪙' }); }, ds: () => { hien(); return danhSach(); }, an, dungHinh: (n, ops) => { tapN = n; hien(); return chieu(ops); }, thoat, st } };
 };

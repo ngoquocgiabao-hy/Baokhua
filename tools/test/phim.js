@@ -3,10 +3,11 @@
    moi: người mới mở game → bức thư → Tập 1 → Ca trực 1 → dòng thư đầu → bìa Tập 2 → về khách sạn đã mở cửa
    cu:  người có thẻ xem liền tập 2 → 7 (ca trực coi như đã qua); ket: tập 8 → 12 tới cảnh kết, đọc hết 12 dòng thư
    le:  lối vào lẻ: hết tập 6 chưa có thẻ, máy không vẽ được 3D, rời giữa chừng rồi xem tiếp, trượt ca trực, người đã biết tiếng Trung
+   CHIEU=1 node tools/test/phim.js <thư mục ảnh> 390 844 moi: đúng bản đang đăng, chỉ chiếu Tập 1 (hết tập thì sếp Vương gọi, mở cảnh nói)
    Không ghi gì thì chạy tất cả cùng lúc. Phim chạy nhanh gấp TOC lần. */
 'use strict';
 const { chromium } = require('playwright');
-const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844, MUC = process.argv[5] || '', U = 'http://127.0.0.1:8765/hotel/', TOC = 14;
+const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844, MUC = process.argv[5] || '', U = 'http://127.0.0.1:8765/hotel/', TOC = 14, CHIEU = +process.env.CHIEU || 12;
 const CU = { lv: 1, tut: 'done', intro: true, coins: 300, pts: 60, star: 2, served: 5, answered: 5, correct: 5, cardV: 1, muted: true };
 /** người chơi máy: chạm cửa, chọn đúng câu, soi từ, chọn nghĩa đúng; dừng ở màn hết tập */
 const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); window.__may = setInterval(() => { const q = s => document.querySelector('.ph:not([hidden]) ' + s); let e;
@@ -16,7 +17,7 @@ const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); wind
   const w = document.getElementById('evtFrame').contentWindow, k = w && w.document && w.document.getElementById('boqua'); if (k && k.offsetParent && !document.getElementById('evt').hidden) { window.__quaNoi = (window.__quaNoi || 0) + 1; k.click(); } }, 90); };
 (async () => {
   const b = await chromium.launch(), res = { size: `${W}x${H}` }, errs = [], ext = [], can = (k, v) => { res[k] = v; };
-  const trang = async (seed, them) => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.setDefaultTimeout(45000); p.on('console', m => { if (m.type() === 'error' && !/WebGL context/.test(m.text())) errs.push(m.text().slice(0, 300)); }); p.on('pageerror', e => errs.push('PAGE ' + e.message)); c.on('request', r => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.url())) ext.push(r.url()); });
+  const trang = async (seed, them) => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.setDefaultTimeout(45000); await p.addInitScript(n => { window.BK_CHIEU = n; }, CHIEU); p.on('console', m => { if (m.type() === 'error' && !/WebGL context/.test(m.text())) errs.push(m.text().slice(0, 300)); }); p.on('pageerror', e => errs.push('PAGE ' + e.message)); c.on('request', r => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.url())) ext.push(r.url()); });
     if (them) await p.addInitScript(them); if (seed) { await p.goto('http://127.0.0.1:8765/404.html'); await p.evaluate(s => localStorage.setItem('bk_hotel_v3', JSON.stringify(s)), seed); } return p; };
   const anh = (p, n) => p.screenshot({ path: `${OUT}/phim-${n}-${W}.jpg`, type: 'jpeg', quality: 82 }), tran = p => p.evaluate(() => { const t = document.querySelector('.ph-tam'); return document.documentElement.scrollWidth <= innerWidth && t.scrollWidth <= t.clientWidth; });
   const the = { until: Date.now() + 9e9, plan: '3m' };
@@ -26,8 +27,9 @@ const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); wind
     for (let i = 0; i < 160 && await f.evaluate(() => { __ca.buoc(.05, 12); __ca.dua(true); return __ca.G.chay; }); i++) await p.waitForTimeout(40);
     await f.waitForSelector('#xemtiep'); await p.waitForTimeout(500); await anh(p, 'ca'); await f.evaluate(() => document.getElementById('xemtiep').click());
     await p.waitForSelector('.ph-tam:not([hidden]) .ph-tu [data-w]'); await p.evaluate(() => { clearInterval(__may); }); await p.waitForTimeout(700); await anh(p, 'thu'); can('thuTran', await tran(p)); await p.evaluate(MAY, TOC);
-    await p.waitForSelector('.ph-tam:not([hidden]) [data-r="sau"]'); await p.waitForTimeout(600); await anh(p, 'het'); can('hetTap', await p.evaluate(() => __hotel.S.phim.xong[1] && __hotel.S.phim.thu[1] && /1\/12/.test(document.querySelector('.ph-kq').textContent)) === true); can('hetTran', await tran(p));
-    await p.evaluate(() => { clearInterval(__may); document.querySelector('.ph-tam [data-r="ve"]').click(); }); await p.waitForTimeout(1600); await anh(p, 've'); can('moCua', await p.evaluate(() => __hotel.hotelOpen() && __hotel.S.coins >= 60 && Object.keys(__hotel.S.cards).length >= 4)); await p.evaluate(() => document.getElementById('ovBtn').click()); await p.waitForTimeout(900); can('chiMua', await p.evaluate(() => __hotel.Tut.step === 'buy')); await anh(p, 'mua'); can('nutTap2', await p.evaluate(() => /Tập 2/.test(document.getElementById('caChip').textContent)));
+    await p.waitForSelector(`.ph-tam:not([hidden]) [data-r="${CHIEU > 1 ? 'sau' : 'noi'}"]`); await p.waitForTimeout(600); await anh(p, CHIEU > 1 ? 'het' : 'het-chieu1'); can('hetTap', await p.evaluate(() => __hotel.S.phim.xong[1] && __hotel.S.phim.thu[1] && /1\/12/.test(document.querySelector('.ph-kq').textContent)) === true); can('hetTran', await tran(p));
+    await p.evaluate(() => clearInterval(__may)); if (CHIEU > 1) await p.evaluate(() => document.querySelector('.ph-tam [data-r="ve"]').click()); else { await p.evaluate(() => document.querySelector('.ph-tam [data-r="noi"]').click()); await p.waitForFunction(() => { const w = document.getElementById('evtFrame').contentWindow; return !document.getElementById('evt').hidden && w && w.__noi && w.document.getElementById('nghe'); }); await p.waitForTimeout(1800); await anh(p, 'sepgoi'); can('sepGoi', true); await p.evaluate(() => document.getElementById('evtClose').click()); }
+    await p.waitForTimeout(1600); await anh(p, 've'); can('moCua', await p.evaluate(() => __hotel.hotelOpen() && __hotel.S.coins >= 60 && Object.keys(__hotel.S.cards).length >= 4)); await p.evaluate(() => document.getElementById('ovBtn').click()); await p.waitForTimeout(900); can('chiMua', await p.evaluate(() => __hotel.Tut.step === 'buy')); await anh(p, 'mua'); can('nutTap2', await p.evaluate(n => (n > 1 ? /Tập 2/ : /Ca trực/).test(document.getElementById('caChip').textContent), CHIEU));
   };
   const lien = async (tu, den) => {
     const xong = {}, done = {}; for (let i = 1; i < tu; i++) { xong[i] = 1; done['c' + i] = 2; }

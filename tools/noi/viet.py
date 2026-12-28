@@ -8,7 +8,8 @@ Mỗi câu đọc nhiều lượt; máy nghe tiếng Việt chép lại, giữ l
 
 Cài: python3 -m venv <v> && <v>/bin/pip install vieneu librosa soundfile pyworld "setuptools<80" sherpa-onnx
      tải csukuangfj/sherpa-onnx-zipformer-vi-int8-2025-04-20 (huggingface) vào <kho>/asr
-Chạy: BK_VIET=<kho> <v>/bin/python tools/noi/viet.py doc [--luot 8] [--phan 0/2] [--chi b1,t2]   đọc các lượt vào <kho>/luot
+Chạy (hai tiến trình một lúc thì ghim nhân: taskset -c 0,1 … --phan 0/2 và taskset -c 2,3 … --phan 1/2):
+      BK_VIET=<kho> <v>/bin/python tools/noi/viet.py doc [--luot 8] [--phan 0/2] [--chi b1,t2]   đọc các lượt vào <kho>/luot
       BK_VIET=<kho> <v>/bin/python tools/noi/viet.py chon [--chi …]                             chấm, giữ lượt hay nhất vào <kho>/chon và in bảng
       BK_VIET=<kho> <v>/bin/python tools/noi/viet.py xuat                                       ghi hotel/noi/tieng/v-*.mp3 và hotel/noi/viet.js
       Câu của phim nằm ở <kho>/chon/phim/01.wav… → python3 tools/phim/giong_viet.py <kho>/chon/phim --tap 1
@@ -45,11 +46,13 @@ def doc(a):
     for k, t in MAU.items():
         if not os.path.exists(f'{KHO}/mau/{k}.wav'):
             np.random.seed(5); y = np.asarray(T.infer(t, voice=GOC, temperature=.8), dtype=np.float32); y = librosa.resample(y, orig_sr=48000, target_sr=24000); sf.write(f'{KHO}/mau/{k}-tre.wav', y, 24000); sf.write(f'{KHO}/mau/{k}.wav', gia_di(y, 24000), 24000)
+    for k in MAU:
+        for d in ('', '-tre'): T.add_voice(f'bk-{k}{d}', f'{KHO}/mau/{k}{d}.wav', denoise=False)
     i, n = map(int, a.phan.split('/')); ds = [c for q, c in enumerate(c for c in cau() if not a.chi or c[0] in a.chi.split(',')) if q % n == i]
     for k, t, kieu, tre in ds:
         d = f'{KHO}/luot/{k}'; os.makedirs(d, exist_ok=True); co = len(glob.glob(d + '/*.wav'))
         for q in range(co, a.luot if not a.them else co + a.them):
-            np.random.seed(1000 + q * 17); y = T.infer(t.replace('…?', '?').replace('"', ''), ref_audio=f"{KHO}/mau/{kieu}{'-tre' if tre else ''}.wav", denoise=False, temperature=[.7, .8, .9][q % 3]); T.save(y, f'{d}/{q:02d}.wav')
+            np.random.seed(1000 + q * 17); y = T.infer(t.replace('…?', '?').replace('"', ''), voice=f"bk-{kieu}{'-tre' if tre else ''}", temperature=[.7, .8, .9][q % 3]); T.save(y, f'{d}/{q:02d}.wav')
         print(k, 'xong', flush=True)
 
 chuan = lambda s: re.sub(r'\s+', ' ', re.sub(r'[^\w\s]', ' ', unicodedata.normalize('NFC', s).lower())).strip()

@@ -114,10 +114,11 @@
   const THANH = ['nhẹ', 'thanh 1', 'thanh 2', 'thanh 3', 'thanh 4'];
   const MEO_T = [1, 2, 3, 4].reduce((o, t) => (o[t] = D.VIET['t' + t], o), { 0: 'Chữ này đọc nhẹ và ngắn, lướt theo chữ trước.' });
   /** hình thanh điệu theo sóng vịnh: 1 mặt nước phẳng · 2 thuyền leo sóng · 3 chìm xuống chân sóng · 4 thả neo */
-  const DG_T = { 1: 'M10 15H126', 2: 'M10 44C46 44 84 34 126 11', 3: 'M10 30C24 30 34 53 62 53H126', 4: 'M18 9C40 13 92 40 118 55' }, YEN = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const DG_T = { 1: 'M0 28H136', 2: 'M0 58C44 58 84 46 136 14', 3: 'M0 24C26 24 34 56 66 56H136', 4: 'M16 12C44 16 92 38 114 62' }, YEN = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function hinhThanh(t) {
-    if (!DG_T[t]) return ''; const vat = t === 4 ? '<g fill="none" stroke="#1D1640" stroke-width="2.6" stroke-linecap="round"><circle cx="0" cy="-8" r="2.6"/><path d="M0-5.4V8M-4-2H4M-8 2C-7 7-3.6 9 0 9S7 7 8 2"/></g>' : '<g><path d="M-11-2H11L7 5H-7Z" fill="#C8252C"/><path d="M0-3V-15L9-5Z" fill="#fff" stroke="#1D1640" stroke-width="1.4" stroke-linejoin="round"/></g>', cuoi = { 1: [126, 15], 2: [126, 11], 3: [126, 53], 4: [118, 55] }[t];
-    return `<svg class="hthanh" viewBox="0 0 136 66" role="img" aria-label="Đường lên xuống của thanh ${t}"><g stroke="rgba(30,90,168,.18)" stroke-width="1">${[9, 20, 31, 42, 53].map(y => `<path d="M4 ${y}H132"/>`).join('')}</g><path d="${DG_T[t]}" fill="none" stroke="#1E5AA8" stroke-width="5" stroke-linecap="round"${YEN ? '' : ' pathLength="1" class="ve"'}/>${YEN ? `<g transform="translate(${cuoi[0] - 8} ${cuoi[1]})">${vat}</g>` : `<g>${vat}<animateMotion path="${DG_T[t]}" dur="${t === 4 ? .7 : 1.7}s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="${t === 4 ? '.6 0 1 .7' : '.35 0 .5 1'}"/></g>`}</svg>`;
+    if (!DG_T[t]) return ''; const neo = t === 4, d = DG_T[t], cuoi = { 1: [106, 28, 0], 2: [106, 31, -27], 3: [106, 56, 0], 4: [112, 60, 0] }[t];
+    const vat = neo ? '<g transform="translate(0 -2)" fill="none" stroke="#1D1640" stroke-width="3" stroke-linecap="round"><circle cy="-10" r="3"/><path d="M0-7V10M-5-3H5M-10 3C-9 9-4.6 11.5 0 11.5S9 9 10 3"/></g>' : '<g transform="translate(0 -2)"><path d="M-15-3H15L10 6H-9Z" fill="#C8252C"/><path d="M-1-5V-23L12-6Z" fill="#fff" stroke="#1D1640" stroke-width="1.5" stroke-linejoin="round"/><path d="M-4-5V-17L-12-6Z" fill="#FFD91F" stroke="#1D1640" stroke-width="1.5" stroke-linejoin="round"/></g>';
+    return `<svg class="hthanh" viewBox="0 0 136 76" role="img" aria-label="Đường lên xuống của thanh ${t}"><path d="${neo ? 'M0 18H136V76H0Z' : d + 'V76H0Z'}" fill="#8cc4f2" opacity=".55"/><path d="${neo ? 'M0 40Q34 34 68 40T136 40V76H0Z' : 'M0 66Q34 60 68 66T136 66V76H0Z'}" fill="#5fa8e6" opacity=".45"/><path d="${d}" fill="none" stroke="#1E5AA8" stroke-width="5" stroke-linecap="round"${YEN ? '' : ' pathLength="1" class="ve"'}/><g${YEN ? ` transform="translate(${cuoi[0]} ${cuoi[1]}) rotate(${cuoi[2]})"` : ''}>${vat}${YEN ? '' : `<animateMotion path="${d}" dur="${neo ? .75 : 1.9}s" begin="indefinite" fill="freeze" calcMode="spline" keyPoints="${neo ? '0;1' : '.1;.78'}" keyTimes="0;1" keySplines="${neo ? '.6 0 1 .7' : '.35 0 .5 1'}"${neo ? '' : ' rotate="auto"'}/>`}</g></svg>`;
   }
   const chayHinh = goc => { const m = goc && goc.querySelector('.hthanh animateMotion'); if (m && m.beginElement) try { m.beginElement(); } catch (e) {} };
   const MEO_D = { zh: 'cong lưỡi lên vòm rồi bật nhẹ, không đọc như "ch" hay "tr" của mình', ch: 'cong lưỡi và bật hơi thật mạnh', sh: 'cong lưỡi, xì hơi dài, không đọc như "s" phẳng', r: 'cong lưỡi, để rung nhẹ, không rung đầu lưỡi như "r" Việt', z: 'đầu lưỡi thẳng chạm sau răng, bật gọn', c: 'như z nhưng bật hơi mạnh, giống "x" có hơi', s: 'lưỡi thẳng, xì hơi', j: 'mặt lưỡi áp vòm, môi bẹt, gần "ch" nhẹ', q: 'như j nhưng bật hơi mạnh', x: 'mặt lưỡi áp vòm, môi bẹt, hơi nhẹ', p: 'bật hơi mạnh, đặt tay trước miệng phải thấy gió', t: 'gần "th" bật hơi, không đọc như "t"', k: 'gần "kh" nhưng bật hơi, không xát', h: 'hơi ra từ cuống họng, nhẹ hơn "kh"', b: 'gần "p" nhẹ, không rung cổ', d: 'gần "t" không bật hơi', g: 'gần "c" không bật hơi', l: 'đầu lưỡi chạm lợi, đừng lẫn với n', n: 'hơi ra mũi, đừng lẫn với l', f: 'răng trên chạm môi dưới', w: 'tròn môi', y: 'môi bẹt', m: 'mím môi' };
@@ -130,7 +131,7 @@
   }
 
   /** ô giải thích một chữ: lời, hình thanh điệu, nút nghe giọng Việt */
-  function oGiai(a, them) { const ma = D.loiViet(a), h = a.t && (a.loi === 'thanh' || !a.loi) ? hinhThanh(a.t) : ''; return `<div class="gl${h ? ' coh' : ''}"><p>${them || loiAm(a)}</p>${h}</div>${ma && Ke.co(ma) ? `<button class="nghe-v" data-v="${ma}">${ic('loa')} Nghe giảng</button>` : ''}`; }
+  function oGiai(a, them) { const ma = D.loiViet(a), h = a.t && (a.loi === 'thanh' || !a.loi) ? hinhThanh(a.t) : ''; const nut = ma && Ke.co(ma) ? `<button class="nghe-v" data-v="${ma}">${ic('loa')} Nghe giảng</button>` : ''; return `<div class="gl${h || nut ? ' coh' : ''}"><p>${them || loiAm(a)}</p>${h || nut ? `<div>${h}${nut}</div>` : ''}</div>`; }
   function ganGiai(o) { if (!o) return; chayHinh(o); const b = o.querySelector('[data-v]'); if (b) b.onclick = () => { if (G.dangThu) return; if (b.classList.contains('dang')) { Tieng.dung(); return; } chayHinh(o); Ke.doc(b.dataset.v, b); }; }
 
   const loiGon = a => loiAm(a).replace(/^<b class="k">.*?<\/b>: /, '').replace(/^./, s => s.toUpperCase());
@@ -179,7 +180,7 @@
     $('tenAi').innerHTML = NGAN ? '' : `<b>${zh(C.ai.zh)}</b><small>${esc(C.ai.ten)} · <span id="dongHo">00:00</span></small>`;
     $('ve').onclick = roi; clearTimeout(G.henVai); San.hang(0); San.xe(0); San.man('goi'); Sep.mat('thuong'); veLong();
     if (!NGAN && Ke.co('mo') && !kho().nghe) {   // lần chơi đầu: người kể đặt bối cảnh bằng một câu tiếng Việt, chạm hình để qua
-      const k = kho(), dot = G.chay; k.nghe = 1; Store.set(KHOA, k); bangGon(); San.dien('toi', { mat: 'lo', cu: 'docthu' }); await loiViet(['ke', D.VIET.mo, null, null, 'toiXa', 'mo']); if (dot !== G.chay) return; G.t0 = Date.now(); }
+      const k = kho(), dot = G.chay; k.nghe = 1; Store.set(KHOA, k); bangGon(); San.dien('toi', { mat: 'lo', cu: 'docthu' }); $('goi').classList.add('ke'); await loiViet(['ke', D.VIET.mo, null, null, 'toiXa', 'mo']); $('goi').classList.remove('ke'); if (dot !== G.chay) return; G.t0 = Date.now(); KEU.mo(); await cho(260); }
     luot();
   }
   setInterval(() => { const e = $('dongHo'); if (e && !$('goi').hidden) { const s = Math.floor((Date.now() - G.t0) / 1000); e.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); } }, 500);
@@ -387,7 +388,7 @@
   }
 
   /* ---------- mở trang ---------- */
-  window.__noi = { G, May, Mic, ketQua, D, khoe, San, Phim, xemPhim };
+  window.__noi = { G, May, Mic, ketQua, D, khoe, San, Phim, xemPhim, nhanXet, Ke, Tieng };
   San.C.vai = G.vai; manMo(); San.mo(C).then(ok => { if (ok) { if ($('vai')) $('vai').hidden = false; San.man($('mo').hidden ? 'goi' : 'mo'); canhMo(); if (!NGAN) setTimeout(() => San.S && San.S.truong('kho'), 60); } }); if (IN_FRAME) Bridge.post({ kind: 'ready' });
   // tải máy chấm khi trang đã rảnh; tiết kiệm dữ liệu thì đợi tới lúc bấm "Nghe máy"
   const cn = navigator.connection || {}; if (!cn.saveData && !/2g/.test(cn.effectiveType || '')) setTimeout(() => May.tai(), 500);

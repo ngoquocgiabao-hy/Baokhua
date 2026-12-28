@@ -90,7 +90,7 @@
     t1: 'Thanh này giữ thật cao, thật phẳng, như mặt vịnh lúc lặng gió. Đừng để giọng tụt xuống.',
     t2: 'Thanh này đi từ giữa lên cao, như thuyền leo lên đầu sóng. Kéo dài ra, đừng bật ngắn như dấu sắc.',
     t3: 'Thanh này hạ xuống thật thấp rồi nằm im ở đấy, như chân sóng. Trong câu không cần vòng lên.',
-    t4: 'Thanh này rơi từ cao xuống thấp, dứt khoát như thả neo. Đừng kéo dài như dấu huyền.',
+    t4: 'Thanh này rơi từ cao xuống thấp, dứt khoát như mỏ neo rơi xuống nước. Đừng kéo dài như dấu huyền.',
     hoi: 'Chữ này phải bật hơi thật mạnh. Để tay trước miệng, thấy gió là đúng.',
     luoi: 'Chữ này phải cong lưỡi lên, đừng nói phẳng như tiếng mình.',
     van: 'Mở miệng rõ ra, giữ vần cho tới hết chữ nhá.',
