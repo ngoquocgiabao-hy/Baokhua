@@ -123,7 +123,13 @@ svg.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2.2
 .amt button.on{background:#FFF1B8}
 .c2{--c:var(--ok)}.c1{--c:var(--lo)}.c0{--c:var(--red)}
 .chi{background:var(--giay);color:var(--ink);border-radius:14px;padding:10px 12px;margin:0 0 8px;font:600 13.5px/1.45 var(--UIF)}
-.chi b.k{color:var(--red)}
+.chi b.k{color:var(--red)}.chi p{margin:0}
+.gl.coh{display:grid;grid-template-columns:1fr 124px;gap:10px;align-items:center}
+.hthanh{display:block;width:124px;height:60px;border-radius:10px;background:linear-gradient(180deg,#e9f3ff,#cfe4fb)}
+.hthanh .ve{stroke-dasharray:1;stroke-dashoffset:1;animation:vethanh 1.5s cubic-bezier(.35,0,.5,1) .1s forwards}@keyframes vethanh{to{stroke-dashoffset:0}}
+.nghe-v{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:44px;padding:0 14px 0 10px;border:0;border-radius:12px;background:#e3ecfb;color:var(--blue);font:800 13.5px/1 var(--UIF)}
+.nghe-v .ic{font-size:18px}.nghe-v.dang{background:var(--blue);color:#fff}.nghe-v.dang .ic{animation:loa .7s ease-in-out infinite alternate}@keyframes loa{to{transform:scale(1.18)}}
+.kth .lk{margin:0 0 14px;font:700 16px/1.45 var(--UIF);text-align:center}
 .duong{background:rgba(12,19,38,.75);border-radius:14px;padding:8px 10px 6px;margin-bottom:10px;color:#fff}
 .duong canvas{display:block;width:100%;height:92px}
 .duong p{margin:0 0 2px;display:flex;gap:14px;font:700 12px/1.4 var(--UIF)}.duong p i{display:inline-block;width:16px;height:4px;border-radius:4px;margin-right:5px;vertical-align:middle}
@@ -203,6 +209,7 @@ svg.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2.2
 <script src="mini.js"></script>
 <script src="noi-data.js"></script>
 <script src="noi/mau.js"></script>
+<script src="noi/viet.js"></script>
 <script src="noi-core.js"></script>
 <script src="noi-san.js"></script>
 <script src="noi-ui.js"></script>
