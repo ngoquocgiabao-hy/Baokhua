@@ -11,7 +11,7 @@ Chạy:  BK_GIONG=<kho> python3 tools/phim/giong.py --tap 1            chỉ thu
        … --lai 'lam|你好……' [--them 6]                              thu lại một câu, đọc thêm nhiều lần
        … --in                                                       chỉ in danh sách câu
 """
-import argparse, hashlib, json, os, re, subprocess, sys, tempfile, time
+import argparse, hashlib, json, os, re, subprocess, sys, tempfile, time, unicodedata
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); RA = os.path.join(R, 'hotel/phim/giong'); BANG = os.path.join(R, 'hotel/phim-giong.js')
 KHO = os.environ.get('BK_GIONG', os.path.expanduser('~/giong'))
 # (loại, giọng hoặc mô tả người nói, cách nói mặc định)
@@ -43,9 +43,16 @@ def hinh(tu):
     B = {'ao': 'ao', 'iao': 'iao', 'ai': 'ai', 'uai': 'uai', 'ei': 'ei', 'ui': 'uei', 'ou': 'ou', 'iu': 'iou', 'ia': 'ia', 'ie': 'ie', 'ua': 'ua', 'uo': 'uo', 've': 've', 'er': 'e', 'ong': 'on', 'iong': 'ion'}
     ds += list(B.get(v) or re.sub(r'ng?$', 'n', v)); return [x for x in ds if x in 'aeiouvmn'] or ['e']
 
-def khau_hinh(y, sr, zh):
+def hinh_viet(tu):
+    """một chữ tiếng Việt → chuỗi khẩu hình: môi khép ở b, m, p; âm chính; âm cuối"""
+    k = ''.join(c for c in unicodedata.normalize('NFD', tu.lower().replace('đ', 'd')) if not unicodedata.combining(c))
+    d, v, c = re.match(r'(ngh|ng|nh|ch|gh|gi(?=[aeouy])|kh|ph|qu|th|tr|[bcdghklmnpqrstvx]?)([aeiouy]*)(.*)', k).groups()
+    v = ''.join(x for i, x in enumerate(v.replace('y', 'i')) if i == 0 or x != v[i - 1]) or 'i'
+    return (['m'] if d in ('b', 'm', 'p') else []) + list(v[:3]) + (['m'] if c[:1] in ('m', 'p') else ['n'] if c else [])
+
+def khau_hinh(y, sr, zh, viet=False):
     """chia tiếng theo khoảng lặng, rải âm tiết theo năng lượng rồi đổi ra khẩu hình"""
-    import numpy as np, librosa; from pypinyin import lazy_pinyin
+    import numpy as np, librosa
     hop = sr // 50; e = librosa.feature.rms(y=y, frame_length=hop * 2, hop_length=hop)[0]; co = e > max(e.max() * .07, .004)
     doan, i = [], 0
     while i < len(co):
@@ -55,7 +62,11 @@ def khau_hinh(y, sr, zh):
             if j - i > 2: doan.append([i, j])
             i = j
         i += 1
-    cum = [c for c in (lazy_pinyin(''.join(re.findall(r'[\u4e00-\u9fff]', s))) for s in re.split(r'[，。！？……、：；,.!?\s]+', zh)) if c]; tu = sum(cum, [])
+    if viet: cum = [c for c in (re.findall(r'\w+', s) for s in re.split(r'[,.!?…:;]+', zh)) if c]
+    else:
+        from pypinyin import lazy_pinyin
+        cum = [c for c in (lazy_pinyin(''.join(re.findall(r'[\u4e00-\u9fff]', s))) for s in re.split(r'[，。！？……、：；,.!?\s]+', zh)) if c]
+    tu = sum(cum, [])
     if not doan or not tu: return []
     if len(doan) != len(cum):   # máy ngắt hơi khác dấu câu: chia âm tiết theo độ dài từng đoạn
         dai = [b - a for a, b in doan]; T = sum(dai); cum, k, c = [], 0, 0
@@ -67,7 +78,7 @@ def khau_hinh(y, sr, zh):
         for k in range(1, len(c)):   # ranh giới âm tiết trượt tới chỗ năng lượng trũng gần nhất
             w = max(1, int((b - a) / len(c) * .3)); lo, hi = int(moc[k]) - w, int(moc[k]) + w + 1; moc[k] = lo + int(np.argmin(e[max(0, lo):hi]))
         for k, t in enumerate(c):
-            h = hinh(t); d = (moc[k + 1] - moc[k]) / len(h); ra += [[round((moc[k] + d * z) / 50, 2), x] for z, x in enumerate(h)]
+            h = hinh_viet(t) if viet else hinh(t); d = (moc[k + 1] - moc[k]) / len(h); ra += [[round((moc[k] + d * z) / 50, 2), x] for z, x in enumerate(h)]
         ra.append([round(b / 50, 2), 'm'])
     return ra
 
@@ -78,7 +89,7 @@ def main():
         if a.tap and n != a.tap: continue
         k = f"{'lam' if v == 'lamao' else v}|{z}"; can.setdefault(k, (v, z, d))
     if a.xem: print('\n'.join(('✓ ' if k in b else '· ') + k for k in can)); return
-    if not a.tap and not a.lai: b = {k: x for k, x in b.items() if k in can}   # chạy cả phim: bỏ câu đã xoá khỏi kịch bản
+    if not a.tap and not a.lai: b = {k: x for k, x in b.items() if k in can or not re.search(r'[\u4e00-\u9fff]', k)}   # chạy cả phim: bỏ câu đã xoá khỏi kịch bản (câu Việt do giong_viet.py giữ)
     lam = {k: x for k, x in can.items() if k in a.lai or not a.lai and k not in b}; print(len(lam), 'câu cần thu'); os.makedirs(RA, exist_ok=True)
     if not lam: return ghi_bang(b)
     import warnings; warnings.filterwarnings('ignore'); import numpy as np, torch, librosa, soundfile as sf; from pypinyin import lazy_pinyin, Style
