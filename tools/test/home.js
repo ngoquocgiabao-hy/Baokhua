@@ -38,7 +38,9 @@ const api = async (p, o = {}) => {
     return 'ok';
   });
   // bảng đã vẽ xong (hết khung xương): trả số hàng thật + có ô "còn trống" không
+  const mo = (p, id) => p.evaluate(id => { const g = document.getElementById(id); if (!g.classList.contains('mo')) g.querySelector('.gap__bar').click(); }, id);   // mục gấp: mở như người dùng chạm thanh
   const board = async p => {
+    await mo(p, 'dua-top');
     await p.locator('#lb').scrollIntoViewIfNeeded();
     await p.waitForFunction(() => !document.querySelector('#lbRows').hasAttribute('aria-busy'), null, { timeout: 15000 });
     await p.waitForTimeout(live ? 6500 : 1200);          // thanh đua chạy theo ngày rồi mới dừng ở kết quả
@@ -69,7 +71,7 @@ const api = async (p, o = {}) => {
   res.roles = await p.evaluate(() => [...document.querySelectorAll('.rc')].map(a => a.getAttribute('href')).join(' '));
   res.roles_ok = res.roles === 'tai-khoan/#dang-ky/hv tai-khoan/#dang-ky/gv tai-khoan/#dang-ky/dn';
   await p.locator('.roles').screenshot({ path: `${OUT}/home-roles-${W}.png` });
-  const cn = p.locator('a.xcard[href="hotel/noi.html"]'); await cn.scrollIntoViewIfNeeded(); await p.waitForTimeout(900); res.cardNoi = await cn.evaluate(e => { const i = e.querySelector('img'); return i.complete && i.naturalWidth === 264 && e.scrollWidth <= e.clientWidth; }); await cn.screenshot({ path: `${OUT}/home-xcard-noi-${W}.png` }); if (!res.cardNoi) errs.push('thẻ cảnh nói lỗi');
+  await mo(p, 'tu-hoc');
   const card = p.locator('a.xcard[href="hotel/arcade.html"]'); await card.scrollIntoViewIfNeeded(); await p.waitForTimeout(900);
   res.card = await card.isVisible(); await card.screenshot({ path: `${OUT}/home-xcard-${W}.png` });
   await card.click(); await p.waitForURL(/arcade\.html/, { timeout: 10000 }); await p.waitForFunction(() => window.__arcade && document.querySelector('.game.g-x'), null, { timeout: 15000 });

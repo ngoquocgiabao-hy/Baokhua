@@ -68,11 +68,13 @@ h2 em{font-style:italic;font-weight:800;color:var(--acc)}
 </div></header>
 
 <!-- MEMBERSHIP START -->
+<script src="lien-he.js"></script>
 <script>
 /* ===== CẤU HÌNH – anh Bảo sửa 3 dòng này ===== */
 const GOOGLE_FORM_LINK = "https://docs.google.com/forms/d/e/1FAIpQLScj8_vHO1PIhhjjy1wsuISmVK2IGsK4h0FK6N1RAnBUr1A_Sw/viewform";
 const ZALO_LINK = "https://zalo.me/g/16yx8ptwane8ggwrnyxl";
-const ZALO_DN = ""; /* Zalo của Bảo cho khách doanh nghiệp (nút "Nhắn KHÁCH SẠN"); trống thì dùng ZALO_LINK. KHÔNG dán link có số điện thoại (zalo.me/09…) */
+const HOI_RIENG = window.BKHoi ? BKHoi.url : ZALO_LINK; /* nhắn riêng cho Bảo, đổi link ở lien-he.js */
+const ZALO_DN = ""; /* Zalo của Bảo cho khách doanh nghiệp (nút "Nhắn KHÁCH SẠN"); trống thì dùng HOI_RIENG. KHÔNG dán link có số điện thoại (zalo.me/09…) */
 const QR_IMAGE = "assets/qr-chuyen-khoan.jpg"; /* đường dẫn ảnh QR chuyển khoản */
 /* Ngân hàng (chữ hiển thị dưới QR) – sửa cho đúng */
 const BANK_NAME = "Techcombank";
@@ -160,6 +162,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
 .mem__faq p{margin:8px 0 2px;color:var(--mut);font-size:15px}
 .pay__bank{font-size:14.5px;line-height:1.55;margin:10px 0}
 .mem__fall{margin-top:16px;font-size:14px;color:var(--mut)}
+.mem__hoi{margin:18px 0 6px;font-size:16.5px;text-align:center}.mem__hoi a{text-decoration:underline;font-weight:800;text-underline-offset:4px}
 .mem__fall a{text-decoration:underline;font-weight:700;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.tier,.co,.co__done{animation:none;opacity:1;transform:none}}
 </style>
@@ -216,7 +219,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
       <div class="biz__go">
         <b>Bắt đầu bằng buổi trình diễn 30 phút tại chỗ</b>
         <p>Nhắn chữ <b style="font:inherit;font-weight:800">KHÁCH SẠN</b> cho Bảo để hẹn giờ trình diễn.</p>
-        <a class="btn btn--main" id="bizZalo" href="#" target="_blank" rel="noopener">Nhắn KHÁCH SẠN qua Zalo</a>
+        <a class="btn btn--main" id="bizZalo" href="#" target="_blank" rel="noopener">Nhắn KHÁCH SẠN cho Bảo</a>
       </div>
     </article>
 
@@ -228,6 +231,8 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
         <li>Câu hỏi trong game là luyện tập theo khung HSK, không phải đề thi chính thức.</li>
       </ul>
     </div>
+
+    <p class="mem__hoi">Chưa biết chọn gói nào? <a data-hoi href="#" target="_blank" rel="noopener">Hỏi riêng Bảo</a></p>
 
     <p class="cmp__hint">Vuốt ngang bảng để xem đủ 3 gói →</p>
     <div class="cmp" role="region" aria-label="So sánh 3 gói" tabindex="0">
@@ -248,11 +253,11 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
 
     <div class="mem__faq">
       <details><summary>Chuyển khoản xong bao lâu thì có mã?</summary><p id="faqTime">Mã hiện ngay trên trang này khi Bảo xác nhận tiền về, thường trong ngày. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.</p></details>
-      <details><summary>Ghi sai nội dung chuyển khoản thì sao?</summary><p>Nhắn Bảo qua nhóm Zalo, gửi ảnh giao dịch kèm mã đơn. Bảo kiểm và cấp mã cho bạn.</p></details>
+      <details><summary>Ghi sai nội dung chuyển khoản thì sao?</summary><p><a data-hoi href="#" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700">Nhắn riêng cho Bảo</a>, gửi ảnh giao dịch kèm mã đơn. Bảo kiểm và cấp mã cho bạn. Đừng gửi ảnh giao dịch vào nhóm chung.</p></details>
       <details><summary>Mua cho con em dưới 16 tuổi được không?</summary><p>Thẻ tự học: được, phụ huynh đứng tên mua để con chơi game Khách sạn. Lớp 8 buổi và lớp tại doanh nghiệp hiện chỉ nhận học viên từ 16 tuổi.</p></details>
       <details><summary>Đang dùng thẻ tự học, muốn vào lớp 8 buổi?</summary><p>Được. Bấm “Đăng ký lớp 8 buổi” ở trên. Thẻ bạn đang dùng vẫn giữ nguyên.</p></details>
     </div>
-    <p class="mem__fall">Trang thanh toán gặp trục trặc? Đăng ký theo cách cũ: <a id="memFormBtn" href="#" target="_blank" rel="noopener">Google Form</a> hoặc <a id="memZaloBtn" href="#" target="_blank" rel="noopener">nhắn Bảo trong nhóm Zalo</a>.</p>
+    <p class="mem__fall">Trang thanh toán gặp trục trặc? Đăng ký theo cách cũ: <a id="memFormBtn" href="#" target="_blank" rel="noopener">Google Form</a> hoặc <a id="memZaloBtn" href="#" target="_blank" rel="noopener">nhắn riêng cho Bảo</a>.</p>
   </div>
 </section>
 <script>
@@ -282,8 +287,8 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
     return el('button', {type: 'button', class: 'copy', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = 'Đã chép ✓'; } catch (_) { b.textContent = text; b.style.userSelect = 'all'; } }}, label || 'Chép');
   }
   // Liên kết dự phòng (cách cũ)
-  (function () { const bz = $('bizZalo'); if (bz && (ZALO_DN || ZALO_LINK)) bz.href = ZALO_DN || ZALO_LINK; })();
-  (function () { const f = $('memFormBtn'), z = $('memZaloBtn'); if (f) { let u = GOOGLE_FORM_LINK; if (u && u.indexOf('THAY_') < 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=web'; f.href = u; } if (z) z.href = ZALO_LINK; })();
+  (function () { const bz = $('bizZalo'); if (bz) bz.href = ZALO_DN || HOI_RIENG; })();
+  (function () { const f = $('memFormBtn'), z = $('memZaloBtn'); if (f) { let u = GOOGLE_FORM_LINK; if (u && u.indexOf('THAY_') < 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=web'; f.href = u; } if (z) z.href = HOI_RIENG; document.querySelectorAll('[data-hoi]').forEach(a => { a.href = HOI_RIENG; }); })();
 
   let poll = 0, auto = false;
   fetch(SERVER_CF + '/api/goi').then(r => r.json()).then(j => { auto = !!j.tu_dong; if (auto) $('faqTime').textContent = 'Thường 10–60 giây sau khi tiền vào tài khoản, mã tự hiện trên trang này. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.'; }).catch(() => {});
@@ -403,7 +408,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
           status,
           // 15/12 · khối tin cậy: người lạ chuyển tiền cho trang mới cần thấy ai nhận tiền và biết phải làm gì nếu chưa thấy mã.
           el('div', {class: 'co__trust'}, el('img', {src: 'v4/home/bao-portrait.webp', alt: 'Bảo', width: '56', height: '56', loading: 'lazy'}),
-            el('p', null, 'Người nhận tiền là ', el('strong', {text: BANK_HOLDER}), ' (Bảo, chủ baokhua.com). Chuyển xong mà 5 phút chưa thấy mã thì ', el('a', {href: ZALO_LINK, target: '_blank', rel: 'noopener'}, 'nhắn Bảo trong nhóm Zalo'), ', gửi kèm mã đơn ', el('b', {text: o.ma}), '.'))),
+            el('p', null, 'Người nhận tiền là ', el('strong', {text: BANK_HOLDER}), ' (Bảo, chủ baokhua.com). Chuyển xong mà 5 phút chưa thấy mã thì ', el('a', {href: HOI_RIENG, target: '_blank', rel: 'noopener'}, 'nhắn riêng cho Bảo'), ', gửi kèm mã đơn ', el('b', {text: o.ma}), '.'))),
         el('div', {style: 'text-align:center'}, qr, el('p', null, el('small', {text: dyn ? 'Quét bằng app ngân hàng: số tiền và nội dung ' + o.ma + ' đã điền sẵn, chỉ cần xác nhận.' : 'Quét QR, nhập đúng số tiền và nội dung ' + o.ma + '.'})))));
     co.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
     if (!payBox['_' + o.ma]) { payBox['_' + o.ma] = 1; dem('qr'); }
@@ -453,7 +458,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
       auto = !!o.tu_dong; if (btn) { btn.disabled = false; btn.textContent = old; } payBox(o); drawMine();
     } catch (e) {
       const co = $('co'); co.hidden = false;
-      const m = el('p', {class: 'co__err', text: 'Chưa tạo được đơn (' + (e.message || 'mạng yếu') + '). Thử lại sau ít phút, hoặc đăng ký bằng Google Form / nhắn Zalo ở cuối trang.'});
+      const m = el('p', {class: 'co__err', text: 'Chưa tạo được đơn (' + (e.message || 'mạng yếu') + '). Thử lại sau ít phút, hoặc đăng ký bằng Google Form / nhắn riêng cho Bảo ở cuối trang.'});
       if (err) err.textContent = m.textContent; else co.replaceChildren(m);
       if (btn) { btn.disabled = false; btn.textContent = 'Thử lại'; }
     }
