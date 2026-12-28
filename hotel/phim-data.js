@@ -5,7 +5,7 @@
    THU : 12 dòng thư {zh, py, vi, tu: [[chữ, pinyin, nghĩa]…], nhieu: [2 cách hiểu sai]}
    TAP : 12 tập {vi, zh, py, moc (câu mời xem), buoc: […]}; mỗi bước là {phim:[lệnh…]} | {ca:n} | {tro:'xiao'|'chill'} | {thu:n} | {noi:'mã cảnh nói'} (người chơi nói ra miệng, noi.html)
    Lệnh phim (chạy lần lượt, hotel/phim.js đọc):
-     ['canh', nơi, {gio, mua, dan, ks:{star, floors, open, own}, den:[ô cửa sổ], xua, cua, bui}]   nơi: pho | phong | thuyen
+     ['canh', nơi, {gio, mua, dan, ks:{star, floors, open, own}, den:[ô cửa sổ], xua, cua, bui, aomua: áo mưa vàng còn treo trên móc (hồi tưởng)}]   nơi: pho | phong | thuyen
      ['dat', vai, x, z, hướng°, {ngoi, nam, tren, khongvali, act}] · ['di', vai, x, z, tốc độ] · ['doi', vai…] · ['quay', vai, hướng°] · ['lam', vai, động tác, giây]
      ['may', [máy], [nhìn], góc, {p, l, s, fov, phong, tren, theo}] · ['lia', [máy], [nhìn], giây, góc]
      ['ke', lời dẫn, người kể?] · ['viet', vai, câu tiếng Việt, {m, c}] (chỉ bà có giọng Việt: 'ke' ghi thêm 'ba' là bà kể; thu bằng tools/phim/giong_viet.py) · ['noi', vai, chữ, pinyin, nghĩa, {m, c, d}]
@@ -14,6 +14,7 @@
      ['mat', vai, nét mặt, giây] · ['cu', vai, cử chỉ] · ['nhin', vai, vai khác | [x, y, z] | null] · ['cui', vai, độ] · ['nghieng', vai, độ]
      ['moMan'] màn tên phim, chạm để bật tiếng · ['moThu'] chạm chữ đầu tiên của bức thư
      ['chon', tình huống, [[chữ, pinyin, nghĩa]…] (câu đầu là câu đúng), [phản ứng khi chọn sai…]] · ['cham', [x,y,z], nhãn, [chữ, pinyin, nghĩa]]
+     ['manh', n] câu của bà: n mảnh đã nghe ra (tập 2: 来, tập 4: 我, tập 6: 回; mảnh cuối 一定 để tập 9)
      ['chu', chữ, pinyin, nghĩa] · ['nghi', giây] · ['tieng', tên] · ['fx', tên, …] · ['den', ô, bật] · ['denphong', bật] · ['gio', giờ] · ['mua', 0–1] · ['cua', 0|1] · ['ks', {…}]
    Kiểm: node tools/test/phim-data.js
    ===================================================================== */
@@ -108,121 +109,155 @@
       { thu: 1 }
     ] },
     /* ============ TẬP 2 ============ */
-    { vi: 'Rồng và mưa', zh: '下龙湾', py: 'Xiàlóng Wān', moc: 'Ai bật đèn phòng 203 mỗi đêm mưa?', buoc: [
+    { vi: 'Ngọn đèn đêm mưa', zh: '下龙湾', py: 'Xiàlóng Wān', moc: 'Đêm mưa nào bà cũng bật đèn phòng 203. Bà chờ ai?', buoc: [
       { phim: [
-        ['canh', 'phong', { gio: 21, mua: 1, bui: 1 }], ['tieng', 'mua'], ['dat', 'ba', -1.0, -.2, 60, { tren: 'phong', ngoi: 1 }], P_TOAN,
-        ['ke', 'Bạn chạy lên tầng. Cửa phòng 203 mở.'],
-        ['dat', 'abao', 1.9, 1.5, -110, { tren: 'phong' }], ['di', 'abao', .6, .5, 1.5], ['doi', 'abao'],
-        ['may', [1.9, 1.35, 2.9], [-.8, .95, -.3], 32, { phong: 1 }],
-        ['viet', 'ba', 'Đêm nào mưa, bà cũng bật đèn phòng này.'], ['viet', 'ba', 'Để cậu ấy còn biết đường quay lại.'],
-        ['may', [-1.9, 1.3, 2.8], [.5, 1.05, .3], 30, { phong: 1 }], ['viet', 'abao', 'Cậu ấy viết gì trong thư hả bà?'],
-        ['may', [.6, 1.15, 2], [-1, .95, -.2], 26, { phong: 1 }], ['lam', 'ba', 'sad', 2], ['viet', 'ba', 'Bà có biết chữ Trung đâu. Cháu đọc tiếp giúp bà.'],
+        ['canh', 'pho', { gio: 20.8, mua: 1, dan: 0, ks: KS1, den: [3, O203], cua: 1 }], ['tieng', 'mua'], ['dat', 'ba', 9.25, 8.9, 55], ['dat', 'co', 11.5, 10.5, -140], ['dat', 'abao', 8.3, 9.9, 80], ['mat', 'ba', 'ngong'], ['mat', 'co', 'ngac'],
+        ['may', [13.4, 1.7, 13.6], [10, 1.2, 9.4], 31, { p: [12.7, 1.6, 13.1], s: 6, vao: ['ba', 'co'] }], ['nghi', 1.1],
+        ['may', [10.7, 1.34, 11.4], [9.25, 1.18, 8.9], 23, { vao: ['ba'] }], ['viet', 'ba', 'À… bà nhìn nhầm. Cháu đừng để bụng nhá.', { m: 'xau', c: 'omnguc' }],
+        ['quay', 'co', -60], ['may', [9.7, 1.34, 11.9], [11.5, 1.3, 10.5], 25, { p: [9.9, 1.33, 11.7], s: 5, vao: ['co'] }], ['noi', 'co', '没事！我明天来！', 'méi shì! wǒ míngtiān lái!', 'Không sao ạ! Mai cháu lại đến!', { m: 'cuoi', c: 'vay2', d: '温柔地安慰老人，微笑着，语气轻快' }],
+        ['di', 'co', 15.6, 11.6, 1.6], ['may', [7.4, 1.75, 13.0], [12.6, 1.25, 10.6], 34, { s: 6, p: [7.8, 1.7, 12.8], vao: [] }], ['nhin', 'ba', 'co'], ['ke', 'Bà nhìn theo chiếc áo mưa vàng cho tới khi khuất hẳn.'],
         ['chuyen'],
-        ['canh', 'thuyen', { gio: 9.5, x: 30, z: 96, goc: 0, v: .9 }], ['dat', 'laido', -2.4, -.5, 80, { tren: 'thuyen' }], ['dat', 'abao', .4, .3, 100, { tren: 'thuyen' }], ['dat', 'co', 1.9, -.2, 160, { tren: 'thuyen', khongvali: 1 }],
-        ['may', [-11, 7.5, 13], [4, 3, -14], 40, { tren: 'thuyen', p: [-6, 3, 9], l: [2, 1.6, -6], s: 6, vao: ['laido', 'abao', 'co'] }],
-        ['ke', 'Sáng hôm sau, bạn đưa khách ra vịnh.'],
-        ['viet', 'laido', 'Ngày xưa rồng mẹ đáp xuống đây, nhả ngọc thành đảo.'],
-        ['may', [2.6, 1.7, 5.6], [.4, 1.35, -.4], 34, { tren: 'thuyen' }], ['lam', 'co', 'joy'],
-        ['noi', 'co', '下龙湾很大！', 'Xiàlóng Wān hěn dà!', 'Vịnh Hạ Long rất lớn!'], ['quay', 'co', -90],
-        ['chon', 'Cô ấy chỉ hòn đảo bé xíu. Bạn nói sao?', [['很小！', 'hěn xiǎo!', 'Rất nhỏ!'], ['很大！', 'hěn dà!', 'Rất lớn!']], ['Lớn á? Bác lái đò cười đến rơi cả nón.']],
-        ['lam', 'laido', 'joy'], ['mua', 1], ['gio', 17.5], ['tieng', 'mua'], ['nghi', .8], ['noi', 'co', '下雨了！', 'xià yǔ le!', 'Mưa rồi!'], ['lam', 'co', 'nhay'],
-        ['ke', 'Cả đoàn ướt sũng kéo về khách sạn.']
+        ['canh', 'phong', { gio: 21.4, mua: 1, bui: 1 }], ['tieng', 'mua'], ['dat', 'ba', -.70, -.42, 55, { tren: 'phong', ngoi: 1, y: .35 }], ['dat', 'abao', 1.9, 1.3, -110, { tren: 'phong' }], ['di', 'abao', .42, -.1, 1.5], ['nhin', 'ba', [.4, 1.6, -2.3]],
+        ['may', [1.5, 1.55, 4.7], [-.1, 1.12, -.6], 32, { phong: 1, p: [1.2, 1.45, 3.9], s: 7, vao: ['ba', 'abao'] }], ['doi', 'abao'],
+        ['may', [.75, 1.32, 1.35], [-.68, 1.2, -.42], 25, { phong: 1, p: [.62, 1.3, 1.1], s: 7, vao: ['ba'] }], ['viet', 'ba', 'Đêm nào mưa, bà cũng bật đèn phòng này. Để người ta còn biết đường mà về.', { m: 'hien' }],
+        ['may', [-1.2, 1.42, 1.15], [.42, 1.28, -.1], 25, { phong: 1, vao: ['abao'] }], ['viet', 'abao', 'Bà ơi… Hải là ai ạ?', { m: 'lo', c: 'nghi' }],
+        ['may', [.55, 1.3, 1.0], [-.68, 1.22, -.42], 21, { phong: 1, p: [.36, 1.28, .64], s: 8, vao: ['ba'] }], ['mat', 'ba', 'rung'], ['nhin', 'ba', [.4, 1.5, -2.3]], ['nghi', 2.2], ['viet', 'ba', 'Muộn rồi. Cháu đi ngủ đi.', { m: 'buon' }],
+        ['may', [-1.7, 1.5, 3.7], [.7, 1.12, .4], 33, { phong: 1, s: 6, p: [-1.5, 1.48, 3.5], vao: ['abao', 'ba'] }], ['dat', 'ba', .7, .75, 120, { tren: 'phong' }], ['di', 'ba', 1.35, 1.1, .5], ['nhin', 'abao', 'ba'], ['doi', 'ba'], ['quay', 'ba', -150], ['mat', 'ba', 'nghi'], ['nhin', 'ba', [-.4, 1.05, -1.75]], ['nghi', .7],
+        ['may', [-.35, 1.38, 1.75], [1.35, 1.18, 1.1], 25, { phong: 1, p: [-.15, 1.36, 1.68], s: 6, vao: ['ba'] }], ['viet', 'ba', 'Ơ kìa… ai bật đèn phòng này thế nhỉ?', { m: 'ngac', c: 'chemieng' }],
+        ['may', [-.5, 1.4, 1.55], [.42, 1.3, -.1], 22, { phong: 1, p: [-.36, 1.38, 1.25], s: 5, vao: ['abao'] }], ['mat', 'abao', 'sung'], ['nghi', 1], ['ke', 'Bà vừa bật nó. Chưa đầy năm phút trước.'],
+        ['chuyen'],
+        ['canh', 'thuyen', { gio: 9.5, x: 30, z: 96, goc: 0, v: .9 }], ['tieng', 'song'], ['dat', 'laido', -2.4, -.5, 80, { tren: 'thuyen' }], ['dat', 'abao', .4, .3, 100, { tren: 'thuyen' }], ['dat', 'co', 1.9, -.2, 160, { tren: 'thuyen', khongvali: 1 }],
+        ['may', [-11, 7.5, 13], [4, 3, -14], 40, { tren: 'thuyen', p: [-6, 3, 9], l: [2, 1.6, -6], s: 6, vao: ['laido', 'abao', 'co'] }], ['ke', 'Sáng hôm sau trời hửng. Cô ấy đến thật.'],
+        ['may', [-3.4, 1.7, 4.6], [-2.3, 1.35, -.5], 29, { tren: 'thuyen', vao: ['laido'] }], ['viet', 'laido', 'Ngày xưa rồng mẹ đáp xuống đây, nhả ngọc thành đảo đấy!', { m: 'vui', c: 'tro' }],
+        ['may', [2.6, 1.7, 5.6], [.9, 1.35, -.2], 32, { tren: 'thuyen', vao: ['abao', 'co'] }], ['noi', 'co', '下龙湾很大！', 'Xiàlóng Wān hěn dà!', 'Vịnh Hạ Long rất lớn!', { m: 'vui', d: '第一次看到大海美景，兴奋地赞叹' }],
+        ['chon', 'Cô ấy chỉ sang hòn đảo bé tí. Bạn nói sao?', [['很小！', 'hěn xiǎo!', 'Rất nhỏ!'], ['很大！', 'hěn dà!', 'Rất lớn!']], ['Lớn á? Bác lái đò cười rơi cả nón.']], ['lam', 'laido', 'joy'], ['mat', 'co', 'cuoi'], ['lam', 'co', 'joy'],
+        ['di', 'co', 3.0, .3, 1.3], ['doi', 'co'], ['may', [1.0, 1.55, 3.6], [2.9, 1.32, .3], 27, { tren: 'thuyen', vao: ['co'] }], ['noi', 'co', '你来！你来看！', 'nǐ lái! nǐ lái kàn!', 'Lại đây! Lại đây mà xem!', { m: 'vui', c: 'vay2', d: '兴奋地招手叫朋友快过来看' }],
+        ['may', [2.0, 1.5, 2.9], [.4, 1.3, .3], 22, { tren: 'thuyen', p: [1.7, 1.48, 2.5], s: 4, vao: ['abao'] }], ['mat', 'abao', 'sung'], ['ke', '"Lái"? Tiếng này bạn nghe ở đâu rồi.'], ['chu', '来', 'lái', 'đến, lại đây'], ['manh', 1],
+        ['mat', 'abao', 'quyet'], ['mua', 1], ['gio', 17.4], ['tieng', 'mua'], ['may', [-1.6, 2.3, 6.6], [1, 1.25, -.2], 36, { tren: 'thuyen', vao: ['laido', 'abao', 'co'] }], ['noi', 'co', '下雨了！', 'xià yǔ le!', 'Mưa rồi!', { m: 'ngac', d: '突然下雨，又惊又笑地喊' }], ['lam', 'co', 'nhay'], ['lam', 'abao', 'nhay'],
+        ['ke', 'Cả đoàn ướt sũng, ùa hết về khách sạn.']
       ] },
       { ca: 2 },
       { phim: [
-        ['canh', 'pho', { gio: 19.6, mua: .7, dan: 0, ks: KS1, den: [3, O203] }], ['tieng', 'mua'], ['dat', 'ba', 8.7, 9.3, 60], ['dat', 'abao', 10, 9.6, -80],
-        ['may', [9.5, 1.3, 14.4], [9.3, 1.05, 9.4], 30, { vao: ['ba', 'abao'] }],
-        ['viet', 'ba', 'Chìa khoá phòng 203 đây. Cháu lên dọn đi.'], ['tieng', 'thu'], ['lam', 'abao', 'joy'],
-        ['viet', 'ba', 'À, dưới gối… còn một thứ nữa.'], ['lam', 'ba', 'bow'], ['ke', 'Nói rồi bà đi mất.']
+        ['canh', 'pho', { gio: 19.6, mua: .7, dan: 0, ks: KS1, den: [3], cua: 1 }], ['tieng', 'mua'], ['dat', 'ba', 8.7, 9.3, 60], ['dat', 'abao', 10, 9.6, -80],
+        ['may', [9.6, 1.35, 14.2], [9.3, 1.1, 9.4], 30, { vao: ['ba', 'abao'] }], ['viet', 'ba', 'Cháu lên dọn phòng ấy đi. Dưới gối còn cái gì ấy… bà chả nhớ nữa.', { m: 'nghi', c: 'dua' }],
+        ['chuyen'],
+        ['canh', 'phong', { gio: 20.2, mua: 1, bui: 1 }], ['tieng', 'mua'], ['dat', 'abao', 1.6, 1.6, -130, { tren: 'phong' }], ['di', 'abao', -.35, .05, 1.1], P_TOAN, ['ke', 'Hơn hai mươi năm, phòng 203 không ai ở. Đồ đạc còn nguyên.'], ['doi', 'abao'], ['quay', 'abao', -150], ['nhin', 'abao', [-2.06, 1.7, -2.1]],
+        ['may', [-.9, 1.62, .75], [-2.06, 1.55, -2.1], 30, { phong: 1, p: [-1.15, 1.6, .2], s: 6, vao: [] }], ['cham', [-2.06, 1.56, -2.05], 'Nhìn chiếc móc áo', ['衣服', 'yīfu', 'quần áo']], ['ke', 'Có móc, mà không có áo. Trên gỗ khắc một chữ: HẢI.'],
+        ['may', [-1.5, 1.4, 1.5], [-.35, 1.3, .05], 23, { phong: 1, p: [-1.3, 1.38, 1.15], s: 4, vao: ['abao'] }], ['mat', 'abao', 'sung'], ['nghi', .8], ['set'],
+        ['canh', 'pho', { gio: 20.6, mua: 1, dan: 0, ks: KS1, den: [3, O203] }], ['dat', 'co', 12.6, 13.4, -165], ['nhin', 'co', [8.4, 5.4, 8.4]], ['mat', 'co', 'rung'], ['may', [13.6, 1.2, 17.4], [10.6, 2.8, 9.4], 36, { s: 6, p: [13.3, 1.15, 16.6], vao: [] }], ['nghi', 1.2],
+        ['ke', 'Dưới mưa, có người mặc áo mưa vàng đang nhìn lên đúng ô cửa này.'], ['set'], ['toi']
       ] },
       { thu: 2 }
     ] },
     /* ============ TẬP 3 ============ */
-    { vi: 'Phòng này, đúng phòng này', zh: '二零三', py: 'èr líng sān', moc: 'Cô gái áo vàng quay lại, và chỉ xin đúng phòng 203.', buoc: [
+    { vi: 'Đúng phòng này', zh: '二零三', py: 'èr líng sān', moc: 'Cô gái áo vàng chỉ xin đúng một phòng: 203. Sao cô ấy biết?', buoc: [
       { phim: [
-        ['canh', 'pho', { gio: 10, dan: 1, ks: KS1 }], ['dat', 'abao', 8.8, 9.8, 70], ['dat', 'co', 14, 10.3, -90], ['di', 'co', 10.3, 10.1, 1.8],
-        ['may', [9.6, 1.4, 15.8], [9.6, 1.1, 10], 31], ['ke', 'Cô gái áo mưa vàng quay lại.'], ['doi', 'co'],
-        ['noi', 'co', '我要一个房间。', 'wǒ yào yí ge fángjiān.', 'Tôi muốn một phòng.'],
+        ['canh', 'pho', { gio: 9.4, dan: 1, ks: KS1, cua: 1 }], ['dat', 'abao', 8.8, 9.9, 70], ['dat', 'co', 14.4, 10.4, -90], ['di', 'co', 10.4, 10.2, 1.9],
+        ['may', [9.4, 1.4, 15.6], [9.7, 1.15, 10], 31, { vao: ['abao', 'co'] }], ['doi', 'co'], ['noi', 'co', '我来了！', 'wǒ lái le!', 'Tôi đến rồi đây!', { m: 'cuoi', c: 'vay2', d: '开心地打招呼，说到做到，声音明亮' }], ['mat', 'abao', 'vui'], ['ke', '"Lái". Lần này thì bạn nghe ra ngay.'],
+        ['may', [9.2, 1.32, 13.1], [10.4, 1.25, 10.2], 25, { vao: ['co'] }], ['noi', 'co', '我要一个房间。', 'wǒ yào yí ge fángjiān.', 'Tôi muốn một phòng.', { m: 'hien', d: '礼貌地说明来意' }],
         ['chon', 'Hỏi cô ấy ở mấy ngày.', [['几天？', 'jǐ tiān?', 'Mấy ngày?'], ['几岁？', 'jǐ suì?', 'Mấy tuổi?']], ['Bạn vừa hỏi tuổi. Cô ấy đỏ mặt.']],
-        ['noi', 'co', '三天。', 'sān tiān.', 'Ba ngày.'], ['ke', 'Bạn đưa chìa khoá phòng 201. Cô ấy lắc đầu.'],
-        ['may', [8.5, 1.3, 13], [10.2, 1.2, 10], 24], ['noi', 'co', '不要。二零三。', 'bú yào. èr líng sān.', 'Không. Phòng 203.'],
-        ['may', [10.5, 1.3, 13], [8.9, 1.2, 9.8], 24, { vao: ['abao'] }], ['lam', 'abao', 'nhay', .6], ['ke', 'Sao cô ấy biết có phòng 203?'],
-        ['ke', 'Mà phòng ấy bụi hơn hai mươi năm. Dọn mau!']
+        ['noi', 'co', '三天。', 'sān tiān.', 'Ba ngày.', { m: 'hien', d: '平静，略带心事' }], ['ke', 'Bạn chìa ra chìa khoá phòng 201. Cô ấy lắc đầu.'],
+        ['may', [9.1, 1.32, 12.3], [10.4, 1.3, 10.2], 21, { p: [9.3, 1.32, 11.9], s: 5, vao: ['co'] }], ['noi', 'co', '不要。二零三。', 'bú yào. èr líng sān.', 'Không. Phòng 203.', { m: 'quyet', d: '认真、坚定，压低声音，每个数字都念得很清楚' }],
+        ['may', [10.6, 1.35, 12.3], [8.8, 1.28, 9.9], 23, { vao: ['abao'] }], ['mat', 'abao', 'ngac'], ['lam', 'abao', 'nhay', .6], ['ke', 'Phòng ấy đâu có ghi trên bảng. Sao cô ấy biết?'],
+        ['dat', 'ba', 9.25, 8.85, 40], ['mat', 'ba', 'lo'], ['may', [10.7, 1.4, 12.6], [9.1, 1.2, 9.2], 28, { vao: ['ba', 'abao'] }], ['viet', 'ba', 'Chìa khoá đâu rồi ấy nhỉ? Rõ là bà vừa để đây mà.', { m: 'lo', c: 'cam' }],
+        ['may', [10.4, 1.32, 11.8], [9.25, 1.15, 8.85], 22, { vao: ['ba'] }], ['nhin', 'ba', [9.6, .8, 9.6]], ['viet', 'abao', 'Bà ơi… bà đang cầm trên tay kìa.', { m: 'lo' }], ['mat', 'ba', 'xau'], ['nghi', 1.2],
+        ['ke', 'Phòng 203 bụi hơn hai mươi năm. Khách đứng chờ rồi, dọn mau!']
       ] },
       { tro: 'xiao', vi: 'Dọn phòng 203', zh: '消消乐', py: 'xiāoxiāolè', loi: 'Ghép 3 để quét bụi phòng 203.' },
       { phim: [
-        ['canh', 'phong', { gio: 15, bui: 0, sang: 0 }], ['dat', 'abao', .1, .3, -120, { tren: 'phong' }], P_TOAN, ['tieng', 'xong'], ['ke', 'Phòng 203 sáng bóng như ngày xưa.'], ['dat', 'abao', .15, -1.1, -90, { tren: 'phong' }],
-        ['may', [.3, 1.5, 2.2], [-1.3, .7, -1.4], 30, { phong: 1 }],
-        ['cham', [-1.45, .72, -1.6], 'Nhấc cái gối lên', ['枕头', 'zhěntou', 'cái gối']], ['tieng', 'thu'],
-        ['anh', 'Dưới gối là một tấm ảnh.', ['照片', 'zhàopiàn', 'tấm ảnh']],
-        ['ke', 'Bà hồi trẻ. Và một người khách lạ, đeo kính.']
+        ['canh', 'phong', { gio: 15, bui: 0, sang: 0 }], ['tieng', 'xong'], P_TOAN, ['dat', 'abao', .1, .3, -120, { tren: 'phong' }], ['mat', 'abao', 'vui'], ['ke', 'Phòng 203 sáng bóng như ngày xưa.'], ['dat', 'abao', .15, -1.1, -90, { tren: 'phong' }],
+        ['may', [.3, 1.5, 2.2], [-1.3, .7, -1.4], 30, { phong: 1, vao: [] }], ['cham', [-1.45, .72, -1.6], 'Nhấc cái gối lên', ['枕头', 'zhěntou', 'cái gối']], ['tieng', 'thu'],
+        ['anh', 'Dưới gối là một tấm ảnh cũ.', ['照片', 'zhàopiàn', 'tấm ảnh']],
+        ['ke', 'Hôm ấy chụp xong, cậu ấy cứ cười mãi. Bà cũng cười.', 'ba'], ['ke', 'Bà hồi trẻ. Và một người khách đeo kính, có nốt ruồi dưới mắt.']
       ] },
       { ca: 3 },
       { phim: [
-        ['canh', 'phong', { gio: 18.6, sang: 1 }], ['dat', 'abao', 1.7, .9, -110, { tren: 'phong' }], ['dat', 'co', 1.0, 1.7, -150, { tren: 'phong' }], P_TOAN, ['di', 'co', -.2, -.1, .9],
-        ['ke', 'Tối đó, cô ấy bước vào phòng 203.'], ['doi', 'co'], ['quay', 'co', -160], ['may', [-1.7, 1.3, 1.9], [-.1, 1.05, -.2], 28, { phong: 1, vao: ['co'] }],
-        ['ke', 'Cô ấy đứng im rất lâu.'], ['quay', 'co', 20], ['nghi', .6], ['noi', 'co', '就是这儿。', 'jiù shì zhèr.', 'Chính là chỗ này.'], ['lam', 'co', 'sad', 3], ['ke', 'Cô ấy chưa từng tới đây. Hay là đã từng?']
+        ['canh', 'phong', { gio: 18.6, sang: 1 }], ['dat', 'abao', 1.7, 1.0, -110, { tren: 'phong' }], ['dat', 'co', 1.05, 1.9, -150, { tren: 'phong' }], P_TOAN, ['di', 'co', -.15, -.05, .8], ['ke', 'Tối hôm đó, cô ấy bước vào phòng 203.'], ['doi', 'co'],
+        ['quay', 'co', -165], ['nhin', 'co', [-1.45, 2.05, -2.1]], ['may', [1.3, 1.45, 2.6], [-.5, 1.4, -1], 32, { phong: 1, s: 6, p: [1.05, 1.42, 2.1], vao: ['co'] }], ['ke', 'Cô ấy nhìn cái giường, ngọn đèn, ô cửa sổ. Rất lâu.'],
+        ['quay', 'co', 25], ['nhin', 'co', [-2.06, 1.6, -2.1]], ['may', [-.62, 1.38, 1.7], [-.13, 1.3, -.05], 21, { phong: 1, p: [-.5, 1.36, 1.35], s: 7, vao: ['co'] }], ['mat', 'co', 'rung'], ['nghi', 1.4],
+        ['noi', 'co', '就是这儿。', 'jiù shì zhèr.', 'Chính là chỗ này.', { m: 'rung', c: 'omnguc', d: '声音很轻，几乎是自言自语，终于找到了，眼眶湿润' }],
+        ['may', [.2, 1.4, 2.7], [1.65, 1.25, 1.0], 25, { phong: 1, vao: ['abao'] }], ['mat', 'abao', 'nghi'], ['cu', 'abao', 'nghi'], ['ke', 'Cô ấy chưa tới đây bao giờ. Vậy ai đã kể cho cô ấy nghe?'], ['toi']
       ] },
       { thu: 3 }
     ] },
     /* ============ TẬP 4 ============ */
     { vi: 'Một cốc nước nóng', zh: '一杯热水', py: 'yì bēi rèshuǐ', moc: 'Trong va li đỏ có một chiếc cốc của nhà bà.', buoc: [
       { phim: [
+        ['canh', 'phong', { gio: 7.2, sang: 1 }], ['dat', 'ba', -.45, .35, 70, { tren: 'phong' }], ['dat', 'abao', .75, .4, -75, { tren: 'phong' }], ['may', [.3, 1.4, 3.9], [.1, 1.15, .2], 31, { phong: 1, p: [.3, 1.38, 3.5], s: 6, vao: ['ba', 'abao'] }],
+        ['viet', 'ba', 'Cháu uống trà đi cho ấm bụng.', { m: 'hien', c: 'dua' }], ['mat', 'abao', 'cuoi'], ['cu', 'abao', 'cam'], ['ke', 'Trà ngon quá. Bạn vừa uống hết thì…'],
+        ['may', [.95, 1.35, 2.1], [-.42, 1.2, .35], 24, { phong: 1, p: [.82, 1.33, 1.85], s: 5, vao: ['ba'] }], ['viet', 'ba', 'Cháu uống trà chưa? Để bà pha cho nhá.', { m: 'hien', c: 'dua' }],
+        ['may', [-.6, 1.4, 2.0], [.75, 1.3, .4], 23, { phong: 1, vao: ['abao'] }], ['mat', 'abao', 'lo'], ['nghi', .9], ['viet', 'abao', 'Vâng… cháu xin bà cốc nữa.', { m: 'xau', c: 'cam' }],
+        ['chuyen'],
         ['canh', 'pho', { gio: 11, dan: 0, tam: [70, 0, 200] }], ['dat', 'ong', 70.5, 200.75, 40, { y: 14.8, khongvali: 1 }], ['dat', 'co', 71.4, 200.2, 0, { y: 14.8, khongvali: 1 }], ['dat', 'abao', 69.5, 200.9, 60, { y: 14.8 }],
-        ['may', [92, 27, 226], [70, 15, 200], 36, { p: [81, 19.5, 213], l: [70.6, 15.6, 200.6], s: 6, vao: ['ong', 'co', 'abao'] }], ['ke', 'Đảo Ti Tốp. Hơn bốn trăm bậc đá.'],
-        ['may', [71.4, 16.2, 206.6], [70.5, 15.9, 200.8], 32], ['lam', 'ong', 'sad', 4], ['noi', 'ong', '我很累！', 'wǒ hěn lèi!', 'Tôi mệt quá!'], ['noi', 'co', '我想喝水。', 'wǒ xiǎng hē shuǐ.', 'Tôi muốn uống nước.'],
+        ['may', [92, 27, 226], [70, 15, 200], 36, { p: [81, 19.5, 213], l: [70.6, 15.6, 200.6], s: 6, vao: ['ong', 'co', 'abao'] }], ['ke', 'Đảo Ti Tốp. Hơn bốn trăm bậc đá, nắng như đổ lửa.'],
+        ['may', [71.4, 16.2, 206.6], [70.5, 15.9, 200.8], 32, { vao: ['ong', 'co', 'abao'] }], ['noi', 'ong', '我很累！', 'wǒ hěn lèi!', 'Tôi mệt quá!', { m: 'met', d: '爬完山气喘吁吁，累坏了' }], ['noi', 'co', '我想喝水。', 'wǒ xiǎng hē shuǐ.', 'Tôi muốn uống nước.', { m: 'met', d: '有点累，轻声请求' }],
         ['chon', 'Đưa gì cho cô ấy?', [['水', 'shuǐ', 'nước'], ['鱼', 'yú', 'cá'], ['山', 'shān', 'núi']], ['Cô ấy nhìn con cá. Con cá nhìn cô ấy.', 'Núi thì đang đứng trên rồi còn gì.']],
-        ['noi', 'co', '有热水吗？', 'yǒu rèshuǐ ma?', 'Có nước nóng không?'], ['lam', 'abao', 'nhay', .6],
+        ['may', [70.2, 16.1, 203.6], [71.3, 16.0, 200.3], 25, { vao: ['co'] }], ['noi', 'co', '有热水吗？', 'yǒu rèshuǐ ma?', 'Có nước nóng không?', { m: 'xau', d: '不好意思地笑着问' }], ['may', [71.2, 16.1, 204.2], [69.6, 16.0, 200.9], 24, { vao: ['abao'] }], ['mat', 'abao', 'ngac'], ['lam', 'abao', 'nhay', .6],
         ['ke', 'Nắng 35 độ mà xin nước nóng! Khách Trung Quốc quen thế.'], ['ke', 'Nhớ nhé: rèshuǐ là nước nóng. Tối nay cần đấy.']
       ] },
       { ca: 4 },
       { tro: 'chill', vi: 'Ngâm suối nóng cho đỡ mỏi chân', zh: '泡温泉', py: 'pào wēnquán', loi: 'Leo núi xong, cả đoàn đi ngâm suối nóng.' },
       { phim: [
-        ['canh', 'phong', { gio: 21, mua: 1, xua: 1 }], ['tieng', 'mua'], ['dat', 'lam', -1.05, -.35, 70, { tren: 'phong', ngoi: 1, khongvali: 1 }], ['dat', 'batre', 1.3, .4, -90, { tren: 'phong', act: 'play' }], P_TOAN,
-        ['ke', 'Phòng này, đêm bão năm ấy.'], ['di', 'batre', .05, -.1, 1], ['doi', 'batre'], ['lam', 'batre', 'dung'], ['quay', 'batre', -100], ['may', [-.5, 1.3, 3.3], [-.5, .95, -.2], 29, { phong: 1, vao: ['lam', 'batre'] }],
-        ['viet', 'batre', 'Uống đi con. Nước nóng cho ấm bụng.'], ['noi', 'lam', '热水……谢谢！', 'rèshuǐ… xièxie!', 'Nước nóng… cảm ơn!'], ['fx', 'tim', 'batre'],
+        ['canh', 'phong', { gio: 21, mua: 1, xua: 1, aomua: 1 }], ['tieng', 'mua'], ['dat', 'lam', -.70, -.42, 60, { tren: 'phong', ngoi: 1, y: .35, khongvali: 1 }], ['mat', 'lam', 'met'], ['dat', 'batre', 1.7, 1.2, -110, { tren: 'phong' }], P_TOAN, ['ke', 'Đêm bão năm ấy, cậu ấy ướt như chuột lột.', 'ba'],
+        ['di', 'batre', .42, .0, 1.2], ['doi', 'batre'], ['cu', 'batre', 'dua'], ['may', [.6, 1.42, 3.7], [-.1, 1.12, -.3], 30, { phong: 1, p: [.5, 1.4, 3.3], s: 6, vao: ['lam', 'batre'] }], ['viet', 'batre', 'Uống đi cháu. Nước nóng cho ấm bụng.', { m: 'hien', c: 'dua' }],
+        ['may', [.75, 1.36, 1.35], [-.68, 1.25, -.42], 24, { phong: 1, p: [.62, 1.34, 1.1], s: 6, vao: ['lam'] }], ['noi', 'lam', '热水……谢谢！', 'rèshuǐ… xièxie!', 'Nước nóng… cảm ơn cô!', { m: 'rung', c: 'cam', d: '又冷又累，捧着热水，感动得声音微微发颤' }],
+        ['noi', 'lam', '我……我是小林！', 'wǒ… wǒ shì Xiǎo Lín!', 'Tôi… tôi là Tiểu Lâm!', { m: 'vui', c: 'omnguc', d: '指着自己，慢慢地认真地自我介绍' }],
+        ['may', [-1.2, 1.45, 1.35], [.42, 1.3, 0], 25, { phong: 1, vao: ['batre'] }], ['viet', 'batre', 'Ủa? Cháu tên là Ủa à?', { m: 'ngac', c: 'chemieng' }], ['mat', 'lam', 'cuoi'], ['mat', 'batre', 'cuoi'], ['may', [.6, 1.42, 3.6], [-.1, 1.12, -.3], 29, { phong: 1, vao: ['lam', 'batre'] }], ['fx', 'tim', 'batre'], ['lam', 'batre', 'joy', 1.4], ['nghi', 1.2],
         ['chuyen'],
-        ['canh', 'phong', { gio: 20.4 }], ['dat', 'co', 1.05, -.35, 60, { tren: 'phong' }], ['dat', 'abao', -.4, .5, 90, { tren: 'phong' }], ['may', [2.3, 1.25, 1.5], [1.5, .95, -1.1], 30, { phong: 1, p: [2, 1.12, .7], l: [1.62, .92, -1.1], s: 4, fov: 20 }],
-        ['ke', 'Bây giờ. Trên bàn cô ấy có một chiếc cốc cũ.'], ['cham', [1.65, .92, -1.07], 'Nhìn kỹ chiếc cốc', ['杯子', 'bēizi', 'cái cốc']], ['ke', 'Trên cốc in hai chữ: BÃI CHÁY.'], ['ke', 'Cốc của nhà bà. Sao cô ấy lại có?']
+        ['canh', 'phong', { gio: 20.4 }], ['dat', 'abao', .42, -.25, 20, { tren: 'phong' }], ['dat', 'ba', -.70, -.42, 55, { tren: 'phong', ngoi: 1, y: .35 }], ['mat', 'ba', 'hien'], ['may', [-.4, 1.42, 1.9], [.42, 1.3, -.25], 24, { phong: 1, p: [-.25, 1.4, 1.5], s: 5, vao: ['abao'] }], ['mat', 'abao', 'ngac'], ['ke', 'Không phải "ủa"! Là "wǒ". Nghĩa là "tôi".'], ['chu', '我', 'wǒ', 'tôi'], ['manh', 2],
+        ['dat', 'ba', -2, 3, 0, { tren: 'phong' }], ['dat', 'co', 1.05, -.35, 60, { tren: 'phong' }], ['dat', 'abao', -.4, .5, 90, { tren: 'phong' }], ['may', [2.3, 1.25, 1.5], [1.5, .95, -1.1], 30, { phong: 1, p: [2, 1.12, .7], l: [1.62, .92, -1.1], s: 4, fov: 20, vao: [] }],
+        ['ke', 'Cô gái mở va li đỏ, đặt lên bàn một chiếc cốc cũ.'], ['cham', [1.65, .92, -1.07], 'Nhìn kỹ chiếc cốc', ['杯子', 'bēizi', 'cái cốc']], ['ke', 'Trên cốc in hai chữ: BÃI CHÁY.'], ['ke', 'Đây là cốc của nhà bà. Sao nó lại đi cả nghìn cây số rồi quay về đây?'], ['toi']
       ] },
       { thu: 4 }
     ] },
     /* ============ TẬP 5 ============ */
-    { vi: 'Hai người không hiểu nhau', zh: '看左边', py: 'kàn zuǒbian', moc: 'Không chung một chữ nào, họ nói chuyện bằng cách gì?', buoc: [
+    { vi: 'Hai người không hiểu nhau', zh: '看左边', py: 'kàn zuǒbian', moc: 'Bà gọi cô gái bằng tên một người khác. Cô ấy bật khóc.', buoc: [
       { phim: [
         ['canh', 'pho', { gio: 14.5, dan: 0, tam: [140, 0, 246] }], ['dat', 'abao', 139.9, 247.4, 30, { y: .22 }], ['dat', 'co', 141.4, 247.3, -10, { y: .22, khongvali: 1 }], ['dat', 'k3', 142.7, 247.9, -40, { y: .22 }],
-        ['may', [160, 9, 272], [138, 8, 240], 38, { p: [150, 4.2, 260], l: [139.6, 4, 243], s: 6, vao: ['abao', 'k3'] }], ['ke', 'Hang Sửng Sốt. Bạn làm hướng dẫn viên.'],
-        ['may', [142.2, 1.8, 254], [141.2, 1.35, 247.5], 30], ['noi', 'co', '在哪儿？', 'zài nǎr?', 'Ở đâu cơ?'],
+        ['may', [160, 9, 272], [138, 8, 240], 38, { p: [150, 4.2, 260], l: [139.6, 4, 243], s: 6, vao: ['abao', 'k3'] }], ['ke', 'Hang Sửng Sốt. Hôm nay bạn làm hướng dẫn viên.'],
+        ['may', [142.2, 1.8, 254], [141.2, 1.35, 247.5], 30, { vao: ['co', 'abao', 'k3'] }], ['noi', 'co', '在哪儿？', 'zài nǎr?', 'Ở đâu cơ?', { m: 'nghi', d: '好奇地东张西望地问' }],
         ['chon', 'Cửa hang ở bên trái. Chỉ đường đi!', [['左边！', 'zuǒbian!', 'Bên trái!'], ['右边！', 'yòubian!', 'Bên phải!']], ['Cả đoàn rẽ phải. Phía ấy là… biển.']],
-        ['lam', 'co', 'joy'], ['quay', 'co', -140], ['noi', 'co', '看！很漂亮！', 'kàn! hěn piàoliang!', 'Nhìn kìa! Đẹp quá!'], ['ke', 'Ai cũng quên cả đói. Tới tối thì nhớ ra hết.']
+        ['lam', 'co', 'joy'], ['quay', 'co', -140], ['noi', 'co', '看！很漂亮！', 'kàn! hěn piàoliang!', 'Nhìn kìa! Đẹp quá!', { m: 'vui', c: 'tro', d: '惊喜地赞叹美景' }], ['ke', 'Mải ngắm quên cả đói. Tới tối thì cả đoàn cùng nhớ ra một lúc.']
       ] },
       { ca: 5 },
       { phim: [
-        ['canh', 'phong', { gio: 10, mua: .8, xua: 1 }], ['tieng', 'mua'], ['dat', 'lam', -.9, .2, 70, { tren: 'phong', khongvali: 1 }], ['dat', 'batre', .9, .2, -70, { tren: 'phong' }], ['may', [0, 1.35, 4.1], [0, 1.0, 0], 32, { phong: 1, vao: ['lam', 'batre'] }],
-        ['ke', 'Ngày thứ hai của cơn bão.'], ['lam', 'batre', 'wave'], ['viet', 'batre', 'Đói chưa? Ăn… cơm? Măm măm?'], ['lam', 'lam', 'nhay', .6], ['noi', 'lam', '……猫？', '…māo?', '…Con mèo?'],
-        ['lam', 'batre', 'joy'], ['lam', 'lam', 'joy'], ['fx', 'tim', 'lam'], ['fx', 'tim', 'batre'], ['ke', 'Chẳng ai hiểu ai. Mà cười mãi không thôi.'],
+        ['canh', 'phong', { gio: 10, mua: .8, xua: 1, aomua: 1 }], ['tieng', 'mua'], ['dat', 'lam', -.32, .75, 70, { tren: 'phong', khongvali: 1 }], ['dat', 'batre', 1.02, .75, -70, { tren: 'phong' }], ['may', [.35, 1.4, 4.9], [.35, 1.12, .6], 31, { phong: 1, p: [.35, 1.38, 4.4], s: 7, vao: ['lam', 'batre'] }],
+        ['ke', 'Hôm sau vẫn bão. Bà với cậu ấy cứ ngồi nhìn nhau.', 'ba'], ['may', [-.65, 1.42, 2.65], [1.0, 1.3, .75], 25, { phong: 1, vao: ['batre'] }], ['viet', 'batre', 'Đói chưa? Ăn cơm nhá? Măm măm?', { m: 'vui', c: 'chemieng' }],
+        ['may', [1.3, 1.42, 2.65], [-.3, 1.32, .75], 25, { phong: 1, vao: ['lam'] }], ['lam', 'lam', 'nhay', .6], ['noi', 'lam', '猫？猫在哪儿？', 'māo? māo zài nǎr?', 'Mèo á? Mèo đâu?', { m: 'ngac', c: 'look', d: '完全听错了，又困惑又认真地到处找猫' }],
+        ['may', [.35, 1.4, 4.6], [.35, 1.12, .6], 30, { phong: 1, vao: ['lam', 'batre'] }], ['mat', 'batre', 'cuoi'], ['mat', 'lam', 'cuoi'], ['lam', 'batre', 'joy'], ['lam', 'lam', 'joy'], ['fx', 'tim', 'lam'], ['fx', 'tim', 'batre'], ['ke', 'Chả ai hiểu ai. Mà cười mãi không thôi.', 'ba'],
         ['chuyen'],
-        ['canh', 'pho', { gio: 20, dan: 0, ks: KS2, den: [3, 4, O203] }], ['dat', 'co', 4.6, 24.6, 30, { khongvali: 1, act: 'phone' }], ['dat', 'abao', 9.6, 18.2, -30], ['may', [1.8, 1, 29.4], [5.6, 2.2, 20], 34, { s: 6, p: [2.6, 1, 28.4] }],
-        ['ke', 'Tối. Cô ấy gọi điện ngoài bãi biển.'], ['noi', 'co', '爸爸，我找到了。', 'bàba, wǒ zhǎodào le.', 'Bố ơi, con tìm thấy rồi.'], ['may', [7.4, 1.3, 21.6], [9.6, 1.3, 18.3], 26, { vao: ['abao'] }], ['ke', 'Tìm thấy cái gì?']
+        ['canh', 'phong', { gio: 19.2, sang: 1 }], ['dat', 'co', -.32, .75, 70, { tren: 'phong', khongvali: 1 }], ['dat', 'ba', 1.02, .75, -70, { tren: 'phong' }], ['may', [.35, 1.4, 4.9], [.35, 1.12, .6], 31, { phong: 1, p: [.35, 1.38, 4.4], s: 7, vao: ['co', 'ba'] }], ['ke', 'Bây giờ. Vẫn căn phòng ấy, bà bưng cơm lên.'],
+        ['may', [-.5, 1.36, 2.5], [1.0, 1.18, .75], 24, { phong: 1, p: [-.38, 1.34, 2.25], s: 5, vao: ['ba'] }], ['viet', 'ba', 'Cậu Lâm ăn đi. Gầy thế này thì đi biển làm sao được.', { m: 'hien', c: 'dua' }],
+        ['may', [1.1, 1.38, 2.2], [-.3, 1.28, .75], 22, { phong: 1, p: [.95, 1.36, 1.95], s: 6, vao: ['co'] }], ['mat', 'co', 'sung'], ['nghi', .8], ['noi', 'co', '您说……小林？', 'nín shuō… Xiǎo Lín?', 'Bà vừa nói… Tiểu Lâm ạ?', { m: 'rung', d: '震惊，不敢相信自己听到的名字，声音发抖' }],
+        ['may', [2.1, 1.5, 3.7], [.35, 1.14, .8], 34, { phong: 1, vao: ['ba'] }], ['di', 'co', -.7, 3.7, 2.3], ['nhin', 'ba', 'co'], ['mat', 'ba', 'lo'], ['ke', 'Cô ấy đặt bát xuống, chạy vụt ra ngoài.'],
+        ['chuyen'],
+        ['canh', 'pho', { gio: 20, dan: 0, ks: KS2, den: [3, 4, O203] }], ['tieng', 'song'], ['dat', 'co', 4.6, 24.6, 30, { khongvali: 1, act: 'phone' }], ['mat', 'co', 'cuoikhoc'], ['dat', 'abao', 9.6, 18.2, -30], ['may', [1.8, 1, 29.4], [5.6, 2.2, 20], 34, { s: 6, p: [2.6, 1, 28.4], vao: ['co'] }], ['ke', 'Ngoài bãi biển, cô ấy gọi điện cho ai đó.'],
+        ['may', [5.6, 1.35, 27.6], [4.6, 1.3, 24.6], 24, { p: [5.4, 1.34, 27.1], s: 6, vao: ['co'] }], ['noi', 'co', '爸爸，我找到了。', 'bàba, wǒ zhǎodào le.', 'Bố ơi, con tìm thấy rồi.', { m: 'cuoikhoc', d: '打电话给爸爸，又哭又笑，哽咽着说出好消息' }],
+        ['may', [7.6, 1.35, 21.4], [9.6, 1.28, 18.2], 24, { vao: ['abao'] }], ['mat', 'abao', 'sung'], ['ke', 'Bố cô ấy? Tìm thấy… ai?'], ['toi']
       ] },
       { thu: 5 }
     ] },
     /* ============ TẬP 6 ============ */
-    { vi: 'Tấm ảnh trong va li đỏ', zh: '她在哪儿？', py: 'tā zài nǎr?', moc: 'Cô ấy rút ra một tấm ảnh. Người trong ảnh là bà.', buoc: [
+    { vi: 'Tấm ảnh trong va li đỏ', zh: '她在哪儿？', py: 'tā zài nǎr?', moc: 'Hai tấm ảnh giống hệt nhau. Cô ấy là ai?', buoc: [
       { phim: [
-        ['canh', 'thuyen', { gio: 16.2, x: 236, z: 217, goc: 0, v: .35 }], ['dat', 'abao', .1, .1, 60, { tren: 'thuyen' }], ['dat', 'co', 1.5, .1, 20, { tren: 'thuyen', khongvali: 1 }], ['dat', 'be', 2.9, .5, -60, { tren: 'thuyen' }],
-        ['may', [-9, 6.5, 15], [3, 1.4, -8], 38, { tren: 'thuyen', p: [-5, 3.6, 10], l: [2, 1.4, -4], s: 6, vao: ['abao', 'co', 'be'] }], ['ke', 'Làng chài Cửa Vạn. Một em bé nhảy sang thuyền.'],
+        ['canh', 'thuyen', { gio: 16.2, x: 236, z: 217, goc: 0, v: .35 }], ['tieng', 'song'], ['dat', 'abao', .1, .1, 60, { tren: 'thuyen' }], ['dat', 'co', 1.5, .1, 20, { tren: 'thuyen', khongvali: 1 }], ['dat', 'be', 2.9, .5, -60, { tren: 'thuyen' }],
+        ['may', [-9, 6.5, 15], [3, 1.4, -8], 38, { tren: 'thuyen', p: [-5, 3.6, 10], l: [2, 1.4, -4], s: 6, vao: ['abao', 'co', 'be'] }], ['ke', 'Làng chài Cửa Vạn. Một em bé nhảy phắt sang thuyền.'],
         ['may', [1.4, 1.75, 6.4], [1.5, 1.2, 0], 32, { tren: 'thuyen', vao: ['abao', 'co', 'be'] }],
         ['chon', 'Hỏi nhà em ở đâu.', [['你家在哪儿？', 'nǐ jiā zài nǎr?', 'Nhà em ở đâu?'], ['你是鱼吗？', 'nǐ shì yú ma?', 'Em là cá à?']], ['Em bé cười ngặt nghẽo: em có phải cá đâu!']],
-        ['lam', 'be', 'wave'], ['noi', 'be', '我家在船上！', 'wǒ jiā zài chuán shang!', 'Nhà em ở trên thuyền!'], ['quay', 'co', 160], ['lam', 'co', 'sad', 3], ['noi', 'co', '我想家。', 'wǒ xiǎng jiā.', 'Tôi nhớ nhà.'], ['ke', 'Ngày mai cô ấy phải trả phòng.']
+        ['lam', 'be', 'wave'], ['noi', 'be', '我家在船上！', 'wǒ jiā zài chuán shang!', 'Nhà em ở trên thuyền!', { m: 'vui', d: '骄傲又调皮地大声说' }],
+        ['may', [.6, 1.42, 3.0], [1.5, 1.28, .1], 23, { tren: 'thuyen', p: [.75, 1.4, 2.7], s: 5, vao: ['co'] }], ['nhin', 'co', [8, 1.2, -9]], ['noi', 'co', '我想家。', 'wǒ xiǎng jiā.', 'Tôi nhớ nhà.', { m: 'buon', d: '望着海面，轻声说，思念家人' }],
+        ['may', [1.7, 1.3, 3.3], [2.9, 1.05, .5], 24, { tren: 'thuyen', vao: ['be'] }], ['noi', 'be', '那就回家！', 'nà jiù huí jiā!', 'Thế thì về nhà thôi!', { m: 'tinh', c: 'tro', d: '小孩子天真地，理所当然地大声说' }],
+        ['may', [1.5, 1.5, 2.9], [.1, 1.3, .1], 22, { tren: 'thuyen', p: [1.2, 1.48, 2.4], s: 5, vao: ['abao'] }], ['mat', 'abao', 'sung'], ['ke', '"Huí"… Bà vẫn đọc là "huấy".'], ['chu', '回', 'huí', 'về, quay về'], ['manh', 3],
+        ['mat', 'abao', 'quyet'], ['ke', 'Tôi… gì đó… quay về. Chỉ còn thiếu một tiếng!']
       ] },
       { ca: 6 },
       { thu: 6 },
       { phim: [
-        ['canh', 'pho', { gio: 18.4, dan: 0, ks: KS2, den: [3, O203] }], ['dat', 'co', 10.6, 10.1, -90], ['dat', 'abao', 9.1, 10.2, 80], ['may', [9.8, 1.35, 15.4], [9.8, 1.1, 10], 30, { vao: ['co', 'abao'] }], ['ke', 'Hết ba ngày. Cô ấy mở va li, lấy ra một tấm ảnh.'], ['tieng', 'thu'],
-        ['anh', 'Giống hệt tấm ảnh dưới gối.', ['一样', 'yíyàng', 'giống nhau']], ['noi', 'co', '她在哪儿？', 'tā zài nǎr?', 'Bà ấy ở đâu?'],
-        ['cua', 1], ['dat', 'ba', 9.25, 8.75, 20], ['may', [10.9, 1.35, 13.6], [9.4, 1.25, 8.9], 26, { fov: 18, s: 5, vao: ['ba'] }], ['tieng', 'chuong'], ['ke', 'Sau lưng bạn, có tiếng rơi vỡ.'], ['lam', 'ba', 'sad', 4],
-        ['viet', 'ba', 'Tấm ảnh ấy… cháu là gì của cậu Lâm?'], ['may', [8.9, 1.3, 12.6], [10.6, 1.25, 10.1], 22], ['noi', 'co', '我是他的……', 'wǒ shì tā de…', 'Cháu là… của ông ấy.'], ['set'], ['toi']
+        ['canh', 'pho', { gio: 18.4, dan: 0, ks: KS2, den: [3, O203], cua: 1 }], ['dat', 'ba', 9.25, 8.9, 40], ['dat', 'abao', 8.3, 10.1, 60], ['may', [10.4, 1.4, 13.2], [8.9, 1.2, 9.4], 28, { vao: ['ba', 'abao'] }], ['viet', 'ba', 'Hôm nay thứ mấy rồi cháu nhỉ?', { m: 'nghi', c: 'nghi' }], ['ke', 'Lần thứ ba trong ngày bà hỏi câu ấy.'], ['mat', 'abao', 'lo'],
+        ['dat', 'co', 13.2, 10.3, -90], ['di', 'co', 10.7, 10.2, 1.3], ['may', [9.8, 1.4, 15.2], [9.8, 1.15, 10], 30, { vao: ['co', 'abao'] }], ['doi', 'co'], ['ke', 'Hết ba ngày. Cô ấy mở va li, lấy ra một tấm ảnh.'], ['cu', 'co', 'dua'], ['tieng', 'thu'],
+        ['anh', 'Giống hệt tấm ảnh dưới gối.', ['一样', 'yíyàng', 'giống nhau']], ['may', [9.3, 1.34, 12.4], [10.7, 1.28, 10.2], 23, { vao: ['co'] }], ['noi', 'co', '她在哪儿？', 'tā zài nǎr?', 'Bà ấy ở đâu ạ?', { m: 'rung', c: 'dua', d: '急切又小心翼翼地问，声音微颤' }],
+        ['may', [10.5, 1.34, 11.6], [9.25, 1.18, 8.9], 22, { p: [10.25, 1.32, 11.1], s: 6, vao: ['ba'] }], ['nhin', 'ba', 'co'], ['mat', 'ba', 'sung'], ['tieng', 'chuong'], ['nghi', 1], ['viet', 'ba', 'Ảnh này… Cháu là gì của cậu Lâm?', { m: 'ngong', c: 'dua' }],
+        ['may', [9.55, 1.33, 12.1], [10.7, 1.3, 10.2], 20, { p: [9.8, 1.32, 11.7], s: 6, vao: ['co'] }], ['noi', 'co', '我是他的……', 'wǒ shì tā de…', 'Cháu là… của ông ấy…', { m: 'cuoikhoc', c: 'omnguc', d: '哽咽，欲言又止，话说到一半停住' }], ['set'], ['toi']
       ] }
     ] },
     /* ============ TẬP 7 ============ */
@@ -361,6 +396,8 @@
   });
   /** chữ viết trên 12 chiếc đèn trời ở cảnh kết */
   const DEN = ['您好', '下龙湾', '三天', '热水', '笑', '想家', '女儿', '不要钱', '回家', '谢谢', '小雨', '来看您'];
-  const PHIM = { THU, TAP, O203, DEN };
+  /** câu cậu Lâm hét trên tàu, tách thành bốn mảnh; ok = từ mảnh thứ mấy thì hiện chữ. nghe: bà bắt chước ra sao */
+  const MANH = [{ zh: '我', py: 'wǒ', vi: 'tôi', nghe: 'ủa', ok: 2 }, { zh: '一定', py: 'yídìng', vi: 'nhất định', nghe: 'í-tinh', ok: 4 }, { zh: '回', py: 'huí', vi: 'về', nghe: 'huấy', ok: 3 }, { zh: '来', py: 'lái', vi: 'đến', nghe: 'lái', ok: 1 }];
+  const PHIM = { THU, TAP, O203, DEN, MANH };
   if (typeof module !== 'undefined' && module.exports) module.exports = PHIM; root.BKPhim = PHIM;
 })(typeof window !== 'undefined' ? window : globalThis);

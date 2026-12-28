@@ -13,7 +13,7 @@ window.taoPhimUI = function (A) {
   const xong = n => !!st().xong[n], docDuoc = () => THU.filter((_, i) => st().thu[i + 1]).length;
   /** tập nên xem: tập đang dở, không thì tập đầu tiên chưa xong (0 = đã xem hết) */
   /** số tập đang chiếu: các tập sau còn lời cũ nên để "đang quay". Quay xong tập nào thì tăng số này (tập kiểm và bản chơi thử đặt window.BK_CHIEU = 12) */
-  const CHIEU = Math.min(N, +window.BK_CHIEU || 1), dangChieu = n => n <= CHIEU || xong(n);
+  const CHIEU = Math.min(N, +window.BK_CHIEU || 6), dangChieu = n => n <= CHIEU || xong(n);
   const tapKe = () => { for (let n = 1; n <= CHIEU; n++) if (!xong(n)) return n; return 0; };
   const moKhoa = n => A.partFree(A.STORY[n - 1].part);
   const zh = s => `<span lang="zh-CN">${esc(s)}</span>`;
@@ -73,7 +73,8 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
 .ph-tam.giua:has(.ph-duoi){flex-direction:row;justify-content:center;align-items:flex-start;gap:20px}.ph-tam.giua:has(.ph-duoi)>*{width:calc(50% - 10px)}.ph-duoi{position:sticky;top:0}.thu{padding-top:8px;padding-bottom:6px}.thu .d{min-height:27px;padding:0 2px}.thu .d button{min-height:26px}.thu .d .t{font-size:20px}}
 @media (min-width:760px) and (min-height:501px){.ph-ke{font-size:24px;bottom:90px}.ph-tap img{height:240px}}
 @media (max-height:660px){.thu .d{min-height:29px;padding:1px 2px}.thu .d .t{font-size:20.5px}.thu .d button{min-height:28px}.ph-tap img{height:150px}.ph-tu button{min-height:52px;padding:4px 10px}}
-@media (prefers-reduced-motion:reduce){.ph-cham::before,.ph-cham::after,.ph-khung{animation:none}}
+.ph-manh{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:5;text-align:center;padding:0 14px;color:#fff;text-shadow:0 2px 10px #000}.ph-manh p{font-size:17px;font-weight:800;margin:0 0 12px}.ph-o4{display:flex;justify-content:center;gap:8px}.ph-o4>span{flex:0 1 82px;min-width:0;border-radius:14px;padding:10px 4px 9px;background:rgba(12,19,38,.82);border:2px dashed rgba(190,208,245,.55);text-shadow:none}.ph-o4 b{display:block;font-size:30px;line-height:1.15;font-weight:900;color:#8fa3cf;white-space:nowrap}.ph-o4 i{display:block;font-style:normal;font-size:14.5px;font-weight:800;margin-top:3px;color:#cfdcf7}.ph-o4 em{display:block;font-style:normal;font-size:13.5px;font-weight:700;color:#a9bbe2}.ph-o4 .x{background:#fffdf5;border:2px solid #FFD91F}.ph-o4 .x b{color:#c8102e}.ph-o4 .x i{color:#1E5AA8}.ph-o4 .x em{color:#3a3145}.ph-o4 .moi{animation:phO .7s cubic-bezier(.2,1.5,.4,1) .55s both}@keyframes phO{from{transform:rotateY(90deg) scale(.7);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.ph-cham::before,.ph-cham::after,.ph-khung,.ph-o4 .moi{animation:none}}
 @font-face{font-family:"BK Thu";src:url(phim/thu.woff2) format("woff2");font-display:swap}`;
   document.head.appendChild(el('', css.replace(/\n/g, ''), 'style'));
   const R = el('ph'); R.hidden = true; R.setAttribute('role', 'dialog'); R.setAttribute('aria-modal', 'true'); R.setAttribute('aria-label', 'Phim tương tác Bức thư phòng 203');
@@ -177,7 +178,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       if (!P && A.dang3D()) { nenAnh.hidden = true; den.classList.add('on'); ke.textContent = 'Phố Bãi Cháy đang lên đèn…'; ke.style.zIndex = 8; ke.classList.add('on'); for (let k = 0; k < 150 && A.dang3D(); k++) await cho(.2); ke.classList.remove('on'); ke.style.zIndex = ''; }
       if (!P) moP();   // phố dựng xong trong lúc người chơi đang đọc thư
       await toiMan(true, .3); anBB(); ke.classList.remove('on'); R.classList.toggle('xua', !!o.xua); if (!o.mua) Tieng.mua(false);
-      if (P) { P.xoa(); P.gio(o.gio == null ? 12 : o.gio); P.datMua(o.mua || 0, true); P.F.dan = !!o.dan; P.F.cua = o.cua || 0; ksht.o = (o.den || []).slice(); const w = W(); if (o.ks) w.setState(Object.assign({ staff: 0 }, o.ks)); cuaSo(); if (noi2 === 'phong') P.phong(true, o.bui, o.sang == null ? 1 : o.sang); if (noi2 === 'thuyen') P.thuyen(o.x, o.z, o.goc, o.v); }
+      if (P) { P.xoa(); P.gio(o.gio == null ? 12 : o.gio); P.datMua(o.mua || 0, true); P.F.dan = !!o.dan; P.F.cua = o.cua || 0; ksht.o = (o.den || []).slice(); const w = W(); if (o.ks) w.setState(Object.assign({ staff: 0 }, o.ks)); cuaSo(); if (noi2 === 'phong') P.phong(true, o.bui, o.sang == null ? 1 : o.sang, o.aomua); if (noi2 === 'thuyen') P.thuyen(o.x, o.z, o.goc, o.v); }
       canhMoi = true;
     },
     dat(id, x, z, g, o) { if (P) P.dat(id, x, z, g, o || {}); }, di(id, x, z, v) { if (P) hua[id] = P.di(id, x, z, v); },
@@ -200,6 +201,8 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       try { await new Promise((r, x) => { dangChon = { huy: r }; b.onclick = r; }); } finally { chamAi = null; dangChon = false; b.remove(); } huy();
       vib(25); if (w) { chu.innerHTML = `<span lang="zh-CN">${esc(w[0])}</span><i>${esc(w[1])}</i><em>${esc(w[2])}</em>`; chu.classList.add('on'); Snd.discover(); doc(w[0], 'dan', false, { rate: .72 }); await cho(1.7, true); chu.classList.remove('on'); }
     },
+    /** câu cậu Lâm hét trên tàu: mỗi vài tập nghe ra thêm một mảnh */
+    async manh(n) { sang(); const k = el('ph-manh', `<p>Câu của bà</p>${o4(n, 1)}`); R.appendChild(k); try { Snd.discover(); vib([20, 40, 20]); await cho(1.3); const g = await Giong.phat('ba', MANHBA); await cho(Math.max(2.6, g ? g.giay + .7 : 0), true); } finally { k.remove(); } },
     async anh(t, w) { sang(); const k = el('ph-khung', `<img src="phim/anh.webp" alt="Tấm ảnh cũ: bà hồi trẻ đứng cạnh một người khách đeo kính, trước cửa nhà nghỉ"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])} · ${esc(w[2])}</i>`); R.appendChild(k); try { doc(w[0], 'dan', false, { rate: .72 }); ke.textContent = t; ke.classList.add('on'); await cho(4.2, true); } finally { k.remove(); ke.classList.remove('on'); } },
     async chon(th, ds, pu) {
       sang(); const e = el('ph-chon'), thu = ds.map((d, i) => ({ d, i })); for (let i = thu.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [thu[i], thu[j]] = [thu[j], thu[i]]; }
@@ -240,6 +243,10 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     },
     ketPhim() {}
   };
+  const MANHBA = '我……一定……回来。';
+  function o4(n, moi) { return `<div class="ph-o4">${window.BKPhim.MANH.map(m => m.ok <= n ? `<span class="x${moi && m.ok === n ? ' moi' : ''}"><b lang="zh-CN">${esc(m.zh)}</b><i>${esc(m.py)}</i><em>${esc(m.vi)}</em></span>` : `<span><b>?</b><i>"${esc(m.nghe)}"</i><em>chưa rõ</em></span>`).join('')}</div>`; }
+  /** xem xong tập n thì đã nghe ra mấy mảnh */
+  const manhDuoc = n => { let k = 0; for (let i = 0; i < n; i++) for (const b of TAP[i].buoc) for (const o of b.phim || []) if (o[0] === 'manh') k = Math.max(k, o[1]); return k; };
   let hua = {}, canhMoi = false;
   function sang() { if (canhMoi) { canhMoi = false; den.classList.remove('on', 'ngay'); } }
   function moP() { P = W() ? W().phimMo() : null; nenAnh.hidden = !!P; if (!P) nenAnh.style.backgroundImage = `url(phim/tap${tapN}.webp)`; }
@@ -247,7 +254,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     bo = 0; hua = {}; moP(); A.Scene.setActive(true); $('.ph-bo').hidden = false; R.classList.remove('xua'); den.classList.add('on');
     Giong.sam(ops); try { for (const o of ops) { huy(); await (L[o[0]] || (() => {}))(...o.slice(1)); } }
     catch (e) { if (e !== BO && e !== VE) { console.error('phim', tapN, e); } if (e === VE) throw e; }
-    finally { dem = []; tiep = null; dangChon = false; chamAi = null; anBB(); ke.classList.remove('on'); chu.classList.remove('on'); R.querySelectorAll('.ph-chon,.ph-cham,.ph-khung').forEach(x => x.remove()); tam.hidden = true; tam.style.background = ''; Tieng.mua(false); Voice.stop(); Giong.dung(); $('.ph-bo').hidden = true; }
+    finally { dem = []; tiep = null; dangChon = false; chamAi = null; anBB(); ke.classList.remove('on'); chu.classList.remove('on'); R.querySelectorAll('.ph-chon,.ph-cham,.ph-khung,.ph-manh').forEach(x => x.remove()); tam.hidden = true; tam.style.background = ''; Tieng.mua(false); Voice.stop(); Giong.dung(); $('.ph-bo').hidden = true; }
     bo = 0; den.classList.remove('ngay'); den.classList.add('on'); await cho(.35); R.classList.remove('xua');
   }
   function dongPhim(giu) { const w = W(); if (w && w.dangPhim) w.phimDong(); P = null; A.Scene.setActive(!giu); }   // giu: sắp mở màn che kín, cho phố nghỉ để máy mát
@@ -298,11 +305,11 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   /* ---------- hết tập ---------- */
   function hetTap(n, moi) {
     return new Promise(r => {
-      const c = A.STORY[n - 1], sau = n < N ? n + 1 : 0, t2 = sau && TAP[sau - 1], quay = sau && !dangChieu(sau), can = sau && !quay && !moKhoa(sau);
-      man(`<div class="ph-kq"><h2>${sau ? `Hết tập ${n}` : 'Bạn đã đọc hết bức thư'}</h2><div class="ph-cham12">${THU.map((_, i) => `<i class="${st().thu[i + 1] ? 'x' : ''}"></i>`).join('')}</div><p>${sau ? `Đọc được <b>${docDuoc()}/${N}</b> dòng thư` : 'Mười hai dòng tiếng Trung, tự bạn đọc, không cần ai dịch.'}${moi && moi.thuong ? `${sau ? ' ·' : '<br>'} ${moi.thuong}` : ''}</p></div>
+      const c = A.STORY[n - 1], sau = n < N ? n + 1 : 0, t2 = sau && TAP[sau - 1], quay = sau && !dangChieu(sau), can = sau && !quay && !moKhoa(sau), mb = manhDuoc(n);
+      man(`<div class="ph-kq"><h2>${sau ? `Hết tập ${n}` : 'Bạn đã đọc hết bức thư'}</h2><div class="ph-cham12">${THU.map((_, i) => `<i class="${st().thu[i + 1] ? 'x' : ''}"></i>`).join('')}</div><p>${sau ? `Đọc được <b>${docDuoc()}/${N}</b> dòng thư` : 'Mười hai dòng tiếng Trung, tự bạn đọc, không cần ai dịch.'}${moi && moi.thuong ? `${sau ? ' ·' : '<br>'} ${moi.thuong}` : ''}</p>${mb && mb < 4 ? `<p style="margin:10px 0 8px"><b>Câu của bà</b>: nghe ra ${mb}/4 tiếng</p>${o4(mb)}` : ''}</div>
         <div class="ph-tu" style="margin:0 0 14px">${c.words.map((w, i) => `<button type="button" class="soi" data-w="${i}"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])}</i><em>${esc(w[2])}</em></button>`).join('')}</div>
         ${quay ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt="" class="quay"><div class="c"><h3><small>Đang quay</small>Tập ${sau}. ${esc(t2.vi)}</h3><p>Trong lúc chờ, sếp Vương đang gọi cho bạn. Trả lời bằng chính giọng của mình nhé.</p></div></div>
-        <button type="button" class="ph-nut" data-r="noi">📞 Nghe máy, nói tiếng Trung</button>` : sau ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt=""><div class="c"><h3><small>Tập ${sau} · ${zh(t2.zh)} ${esc(t2.py)}</small>${esc(t2.vi)}</h3><p>${esc(t2.moc)}</p></div></div>
+        <button type="button" class="ph-nut" data-r="noi">📞 Nghe máy, nói tiếng Trung</button>${sau === 7 && !A.hasCard() ? '<button type="button" class="ph-nut p" data-r="the">🎫 Thẻ tự học</button><p style="font-size:13.5px;color:#bcd0f5;text-align:center;margin:-2px 0 10px;line-height:1.4">Thẻ mở ngay ca trực 7 tới 12 và phần sau của Hành trình. Tập 7 quay xong là xem được luôn.</p>' : ''}` : sau ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt=""><div class="c"><h3><small>Tập ${sau} · ${zh(t2.zh)} ${esc(t2.py)}</small>${esc(t2.vi)}</h3><p>${esc(t2.moc)}</p></div></div>
         <button type="button" class="ph-nut" data-r="sau">${can ? '🎫 Mở 6 tập cuối' : `▶ Xem tập ${sau}`}</button>` : `<div class="ph-tap"><img src="phim/ket.webp" alt=""></div><button type="button" class="ph-nut" data-r="thu">📜 Đọc lại bức thư</button>`}
         <div class="ph-hang"><button type="button" class="ph-nut p" data-r="khoe">📤 Khoe</button><button type="button" class="ph-nut p" data-r="ve">🏨 Khách sạn</button></div>`);
       tam.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => speak(c.words[+b.dataset.w][0].replace(/…/g, '，'), true); });
@@ -364,7 +371,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   async function xem(n) {
     if (ban) return; n = n || tapKe() || 1; if (!dangChieu(n)) { ds(); return; } if (!moKhoa(n) && !xong(n)) { A.moThe(A.STORY[n - 1].part); return; }
     ban = true; let kq = null; A.truoc();
-    try { for (;;) { kq = await chayTap(n); if (kq === 'sau') { if (!moKhoa(n + 1)) break; n++; continue; } if (kq === 'noi') { await moTro(() => A.moNoi('sep730', false)); break; } if (kq === 'thu') { const t = await danhSach(); if (t) { n = t; continue; } } break; } }
+    try { for (;;) { kq = await chayTap(n); if (kq === 'sau') { if (!moKhoa(n + 1)) break; n++; continue; } if (kq === 'the') { an(); ban = false; dem = []; A.sau('do', n); A.moThe(A.STORY[6].part); return; } if (kq === 'noi') { await moTro(() => A.moNoi('sep730', false)); break; } if (kq === 'thu') { const t = await danhSach(); if (t) { n = t; continue; } } break; } }
     catch (e) { if (e !== VE) console.error(e); kq = VE; }
     dem = []; an(); ban = false; A.sau(kq === 'sau' ? 'the' : kq === VE ? 'do' : 've', n);
   }
