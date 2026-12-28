@@ -1,7 +1,7 @@
 # Cảnh nói 开口说 (kāikǒu shuō) · "Sếp gọi lúc 7:30"
 
 Bảo 27/12: vẫn làm app, phải khác biệt, phải hơn app lớn, phải bán được, và kết hợp cả hai hướng. Hướng đã chọn: một app, cửa vào là game và phim, lõi là mở miệng nói với sếp Trung, khách Trung, đầu ra là "kết quả nói".
-Trạng thái: bản 1 (hình ghép) ĐÃ ĐĂNG 27/12, Bảo "duyệt đăng đi nha", `main` 076576c, trang để `noindex`, chưa có nút nào dẫn tới. **Bản 2 (trường quay 3D, giọng có cảm xúc, "Phim của bạn", cảnh `quaylai`) CHƯA đăng**: Bảo muốn duyệt một lần cùng bản cập nhật phim "Bức thư phòng 203".
+Trạng thái: bản 1 (hình ghép) ĐÃ ĐĂNG 27/12, Bảo "duyệt đăng đi nha", `main` 076576c. **Bản 2 (trường quay 3D, giọng có cảm xúc, "Phim của bạn", giọng Việt của bà, cảnh `quaylai`) đăng 28/12 cùng phim "Bức thư phòng 203"**, Bảo: "sau đó đăng đồng bộ đi".
 
 ## Bản 2: người học là diễn viên
 - Cùng dàn nhân vật, gương mặt, ống kính với phim (`w-nguoi.js`, `w-mat.js`, `w-cast.js`, `w-hauky.js`). `noi-canh.js` dựng ba phim trường nhỏ riêng, không tải cả phố: `kho` (nhà kho của sếp, ô A-07 trống, hàng về khi kết đẹp), `duong` (đường ven vịnh, xe tải hỏng), `hien` (hiên nhà nghỉ ban đêm).
@@ -27,6 +27,13 @@ Không máy chủ, không tốn tiền theo lượt, giọng không rời khỏi
 - 29 người nói để riêng khi dạy: báo nhầm 5% thì bắt được 61 tới 64% lỗi thanh.
 - **Chưa đo trên người Việt thật.** Việc cần làm trước khi bán: 10 người nói thử, Bảo nghe lại và so với máy.
 
+## Giọng Việt của bà (28/12)
+Bảo: thêm giọng Việt bản địa thân thuộc để diễn giải, nếu cần, nhưng hạn chế. Quy tắc: cả app chỉ MỘT người nói tiếng Việt là bà, cùng một giọng với phim; mọi chỗ khác là chữ.
+- Bà nói ở đâu: câu mở lần đầu tiên (`bk_noi_v1.nghe`), nhắc khi sai (`VIET` trong `noi-data.js`, chọn bằng `loiViet(a)`), một câu ở màn kết quả, và lời của bà trong `quaylai`, `venha`. Mỗi loại lỗi bà tự nói một lần, tối đa `VIET_TOI_DA = 2` lần một cuộc gọi; muốn nghe nữa thì bấm "Nghe giảng".
+- Thanh điệu có hình: mặt vịnh phẳng (thanh 1), thuyền leo sóng (2), lòng sóng (3), mỏ neo rơi (4); vẽ ở `hinhThanh()` trong `noi-ui.js`.
+- Giọng: VieNeu-TTS v3 Turbo (Apache 2.0), giọng "Quỳnh Anh" miền Bắc hạ già bằng WORLD, là **giọng máy**, không ghi "người thật". Công cụ `tools/noi/viet.py doc | chon | xuat` (đọc nhiều lần, máy nghe tiếng Việt chọn lần đúng chữ, ghi `noi/tieng/v-*.mp3` và `noi/viet.js`). Cách cài ở đầu tệp. Lời đổi thì đọc lại đúng câu đó.
+- Vai con gái nhà nghỉ thuở trẻ (`batre` trong phim) dùng bản không hạ già của cùng giọng.
+
 ## Tệp
 - `noi.html` giao diện · `noi-ui.js` cuộc gọi, micro, kết quả · `noi-san.js` bật 3D, cắt cảnh, Phim của bạn · `noi-canh.js` phim trường, góc máy · `w-sep.js` sếp Vương, một bản dùng chung với phim · `noi-data.js` lời thoại · `noi-may.js` Worker · `noi-core.js` máy chấm
 - `noi/`: mô hình `.gz`, `sep.webp` (3 mặt × 5 miệng), `tieng/*.mp3`, `mau.js`, `GIAY_PHEP.txt`
@@ -47,8 +54,9 @@ Khi ghép cần sửa ở phía game: `#evtFrame` thêm `allow="microphone"`; `s
 
 ## Nằm trong game và phim (27/12)
 - Phim gọi bằng một bước `{ noi: 'mã' }` trong `phim-data.js` (đọc trong `chayTap` của `phim.js` → `A.moNoi` → `Xiao.noi(mã, true)` → khung `#evtFrame`). Khung có `&phim=1` nên cảnh nói hiện thêm "Để sau, xem tiếp chuyện" và "Xem tiếp chuyện".
-- Đang gắn: Tập 7 `sep730` (sếp Vương nhờ đi cùng chuyến hàng, xe hỏng, 7:30 gọi) · Tập 9 `quaylai` (ngay sau dòng thư 9: nói câu ấy cho bà nghe, nhắn ông Lâm; cảnh sau là "Bố cháu đã lên đường rồi") · Tập 12 `venha` (nói hộ bà câu cuối, thay cho câu chọn cũ). Cảnh `chao` chưa gắn: Tập 1 không nên xin micro và tải 6,7 MB. Tên cô gái là bí mật tới Tập 11 nên cảnh nói không được nói ra.
-- Lối vào ngoài phim: menu 📍 "Sếp Trung gọi lúc 7:30", đường dẫn `hotel/#noi`.
+- Hết Tập 1 (khi `CHIEU` = 1 trong `phim.js`): màn hết tập ghi Tập 2 "Đang quay", nút "📞 Nghe máy, nói tiếng Trung" mở `sep730`.
+- Gắn trong truyện (chờ mở các tập sau): Tập 7 `sep730` (sếp Vương nhờ đi cùng chuyến hàng, xe hỏng, 7:30 gọi) · Tập 9 `quaylai` (ngay sau dòng thư 9: nói câu ấy cho bà nghe, nhắn ông Lâm; cảnh sau là "Bố cháu đã lên đường rồi") · Tập 12 `venha` (nói hộ bà câu cuối, thay cho câu chọn cũ). Cảnh `chao` chưa gắn: Tập 1 không nên xin micro và tải 6,7 MB. Tên cô gái là bí mật tới Tập 11 nên cảnh nói không được nói ra.
+- Lối vào ngoài phim: trang chủ (thẻ trong mục `#game`), menu 📍 "Sếp Trung gọi lúc 7:30", đường dẫn `hotel/#noi`.
 - Xong cảnh thì thưởng xu trong game qua `Bridge.reward` như 消消乐. `sw.js` không lưu tệp `.gz` (Worker đã tự lưu trong kho riêng).
 - Kiểm: `node tools/test/noi-phim.js <ảnh> 390 844 [7|9|12]` (nói thật bằng giọng giả lập rồi truyện chạy tiếp) · `node tools/test/phim.js` (bấm Để sau).
 - Phim mẫu để gửi duyệt: `node tools/noi/phim-mau.js ra.mp4 --chon 2b` (vẽ từng khung, khoảng 8 phút trên máy không có card đồ hoạ; `--anh 1,8,20` chỉ chụp vài giây).
