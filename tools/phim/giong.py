@@ -83,10 +83,10 @@ def khau_hinh(y, sr, zh, viet=False):
     return ra
 
 def main():
-    A = argparse.ArgumentParser(); A.add_argument('--tap', type=int); A.add_argument('--lai', action='append', default=[]); A.add_argument('--them', type=int, default=4); A.add_argument('--in', dest='xem', action='store_true'); a = A.parse_args()
+    A = argparse.ArgumentParser(); A.add_argument('--tap', type=lambda t: [int(x) for x in t.split(',')], help='một tập hoặc nhiều tập: 2,3,4'); A.add_argument('--lai', action='append', default=[]); A.add_argument('--them', type=int, default=4); A.add_argument('--in', dest='xem', action='store_true'); a = A.parse_args()
     ds = json.loads(subprocess.run(['node', '-e', JS, os.path.join(R, 'hotel/phim-data.js')], capture_output=True, text=True, check=True).stdout); can, b = {}, bang()
     for n, v, z, d in ds:
-        if a.tap and n != a.tap: continue
+        if a.tap and n not in a.tap: continue
         k = f"{'lam' if v == 'lamao' else v}|{z}"; can.setdefault(k, (v, z, d))
     if a.xem: print('\n'.join(('✓ ' if k in b else '· ') + k for k in can)); return
     if not a.tap and not a.lai: b = {k: x for k, x in b.items() if k in can or not re.search(r'[\u4e00-\u9fff]', k)}   # chạy cả phim: bỏ câu đã xoá khỏi kịch bản (câu Việt do giong_viet.py giữ)
@@ -94,7 +94,7 @@ def main():
     if not lam: return ghi_bang(b)
     import warnings; warnings.filterwarnings('ignore'); import numpy as np, torch, librosa, soundfile as sf; from pypinyin import lazy_pinyin, Style
     from qwen_tts import Qwen3TTSModel; from transformers import WhisperForConditionalGeneration, WhisperProcessor
-    torch.set_num_threads(os.cpu_count()); nap = lambda m: Qwen3TTSModel.from_pretrained(os.path.join(KHO, m), device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
+    torch.set_num_threads(len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()); nap = lambda m: Qwen3TTSModel.from_pretrained(os.path.join(KHO, m), device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
     thu = {}
     for loai, m in (('san', 'm1'), ('tke', 'm2')):
         nhom = [(k, x) for k, x in lam.items() if VAI[x[0]][0] == loai]

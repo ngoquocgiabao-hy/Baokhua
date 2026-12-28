@@ -5,7 +5,7 @@
 'use strict';
 const { chromium } = require('playwright'), fs = require('fs'), { moSan } = require('./san');
 const BIA = process.argv[2] === 'bia', GOC = require('path').join(__dirname, '../../hotel/phim');
-const ANH_BIA = [0, 6, 2, 4, 4, 4, 2, 2, 5, 4, 3, 5];   // ảnh thứ mấy của mỗi tập làm bìa
+const ANH_BIA = [0, 5, 11, 9, 6, 7, 2, 2, 5, 4, 3, 5];   // ảnh thứ mấy của mỗi tập làm bìa
 const DS = BIA ? (process.argv[3] ? process.argv[3].split(',').map(Number) : ANH_BIA.map((_, i) => i + 1)) : String(process.argv[2] || 1).split(',').map(Number), OUT = process.argv[3] || 'tools/test/out', W = BIA ? 720 : +process.argv[4] || 390, H = BIA ? 480 : +process.argv[5] || 844;
 (async () => {
   const b = await chromium.launch(), p = await moSan(b, { W, H });
