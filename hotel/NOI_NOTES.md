@@ -1,7 +1,7 @@
 # Cảnh nói 开口说 (kāikǒu shuō) · "Sếp gọi lúc 7:30"
 
 Bảo 27/12: vẫn làm app, phải khác biệt, phải hơn app lớn, phải bán được, và kết hợp cả hai hướng. Hướng đã chọn: một app, cửa vào là game và phim, lõi là mở miệng nói với sếp Trung, khách Trung, đầu ra là "kết quả nói".
-Trạng thái: bản 1 (hình ghép) ĐÃ ĐĂNG 27/12, Bảo "duyệt đăng đi nha", `main` 076576c. **Bản 2 (trường quay 3D, giọng có cảm xúc, "Phim của bạn", giọng Việt của bà, cảnh `quaylai`) đăng 28/12 cùng phim "Bức thư phòng 203"**, Bảo: "sau đó đăng đồng bộ đi".
+Trạng thái: bản 1 (hình ghép) ĐÃ ĐĂNG 27/12, Bảo "duyệt đăng đi nha", `main` 076576c. **Bản 2 (trường quay 3D, giọng có cảm xúc, "Phim của bạn", giọng Việt của bà, cảnh `quaylai`) ĐÃ ĐĂNG 28/12 cùng phim "Bức thư phòng 203", `main` a1f7060**, Bảo: "sau đó đăng đồng bộ đi".
 
 ## Bản 2: người học là diễn viên
 - Cùng dàn nhân vật, gương mặt, ống kính với phim (`w-nguoi.js`, `w-mat.js`, `w-cast.js`, `w-hauky.js`). `noi-canh.js` dựng ba phim trường nhỏ riêng, không tải cả phố: `kho` (nhà kho của sếp, ô A-07 trống, hàng về khi kết đẹp), `duong` (đường ven vịnh, xe tải hỏng), `hien` (hiên nhà nghỉ ban đêm).

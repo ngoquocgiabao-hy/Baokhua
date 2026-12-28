@@ -3,12 +3,12 @@
    Người mới đi trọn Tập 1 rồi nghe sếp gọi: CHIEU=1 node tools/test/phim.js <thư mục ảnh> 390 844 moi. Ở đây: người đã xem Tập 1, danh sách tập, đường lẻ #tap5, Hành trình, màn thẻ và trang chủ không hứa tập chưa có. */
 'use strict';
 const { chromium } = require('playwright'), fs = require('fs');
-const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844, G = 'http://127.0.0.1:8765/', U = G + 'hotel/', L = [], sai = [];
+const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844, G = process.env.GOC || 'http://127.0.0.1:8765/', U = G + 'hotel/', L = [], sai = [];
 const kiem = (n, ok, t = '') => { console.log((ok ? '✓ ' : '✗ ') + n + (t ? ' · ' + t : '')); if (!ok) sai.push(n); };
 const CU = { lv: 0, tut: 'done', intro: true, coins: 100, pts: 20, star: 1, served: 3, answered: 3, correct: 3, cardV: 1, muted: true, ca: 1, caMo: 1, caDat: 1, phim: { xong: { 1: 1 }, thu: { 1: 1 }, t: 0, b: 0 }, story: { done: { c1: 1 } } };
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch(), ngoai = [];
-  const trang = async s => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.setDefaultTimeout(50000); p.on('console', m => { if (m.type() === 'error' && !/WebGL context/.test(m.text())) L.push(m.text().slice(0, 200)); }); p.on('pageerror', e => L.push('PAGE ' + e.message)); c.on('request', r => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:|https:\/\/fonts\.(googleapis|gstatic)\.com)/.test(r.url())) ngoai.push(r.url()); }); if (s) { await p.goto(G + '404.html'); await p.evaluate(s => localStorage.setItem('bk_hotel_v3', JSON.stringify(s)), s); } return p; };
+  const trang = async s => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.setDefaultTimeout(50000); p.on('console', m => { if (m.type() === 'error' && !/WebGL context/.test(m.text())) L.push(m.text().slice(0, 200)); }); p.on('pageerror', e => L.push('PAGE ' + e.message)); c.on('request', r => { if (!/^(http:\/\/127\.0\.0\.1|https:\/\/baokhua\.com|data:|blob:|about:|https:\/\/fonts\.(googleapis|gstatic)\.com)/.test(r.url())) ngoai.push(r.url()); }); if (s) { await p.goto(G + '404.html'); await p.evaluate(s => localStorage.setItem('bk_hotel_v3', JSON.stringify(s)), s); } return p; };
   const anh = (p, n) => p.screenshot({ path: `${OUT}/chieu-${n}-${W}.jpg`, type: 'jpeg', quality: 84 });
   const cu = async () => {   // người đã xem Tập 1
     const p = await trang(CU); await p.goto(U); await p.waitForFunction(() => window.__hotel && (!document.getElementById('boot') || document.getElementById('boot').classList.contains('done'))); await p.waitForTimeout(700);

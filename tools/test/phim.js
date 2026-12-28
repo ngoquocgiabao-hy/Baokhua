@@ -7,7 +7,7 @@
    Không ghi gì thì chạy tất cả cùng lúc. Phim chạy nhanh gấp TOC lần. */
 'use strict';
 const { chromium } = require('playwright');
-const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844, MUC = process.argv[5] || '', U = 'http://127.0.0.1:8765/hotel/', TOC = 14, CHIEU = +process.env.CHIEU || 12;
+const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844, MUC = process.argv[5] || '', U = (process.env.GOC || 'http://127.0.0.1:8765/') + 'hotel/', TOC = 14, CHIEU = +process.env.CHIEU || 12;
 const CU = { lv: 1, tut: 'done', intro: true, coins: 300, pts: 60, star: 2, served: 5, answered: 5, correct: 5, cardV: 1, muted: true };
 /** người chơi máy: chạm cửa, chọn đúng câu, soi từ, chọn nghĩa đúng; dừng ở màn hết tập */
 const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); window.__may = setInterval(() => { const q = s => document.querySelector('.ph:not([hidden]) ' + s); let e;
@@ -17,8 +17,8 @@ const MAY = toc => { __hotel.Phim._.toc = toc; clearInterval(window.__may); wind
   const w = document.getElementById('evtFrame').contentWindow, k = w && w.document && w.document.getElementById('boqua'); if (k && k.offsetParent && !document.getElementById('evt').hidden) { window.__quaNoi = (window.__quaNoi || 0) + 1; k.click(); } }, 90); };
 (async () => {
   const b = await chromium.launch(), res = { size: `${W}x${H}` }, errs = [], ext = [], can = (k, v) => { res[k] = v; };
-  const trang = async (seed, them) => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.setDefaultTimeout(45000); await p.addInitScript(n => { window.BK_CHIEU = n; }, CHIEU); p.on('console', m => { if (m.type() === 'error' && !/WebGL context/.test(m.text())) errs.push(m.text().slice(0, 300)); }); p.on('pageerror', e => errs.push('PAGE ' + e.message)); c.on('request', r => { if (!/^(http:\/\/127\.0\.0\.1|data:|blob:|about:)/.test(r.url())) ext.push(r.url()); });
-    if (them) await p.addInitScript(them); if (seed) { await p.goto('http://127.0.0.1:8765/404.html'); await p.evaluate(s => localStorage.setItem('bk_hotel_v3', JSON.stringify(s)), seed); } return p; };
+  const trang = async (seed, them) => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await c.newPage(); p.setDefaultTimeout(45000); await p.addInitScript(n => { window.BK_CHIEU = n; }, CHIEU); p.on('console', m => { if (m.type() === 'error' && !/WebGL context/.test(m.text())) errs.push(m.text().slice(0, 300)); }); p.on('pageerror', e => errs.push('PAGE ' + e.message)); c.on('request', r => { if (!/^(http:\/\/127\.0\.0\.1|https:\/\/baokhua\.com|data:|blob:|about:)/.test(r.url())) ext.push(r.url()); });
+    if (them) await p.addInitScript(them); if (seed) { await p.goto(U.replace('hotel/', '404.html')); await p.evaluate(s => localStorage.setItem('bk_hotel_v3', JSON.stringify(s)), seed); } return p; };
   const anh = (p, n) => p.screenshot({ path: `${OUT}/phim-${n}-${W}.jpg`, type: 'jpeg', quality: 82 }), tran = p => p.evaluate(() => { const t = document.querySelector('.ph-tam'); return document.documentElement.scrollWidth <= innerWidth && t.scrollWidth <= t.clientWidth; });
   const the = { until: Date.now() + 9e9, plan: '3m' };
   const moi = async () => {
