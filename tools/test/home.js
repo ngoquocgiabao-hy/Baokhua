@@ -69,7 +69,7 @@ const api = async (p, o = {}) => {
   res.roles = await p.evaluate(() => [...document.querySelectorAll('.rc')].map(a => a.getAttribute('href')).join(' '));
   res.roles_ok = res.roles === 'tai-khoan/#dang-ky/hv tai-khoan/#dang-ky/gv tai-khoan/#dang-ky/dn';
   await p.locator('.roles').screenshot({ path: `${OUT}/home-roles-${W}.png` });
-  const card = p.locator('a.xcard'); await card.scrollIntoViewIfNeeded(); await p.waitForTimeout(900);
+  const card = p.locator('a.xcard[href="hotel/arcade.html"]'); await card.scrollIntoViewIfNeeded(); await p.waitForTimeout(900);
   res.card = await card.isVisible(); await card.screenshot({ path: `${OUT}/home-xcard-${W}.png` });
   await card.click(); await p.waitForURL(/arcade\.html/, { timeout: 10000 }); await p.waitForFunction(() => window.__arcade && document.querySelector('.game.g-x'), null, { timeout: 15000 });
   res.xiao = true; await A.ctx.close();

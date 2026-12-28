@@ -39,10 +39,10 @@ const SEED = { lv: 1, tut: 'done', intro: true, coins: 300, pts: 60, star: 2, se
   res.xiaoOpen = await p.evaluate(() => !document.getElementById('evt').hidden);
   await p.evaluate(() => document.getElementById('evtClose').click()); await p.waitForTimeout(600);
   res.xiaoClosed = await p.evaluate(() => document.getElementById('evt').hidden && !__hotel.Xiao.open);
-  /* người mới: màn chào */
+  /* người mới: từ 28/12 màn chào là phim Bức thư phòng 203, có nút Xem tập 1 */
   await p.goto('http://127.0.0.1:8765/404.html'); await p.evaluate(() => localStorage.clear());
   await p.goto('http://127.0.0.1:8765/hotel/'); await p.waitForTimeout(6000);
-  res.newUser = await p.evaluate(() => !!document.querySelector('#onb:not([hidden]) #obGo'));
+  res.newUser = await p.evaluate(() => [...document.querySelectorAll('button, a')].some(b => /Xem tập 1/.test(b.textContent) && b.getClientRects().length > 0));
   await p.screenshot({ path: `${OUT}/hotel-new-${W}.png` });
   res.errs = errs; res.ext = ext;
   res.ok = res.served >= 4 && res.coins[1] > res.coins[0] && !res.hscroll && res.menu.includes('pmXiao') && !res.menu.includes('../tone10s.html') && /bừa bộn/.test(res.evTitle) && res.xiaoOpen && res.xiaoClosed && res.newUser && !errs.length && !ext.length;
