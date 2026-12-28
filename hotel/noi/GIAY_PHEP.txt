@@ -2,4 +2,6 @@ Phần mềm và mô hình của người khác trong thư mục này
 - nghe-enc/dec/joi.onnx.gz, nghe-bang.txt: sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01 (k2-fsa, pkufool), Apache License 2.0. Nén gzip, không sửa.
 - ort.wasm.min.js, ort-wasm-simd.wasm.gz: onnxruntime-web 1.18.0 (Microsoft), MIT License.
 - fflate.min.js: fflate 0.8.4 (Arjun Barrett), MIT License.
-- tieng/*.mp3: đọc bằng Kokoro v1.0 (hexgrad), mô hình Apache License 2.0, qua sherpa-onnx.
+- tieng/*.mp3: đọc bằng Qwen3-TTS-12Hz-1.7B-CustomVoice (Alibaba Qwen), mô hình Apache License 2.0; giọng có sẵn của bộ (uncle_fu, serena, vivian), không bắt chước giọng người thật nào.
+- sep.webp: chụp từ nhân vật 3D của Bảo Khựa (noi-canh.js), không phải ảnh AI.
+- tieng/v-*.mp3: tiếng Việt của bà và người kể, đọc bằng VieNeu-TTS v3 Turbo (Phạm Nguyễn Ngọc Bảo, https://github.com/pnnbao97/VieNeu-TTS), Apache License 2.0, giọng có sẵn "Quỳnh Anh" đã chỉnh cho lớn tuổi (tools/noi/viet.py). Tác giả bộ giọng ghi rõ người cho giọng đã đồng ý và được dùng cho sản phẩm bán. Là giọng máy.

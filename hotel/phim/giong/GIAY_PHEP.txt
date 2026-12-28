@@ -1,0 +1,4 @@
+Các tệp mp3 trong thư mục này là giọng tổng hợp bằng Qwen3-TTS-12Hz-1.7B (CustomVoice, VoiceDesign) của Alibaba Qwen, giấy phép Apache License 2.0.
+https://github.com/QwenLM/Qwen3-TTS  ·  https://www.apache.org/licenses/LICENSE-2.0
+Tạo bằng tools/phim/giong.py. Không phải giọng của một người thật cụ thể nào do dự án thu.
+- ba-vi-*.mp3, batre-vi-*.mp3: tiếng Việt của bà và người kể, đọc bằng VieNeu-TTS v3 Turbo (Phạm Nguyễn Ngọc Bảo, https://github.com/pnnbao97/VieNeu-TTS), Apache License 2.0, giọng có sẵn "Quỳnh Anh" đã chỉnh cho lớn tuổi (tools/noi/viet.py). Tác giả bộ giọng ghi rõ người cho giọng đã đồng ý và được dùng cho sản phẩm bán. Là giọng máy.
