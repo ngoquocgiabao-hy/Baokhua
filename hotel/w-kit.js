@@ -61,6 +61,23 @@ export function ol(m, s = .035) {
   const o = new THREE.Mesh(m.geometry, outl()); const sc = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere);
   o.scale.setScalar(1 + s / Math.max(.05, sc.radius)); o.castShadow = false; o.receiveShadow = false; o.userData.outline = 1; m.add(o); return m;
 }
+/** đèn lồng đỏ nhìn gần vẫn đẹp: thân có gân, hai chụp vàng, tua rua; tâm ở (x, y, z) */
+let texDen = null;
+export function longDen(r, x, y, z) {
+  texDen = texDen || canvasTex(256, 64, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#b3161f'); g.addColorStop(.5, '#ff4b3e'); g.addColorStop(1, '#b3161f'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { c.fillStyle = 'rgba(110,8,20,.55)'; c.fillRect(i * 16, 0, 2, h); c.fillStyle = 'rgba(255,190,140,.28)'; c.fillRect(i * 16 + 6, 0, 5, h); } });
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const than = new THREE.Mesh(sphG(r, 28), ownToon('#ffffff', { map: texDen, emissive: '#ffffff', emissiveMap: texDen, emissiveIntensity: .32 })); than.scale.y = .84; g.add(ol(than, .022)); than.castShadow = true;
+  for (const k of [-1, 1]) { g.add(cyl(r * .46, r * .46, r * .16, '#f2c14e', 0, k * r * .84, 0, 18)); g.add(cyl(r * .34, r * .34, r * .1, '#b8821c', 0, k * r * .95, 0, 18)); }
+  g.add(cyl(.012, .012, r * .5, '#b8821c', 0, -r * 1.2, 0, 5)); g.add(sph(r * .12, '#f2c14e', 0, -r * 1.42, 0, 10)); g.add(cyl(r * .07, r * .15, r * .75, '#d62839', 0, -r * 1.86, 0, 10));
+  return g;
+}
+/** khóm lá tròn từng búi nhiều sắc xanh, có hoa (hoa: màu hoặc null); tâm ở (x, y, z) */
+export function khomLa(r, x, y, z, hoa) {
+  const g = new THREE.Group(), X = ['#4fa35e', '#5fb36a', '#74c47c', '#58ab63']; g.position.set(x, y, z); g.add(sph(r * .78, '#458f53', 0, 0, 0, 14));
+  for (let i = 0; i < 13; i++) { const v = 1 - (i + .5) / 13 * 1.62, a = i * 2.4, q = Math.sqrt(1 - v * v); g.add(sph(r * (.40 + (i % 3) * .045), X[i % 4], Math.cos(a) * q * r * .66, v * r * .66, Math.sin(a) * q * r * .66, r > .6 ? 13 : 10)); }
+  if (hoa) for (let i = 0; i < 7; i++) { const a = i * 2.4 + .6, v = .75 - i * .17, q = Math.sqrt(1 - v * v), k = r * 1.0; g.add(sph(r * .16, hoa, Math.cos(a) * q * k, v * k, Math.sin(a) * q * k, 8)); g.add(sph(r * .07, '#fff3a6', Math.cos(a) * q * k * 1.12, v * k * 1.12, Math.sin(a) * q * k * 1.12, 6)); }
+  return g;
+}
 export function canvasTex(w, h, draw, rep) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;

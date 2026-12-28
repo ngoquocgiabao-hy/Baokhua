@@ -116,7 +116,8 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     return { phat: k => { if (ghiTieng) ghiTieng('tieng', k); if (K[k]) K[k](); }, mua: on => { if (ghiTieng && !on) ghiTieng('tieng', 'tanh'); mua(on); } };
   })();
 
-  /* ---------- giọng diễn viên: mp3 thu sẵn trong phim/giong/ (tools/phim/giong.py); câu chưa có tệp thì máy đọc bằng giọng của điện thoại ---------- */
+  /* ---------- giọng diễn viên: mp3 thu sẵn trong phim/giong/ (tools/phim/giong.py); câu tiếng Trung chưa có tệp thì máy đọc bằng giọng của điện thoại.
+     Tiếng Việt: chỉ bà có giọng (tools/phim/giong_viet.py), câu chưa có tệp thì để im, KHÔNG dùng giọng máy của điện thoại ---------- */
   const Giong = (() => {
     const B = window.BKGiong || {}, tho = {}, kho = {}; let chay = null, lan = 0;
     const tim = (ai, z) => B[(ai === 'lamao' ? 'lam' : ai) + '|' + z], url = b => 'phim/giong/' + b[0];
@@ -135,7 +136,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       } catch (e) { return null; }
       return kq;
     }
-    return { phat, dung, co: (ai, z) => !!tim(ai, z), get ban() { return !!chay; }, sam(ops) { for (const o of ops) { const k = o[0] === 'noi' || o[0] === 'kin' ? [[o[1], o[2]]] : o[0] === 'chon' ? o[2].map(c => ['abao', c[0]]) : o[0] === 'chu' ? [['dan', o[1]]] : (o[0] === 'cham' && o[3]) ? [['dan', o[3][0]]] : []; for (const [a, z] of k) { const b = tim(a, z); if (b) tai(b); } } } };
+    return { phat, dung, co: (ai, z) => !!tim(ai, z), get ban() { return !!chay; }, sam(ops) { for (const o of ops) { const k = o[0] === 'noi' || o[0] === 'kin' || o[0] === 'viet' ? [[o[1], o[2]]] : o[0] === 'ke' ? (o[2] ? [[o[2], o[1]]] : []) : o[0] === 'chon' ? o[2].map(c => ['abao', c[0]]) : o[0] === 'chu' ? [['dan', o[1]]] : (o[0] === 'cham' && o[3]) ? [['dan', o[3][0]]] : []; for (const [a, z] of k) { const b = tim(a, z); if (b) tai(b); } } } };
   })();
   /** đọc một từ, một câu mẫu: ưu tiên giọng thu sẵn */
   function doc(z, ai, ep, o) { Giong.phat(ai || 'dan', z, { ep }).then(k => { if (!k) speak(z, !!ep, o); }); }
@@ -182,8 +183,9 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     quay(id, g) { if (P) P.quay(id, g); }, lam(id, k, s) { if (P) P.lam(id, k, s); },
     may(p, l, f, o = {}) { if (!P) return; const c = A.REDUCED ? Object.assign({}, o, { p: null, l: null, s: 0 }) : o; P.may(p, l, f, c); if (canhMoi) { canhMoi = false; return toiMan(false, .45); } }, lia(p, l, s, f, v) { if (P) P.lia(p, l, A.REDUCED ? .01 : s, f, v); },
     mat(id, k, s) { if (P) P.mat(id, k, s); }, cu(id, k) { if (P) P.cu(id, k); }, nhin(id, ai) { if (P) P.nhin(id, ai); }, cui(id, a) { if (P) P.cui(id, a); }, nghieng(id, a) { if (P) P.nghieng(id, a); },
-    async ke(t) { sang(); ke.textContent = t; ke.classList.add('on'); await cho(giay(t, .058), true); ke.classList.remove('on'); await cho(.12); },
-    async viet(ai, t, o = {}) { sang(); const s = giay(t, .062), k = mieng(t, s), het = dien(ai, o, k.giay); if (P && P.co(ai)) P.noi(ai, k.giay, k.hinh); const co = P && P.diem(ai); hienBB(ai, `${co ? '' : `<small>${esc(TEN[ai] || '')}</small>`}<span class="v">${esc(t)}</span>`); try { await cho(s, true); } finally { het(); anBB(); } },
+    /** lời dẫn; ai: người kể bằng giọng thu sẵn (chỉ bà có giọng Việt), chưa có tệp tiếng thì chỉ hiện chữ */
+    async ke(t, ai) { sang(); const g = ai && await Giong.phat(ai, t); huy(); ke.textContent = t; ke.classList.add('on'); try { await cho(Math.max(giay(t, .058), g ? g.giay + .35 : 0), true); } finally { if (g) Giong.dung(); } ke.classList.remove('on'); await cho(.12); },
+    async viet(ai, t, o = {}) { sang(); const g = await Giong.phat(ai, t, { xa: o.xa }); huy(); const s = Math.max(giay(t, .062), g ? g.giay + .45 : 0), k = g && g.hinh.length ? g : mieng(t, s), het = dien(ai, o, k.giay); if (P && P.co(ai)) P.noi(ai, k.giay, k.hinh); const co = P && P.diem(ai); hienBB(ai, `${co ? '' : `<small>${esc(TEN[ai] || '')}</small>`}<span class="v">${esc(t)}</span>`); try { await cho(s, true); } finally { if (g) Giong.dung(); het(); anBB(); } },
     async noi(ai, z, py, vi, o) { sang(); await noi(ai, z, py, vi, o); }, async kin(ai, z, hien, o) { sang(); await noi(ai, z, '', '', Object.assign({ kin: hien }, o)); },
     async nghi(s) { sang(); await cho(s, s > 1.5); }, tieng(k) { if (!bo) Tieng.phat(k); }, async set() { sang(); if (P) { P.chop(); P.rung(.8); } Tieng.phat('set'); await cho(.5); },
     den(i, on) { ksht.o = ksht.o.filter(x => x !== i); if (on) ksht.o.push(i); cuaSo(); }, denphong(on) { if (P) P.denPhong(on); }, gio(h) { if (P) P.gio(h); }, mua(k) { if (P) P.datMua(k); if (!k) Tieng.mua(false); }, cua(k) { if (P) P.F.cua = k; },

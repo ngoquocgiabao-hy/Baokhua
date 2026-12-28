@@ -8,7 +8,7 @@
    Game chính (index.html) gọi window.BKWorld; thế giới gọi lại game qua hooks.
    ===================================================================== */
 import * as THREE from 'three';
-import { REDUCED, V3, clamp, lerp, sstep, easeIO, rng, ZH, UI, INK, toon, ownToon, OUTL, shellBegin, shellEnd, setSeg, rbox, cylG, sphG, coneG, planeG, put, M, rb, cyl, sph, cone, ol,
+import { REDUCED, V3, clamp, lerp, sstep, easeIO, rng, ZH, UI, INK, toon, ownToon, OUTL, shellBegin, shellEnd, setSeg, rbox, cylG, sphG, coneG, planeG, put, M, rb, cyl, sph, cone, ol, longDen, khomLa,
   canvasTex, signTex, stripeTex, TX, fxRoot, sprite, puff, sparkles, confetti, burst, stepFx, setCoinHook, chibi, pose, walk, faceTo, tickClock, bake, grad } from './w-kit.js';
 import { buildLobby, ROOM, DESK_SPOT, GUEST_SPOT, DOOR_IN, DOOR_OUT, LIFT } from './w-lobby.js';
 import { buildLife, roadY, roadSlope, BR, LANE, ROUTE, mini, lifePose, LOOK, vcMerge } from './w-life.js';
@@ -203,8 +203,8 @@ function buildCity(g) {
   for (const x of [-48, -24, 0, 36, 58]) bench(g, x, 18.7);
   busStop(g, 26, 10.4);
   // bồn hoa trước khách sạn, cây xanh vỉa hè
-  for (const x of [-4, 14, -26, 40]) { g.add(rb(1.6, .5, 1.0, '#c98f5e', x, .3, 9.0, .08)); for (let i = 0; i < 3; i++) g.add(sph(.32, pick(['#ff7fa0', '#FFD91F', '#ff9f7a']), x - .45 + i * .45, .7, 9.0, 8)); }
-  for (const x of [-60, -33, 15.5, 31, 50]) tree(g, x, 9.4, 1.1);
+  for (const x of [-4, 14, -26, 40]) { g.add(rb(1.6, .5, 1.0, '#c98f5e', x, .3, 9.0, .08)); for (let i = 0; i < 3; i++) g.add(khomLa(.33, x - .48 + i * .48, .72, 9.0, pick(['#ff7fa0', '#FFD91F', '#ff9f7a']))); }
+  for (const x of [-60, -33, 15.5, 31, 50]) { g.add(cyl(.12, .18, 1.35, '#9b6a43', x, .66, 9.4, 10)); g.add(khomLa(1.02, x, 1.95, 9.4)); }   // cây sát vỉa hè khách sạn, máy quay phim đứng gần
 }
 
 /* =====================================================================
@@ -437,7 +437,7 @@ function buildHotel(st) {
     blinkGlow = glowAt(live, cx, yr + 6.65, cz, 2.2, '#ff5050');
     glowAt(live, cx, yr + 3.3, cz, 7, '#ffe08a'); }
   if (st.own.lights) for (let i = 0; i < 14; i++) tmp.add(sph(.09, ['#ff7fa0', '#FFD91F', '#7fd6c2', '#8fb8ff'][i % 4], .1 + i * .77, yr + 1.05, 8.45, 6, { emissive: ['#ff7fa0', '#FFD91F', '#7fd6c2', '#8fb8ff'][i % 4], emissiveIntensity: .9 }));
-  if (st.own.lantern) for (const sx of [-1.7, 1.7]) { tmp.add(cyl(.02, .02, .5, INK, DOOR_X + sx, 3.0, 9.4, 4)); const l = ol(sph(.32, '#e8343a', DOOR_X + sx, 2.55, 9.4, 12, { emissive: '#e8343a', emissiveIntensity: .3 }), .04); l.scale.y = .85; tmp.add(l); glowAt(live, DOOR_X + sx, 2.55, 9.6, 2.4, '#ff8a6a'); }
+  if (st.own.lantern) for (const sx of [-1.7, 1.7]) { tmp.add(cyl(.02, .02, .5, INK, DOOR_X + sx, 3.0, 9.4, 4)); tmp.add(longDen(.32, DOOR_X + sx, 2.55, 9.4)); glowAt(live, DOOR_X + sx, 2.55, 9.6, 2.4, '#ff8a6a'); }
   if (s >= 4) for (const x of [.6, 3.6, 6.6, 10.6]) glowAt(live, x, .6, 8.9, 3.2, '#fff1c0');
   if (s >= 5) { const cp = rb(1.4, .04, 2.8, '#d62839', DOOR_X, .1, 10.0, .01); tmp.add(cp); tmp.add(rb(.08, .05, 2.8, '#FFD91F', DOOR_X - .66, .11, 10.0, .01)); tmp.add(rb(.08, .05, 2.8, '#FFD91F', DOOR_X + .66, .11, 10.0, .01)); }
   // ===== v8 · mặt tiền đủ 5 hạng sao =====
@@ -446,7 +446,7 @@ function buildHotel(st) {
     tmp.add(rb(3.7, .03, .03, '#ffffff', 2.75, yr + 1.85, 6.9, .01));
     [['#ff9fb4', 1.5], ['#7fd6c2', 2.4], ['#FFD91F', 3.3], ['#9fc5ff', 4.0]].forEach(([c, x]) => tmp.add(rb(.55, .7, .04, c, x, yr + 1.5, 6.9, .02)));
   }
-  if (s <= 3) for (const sx of [-1.4, 1.4]) { tmp.add(ol(cyl(.28, .22, .45, '#c98f5e', DOOR_X + sx, .28, 8.85, 10), .03)); tmp.add(sph(.4, '#5fb36a', DOOR_X + sx, .82, 8.85, 9)); if (s >= 2) tmp.add(sph(.12, '#ff7fa0', DOOR_X + sx + .15, 1.05, 9.1, 6)); }
+  if (s <= 3) for (const sx of [-1.4, 1.4]) { tmp.add(ol(cyl(.28, .22, .45, '#c98f5e', DOOR_X + sx, .28, 8.85, 10), .03)); tmp.add(khomLa(.42, DOOR_X + sx, .84, 8.85, s >= 2 ? '#ff7fa0' : null)); }
   if (s >= 3) { // phào trụ trắng giữa các ô cửa, bậc thềm đá
     for (const x of [.15, 3.38, 6.62, 9.85]) tmp.add(rb(.22, yr - LOBBY_H, .16, s >= 4 ? '#fffaf0' : '#fff8e6', x, (LOBBY_H + yr) / 2, 8.47, .03));
     tmp.add(rb(2.8, .1, .55, '#e8e2d2', DOOR_X, .1, 8.68, .03)); tmp.add(rb(2.4, .1, .3, '#f2ede2', DOOR_X, .2, 8.52, .03));

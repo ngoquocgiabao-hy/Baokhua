@@ -8,7 +8,7 @@
      ['canh', nơi, {gio, mua, dan, ks:{star, floors, open, own}, den:[ô cửa sổ], xua, cua, bui}]   nơi: pho | phong | thuyen
      ['dat', vai, x, z, hướng°, {ngoi, nam, tren, khongvali, act}] · ['di', vai, x, z, tốc độ] · ['doi', vai…] · ['quay', vai, hướng°] · ['lam', vai, động tác, giây]
      ['may', [máy], [nhìn], góc, {p, l, s, fov, phong, tren, theo}] · ['lia', [máy], [nhìn], giây, góc]
-     ['ke', lời dẫn] · ['viet', vai, câu tiếng Việt, {m, c}] · ['noi', vai, chữ, pinyin, nghĩa, {m, c, d}]
+     ['ke', lời dẫn, người kể?] · ['viet', vai, câu tiếng Việt, {m, c}] (chỉ bà có giọng Việt: 'ke' ghi thêm 'ba' là bà kể; thu bằng tools/phim/giong_viet.py) · ['noi', vai, chữ, pinyin, nghĩa, {m, c, d}]
      ['kin', vai, chữ, dòng hiện ra, {m, c, d, xa}]   câu nhân vật chưa hiểu: chỉ nghe tiếng, KHÔNG hiện chữ Hán (giải nghĩa ở tập 9)
        m: nét mặt (KIEU trong w-mat.js) · c: cử chỉ (CU trong w-nguoi.js) · d: lời dặn diễn cảm cho giọng đọc (tools/phim/giong.py) · xa: tiếng vọng từ xa
      ['mat', vai, nét mặt, giây] · ['cu', vai, cử chỉ] · ['nhin', vai, vai khác | [x, y, z] | null] · ['cui', vai, độ] · ['nghieng', vai, độ]
@@ -50,29 +50,29 @@
         ['canh', 'thuyen', { gio: 17.1, xua: 1, x: -3, z: 41, goc: -14, v: .55 }], ['tieng', 'song'],
         ['dat', 'lamao', 2.55, .2, 175, { tren: 'thuyen', khongvali: 1 }], ['dat', 'batre', -1.2, 26.8, 0], ['mat', 'lamao', 'rung'], ['mat', 'batre', 'lo'], ['nhin', 'lamao', 'batre'], ['nhin', 'batre', 'lamao'],
         ['may', [-3.9, 1.75, 22.2], [-1.7, 1.45, 32], 36, { p: [-3.3, 1.6, 22.9], s: 7, vao: ['batre'] }],
-        ['ke', 'Hơn hai mươi năm trước. Con tàu rời bến.'],
+        ['ke', 'Hơn hai mươi năm rồi cháu ạ. Hôm ấy, tàu rời bến.', 'ba'],
         ['may', [1.5, 1.5, -4.2], [2.5, 1.35, .2], 27, { tren: 'thuyen', p: [1.8, 1.46, -3.1], s: 6, vao: ['lamao'] }], ['cu', 'lamao', 'vay2'],
         ['kin', 'lamao', '阿姨！我一定回来！', '???', { m: 'goi', xa: 1, d: '站在离岸的船上，对着岸边的恩人放声大喊，声音发颤，忍着眼泪，非常不舍' }],
-        ['may', [-.2, 1.45, 30.4], [-1.2, 1.2, 26.8], 27, { vao: ['batre'] }], ['mat', 'batre', 'ngac'], ['viet', 'batre', 'Cậu nói gì? Cô nghe không hiểu!', { c: 'chemieng' }],
+        ['may', [-.2, 1.45, 30.4], [-1.2, 1.2, 26.8], 27, { vao: ['batre'] }], ['mat', 'batre', 'ngac'], ['viet', 'batre', 'Cậu bảo gì cơ? Cô nghe chả hiểu!', { c: 'chemieng' }],
         ['may', [2.9, 1.5, -2.6], [2.55, 1.42, .2], 23, { tren: 'thuyen', p: [2.8, 1.46, -2.1], s: 5, vao: ['lamao'] }],
         ['kin', 'lamao', '我一定回来！', '???', { m: 'goi', xa: 1, d: '用尽全身力气大声喊，哽咽，带着哭腔，坚定地许下承诺' }],
         ['tieng', 'coi'], ['may', [2.4, 2.1, 20.6], [-1.5, 1.7, 34], 38, { p: [2.4, 2.9, 19.4], l: [-1.5, 2.1, 36], s: 7, vao: ['batre'] }], ['cu', 'batre', 'vay2'],
-        ['ke', 'Cậu ấy hét đúng một câu. Rồi tàu khuất.'],
+        ['ke', 'Cậu ấy gào đúng một câu. Rồi tàu đi khuất.', 'ba'],
         ['chuyen'],
         ['canh', 'phong', { gio: 21, mua: 1 }], ['tieng', 'mua'], ['dat', 'ba', -.70, -.42, 55, { tren: 'phong', ngoi: 1, y: .35 }], ['dat', 'abao', .42, -.25, -75, { tren: 'phong' }], ['mat', 'ba', 'buon'], ['nhin', 'ba', [.2, 1.7, -2.4]],
         ['may', [1.5, 1.5, 4.6], [-.1, 1.12, -.6], 32, { phong: 1, p: [1.15, 1.42, 3.7], s: 8, vao: ['ba', 'abao'] }],
-        ['ke', 'Bà không hiểu câu ấy. Nên bà nhớ nó tới tận bây giờ.'],
+        ['ke', 'Bà chả hiểu câu ấy. Thế mà nhớ mãi đến tận giờ.', 'ba'],
         ['may', [.75, 1.32, 1.35], [-.68, 1.2, -.42], 25, { phong: 1, p: [.6, 1.3, 1.05], s: 6, vao: ['ba'] }],
         ['kin', 'ba', '我……一定……回来。', '"Ủa… í-tinh… huấy-lái."', { m: 'nghi', d: '七十多岁的老奶奶努力回忆一句听不懂的话，一个字一个字慢慢学着说，声音沙哑、轻、迟疑' }],
-        ['nhin', 'ba', 'abao'], ['viet', 'ba', 'Cháu học tiếng Trung mà. Câu ấy nghĩa là gì?', { m: 'hien', c: 'dua' }],
+        ['nhin', 'ba', 'abao'], ['viet', 'ba', 'Cháu học tiếng Trung mà. Câu ấy nghĩa là gì hả cháu?', { m: 'hien', c: 'dua' }],
         ['may', [-1.2, 1.42, 1.15], [.42, 1.28, -.25], 25, { phong: 1, vao: ['abao'] }], ['viet', 'abao', 'Cháu… mới học thôi bà ơi.', { m: 'lo', c: 'omnguc' }],
-        ['may', [.6, 1.3, 1.05], [-.68, 1.22, -.42], 22, { phong: 1, p: [.42, 1.28, .72], s: 7, vao: ['ba'] }], ['viet', 'ba', 'Vậy học nhanh lên nhé.', { m: 'cuoi' }],
-        ['nhin', 'ba', [.9, .8, 1.4]], ['viet', 'ba', 'Dạo này bà quên nhiều lắm. Bà sợ quên luôn cả câu ấy.', { m: 'rung', c: 'omnguc' }],
-        ['nhin', 'ba', 'abao'], ['viet', 'ba', 'Cậu ấy còn để lại cái này.', { m: 'hien', c: 'dua' }],
+        ['may', [.6, 1.3, 1.05], [-.68, 1.22, -.42], 22, { phong: 1, p: [.42, 1.28, .72], s: 7, vao: ['ba'] }], ['viet', 'ba', 'Thế thì học nhanh lên nhá.', { m: 'cuoi' }],
+        ['nhin', 'ba', [.9, .8, 1.4]], ['viet', 'ba', 'Dạo này bà hay quên lắm. Bà chỉ sợ quên nốt cả câu ấy.', { m: 'rung', c: 'omnguc' }],
+        ['nhin', 'ba', 'abao'], ['viet', 'ba', 'Cậu ấy còn để lại cái này này.', { m: 'hien', c: 'dua' }],
         ['moThu'],
         ['canh', 'pho', { gio: 16.4, dan: 0, ks: KS0 }], ['dat', 'abao', 6.6, 10.1, 90],
         ['may', [11.6, 1.5, 17.2], [8, 2.2, 8.6], 34, { p: [10.9, 1.3, 15.6], l: [8.6, 1.7, 8.8], s: 5, vao: ['abao'] }],
-        ['di', 'abao', 8.7, 10.1, 1.9], ['ke', 'Bà giao bạn chìa khoá nhà nghỉ cũ. Muốn nhanh giỏi thì nói với khách mỗi ngày.'], ['doi', 'abao'], ['quay', 'abao', 170],
+        ['di', 'abao', 8.7, 10.1, 1.9], ['ke', 'Chìa khoá nhà nghỉ cũ, bà giao cháu đấy. Muốn nhanh giỏi thì ngày nào cũng nói với khách, nghe chưa.', 'ba'], ['doi', 'abao'], ['quay', 'abao', 170],
         ['cham', [9.25, 1.4, 8.6], 'Chạm để mở cửa', ['开门', 'kāi mén', 'mở cửa']],
         ['tieng', 'cua'], ['ks', KS1], ['cua', 1], ['fx', 'sang', 9.25, 2.6, 9.2], ['fx', 'giay', 9.25, 3.4, 9.8], ['mat', 'abao', 'cuoi'], ['lam', 'abao', 'joy', 1.6],
         ['lia', [10.6, 1.5, 20.5], [6.8, 4.2, 8], 3, 36, ['abao']],
