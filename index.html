@@ -398,8 +398,8 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(255,2
 .ep b{padding:10px 12px 0;font-size:16px;line-height:1.3}.ep b i{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#FFD91F;margin-bottom:2px}
 .ep small{padding:4px 12px 13px;font-size:13.5px;line-height:1.4;color:var(--mut)}
 .eps__chu{margin:2px 0 0;font-size:15px;line-height:1.55;color:var(--mut)}
-@media (min-width:1000px){.game__grid{align-items:start}.game__grid>.phone-wrap{margin-top:84px}.eps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:4px 0 10px}.eps li:last-child{grid-column:1/-1}.ep--quay{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto 1fr}.ep--quay img{grid-row:1/3;height:100%}}
-.ep.dang{border-color:#FFD91F;box-shadow:0 0 0 1px #FFD91F}.ep.sau img,.ep--quay img{filter:saturate(.35) brightness(.55)}
+@media (min-width:1000px){.game__grid{align-items:start}.s-game{overflow:clip}.game__grid>.phone-wrap{margin-top:84px;position:sticky;top:92px}.eps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:4px 0 10px}}
+.ep.dang{border-color:#FFD91F;box-shadow:0 0 0 1px #FFD91F}.ep.sau img{filter:saturate(.35) brightness(.55)}
 .xcard{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;margin-top:20px;padding:12px;border-radius:22px;background:linear-gradient(135deg,rgba(255,127,182,.2),rgba(154,99,255,.26));border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;transition:transform .25s cubic-bezier(.2,1.4,.4,1),box-shadow .25s}
 .xcard:hover{transform:translateY(-3px);box-shadow:0 16px 36px -16px rgba(154,99,255,.75)}
 .xcard img{width:132px;height:132px;object-fit:cover;border-radius:16px;display:block;background:#2B1E5C}
@@ -1171,7 +1171,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <a class="gcard" id="gcard" href="hotel/" data-warm>
         <span class="gcard__pic"><img src="v4/home/phim-203.jpg" alt="" width="540" height="960" decoding="async"></span>
         <span class="gcard__txt">
-          <small id="gcTag">Phim tương tác · đang chiếu 6 tập</small>
+          <small id="gcTag">Phim tương tác · trọn bộ 12 tập</small>
           <b id="gcTitle">Bức thư phòng 203</b>
           <span id="gcSub">Bức thư tiếng Trung không ai đọc được. Mỗi tập, bạn tự đọc thêm một dòng.</span>
           <span class="gcard__bar" id="gcBar" hidden><i></i></span>
@@ -1243,13 +1243,18 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
         <li><a class="ep" data-tap="4" href="hotel/#tap4" data-warm><img src="hotel/phim/tap4.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 4</i>Một cốc nước nóng</b><small>Trong va li đỏ có một chiếc cốc của nhà bà.</small></a></li>
         <li><a class="ep" data-tap="5" href="hotel/#tap5" data-warm><img src="hotel/phim/tap5.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 5</i>Hai người không hiểu nhau</b><small>Bà gọi cô gái bằng tên một người khác.</small></a></li>
         <li><a class="ep" data-tap="6" href="hotel/#tap6" data-warm><img src="hotel/phim/tap6.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 6</i>Tấm ảnh trong va li đỏ</b><small>Hai tấm ảnh giống hệt nhau. Cô ấy là ai?</small></a></li>
-        <li><span class="ep ep--quay"><img src="hotel/phim/tap7.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 7 tới 12</i>Đang quay</b><small>Cô ấy là ai, bà chờ ai, và câu nói trên tàu nghĩa là gì.</small></span></li>
+        <li><a class="ep" data-tap="7" href="hotel/#tap7" data-warm><img src="hotel/phim/tap7.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 7 · 🎫 thẻ tự học</i>Con gái cậu Lâm</b><small>Cô ấy là ai? Bà nhìn nốt ruồi là biết.</small></a></li>
+        <li><a class="ep" data-tap="8" href="hotel/#tap8" data-warm><img src="hotel/phim/tap8.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 8 · 🎫 thẻ tự học</i>Món nợ ba ngày</b><small>Món nợ ba ngày, hơn hai mươi năm mới có người tới trả.</small></a></li>
+        <li><a class="ep" data-tap="9" href="hotel/#tap9" data-warm><img src="hotel/phim/tap9.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 9 · 🎫 thẻ tự học</i>Câu bà sợ quên</b><small>Còn thiếu đúng một tiếng. Hôm nay bạn nghe ra.</small></a></li>
+        <li><a class="ep" data-tap="10" href="hotel/#tap10" data-warm><img src="hotel/phim/tap10.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 10 · 🎫 thẻ tự học</i>Đêm bão ấy</b><small>Bà ốm. Đêm nay, bà kể về Hải.</small></a></li>
+        <li><a class="ep" data-tap="11" href="hotel/#tap11" data-warm><img src="hotel/phim/tap11.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 11 · 🎫 thẻ tự học</i>Tên của mưa</b><small>Cô ấy tên gì? Câu trả lời đang rơi xuống từ trên trời.</small></a></li>
+        <li><a class="ep" data-tap="12" href="hotel/#tap12" data-warm><img src="hotel/phim/tap12.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 12 · 🎫 thẻ tự học</i>Mừng con về nhà</b><small>Cả phố mất điện. Ngoài khơi, một con tàu đang tìm đường về.</small></a></li>
       </ol>
-      <p class="eps__chu reveal">Đang chiếu 6 tập, xem lần lượt từ Tập 1, mỗi tập vài phút. Đang xem thì đến lượt bạn nói: chọn sai, chuyện rẽ sang hướng buồn cười. Câu nào cũng có pinyin và nghĩa Việt.</p>
+      <p class="eps__chu reveal">Trọn bộ 12 tập, xem lần lượt từ Tập 1, mỗi tập vài phút. Sáu tập đầu xem ngay, sáu tập cuối mở bằng thẻ tự học. Đang xem thì đến lượt bạn nói: chọn sai, chuyện rẽ sang hướng buồn cười. Câu nào cũng có pinyin và nghĩa Việt.</p>
       <ul class="feats">
         <li class="reveal" style="--i:1"><i aria-hidden="true">🛎️</i><b>Bạn đứng quầy thật</b><span>Khách nói tiếng Trung, bạn đưa đúng món trước khi khách hết kiên nhẫn.</span></li>
         <li class="reveal" style="--i:2"><i aria-hidden="true">🏨</i><b>Phim trường là khách sạn của bạn</b><span>Cả phố Bãi Cháy dựng 3D. Xem xong một tập, bạn ở lại xây khách sạn từ 1★ lên 5★, đi chợ đêm, qua cầu, ra vịnh.</span></li>
-        <li class="reveal" style="--i:3"><i aria-hidden="true">🎫</i><b>6 tập và 6 ca trực đầu không cần thẻ</b><span>6 ca trực sau, khách sạn 3★ đến 5★ và Thử thách Boss dùng thẻ tự học.</span></li>
+        <li class="reveal" style="--i:3"><i aria-hidden="true">🎫</i><b>6 tập và 6 ca trực đầu không cần thẻ</b><span>6 tập cuối, 6 ca trực sau, khách sạn 3★ đến 5★ và Thử thách Boss dùng thẻ tự học.</span></li>
       </ul>
       <div class="game__cta reveal" style="--i:4">
         <a class="btn btn--main" id="xemTap" href="hotel/" data-warm><span id="xemTapTxt">Xem Tập 1 toàn màn hình</span>
@@ -1286,7 +1291,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <p class="lead reveal" style="--i:2">Gói nào cũng có game 3D và nhóm Zalo bài giảng HSK0 → HSK4. Lớp 8 buổi thêm giờ học trực tuyến với Bảo, sửa phát âm ngay trong buổi.</p>
     <div class="price__grid">
       <article class="price reveal"><div class="price__name">Tự học 3 tháng</div><div class="price__num">99.000<small>đ</small></div><div class="price__per">Thử nghiêm túc trong 3 tháng</div>
-        <ul><li>Game 3D mở 3★ → 5★, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng</li></ul></article>
+        <ul><li>Trọn 12 tập phim Bức thư phòng 203</li><li>Game 3D mở 3★ → 5★, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng</li></ul></article>
       <article class="price reveal" style="--i:1"><div class="price__name">Tự học 1 năm</div><div class="price__num">299.000<small>đ</small></div><div class="price__per">Học đều cả năm theo nhịp của mình</div>
         <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện</li></ul></article>
       <article class="price price--hot reveal" style="--i:2"><span class="price__tag">Bảo dạy trực tiếp</span><div class="price__name">Lớp 8 buổi cùng Bảo</div><div class="price__num">1.200.000<small>đ</small></div><div class="price__per">8 buổi trực tuyến · mở khi đủ 3 người</div>
@@ -2168,7 +2173,7 @@ const CONFIG = {
     const card = !!(G.card && G.card.until > Date.now());
     const set = (s, t) => { const el = $(s); if (el) el.textContent = t; };
     set('#gcTag', 'Chơi tiếp · tiến độ lưu trên máy này');
-    const ph = G.phim || {}, dem = o => Math.min(12, Object.values(o || {}).filter(Boolean).length), dong = dem(ph.thu); const CHIEU = 6; let tap = 1; while (tap <= CHIEU && ph.xong && ph.xong[tap]) tap++;   // tập phim kế tiếp; CHIEU: số tập đang chiếu, sửa cùng lúc với CHIEU trong hotel/phim.js
+    const ph = G.phim || {}, dem = o => Math.min(12, Object.values(o || {}).filter(Boolean).length), dong = dem(ph.thu); const CHIEU = 12; let tap = 1; while (tap <= CHIEU && ph.xong && ph.xong[tap]) tap++;   // tập phim kế tiếp; CHIEU: số tập đang chiếu, sửa cùng lúc với CHIEU trong hotel/phim.js
     set('#gcTitle', tap <= CHIEU ? `Tập ${tap} · Khách sạn ${star}★` : `Khách sạn của bạn · ${star}★`);
     set('#gcSub', `📜 Đọc được ${dong}/12 dòng thư · 🪙 ${coins} xu${card ? ' · 🎫 đã có thẻ' : ''}`);
     const bar = $('#gcBar'); if (bar) { bar.hidden = false; bar.firstElementChild.style.setProperty('--w', Math.round(Math.max(ch, dong) / 12 * 100) + '%'); }

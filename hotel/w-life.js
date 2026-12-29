@@ -346,11 +346,11 @@ export function buildLife(C) {
 
   /* ---------- cập nhật ---------- */
   let cull = 0; const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), bsph = new THREE.Sphere();
-  function update(dt, T, view, dark, cam) {
+  function update(dt, T, view, dark, cam, dien = 1) {
     cull -= dt;
     if (cull <= 0) { cull = .25; if (cam) fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       for (const z of zones) { let ok = (!z.cond || z.cond()) && view.S < z.maxS; if (ok) ok = cam ? fr.intersectsSphere(bsph.set(new V3(z.cx, 2, z.cz), z.r + 3)) : Math.hypot(view.at.x - z.cx, view.at.z - z.cz) < view.S * 2.3 + z.r; z.g.visible = ok; } }
-    const lit = clamp((dark - .25) / .35, 0, 1);
+    const lit = clamp((dark - .25) / .35, 0, 1) * dien;
     glows.forEach(g => { g.material.opacity = lit * .9; g.visible = lit > .02 && view.S < 60; });
     for (const z of zones) {
       if (!z.g.visible) continue;

@@ -72,7 +72,7 @@
         sau: [['ke', 'Đã gửi.', null, null, 'hienHai'], ['ba', 'Chả biết cậu ấy còn nhớ bà không…', 'buon', 'nghi', 'hienKia', 'b6']] } ] },
     venha: { ten: 'Mừng về nhà', ngan: true, zh: '欢迎回家', py: 'huānyíng huí jiā', vi: 'mừng về nhà', nen: 'phim/tap12.webp', noi: 'hien', nv: [['ba', 'ba', -.42, 0, 40], ['lamgia', 'lamgia', .50, 0, -40], ['toi', 'abao', -1.25, -.35, 48]], mo: 'Người khách năm xưa đứng trước cửa. Câu cuối cùng là của bạn.', luot: [
       { truoc: [['ba', 'Cháu ơi… "mừng con về nhà" thì nói thế nào hả cháu?', 'rung', 'cam', 'hienKia', 'b7']],
-        nhac: 'Nói hộ bà câu cuối cùng của bức thư.', chon: [{ id: 'v1', zh: '欢迎回家。', py: 'Huānyíng huí jiā.', vi: 'Mừng con về nhà.', y: 2, dap: { a: 'rv1', ai: 'lamgia', zh: '阿姨，我回来了。', py: 'Āyí, wǒ huílái le.', vi: 'Cô ơi, cháu về rồi.' } }],
+        nhac: 'Nói hộ bà câu bà để dành hơn hai mươi năm.', chon: [{ id: 'v1', zh: '欢迎回家。', py: 'Huānyíng huí jiā.', vi: 'Mừng con về nhà.', y: 2, dap: { a: 'rv1', ai: 'lamgia', zh: '阿姨，我回来了。', py: 'Āyí, wǒ huílái le.', vi: 'Cô ơi, cháu về rồi.' } }],
         sau: [['ba', 'Đi đâu mà lâu thế hả con.', 'cuoikhoc', 'om', 'hienHai', 'b8']] } ] },
   };
   /** khi máy nghe chưa ra câu nào */

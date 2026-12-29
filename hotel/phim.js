@@ -7,13 +7,14 @@ window.taoPhimUI = function (A) {
   'use strict';
   const { THU, TAP, DEN } = window.BKPhim, { esc, speak, Voice, Snd, vib } = A, N = TAP.length;
   const BO = {}, VE = {};   // tín hiệu: bỏ qua đoạn phim này · rời phim
-  const GIONG = { co: 1.22, lam: .92, lamgia: .74, ba: 1.02, batre: 1.18, ong: .72, be: 1.5, chiban: 1.12, anhho: .86, abao: 1.04 };
-  const TEN = { abao: 'Bạn', co: 'Cô gái áo vàng', ba: 'Bà', batre: 'Bà, hơn 20 năm trước', lam: 'Tiểu Lâm', lamao: 'Cậu khách trên tàu', lamgia: 'Ông Lâm', ong: 'Ông khách', laido: 'Bác lái đò', be: 'Em bé làng chài', chiban: 'Chị bán hàng', anhho: 'Anh họ' };
+  const GIONG = { co: 1.22, lam: .92, lamgia: .74, ba: 1.02, batre: 1.18, ong: .72, be: 1.5, chiban: 1.12, anhho: .86, abao: 1.04, sep: .7, coao: 1.22, lamao: .92 };
+  const CUNG = { lamao: 'lam', coao: 'co' };   // vai mặc đồ khác, cùng một người nên cùng giọng
+  const TEN = { abao: 'Bạn', co: 'Cô gái áo vàng', ba: 'Bà', batre: 'Bà, hơn 20 năm trước', lam: 'Tiểu Lâm', lamao: 'Cậu khách trên tàu', coao: 'Cô gái', sep: 'Sếp Vương', lamgia: 'Ông Lâm', ong: 'Ông khách', laido: 'Bác lái đò', be: 'Em bé làng chài', chiban: 'Chị bán hàng', anhho: 'Anh họ' };
   const st = () => { const S = A.S; if (!S.phim || typeof S.phim !== 'object') S.phim = {}; const p = S.phim; p.xong = p.xong || {}; p.thu = p.thu || {}; return p; };
   const xong = n => !!st().xong[n], docDuoc = () => THU.filter((_, i) => st().thu[i + 1]).length;
   /** tập nên xem: tập đang dở, không thì tập đầu tiên chưa xong (0 = đã xem hết) */
-  /** số tập đang chiếu: các tập sau còn lời cũ nên để "đang quay". Quay xong tập nào thì tăng số này (tập kiểm và bản chơi thử đặt window.BK_CHIEU = 12) */
-  const CHIEU = Math.min(N, +window.BK_CHIEU || 6), dangChieu = n => n <= CHIEU || xong(n);
+  /** số tập đang chiếu (trọn bộ 12). Muốn tạm cất các tập cuối thì giảm số này ở đây và ở cuối index.html: tập chưa chiếu hiện "đang quay" */
+  const CHIEU = Math.min(N, +window.BK_CHIEU || 12), dangChieu = n => n <= CHIEU || xong(n);
   const tapKe = () => { for (let n = 1; n <= CHIEU; n++) if (!xong(n)) return n; return 0; };
   const moKhoa = n => A.partFree(A.STORY[n - 1].part);
   const zh = s => `<span lang="zh-CN">${esc(s)}</span>`;
@@ -123,7 +124,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
      Tiếng Việt: chỉ bà có giọng (tools/phim/giong_viet.py), câu chưa có tệp thì để im, KHÔNG dùng giọng máy của điện thoại ---------- */
   const Giong = (() => {
     const B = window.BKGiong || {}, tho = {}, kho = {}; let chay = null, lan = 0;
-    const tim = (ai, z) => B[(ai === 'lamao' ? 'lam' : ai) + '|' + z], url = b => 'phim/giong/' + b[0];
+    const tim = (ai, z) => B[(CUNG[ai] || ai) + '|' + z], url = b => 'phim/giong/' + b[0];
     const tai = b => tho[b[0]] || (tho[b[0]] = fetch(url(b)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(() => { delete tho[b[0]]; return null; }));
     const giai = (b, ac) => kho[b[0]] || (kho[b[0]] = tai(b).then(a => a && new Promise((r, x) => ac.decodeAudioData(a.slice(0), r, x))).catch(() => null).then(d => { if (!d) delete kho[b[0]]; return d; }));
     function dung() { lan++; if (!chay) return; const c = chay; chay = null; clearTimeout(c.h); Snd.duck(false); try { c.n.onended = null; c.n.stop ? c.n.stop() : c.n.pause(); } catch (e) {} }
@@ -178,7 +179,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       if (!P && A.dang3D()) { nenAnh.hidden = true; den.classList.add('on'); ke.textContent = 'Phố Bãi Cháy đang lên đèn…'; ke.style.zIndex = 8; ke.classList.add('on'); for (let k = 0; k < 150 && A.dang3D(); k++) await cho(.2); ke.classList.remove('on'); ke.style.zIndex = ''; }
       if (!P) moP();   // phố dựng xong trong lúc người chơi đang đọc thư
       await toiMan(true, .3); anBB(); ke.classList.remove('on'); R.classList.toggle('xua', !!o.xua); if (!o.mua) Tieng.mua(false);
-      if (P) { P.xoa(); P.gio(o.gio == null ? 12 : o.gio); P.datMua(o.mua || 0, true); P.F.dan = !!o.dan; P.F.cua = o.cua || 0; ksht.o = (o.den || []).slice(); const w = W(); if (o.ks) w.setState(Object.assign({ staff: 0 }, o.ks)); cuaSo(); if (noi2 === 'phong') P.phong(true, o.bui, o.sang == null ? 1 : o.sang, o.aomua); if (noi2 === 'thuyen') P.thuyen(o.x, o.z, o.goc, o.v); }
+      if (P) { P.xoa(); P.gio(o.gio == null ? 12 : o.gio); P.datMua(o.mua || 0, true); P.F.dan = !!o.dan; P.F.cua = o.cua || 0; if (o.dien != null) P.dien(o.dien); ksht.o = (o.den || []).slice(); const w = W(); if (o.ks) w.setState(Object.assign({ staff: 0 }, o.ks)); cuaSo(); if (noi2 === 'phong') P.phong(true, o.bui, o.sang == null ? 1 : o.sang, o.aomua); if (noi2 === 'thuyen') P.thuyen(o.x, o.z, o.goc, o.v); }
       canhMoi = true;
     },
     dat(id, x, z, g, o) { if (P) P.dat(id, x, z, g, o || {}); }, di(id, x, z, v) { if (P) hua[id] = P.di(id, x, z, v); },
@@ -191,6 +192,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
     async viet(ai, t, o = {}) { sang(); const g = await Giong.phat(ai, t, { xa: o.xa }); huy(); const s = Math.max(giay(t, .062), g ? g.giay + .45 : 0), k = g && g.hinh.length ? g : mieng(t, s), het = dien(ai, o, k.giay); if (P && P.co(ai)) P.noi(ai, k.giay, k.hinh); const co = P && P.diem(ai); hienBB(ai, `${co ? '' : `<small>${esc(TEN[ai] || '')}</small>`}<span class="v">${esc(t)}</span>`); try { await cho(s, true); } finally { if (g) Giong.dung(); het(); anBB(); } },
     async noi(ai, z, py, vi, o) { sang(); await noi(ai, z, py, vi, o); }, async kin(ai, z, hien, o) { sang(); await noi(ai, z, '', '', Object.assign({ kin: hien }, o)); },
     async nghi(s) { sang(); await cho(s, s > 1.5); }, tieng(k) { if (!bo) Tieng.phat(k); }, async set() { sang(); if (P) { P.chop(); P.rung(.8); } Tieng.phat('set'); await cho(.5); },
+    dien(k, s) { if (P) P.dien(k, s && s / toc); }, dentay(id, on) { if (P) P.denTay(id, on); },
     den(i, on) { ksht.o = ksht.o.filter(x => x !== i); if (on) ksht.o.push(i); cuaSo(); }, denphong(on) { if (P) P.denPhong(on); }, gio(h) { if (P) P.gio(h); }, mua(k) { if (P) P.datMua(k); if (!k) Tieng.mua(false); }, cua(k) { if (P) P.F.cua = k; },
     ks(o) { if (P) { W().setState(Object.assign({ staff: 0 }, o)); cuaSo(); } }, xe(x, d) { if (P) P.xe(x, d); },
     fx(k, a, b2, c, d) { if (!P || A.REDUCED && k !== 'phaohoa') return; if (k === 'sang') P.lapLanh(a, b2, c, 26); else if (k === 'giay') { const o = P.F.S < 12 ? [a, b2 - 80, c] : [a, b2, c]; P.giay(o[0], o[1], o[2], 70); } else if (k === 'tim') P.tim(a); else if (k === 'chuong') P.chuong(2.4); else if (k === 'phaohoa') { P.F.khiNo = () => { if (Math.random() < .4) Tieng.phat('no'); }; P.phaoHoa(a, 4, 24, 62, 20); } },
@@ -202,7 +204,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
       vib(25); if (w) { chu.innerHTML = `<span lang="zh-CN">${esc(w[0])}</span><i>${esc(w[1])}</i><em>${esc(w[2])}</em>`; chu.classList.add('on'); Snd.discover(); doc(w[0], 'dan', false, { rate: .72 }); await cho(1.7, true); chu.classList.remove('on'); }
     },
     /** câu cậu Lâm hét trên tàu: mỗi vài tập nghe ra thêm một mảnh */
-    async manh(n) { sang(); const k = el('ph-manh', `<p>Câu của bà</p>${o4(n, 1)}`); R.appendChild(k); try { Snd.discover(); vib([20, 40, 20]); await cho(1.3); const g = await Giong.phat('ba', MANHBA); await cho(Math.max(2.6, g ? g.giay + .7 : 0), true); } finally { k.remove(); } },
+    async manh(n) { sang(); const k = el('ph-manh', `<p>${n > 3 ? 'Đủ rồi! Câu của bà' : 'Câu của bà'}</p>${o4(n, 1)}`); R.appendChild(k); try { Snd.discover(); vib([20, 40, 20]); await cho(1.3); const g = await (n > 3 ? Giong.phat('lam', '我一定回来！', { xa: 1 }) : Giong.phat('ba', MANHBA)); await cho(Math.max(n > 3 ? 3.4 : 2.6, g ? g.giay + .7 : 0), true); } finally { k.remove(); } },
     async anh(t, w) { sang(); const k = el('ph-khung', `<img src="phim/anh.webp" alt="Tấm ảnh cũ: bà hồi trẻ đứng cạnh một người khách đeo kính, trước cửa nhà nghỉ"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])} · ${esc(w[2])}</i>`); R.appendChild(k); try { doc(w[0], 'dan', false, { rate: .72 }); ke.textContent = t; ke.classList.add('on'); await cho(4.2, true); } finally { k.remove(); ke.classList.remove('on'); } },
     async chon(th, ds, pu) {
       sang(); const e = el('ph-chon'), thu = ds.map((d, i) => ({ d, i })); for (let i = thu.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [thu[i], thu[j]] = [thu[j], thu[i]]; }
@@ -306,7 +308,7 @@ body.ph-on .hud,body.ph-on .side,body.ph-on .zoom-pad,body.ph-on .dock,body.ph-o
   function hetTap(n, moi) {
     return new Promise(r => {
       const c = A.STORY[n - 1], sau = n < N ? n + 1 : 0, t2 = sau && TAP[sau - 1], quay = sau && !dangChieu(sau), can = sau && !quay && !moKhoa(sau), mb = manhDuoc(n);
-      man(`<div class="ph-kq"><h2>${sau ? `Hết tập ${n}` : 'Bạn đã đọc hết bức thư'}</h2><div class="ph-cham12">${THU.map((_, i) => `<i class="${st().thu[i + 1] ? 'x' : ''}"></i>`).join('')}</div><p>${sau ? `Đọc được <b>${docDuoc()}/${N}</b> dòng thư` : 'Mười hai dòng tiếng Trung, tự bạn đọc, không cần ai dịch.'}${moi && moi.thuong ? `${sau ? ' ·' : '<br>'} ${moi.thuong}` : ''}</p>${mb && mb < 4 ? `<p style="margin:10px 0 8px"><b>Câu của bà</b>: nghe ra ${mb}/4 tiếng</p>${o4(mb)}` : ''}</div>
+      man(`<div class="ph-kq"><h2>${sau ? `Hết tập ${n}` : 'Bạn đã đọc hết bức thư'}</h2><div class="ph-cham12">${THU.map((_, i) => `<i class="${st().thu[i + 1] ? 'x' : ''}"></i>`).join('')}</div><p>${sau ? `Đọc được <b>${docDuoc()}/${N}</b> dòng thư` : 'Mười hai dòng tiếng Trung, tự bạn đọc, không cần ai dịch.'}${moi && moi.thuong ? `${sau ? ' ·' : '<br>'} ${moi.thuong}` : ''}</p>${mb && (mb < 4 || n === 9) ? `<p style="margin:10px 0 8px"><b>Câu của bà</b>: ${mb < 4 ? `nghe ra ${mb}/4 tiếng` : 'bạn hiểu trọn rồi'}</p>${o4(mb)}` : ''}</div>
         <div class="ph-tu" style="margin:0 0 14px">${c.words.map((w, i) => `<button type="button" class="soi" data-w="${i}"><b lang="zh-CN">${esc(w[0])}</b><i>${esc(w[1])}</i><em>${esc(w[2])}</em></button>`).join('')}</div>
         ${quay ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt="" class="quay"><div class="c"><h3><small>Đang quay</small>Tập ${sau}. ${esc(t2.vi)}</h3><p>Trong lúc chờ, sếp Vương đang gọi cho bạn. Trả lời bằng chính giọng của mình nhé.</p></div></div>
         <button type="button" class="ph-nut" data-r="noi">📞 Nghe máy, nói tiếng Trung</button>${sau === 7 && !A.hasCard() ? '<button type="button" class="ph-nut p" data-r="the">🎫 Thẻ tự học</button><p style="font-size:13.5px;color:#bcd0f5;text-align:center;margin:-2px 0 10px;line-height:1.4">Thẻ mở ngay ca trực 7 tới 12 và phần sau của Hành trình. Tập 7 quay xong là xem được luôn.</p>' : ''}` : sau ? `<div class="ph-tap"><img src="${anhTap(sau)}" alt=""><div class="c"><h3><small>Tập ${sau} · ${zh(t2.zh)} ${esc(t2.py)}</small>${esc(t2.vi)}</h3><p>${esc(t2.moc)}</p></div></div>
