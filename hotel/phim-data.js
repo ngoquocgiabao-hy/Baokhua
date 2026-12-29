@@ -461,7 +461,7 @@
         ['chuyen'],
         ['canh', 'phong', { gio: 22, aomua: 2 }], ['dat', 'ba', -.70, -.42, 55, { tren: 'phong', ngoi: 1, y: .35 }], ['dat', 'abao', .42, -.1, -80, { tren: 'phong' }], ['mat', 'ba', 'hien'], ['mat', 'abao', 'hien'], ['may', [1.4, 1.5, 4.2], [-.1, 1.15, -.6], 32, { phong: 1, p: [1.15, 1.45, 3.6], s: 7, vao: ['ba', 'abao'] }], ['ke', 'Khuya. Bạn định tắt đèn phòng 203.'],
         ['may', [.6, 1.3, 1.1], [-.68, 1.22, -.42], 22, { phong: 1, p: [.45, 1.29, .85], s: 7, vao: ['ba'] }], ['viet', 'ba', 'Cứ để đèn đấy cháu. Nhỡ đâu còn ai chưa về.', { m: 'hien' }],
-        ['canh', 'pho', { gio: 22.5, dan: 0, ks: KS3, den: [O203] }], ['tieng', 'song'], ['may', [13, 1.5, 15.5], [8.4, 5.4, 8.4], 24, { p: [15.5, 1.7, 21], l: [8, 6.4, 7], fov: 36, s: 9, vao: [] }], ['nghi', 2.4], ['chu', '完', 'wán', 'hết truyện'], ['ketPhim']
+        ['canh', 'pho', { gio: 22.5, dan: 0, ks: KS3, den: [O203] }], ['tieng', 'song'], ['may', [13, 1.5, 15.5], [8.4, 5.4, 8.4], 24, { p: [15.5, 1.7, 21], l: [8, 6.4, 7], fov: 36, s: 9, vao: [] }], ['nghi', 2.4], ['chu', '剧终', 'jùzhōng', 'hết phim'], ['ketPhim']
       ] }
     ] }
   ];
