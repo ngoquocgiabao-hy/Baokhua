@@ -60,3 +60,6 @@ Khi ghép cần sửa ở phía game: `#evtFrame` thêm `allow="microphone"`; `s
 - Xong cảnh thì thưởng xu trong game qua `Bridge.reward` như 消消乐. `sw.js` không lưu tệp `.gz` (Worker đã tự lưu trong kho riêng).
 - Kiểm: `node tools/test/noi-phim.js <ảnh> 390 844 [7|9|12]` (nói thật bằng giọng giả lập rồi truyện chạy tiếp) · `node tools/test/phim.js` (bấm Để sau).
 - Phim mẫu để gửi duyệt: `node tools/noi/phim-mau.js ra.mp4 --chon 2b` (vẽ từng khung, khoảng 8 phút trên máy không có card đồ hoạ; `--anh 1,8,20` chỉ chụp vài giây).
+
+## Mời gửi giọng cho Bảo (28/12)
+Màn kết quả có khối "Để Bảo nghe thử giọng bạn" (`ketQua`, nút `#kBao` → `guiBao`), không hiện ở cảnh ngắn trong phim (`NGAN`). Chọn câu máy chấm thấp nhất, viết sẵn lời nhắn (điểm, câu, chữ sai), mở chat riêng theo `../lien-he.js`. Messenger điền sẵn lời qua `?text=`; Zalo không điền được nên lời được chép vào bộ nhớ tạm. Giọng thu trong cuộc gọi không gửi đi: người học bấm giữ micro trong khung chat nói lại. Không ghi giá, không ghi ngày mở nhóm ở đây.

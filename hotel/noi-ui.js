@@ -331,16 +331,29 @@
       <div class="kth" data-che><p class="lk">${esc(D.VIET[tot ? 'tot' : 'vua'])}</p>${coPhim ? `<button class="phimb" id="kPhim" style="margin:0 0 18px"><canvas id="kPhimA" width="148" height="224"></canvas><span><b>Xem phim của bạn</b>Cả cuộc gọi vừa rồi thành phim, ${G.mic ? 'nhân vật nói bằng chính giọng bạn. Lưu về đăng TikTok được.' : 'lần này nhân vật nói bằng giọng mẫu. Bật micro để vai này mang giọng bạn.'}</span></button>` : ''}${t.tong === null ? '<p>Lần này bạn chơi bằng cách chạm nên chưa có điểm giọng nói. Mở bằng Chrome hoặc Safari và bật micro để sếp nghe bạn nói thật.</p>' : `<div class="cot">${[['Rõ tiếng', t.ro], ['Thanh điệu', t.thanh], ['Xử lý việc', t.viec], ['Phản xạ', t.nhanh]].map(c => `<div><span>${c[0]}</span><i><u data-w="${c[1]}"></u></i><em>${c[1]}</em></div>`).join('')}</div>${cu && m && t.tong > cu.best ? `<p style="margin-top:10px">Cao hơn lần tốt nhất trước đó ${t.tong - cu.best} điểm.</p>` : ''}`}
       ${hay ? `<h2>Câu bạn nói hay nhất</h2><div class="the">${zh(hay.c.zh, 'z')}<br>${py(hay.c.py, 'p')}<br>${esc(hay.c.vi)}<div class="hang" style="margin-top:10px"><button class="nut phu" id="kHay">${ic('loa')} Nghe lại · ${hay.diem} điểm</button></div></div>` : ''}
       ${ba.length ? `<h2>${ba.length} chữ nên sửa trước</h2>${ba.map(([a, k], i) => `<div class="the sua"><div class="chu">${zh(a.zh)}<small>${py(a.py)}</small></div><div>${loiGon(a)}</div><button class="nut phu" data-sua="${i}">Sửa</button></div>`).join('')}` : ''}
+      ${NGAN || !window.BKHoi ? '' : `<div class="ban2 baonghe"><h2>Để Bảo nghe thử giọng bạn</h2><p>${t.tong === null ? 'Micro chưa bật nên máy chưa chấm được.' : 'Máy chấm được từng thanh, còn nói đã tự nhiên chưa thì phải tai người nghe.'} Gửi Bảo một tin thoại, Bảo chỉ cho bạn hai chỗ nên sửa trước.</p><button class="nut" id="kBao">${ic('mic')} Gửi giọng cho Bảo</button></div>`}
       <h2>Cách bạn xử lý việc</h2>${G.kq.map(k => `<div class="the xl c${k.y}"><div>${zh(k.c.zh)}<i>${esc(k.c.py)}</i><em>${esc(k.c.vi)}</em>${k.bo ? 'Bạn đã bỏ qua câu này.' : esc(k.c.sao)}</div></div>`).join('')}
       <div class="hang" style="margin-top:14px"><button class="nut" id="kLai">${ic('lai')} Gọi lại</button>${t.tong === null ? '' : `<button class="nut phu" id="kKhoe">${ic('anh')} Lưu kết quả</button>`}</div>${TRUYEN ? '<button class="nut nghe" id="kTiep" style="width:100%;margin-top:10px">Xem tiếp chuyện</button>' : ''}
       <div class="ban2"><h2>Mai sếp lại gọi thì sao?</h2><p>Muốn trả lời trơn thì phải có sẵn câu trong đầu. Trong game Khách sạn Vịnh Ā Bǎo, ngày nào bạn cũng gặp khách Trung. Thẻ tự học 99.000đ dùng 3 tháng, 299.000đ dùng 1 năm.</p><a class="nut" href="../membership.html" target="_top">Xem thẻ tự học</a></div>
       <p class="ghi" style="margin-top:12px">Điểm do máy chấm theo giọng phổ thông, để bạn tự luyện, không phải chứng chỉ. Giọng nói không được lưu: đóng trang là mất.</p></div>`;
     Sep.ve(); { const dot = G.chay; setTimeout(() => { if (dot === G.chay && !$('kq').hidden && !Tieng.dang && $('phim').hidden) Ke.doc(tot ? 'tot' : 'vua'); }, 700); }
-    $('kVe').onclick = roi; if ($('kTiep')) $('kTiep').onclick = roi; $('kLai').onclick = () => { G.chay++; batDau(); }; if ($('kHay')) $('kHay').onclick = () => Tieng.giong(hay.pcm); if ($('kKhoe')) $('kKhoe').onclick = khoe; San.man('kq');
+    $('kVe').onclick = roi; if ($('kTiep')) $('kTiep').onclick = roi; $('kLai').onclick = () => { G.chay++; batDau(); }; if ($('kHay')) $('kHay').onclick = () => Tieng.giong(hay.pcm); if ($('kKhoe')) $('kKhoe').onclick = khoe; if ($('kBao')) $('kBao').onclick = guiBao; San.man('kq');
     if (coPhim) { $('kPhim').onclick = xemPhim; const a = San.anh('toiGan', 148, 224, { ai: 'toi', truoc: S => S.dien('toi', { mat: 'cuoi', cu: 'phone' }) }); if (a) $('kPhimA').getContext('2d').drawImage(a, 0, 0); }
     document.querySelectorAll('#kq [data-sua]').forEach(b => b.onclick = () => luyen(...ba[+b.dataset.sua]));
     requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#kq [data-w]').forEach(u => { u.style.width = u.dataset.w + '%'; })));
     if (t.tong !== null) { const t0 = performance.now(), so = $('so'); (function dem(n) { const p = kep((n - t0) / 900, 0, 1); so.textContent = Math.round(t.tong * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(dem); })(t0); if (tot) KEU.tot(); }
+  }
+
+  /* ---------- gửi giọng cho Bảo: mở chat riêng với lời viết sẵn, người học tự bấm giữ micro nói lại câu khó nhất. Trang không gửi giọng đi đâu ---------- */
+  function guiBao() {
+    const noi = G.kq.filter(k => k.pcm).sort((a, b) => a.diem - b.diem)[0], k = noi || G.kq.find(x => x.y === 2) || G.kq[0], hong = noi ? [...new Set((noi.am || []).filter(a => a.loi).map(a => `${a.zh} (${a.py})`))].slice(0, 4) : [];
+    const loi = `Chào Bảo, mình vừa nghe máy sếp Vương trên baokhua.com${G.t.tong === null ? '' : `, máy chấm ${G.t.tong} điểm`}. Nhờ Bảo nghe câu này giúp mình: ${k.c.zh} ${k.c.py} (${k.c.vi})${hong.length ? `. Máy bảo mình sai: ${hong.join(', ')}` : ''}. Mình gửi tin thoại ngay dưới đây.`;
+    Tieng.dung();
+    hop(`<h2>Gửi Bảo nghe câu này</h2><div class="the">${zh(k.c.zh, 'z')}<br>${py(k.c.py, 'p')}<br>${esc(k.c.vi)}</div>
+      <ol class="buoc"><li><span>Mở chat riêng với Bảo. ${BKHoi.canDan ? 'Lời nhắn đã chép sẵn, bạn dán vào rồi gửi.' : 'Lời nhắn đã viết sẵn, bạn chỉ việc gửi.'}</span></li><li><span>Bấm giữ micro trong khung chat, nói lại đúng câu trên.</span></li><li><span>Bảo tự nghe rồi trả lời, nên có thể không có ngay.</span></li></ol>
+      <div class="doc"><a class="nut" id="bMo" href="${esc(BKHoi.viet(loi))}" target="_blank" rel="noopener">Mở chat riêng với Bảo</a><button class="nut phu" id="bMau">${ic('loa')} Nghe mẫu trước</button><button class="nut toi" id="bThoi">Để sau</button></div>
+      <p class="ghi" style="margin-top:12px">Giọng bạn thu trong cuộc gọi vẫn nằm trên máy này. Bảo chỉ nghe được tin bạn tự gửi.</p>`);
+    $('bMo').onclick = () => { BKHoi.chep(loi); }; $('bMau').onclick = () => Tieng.mau(k.c.id); $('bThoi').onclick = () => { Tieng.dung(); dongHop(); };
   }
 
   /* ---------- luyện lại một chữ trong cả câu ---------- */

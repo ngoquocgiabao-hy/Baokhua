@@ -704,6 +704,7 @@ body[data-mode=bay] .ca-chip,body.in-on .ca-chip,body.dr-on .ca-chip,body.st-on 
 <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 
 <script src="bk-audio.js"></script>
+<script src="../lien-he.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1999,7 +2000,7 @@ const Gate = (() => {
       <li>👑 Thẻ 1 năm: mở 6★ → 10★ ngay khi ra mắt</li></ul>`;
   const prices = () => `<div class="price-row"><div><b>${MEMBER_3M}</b><small>Thẻ 3 tháng</small></div><div class="best"><b>${MEMBER_PRICE}</b><small>Thẻ 1 năm</small></div></div>`;
   const buy = () => `<a class="btn dark" href="${withUtm(CARD_URL, FORM_UTM_CARD)}" target="_blank" rel="noopener">🎫 Mua thẻ · chuyển khoản QR</a>
-      <a class="btn zalo" href="${ZALO_LINK}" target="_blank" rel="noopener">💬 Nhắn Zalo cho Bảo nhận mã</a>`;
+      <a class="btn zalo" href="${window.BKHoi ? BKHoi.url : ZALO_LINK}" target="_blank" rel="noopener">💬 Hỏi riêng Bảo về thẻ</a>`;
   const form = id => `<div class="code-box"><label for="cardIn_${id}">${hasCard() ? 'Có mã mới? Nhập để cộng thêm hạn' : 'Đã có mã? Nhập vào đây'}</label><div class="code-row"><input id="cardIn_${id}" placeholder="BK3M-XXXX-XXXX" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Mã thẻ tự học"><button type="button" class="btn" id="cardGo_${id}">Kích hoạt</button></div><div class="code-msg" id="cardMsg_${id}" role="status"></div></div>`;
   function bind(id) {
     const inp = $('cardIn_' + id), go = $('cardGo_' + id), msg = $('cardMsg_' + id); if (!inp) return;
