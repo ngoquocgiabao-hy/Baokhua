@@ -24,7 +24,8 @@ MAU = {   # câu mẫu theo tâm trạng: giọng đọc ra sao thì lời đọ
 KIEU = {'t1': 'ke', 't2': 'ke', 't3': 'ke', 't4': 'ke', 'mo': 'ke', 'hoi': 'vui', 'luoi': 'ke', 'van': 'vui', 'cham': 'ke', 'tot': 'vui', 'vua': 'vui',
         'b1': 'buon', 'b2': 'vui', 'b3': 'vui', 'b4': 'buon', 'b5': 'buon', 'b6': 'buon', 'b7': 'buon', 'b8': 'buon'}
 # tâm trạng từng câu của bà theo tập (số thứ tự như `giong_viet.py --in --tap n`); câu không ghi thì 'ke'
-PHIM = {1: {2: 'vui', 4: 'buon', 5: 'vui', 6: 'vui', 7: 'buon', 10: 'buon'}, 2: {3: 'buon'}, 3: {2: 'buon'}, 4: {1: 'vui', 2: 'vui', 4: 'vui', 5: 'vui'}, 5: {2: 'vui', 4: 'vui'}, 6: {2: 'buon'}}
+PHIM = {1: {2: 'vui', 4: 'buon', 5: 'vui', 6: 'vui', 7: 'buon', 10: 'buon'}, 2: {3: 'buon'}, 3: {2: 'buon'}, 4: {1: 'vui', 2: 'vui', 4: 'vui', 5: 'vui'}, 5: {2: 'vui', 4: 'vui'}, 6: {2: 'buon'},
+        7: {1: 'vui', 5: 'vui', 6: 'vui', 7: 'vui', 8: 'vui'}, 8: {1: 'vui', 2: 'vui', 4: 'vui', 5: 'buon', 7: 'buon'}, 9: {2: 'buon'}, 10: {1: 'buon', 2: 'buon', 3: 'buon', 4: 'buon', 5: 'buon', 7: 'vui', 9: 'buon'}, 11: {}, 12: {1: 'buon'}}
 
 def cau():
     """→ [(mã, lời, kiểu, trẻ?)]"""

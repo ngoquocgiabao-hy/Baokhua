@@ -7,7 +7,7 @@
    - Nhắc ôn khi app đóng: trang ghi lịch ôn vào Cache 'bk-srs' (./__srs); đến giờ nhắc mà còn thẻ đến hạn thì hiện thông báo
      "Hôm nay có N thẻ cần ôn" (mỗi ngày 1 lần). Chạy qua periodicsync (Chrome Android đã cài app) hoặc khi trang gửi 'remind'.
    Đổi V khi muốn xoá bộ nhớ đệm cũ. */
-const V = 'bk-hotel-v10-3', SLOW_MS = 3000;
+const V = 'bk-hotel-v11', SLOW_MS = 3000;
 const SHELL = ['./', './index.html', './world.js', './w-kit.js', './w-life.js', './w-lobby.js', './lib/three.module.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './xiao.html', './xiao-core.js', './xiao-words.js', './w-spa.js', './mini.js', './arcade.html', './chill.html', './bk-audio.js', './w-cast.js', './ca.html', './ca-data.js', './ca/khach.webp', './ca/do.webp', './ca/chao.webp', './ca/moi.webp', './ca/mung.webp', './ca/buon.webp', './ca/nghi.webp',
   './w-mat.js', './w-nguoi.js', './w-hauky.js', './w-sep.js', './w-phim.js', './phim.js', './phim-data.js', './phim-giong.js', './phim/thu.woff2', './phim/ten.webp', './phim/tap1.webp', './phim/tap2.webp', './phim/anh.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });

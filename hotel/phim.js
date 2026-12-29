@@ -13,8 +13,8 @@ window.taoPhimUI = function (A) {
   const st = () => { const S = A.S; if (!S.phim || typeof S.phim !== 'object') S.phim = {}; const p = S.phim; p.xong = p.xong || {}; p.thu = p.thu || {}; return p; };
   const xong = n => !!st().xong[n], docDuoc = () => THU.filter((_, i) => st().thu[i + 1]).length;
   /** tập nên xem: tập đang dở, không thì tập đầu tiên chưa xong (0 = đã xem hết) */
-  /** số tập đang chiếu: các tập sau còn lời cũ nên để "đang quay". Quay xong tập nào thì tăng số này (tập kiểm và bản chơi thử đặt window.BK_CHIEU = 12) */
-  const CHIEU = Math.min(N, +window.BK_CHIEU || 6), dangChieu = n => n <= CHIEU || xong(n);
+  /** số tập đang chiếu (trọn bộ 12). Muốn tạm cất các tập cuối thì giảm số này ở đây và ở cuối index.html: tập chưa chiếu hiện "đang quay" */
+  const CHIEU = Math.min(N, +window.BK_CHIEU || 12), dangChieu = n => n <= CHIEU || xong(n);
   const tapKe = () => { for (let n = 1; n <= CHIEU; n++) if (!xong(n)) return n; return 0; };
   const moKhoa = n => A.partFree(A.STORY[n - 1].part);
   const zh = s => `<span lang="zh-CN">${esc(s)}</span>`;
