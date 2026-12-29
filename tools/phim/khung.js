@@ -5,7 +5,7 @@
 'use strict';
 const { chromium } = require('playwright'), fs = require('fs'), { moSan } = require('./san');
 const BIA = process.argv[2] === 'bia', GOC = require('path').join(__dirname, '../../hotel/phim');
-const ANH_BIA = [0, 5, 11, 9, 6, 7, 2, 2, 5, 4, 3, 5];   // ảnh thứ mấy của mỗi tập làm bìa
+const ANH_BIA = [0, 5, 11, 9, 6, 7, 3, 12, 10, 15, 10, 15];   // ảnh thứ mấy của mỗi tập làm bìa
 const DS = BIA ? (process.argv[3] ? process.argv[3].split(',').map(Number) : ANH_BIA.map((_, i) => i + 1)) : String(process.argv[2] || 1).split(',').map(Number), OUT = process.argv[3] || 'tools/test/out', W = BIA ? 720 : +process.argv[4] || 390, H = BIA ? 480 : +process.argv[5] || 844;
 (async () => {
   const b = await chromium.launch(), p = await moSan(b, { W, H });
@@ -17,10 +17,10 @@ const DS = BIA ? (process.argv[3] ? process.argv[3].split(',').map(Number) : ANH
     fs.writeFileSync(`${GOC}/ten.webp`, Buffer.from((await chinh(['may', [12.0, 1.05, 16.0], [10.72, 1.42, 10.6], 38, { vao: [] }])).split(',')[1], 'base64')); await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(300); }
   for (const n of DS) {
     const t0 = Date.now(), ops = await p.evaluate(n => BKPhim.TAP[n - 1].buoc.flatMap((x, i) => (x.phim || []).map(o => [i, ...o])), n); let cho = false, k = 0; const ghi = [];
-    const chup = async (chu, vt) => { const u = await p.evaluate(() => chup()); if (BIA) { k++; cho = false; const ten = n > 1 && k === ANH_BIA[n - 1] ? `tap${n}` : n === 12 && k === 7 ? 'ket' : ''; if (ten) fs.writeFileSync(`${GOC}/${ten}.webp`, Buffer.from(u.split(',')[1], 'base64')); return; } const f = `t${n}-${String(++k).padStart(2, '0')}.jpg`; fs.writeFileSync(`${OUT}/${f}`, Buffer.from(u.split(',')[1], 'base64')); const d = vt ? await p.evaluate(v => P.diem(v), vt) : null; ghi.push({ f, chu, vt, d, nen: await p.evaluate(() => nen) }); cho = false; };
+    const chup = async (chu, vt) => { const u = await p.evaluate(() => chup()); if (BIA) { k++; cho = false; const ten = n > 1 && k === ANH_BIA[n - 1] ? `tap${n}` : n === 12 && k === 26 ? 'ket' : ''; if (ten) fs.writeFileSync(`${GOC}/${ten}.webp`, Buffer.from(u.split(',')[1], 'base64')); return; } const f = `t${n}-${String(++k).padStart(2, '0')}.jpg`; fs.writeFileSync(`${OUT}/${f}`, Buffer.from(u.split(',')[1], 'base64')); const d = vt ? await p.evaluate(v => P.diem(v), vt) : null; ghi.push({ f, chu, vt, d, nen: await p.evaluate(() => nen) }); cho = false; };
     for (const [i, ...o] of ops) {
       if (/^(noi|viet|ke|chon|cham|chu|nghi|anh|chuyen|toi|docThu)$/.test(o[0])) { if (o[0] === 'docThu') await p.evaluate(o => chay(o), o); if (cho || o[0] === 'docThu') await chup(o[0] === 'noi' ? `${o[1]}: ${o[2]} | ${o[4]}` : `${o[0]}: ${JSON.stringify(o.slice(1)).slice(0, 90)}`, /noi|viet/.test(o[0]) ? o[1] : o[0] === 'cham' ? o[1] : null); }
-      else { if ((o[0] === 'may' || o[0] === 'canh') && cho) await chup('(không lời)'); await p.evaluate(o => chay(o), o); if (o[0] === 'may' || o[0] === 'lia' || o[0] === 'fx') cho = true; }
+      else { if ((o[0] === 'may' || o[0] === 'canh') && cho) await chup('(không lời)'); await p.evaluate(o => chay(o), o); if (/^(may|lia|fx|dien|dentay)$/.test(o[0])) cho = true; }
     }
     if (cho) await chup('(cuối)'); if (!BIA) fs.writeFileSync(`${OUT}/t${n}.json`, JSON.stringify(ghi)); console.log('tập', n, k, 'ảnh', ((Date.now() - t0) / 1000).toFixed(1) + 's');
   }

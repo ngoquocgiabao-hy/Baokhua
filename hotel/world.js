@@ -49,7 +49,7 @@ function veKhung() {
 /* =====================================================================
    ĐỊA HÌNH: đất, phố, bãi biển, biển, đồi, các vùng quanh vịnh
    ===================================================================== */
-let seaTex, seaMat, foam;
+let seaTex, seaMat, foam, nong;   // nong: dải nước nông sát bờ
 function slab(g, x0, x1, z0, z1, top, c, h = 1.2, r = .3) { g.add(rb(x1 - x0, h, z1 - z0, c, (x0 + x1) / 2, top - h / 2, (z0 + z1) / 2, r)); }
 function rod(g, a, b, r, c, seg = 6) { const d = b.clone().sub(a), L = d.length(); const m = cyl(r, r, L, c, 0, 0, 0, seg); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize()); g.add(m); return m; }
 function tree(g, x, z, s = 1, y = 0, col) {
@@ -87,7 +87,7 @@ function buildTerrain(g) {
   seaTex = canvasTex(128, 128, c => { c.fillStyle = '#4fb6d6'; c.fillRect(0, 0, 128, 128); c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 14; i++) { const x = (i * 37) % 128, y = (i * 53) % 128; c.fillRect(x, y, 10 + (i % 3) * 6, 2); } c.fillStyle = 'rgba(20,80,130,.12)'; for (let i = 0; i < 8; i++) c.fillRect((i * 71) % 128, (i * 29) % 128, 18, 3); }, [140, 140]);
   seaMat = new THREE.MeshToonMaterial({ color: '#ffffff', map: seaTex, gradientMap: grad });
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800, 48, 48), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(60, -.32, 120); sea.receiveShadow = true; world.add(sea);
-  const shallow = new THREE.Mesh(new THREE.PlaneGeometry(150, 16), new THREE.MeshBasicMaterial({ color: '#9fe8ee', transparent: true, opacity: .5, depthWrite: false })); shallow.rotation.x = -Math.PI / 2; shallow.position.set(-2, -.29, 34); world.add(shallow);
+  const shallow = new THREE.Mesh(new THREE.PlaneGeometry(150, 16), new THREE.MeshBasicMaterial({ color: '#9fe8ee', transparent: true, opacity: .5, depthWrite: false })); shallow.rotation.x = -Math.PI / 2; shallow.position.set(-2, -.29, 34); world.add(shallow); nong = shallow.material;
   foam = new THREE.Mesh(new THREE.PlaneGeometry(138, .9), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .7, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.position.set(-2, -.27, 28.7); world.add(foam);
   // đất Bãi Cháy + phố
   slab(g, -70, 66, -150, 19.4, -.05, '#bfe0a0', 2, .6);
@@ -659,6 +659,7 @@ const sun = new THREE.DirectionalLight('#fff0d6', 2.0), fill = new THREE.Directi
 const lobbyLamp = new THREE.PointLight('#ffd8a0', 0, 15, 0);
 function darkness(h) { if (h >= 7 && h < 17) return 0; if (h >= 17 && h < 19.5) return (h - 17) / 2.5; if (h >= 19.5 || h < 4.5) return 1; return 1 - (h - 4.5) / 2.5; }
 const C = (a) => new THREE.Color(a);
+const NONG = C('#9fe8ee'), NONG_DEM = C('#1d5674');
 const DAY = { hs: C('#fff8ec'), hg: C('#c9b6d9'), su: C('#fff0d6'), sea: C('#ffffff'), bg: C('#9fd8f0') }, DUSK = { hs: C('#ffd2b0'), hg: C('#8a7ab0'), su: C('#ffad70'), sea: C('#ffd6c0'), bg: C('#f6b48a') }, NIGHT = { hs: C('#7f94d0'), hg: C('#2a2450'), su: C('#9fb4ff'), sea: C('#6f83b8'), bg: C('#1b2550') };
 const tmpC = new THREE.Color();
 function dayNight() {
@@ -667,11 +668,11 @@ function dayNight() {
   const mix3 = (k) => tmpC.copy(DAY[k]).lerp(NIGHT[k], d).lerp(DUSK[k], dusk * .7);
   hemi.color.copy(mix3('hs')); hemi.groundColor.copy(mix3('hg')); hemi.intensity = lerp(1.55, .62, d);
   sun.color.copy(mix3('su')); sun.intensity = lerp(2.0, .35, d); fill.intensity = lerp(.55, .2, d);
-  seaMat.color.copy(mix3('sea')); scene.background.copy(mix3('bg'));
+  seaMat.color.copy(mix3('sea')); if (nong) { nong.color.copy(NONG).lerp(NONG_DEM, d); foam.material.color.setScalar(lerp(1, .5, d)); } scene.background.copy(mix3('bg'));
   lobbyLamp.intensity = d * 1.5;
-  const lit = sstep(.25, .6, d);
+  const lit = sstep(.25, .6, d) * (dangPhim() ? phim.F.dien : 1);   // phim có cảnh cả phố mất điện
   nightMats.forEach(([m, k]) => { m.emissiveIntensity = lit * k; });
-  nightMatsShell.forEach(([m, k]) => { m.emissiveIntensity = Math.max(m.userData.e0 || 0, lit * k); });
+  nightMatsShell.forEach(([m, k]) => { m.emissiveIntensity = Math.max((m.userData.e0 || 0) * (dangPhim() ? phim.F.dien : 1), lit * k); });
   lampGlows.forEach(g => { g.material.opacity = lit * .85; g.visible = lit > .02 && view.S < 70; });
   shellGlows.forEach(g => { g.material.opacity = lit * .9 * sstep(7.2, 11.5, view.S); g.visible = lit > .02; });
   if (poolMesh) { poolMesh.material.opacity = lit * .6; poolMesh.visible = lit > .02 && view.S < 70; }
@@ -966,14 +967,14 @@ function update(dt, now) {
   for (let i = cars.length - 1; i >= 0; i--) { const c = cars[i]; c.g.visible = DAN && !(PH && c.g.position.distanceTo(phim.cam.position) < 9); const x = c.g.position.x += c.dir * c.sp * dt;
     c.g.position.y = roadY(x); c.g.rotation.z = c.dir * Math.atan(roadSlope(x));
     if (x < ROUTE.x0 - 2 || x > ROUTE.x1 + 2 || Math.abs(x - view.at.x) > 120) { dyn.remove(c.g); cars.splice(i, 1); dropTap(c); } }
-  if (life) life.update(dt, T, view, dark, cam);
+  if (life) life.update(dt, T, view, dark, cam, PH ? phim.F.dien : 1);
   if (spa) spa.update(dt, T, dark);
   if (near && !seeded) { seeded = true; for (let i = 0; i < (low ? 2 : 4); i++) { spawnPed(true); spawnCar(true); } }
   for (let i = boats.length - 1; i >= 0; i--) { const b = boats[i]; b.g.position.x += b.dir * b.sp * dt; b.g.position.y = -.22 + Math.sin(T * 1.4 + b.ph) * .08; b.g.rotation.z = Math.sin(T * 1.1 + b.ph) * .03; if (b.g.position.x < -95 || b.g.position.x > 105) { dyn.remove(b.g); boats.splice(i, 1); dropTap(b); } }
   gulls.forEach(g => { g.ph += dt * g.sp; g.s.position.set(g.cx + Math.cos(g.ph) * g.r, g.y + Math.sin(g.ph * 2) * .6, g.cz + Math.sin(g.ph) * g.r * .6); g.s.visible = S < 50 && dark < .6; });
   const ck = sstep(30, 70, S); clouds.forEach(c => { c.s.position.x += c.v * dt; if (c.s.position.x > 360) c.s.position.x = -280; c.s.material.opacity = ck * .85 * (1 - dark * .6); c.s.visible = ck > .01; });
   cableCabs.forEach(c => { c.t = (c.t + dt * .03) % 1; const t = c.t < .5 ? c.t * 2 : 2 - c.t * 2; c.c.position.lerpVectors(cableA, cableB, t); });
-  if (wheel) { const vis = S > 9 && Math.hypot(view.at.x - WHEEL.x, view.at.z - WHEEL.z) < S * 3.4 + 60; wheel.gr.visible = vis; if (vis) { wheelPose(dt); wheelLights(sstep(.25, .6, dark)); } }
+  if (wheel) { const vis = S > 9 && Math.hypot(view.at.x - WHEEL.x, view.at.z - WHEEL.z) < S * 3.4 + 60; wheel.gr.visible = vis; if (vis) { wheelPose(dt); wheelLights(sstep(.25, .6, dark) * (PH ? phim.F.dien : 1)); } }
   glints(dt, S);
   if (!REDUCED && Math.random() < dt * 2) chimneys.forEach(p => sprite(TX.puff, p.x, p.y, p.z, 4, 5, new V3(1.2, 1.6, .4), { grow: 2 }));
   seaTex.offset.x = (seaTex.offset.x + dt * .003) % 1; seaTex.offset.y = (seaTex.offset.y + dt * .0015) % 1; foam.material.opacity = .45 + Math.sin(T * 1.3) * .25; foam.position.z = 28.7 + Math.sin(T * 1.3) * .25;

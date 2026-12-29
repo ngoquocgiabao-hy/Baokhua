@@ -21,7 +21,8 @@ VAI = {
   'ba': ('tke', '七十多岁的老奶奶，声音苍老、慈祥、沙哑，气息弱。', ''), 'be': ('tke', '八岁的中国小男孩，标准普通话，声音稚嫩清脆，活泼调皮。', ''), 'ong': ('tke', '六十多岁的中国大叔游客，标准普通话，声音浑厚爽朗，爱开玩笑。', ''),
   'chiban': ('tke', '四十岁的女摊主，标准普通话，嗓门大，泼辣热情。', ''), 'anhho': ('tke', '三十五岁的男工程师，标准普通话，声音洪亮爽快。', ''),
 }
-VAI['lamao'] = VAI['lam']
+VAI['sep'] = ('san', 'Uncle_Fu', '五十岁的工厂经理，声音洪亮，热情爽朗')   # cùng giọng với cảnh nói (tools/noi/giong.py)
+VAI['lamao'] = VAI['lam']; VAI['coao'] = VAI['co']; CUNG = {'lamao': 'lam', 'coao': 'co'}
 JS = r"""globalThis.window=globalThis;require(process.argv[1]);const {TAP,THU}=BKPhim,o=[],D=(n,v,z,d)=>o.push([n,v,z,d||'']);
 THU.forEach((t,i)=>{D(i+1,'lam',t.zh,t.d||'像给恩人写信一样轻声念出来，语气温暖、感激，语速偏慢');t.tu.forEach(w=>D(i+1,'dan',w[0].replace(/…/g,'，')));});
 TAP.forEach((T,i)=>{const n=i+1;T.buoc.forEach(b=>{if(b.tro)D(n,'dan',b.zh);(b.phim||[]).forEach(l=>{const [k,...a]=l,x=a[a.length-1],d=x&&typeof x==='object'&&!Array.isArray(x)?x.d:'';
@@ -87,7 +88,7 @@ def main():
     ds = json.loads(subprocess.run(['node', '-e', JS, os.path.join(R, 'hotel/phim-data.js')], capture_output=True, text=True, check=True).stdout); can, b = {}, bang()
     for n, v, z, d in ds:
         if a.tap and n not in a.tap: continue
-        k = f"{'lam' if v == 'lamao' else v}|{z}"; can.setdefault(k, (v, z, d))
+        k = f"{CUNG.get(v, v)}|{z}"; can.setdefault(k, (v, z, d))
     if a.xem: print('\n'.join(('✓ ' if k in b else '· ') + k for k in can)); return
     if not a.tap and not a.lai: b = {k: x for k, x in b.items() if k in can or not re.search(r'[\u4e00-\u9fff]', k)}   # chạy cả phim: bỏ câu đã xoá khỏi kịch bản (câu Việt do giong_viet.py giữ)
     lam = {k: x for k, x in can.items() if k in a.lai or not a.lai and k not in b}; print(len(lam), 'câu cần thu'); os.makedirs(RA, exist_ok=True)
@@ -129,5 +130,5 @@ def main():
         with tempfile.NamedTemporaryFile(suffix='.wav') as f:
             sf.write(f.name, y, sr); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f.name, '-ac', '1', '-ar', '24000', '-b:a', '56k', '-map_metadata', '-1', os.path.join(RA, ten)], check=True)
         b[k] = [ten, round(len(y) / sr, 2), khau_hinh(y, sr, z)]; print(f"{'ĐẠT ' if dung else 'SOÁT'} {k}  nghe ra: {nghe}  dài {len(y) / sr:.1f}s  lên xuống {bd:.0f} nửa cung  (lần {i + 1})", flush=True)
-    ghi_bang(b)
+    ghi_bang({**(bang() if a.tap or a.lai else {}), **{k: x for k, x in b.items() if k in lam or not (a.tap or a.lai)}})   # đọc lại bảng: hai lượt chạy song song không ghi đè nhau
 if __name__ == '__main__': main()

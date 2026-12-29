@@ -81,6 +81,8 @@ function chuTex(z, nen, chu) { return canvasTex(128, 128, g => { g.fillStyle = n
 export const DIENVIEN = {
   abao: p => abao('somi', p), phao: p => abao('phao', p),
   co: p => nguoi({ nu: true, skin: '#ffe7d8', hair: '#33222b', toc: 'bob', kep: '#4fb4ff', ao: 'aomua', shirt: '#FFCE1F', pants: '#3b5688', shoes: '#e8343a', suitcase: '#e8343a', ruoi: true, mong: ['#3d1a0c', '#cf8238'], son: .75, mauSon: '#e8556a', mi: 1, cao: .975 }, p),
+  /* Tiểu Vũ sau khi trả áo mưa cho bà (từ cuối tập 8) */
+  coao: p => nguoi({ nu: true, skin: '#ffe7d8', hair: '#33222b', toc: 'bob', kep: '#FFCE1F', ao: 'len', shirt: '#9fd0ee', soc: '#ffffff', trong: '#ffffff', pants: '#3b5688', shoes: '#e8343a', suitcase: '#e8343a', ruoi: true, mong: ['#3d1a0c', '#cf8238'], son: .75, mauSon: '#e8556a', mi: 1, cao: .975 }, p),
   ba: p => nguoi({ nu: true, gia: .85, skin: '#f1caa8', hair: '#dedbdc', toc: 'bui', buiCao: false, buiR: .115, tram: '#3f9d7a', hoatai: '#3f9d7a', ao: 'khoac', shirt: '#8d5a86', trong: '#fbeedd', pants: '#2c2430', shoes: '#6b4a3a', mong: ['#2a1710', '#7a5334'], son: .35, mauSon: '#c9606a', mi: .35, cao: .915, gu: .075 }, p),
   batre: p => nguoi({ nu: true, skin: '#f6d0ae', hair: '#1f181e', toc: 'bui', buiCao: false, buiR: .130, tram: '#3f9d7a', hoatai: '#3f9d7a', ao: 'baba', shirt: '#b0529a', vien: '#8f3d7c', pants: '#2c2430', shoes: '#6b4a3a', mong: ['#2a1710', '#8a5a34'], son: .6, mauSon: '#d9485f', cao: .965 }, p),
   lam: p => nguoi({ skin: '#f9ddc6', hair: '#1c1a20', toc: 're', glasses: true, ao: 'len', shirt: '#6f8fb0', trong: '#ffffff', pants: '#40506a', shoes: '#4a3428', suitcase: '#8a5a34', valiCu: true, ruoi: true, mong: ['#3d1a0c', '#a86a34'] }, p),
