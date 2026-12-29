@@ -123,7 +123,7 @@ function denTroi(zh) {
   const g = new THREE.Group(), n = zh.length, co = Math.min(92, 250 / n);   // mỗi mặt đèn viết đủ chữ, xoay hướng nào cũng đọc được
   const t = canvasTex(512, 320, c => { const gr = c.createLinearGradient(0, 0, 0, 320); gr.addColorStop(0, '#ff8a3a'); gr.addColorStop(.6, '#ffc24a'); gr.addColorStop(1, '#fff0b0'); c.fillStyle = gr; c.fillRect(0, 0, 512, 320); c.fillStyle = '#7a1420'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${co}px ${ZH}`; for (let m = 0; m < 4; m++) [...zh].forEach((k, j) => c.fillText(k, 64 + m * 128, 160 + (j - (n - 1) / 2) * co * 1.04)); });
   const m = new THREE.MeshBasicMaterial({ map: t }); const than = new THREE.Mesh(new THREE.CylinderGeometry(.62, .48, 1.5, 4, 1), [m, new THREE.MeshBasicMaterial({ color: '#ff8a3a' }), new THREE.MeshBasicMaterial({ color: '#fff6c8' })]); than.rotation.y = Math.PI / 4; g.add(than);
-  const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .8 })); q.scale.setScalar(4.2); q.position.y = -.3; g.add(q);
+  const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .5 })); q.scale.setScalar(2.7); q.position.y = -.2; g.add(q);
   return g;
 }
 
