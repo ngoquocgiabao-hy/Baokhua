@@ -1,0 +1,5 @@
+Phông chữ, đều theo SIL Open Font License 1.1, đã cắt bớt chỉ còn chữ dùng trong trang:
+- bvp-500, bvp-700: Be Vietnam Pro (The Be Vietnam Pro Project Authors)
+- kai: LXGW WenKai 霞鹜文楷 (lxgw), chữ Hán kiểu viết tay để học nét
+- py-600: Noto Sans (The Noto Project Authors), dùng cho pinyin
+Giọng trong ../tieng/*.mp3: Qwen3-TTS-12Hz-1.7B-CustomVoice (Alibaba Qwen, Apache License 2.0), giọng có sẵn serena và uncle_fu. Là GIỌNG MÁY, không ghi là người thật.

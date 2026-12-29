@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện nói HSK 3</title>
+<meta name="claude:search" content="Buổi học nói tiếng Trung tương tác 3D theo khuôn đề thi nói HSK cấp 3: nhắc lại câu theo sóng thanh điệu, xem tranh nói một câu, trả lời câu hỏi để dựng cầu năm nhịp trên vịnh Hạ Long. Giáo viên dẫn, học sinh nói, có thi thử bấm giờ và bảng chữ cần sửa. Còn gọi là HSKK, luyện khẩu ngữ.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="trang.css">
+<script type="importmap">{"imports":{"three":"../hotel/lib/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="cham"></div>
+<header id="dau" hidden>
+  <nav id="tram" aria-label="Các phần"></nav>
+  <div id="phai"></div>
+</header>
+<div id="cham-muc" hidden></div>
+<main id="mo">
+  <h1>Mở miệng nói tiếng Trung</h1>
+  <p class="phu">Luyện nói HSK cấp 3. Thầy dẫn, trò nói, 15 câu tự soạn theo khuôn đề thi.</p>
+  <ol class="khuon">
+    <li style="--w:7"><b>8 câu</b><span>Nghe rồi nhắc lại</span><i>10 giây mỗi câu</i></li>
+    <li style="--w:5"><b>5 tranh</b><span>Nhìn tranh nói một câu</span><i>15 giây mỗi tranh</i></li>
+    <li style="--w:3.2"><b>2 câu hỏi</b><span>Nói một đoạn</span><i>1 phút rưỡi</i></li>
+  </ol>
+  <div class="hang"><button class="nut chinh" data-a="vao" id="vao" disabled>Đang dựng vịnh…</button><button class="nut" data-a="thi" id="vaothi" disabled>Thi thử, bấm giờ</button></div>
+</main>
+<section id="bang" hidden aria-live="off"></section>
+<aside id="thay" hidden aria-label="Màn của thầy"></aside>
+<div id="dem" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="k" cx="50" cy="50" r="44" pathLength="1"/></svg><b></b><span></span></div>
+<div id="bao" role="status"></div>
+<noscript><p style="padding:20px">Trang này cần bật JavaScript để chạy cảnh 3D.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
