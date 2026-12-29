@@ -166,6 +166,8 @@ svg.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2.2
 .phimb canvas{width:74px;height:112px;border-radius:12px;flex:none;object-fit:cover;background:var(--dem)}.phimb b{display:block;font:900 19px/1.25 var(--UIF);margin-bottom:3px}
 .ban2{background:var(--dem);color:#fff;border-radius:18px;padding:16px;margin-top:20px}.ban2 h2{margin:0 0 6px}.ban2 p{margin:0 0 12px;font:600 14.5px/1.5 var(--UIF);color:var(--phu)}
 .ban2 .nut{width:100%}
+.baonghe{border:2px solid var(--gold);position:relative;padding-right:84px}.baonghe .nut{width:calc(100% + 68px)}.baonghe::after{content:"宝";position:absolute;right:14px;top:14px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--gold);color:var(--ink);font:900 30px/1 var(--ZHF);transform:rotate(-5deg)}
+.buoc{margin:12px 0 14px;padding:0;list-style:none;counter-reset:b;display:grid;gap:9px;font:600 15px/1.45 var(--UIF)}.buoc li{counter-increment:b;display:grid;grid-template-columns:28px 1fr;gap:10px}.buoc li::before{content:counter(b);width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--gold);color:var(--ink);font-weight:900}
 .ghi{font:600 12.5px/1.5 var(--UIF)!important;color:var(--phu)}
 #hop{position:absolute;inset:0;z-index:20;background:rgba(12,19,38,.78);display:flex;align-items:flex-end}
 #hop .trong{background:linear-gradient(180deg,var(--dem2),var(--dem));color:#fff;width:100%;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -217,6 +219,7 @@ svg.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2.2
 </div>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 <script src="mini.js"></script>
+<script src="../lien-he.js"></script>
 <script src="noi-data.js"></script>
 <script src="noi/mau.js"></script>
 <script src="noi/viet.js"></script>

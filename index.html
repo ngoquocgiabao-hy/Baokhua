@@ -223,7 +223,7 @@ h1 .line>span{display:block}
 .sale-pill{display:inline-flex;align-items:center;gap:10px;line-height:1.35;max-width:100%;margin-top:18px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--ink);color:#FFF7D6;font-size:14.5px;font-weight:600;box-shadow:0 6px 0 rgba(0,0,0,.18);text-decoration:none}
 .sale-pill[hidden]{display:none}
 .sale-pill b{color:var(--sun)}
-.sale-pill__tag{font-family:var(--disp);font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;background:linear-gradient(90deg,#ff5a3c,var(--amber));color:#fff;animation:salePulse 1.6s var(--ease-io) infinite}
+.sale-pill__tag{white-space:nowrap;font-family:var(--disp);font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;background:linear-gradient(90deg,#ff5a3c,var(--amber));color:#fff;animation:salePulse 1.6s var(--ease-io) infinite}
 .sale-left{font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes salePulse{50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.sale-pill__tag{animation:none}}
@@ -398,8 +398,8 @@ a.ep:hover,a.ep:focus-visible{transform:translateY(-4px);border-color:rgba(255,2
 .ep b{padding:10px 12px 0;font-size:16px;line-height:1.3}.ep b i{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#FFD91F;margin-bottom:2px}
 .ep small{padding:4px 12px 13px;font-size:13.5px;line-height:1.4;color:var(--mut)}
 .eps__chu{margin:2px 0 0;font-size:15px;line-height:1.55;color:var(--mut)}
-@media (min-width:1000px){.game__grid{align-items:start}.game__grid>.phone-wrap{margin-top:84px}.eps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:4px 0 10px}.eps li:last-child{grid-column:1/-1}.ep--quay{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto 1fr}.ep--quay img{grid-row:1/3;height:100%}}
-.ep.dang{border-color:#FFD91F;box-shadow:0 0 0 1px #FFD91F}.ep.sau img,.ep--quay img{filter:saturate(.35) brightness(.55)}
+@media (min-width:1000px){.game__grid{align-items:start}.s-game{overflow:clip}.game__grid>.phone-wrap{margin-top:84px;position:sticky;top:92px}.eps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:4px 0 10px}}
+.ep.dang{border-color:#FFD91F;box-shadow:0 0 0 1px #FFD91F}.ep.sau img{filter:saturate(.35) brightness(.55)}
 .xcard{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;margin-top:20px;padding:12px;border-radius:22px;background:linear-gradient(135deg,rgba(255,127,182,.2),rgba(154,99,255,.26));border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;transition:transform .25s cubic-bezier(.2,1.4,.4,1),box-shadow .25s}
 .xcard:hover{transform:translateY(-3px);box-shadow:0 16px 36px -16px rgba(154,99,255,.75)}
 .xcard img{width:132px;height:132px;object-fit:cover;border-radius:16px;display:block;background:#2B1E5C}
@@ -781,23 +781,6 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 }
 
 /* ===== v4 (27/11): Hai sản phẩm · Lớp đua top 抢答 · Gói học ===== */
-.prod__grid{display:grid;gap:22px;margin-top:38px}
-@media(min-width:900px){.prod__grid{grid-template-columns:1fr 1fr}}
-.prod{position:relative;padding:30px 26px 26px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line);box-shadow:0 10px 0 rgba(22,23,27,.9);overflow:hidden;display:flex;flex-direction:column;gap:12px;transition:transform .45s var(--ease-spring),box-shadow .45s}
-@media(hover:hover){.prod:hover{transform:translateY(-6px) rotate(-.3deg);box-shadow:0 16px 0 rgba(22,23,27,.9)}}
-.prod__kick{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
-.prod h3{font-family:var(--disp);font-size:clamp(26px,3.2vw,36px);line-height:1.15;margin:0}
-.prod p{color:var(--mut);margin:0}
-.prod ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:9px}
-.prod li{display:flex;gap:10px;font-size:15.5px;line-height:1.45}.prod li i{font-style:normal;flex:none}
-.prod__act{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:12px}
-.prod__art{position:absolute;right:-12px;top:-30px;font-family:var(--han);font-weight:900;font-size:160px;line-height:1;opacity:.07;pointer-events:none}
-.prod--b{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:0 10px 0 var(--amber)}
-.prod--b p{color:#cfc8a8}.prod--b .prod__kick{color:var(--sun)}.prod--b .prod__art{opacity:.1;color:var(--sun)}
-.prod--b .btn--main{background:var(--sun);color:var(--ink)}.prod--b .btn--ghost{--fg:var(--sun);--bg:var(--ink)}
-.prod__tag{display:inline-flex;align-self:flex-start;gap:6px;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--sun);color:var(--ink)}
-.prod__strip{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 22px;border-radius:var(--r);background:var(--sun);border:2px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
-.prod__strip p{margin:0;font-weight:600;max-width:62ch}
 .qd{display:grid;gap:34px;align-items:center;margin-top:10px}
 @media(min-width:980px){.qd{grid-template-columns:1.05fr 1fr}}
 .qd__feats{display:grid;gap:14px;margin-top:26px}
@@ -806,11 +789,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 .qd__f b{display:block;font-size:16.5px;margin-bottom:4px}.qd__f span{color:var(--mut);font-size:15px;line-height:1.5}
 .qd__act{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 /* 12/12: trang chủ sắp lại – 3 cách học, 4 bước tự học, giáo trình cho giáo viên, HSK 3.0, giáo trình theo nghề */
-@media(min-width:1000px){.prod__grid--3{grid-template-columns:repeat(3,1fr)}}
-.prod--c{background:var(--denim);color:#fff;border-color:var(--denim);box-shadow:0 10px 0 var(--ink)}
-.prod--c p{color:#dbe4f4}.prod--c .prod__kick{color:var(--sun)}.prod--c .prod__art{opacity:.12;color:#fff}
-.prod--c .btn--main{background:var(--sun);color:var(--ink)}
-.hero__by{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:18px;font-size:13.5px;line-height:1.4;color:rgba(255,247,214,.8);text-decoration:underline dotted rgba(255,247,214,.5);text-underline-offset:4px}
+.hero__by{display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-top:18px;font-size:13.5px;line-height:1.4;color:rgba(255,247,214,.8);text-decoration:underline dotted rgba(255,247,214,.5);text-underline-offset:4px}
 .hero__by b{color:#fff;font-weight:700}
 .qd__n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:var(--sun);font-size:14px;margin-right:8px;vertical-align:1px}
 .gtlib{margin-top:34px;padding:24px 22px;border-radius:var(--r-lg);background:var(--ink);color:var(--cream);box-shadow:0 10px 0 var(--amber)}
@@ -1036,6 +1015,92 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 @media (min-width:700px){.rcards{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:980px){.dua__grid{grid-template-columns:1fr minmax(0,500px);gap:56px}.lb{--rh:64px;padding:22px 20px 18px}}
 @media (max-width:420px){.lb{padding:16px 12px 14px}.lb__row{gap:8px;padding:0 10px 0 6px}.lb__av{width:34px;height:34px;font-size:19px}.lb__xp{font-size:16px}.rc__han{font-size:48px}}
+/* ---------- 28/12: trang chủ rút gọn – "Sếp gọi lúc 7:30", mục gấp, gói học và "Về mình" gọn trên điện thoại ---------- */
+.btn--nghe{background:#12A150;color:#fff;box-shadow:0 6px 0 #0A6B34,0 18px 30px -14px rgba(0,0,0,.6)}
+.btn--nghe:hover{transform:translateY(-3px)}.btn--nghe:active{transform:translateY(3px);box-shadow:0 2px 0 #0A6B34}
+.btn--nghe svg{width:21px;height:21px}
+.sepgoi{padding:64px 0 60px}
+.sepgoi__grid{display:grid;gap:20px}
+.sepgoi h2{margin:12px 0 0}.sepgoi h2 em{white-space:nowrap}
+.sepgoi .thuong{text-transform:none;letter-spacing:.03em}
+.sepgoi__chu .btn{width:100%;margin-top:20px;min-height:60px;font-size:18px}
+.sepgoi__ghi{margin-top:16px;font-size:14.5px;line-height:1.5;color:var(--mut)}
+.goi{position:relative;aspect-ratio:1/1.12;border-radius:26px;overflow:hidden;background:var(--sun);isolation:isolate}
+.goi__sep,.goi__ban{position:absolute;inset:0}
+.goi__sep{clip-path:polygon(0 0,100% 0,100% 43%,0 57%)}
+.goi__ban{clip-path:polygon(0 calc(57% + 6px),100% calc(43% + 6px),100% 100%,0 100%)}
+.goi__sep img,.goi__ban img{position:absolute;height:auto;max-width:none}
+.goi__sep img{width:114%;left:-3%;top:0}
+.goi__ban img{width:104%;right:-20%;bottom:-6%}
+.goi__loi{position:absolute;z-index:2;display:grid;gap:1px;width:52%;padding:10px 13px 11px;border-radius:18px;background:#fff;color:var(--ink);text-align:left;font-size:13px;line-height:1.35;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.goi__loi small{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#5b5536}.goi__loi small svg{width:17px;height:17px;color:var(--denim)}
+.goi__loi b{font-family:var(--han);font-size:18px;line-height:1.3}.goi__loi i{font-style:normal;font-weight:600;color:var(--denim)}
+.goi__loi--sep{right:12px;top:12px;border-bottom-left-radius:5px;transition:transform .25s var(--ease-spring)}.goi__loi--sep:active{transform:scale(.97)}
+.goi__loi--ban{left:12px;bottom:12px;width:56%;background:var(--sun);border-bottom-right-radius:5px}.goi__loi--ban small{color:#4d4514}.goi__loi--ban i{color:#0F3468}
+.goi__nut{position:absolute;z-index:3;left:50%;top:50%;width:74px;height:74px;margin:-34px 0 0 -37px;border-radius:50%;display:grid;place-items:center;background:#12A150;color:#fff;border:5px solid var(--sun)}
+.goi__nut svg{width:32px;height:32px;animation:goiReo 2.6s infinite}
+.goi__nut::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid #12A150;animation:goiVong 2.6s var(--ease-out) infinite}
+@keyframes goiReo{0%,46%,100%{transform:none}6%,18%,30%{transform:rotate(-16deg)}12%,24%,36%{transform:rotate(16deg)}}
+@keyframes goiVong{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.75);opacity:0}}
+.goi.dang-noi .goi__sep img{animation:goiNoi .34s var(--ease-io) infinite alternate}
+@keyframes goiNoi{to{transform:translateY(-5px) rotate(-.6deg)}}
+@media (max-width:379px){.goi{aspect-ratio:1/1.3}.goi__loi{font-size:12px;padding:9px 11px 10px}.goi__loi b{font-size:16.5px}.goi__loi--ban{width:58%}.goi__nut{width:62px;height:62px;margin:-28px 0 0 -31px}.goi__nut svg{width:27px;height:27px}.goi__sep img{width:130%}.goi__ban img{width:120%;right:-30%}}
+@media (min-width:900px){
+  .sepgoi{padding:104px 0}
+  .sepgoi__grid{grid-template-columns:.95fr 1.05fr;grid-template-rows:auto 1fr;column-gap:64px;row-gap:22px}
+  .goi{grid-column:2;grid-row:1/3;aspect-ratio:1/1;align-self:center}
+  .sepgoi__dau{align-self:end}.sepgoi__chu .btn{width:auto;min-width:240px}
+  .goi__loi,.goi__loi--ban{width:46%}.goi__loi{font-size:15px;padding:14px 18px 15px}.goi__loi b{font-size:22px}.goi__loi small{font-size:13px}
+  .goi__loi--sep{right:20px;top:20px}.goi__loi--ban{left:20px;bottom:20px}
+  .goi__nut{width:92px;height:92px;margin:-43px 0 0 -46px}.goi__nut svg{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){.goi__nut svg,.goi__nut::before,.goi.dang-noi .goi__sep img{animation:none}}
+/* mục gấp: một chồng thanh màu, mỗi thanh một từ tiếng Trung */
+.gap__bar{display:none}
+.js .gap__bar{display:grid;grid-template-columns:112px minmax(0,1fr) 28px;align-items:center;gap:14px;width:min(100% - 40px,var(--wrap));margin-inline:auto;padding:16px 0;position:relative;z-index:2}
+.js .gap{padding-top:0}
+.js .gap:not(.mo){padding:0;height:auto;min-height:0}
+.js .gap:not(.mo)>*:not(.gap__bar){display:none!important}
+.js .gap.mo>.gap__bar{margin-bottom:30px}
+.js .city.mo>.gap__bar{margin-bottom:0}
+.js .gap+.gap{border-top:1px solid var(--line,rgba(255,255,255,.18))}
+.gap__zh b{display:block;font-family:var(--han);font-weight:900;font-size:27px;line-height:1.2;color:var(--acc);white-space:nowrap}
+.gap__zh i{display:block;font-style:normal;font-size:12.5px;font-weight:600;line-height:1.3;color:var(--mut)}
+.gap__vi b{display:block;font-family:var(--disp);font-weight:800;font-size:19px;line-height:1.22}
+.gap__vi small{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--mut)}
+.gap__mo{position:relative;width:28px;height:28px}
+.gap__mo::before,.gap__mo::after{content:"";position:absolute;left:4px;right:4px;top:13px;height:2.5px;border-radius:2px;background:currentColor;transition:transform .35s var(--ease-out)}
+.gap__mo::after{transform:rotate(90deg)}.mo>.gap__bar .gap__mo::after{transform:none}
+@media (hover:hover){.gap__bar:hover .gap__vi b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}}
+@media (min-width:900px){
+  .js .gap__bar{grid-template-columns:230px minmax(0,1fr) 32px;gap:32px;padding:20px 0}
+  .gap__zh{display:flex;align-items:baseline;gap:12px}.gap__zh b{font-size:34px}.gap__zh i{font-size:14.5px}
+  .gap__vi{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:baseline;gap:24px}.gap__vi b{font-size:25px}.gap__vi small{margin:0;font-size:16px}
+}
+.chon{padding:72px 0 44px}.chon__act{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+#lop-doanh-nghiep{scroll-margin-top:84px}.gap>span[id]{scroll-margin-top:178px}
+.xcard--sang{margin:26px 0 0;background:linear-gradient(135deg,#3A2470,#5B2F8F);max-width:760px}
+@media (max-width:899px){
+  section{padding:64px 0}
+  .marq{padding:20px 0}
+  .game__grid>.phone-wrap,#game .feats,#game .eps__chu,.game__phu{display:none}
+  .game__cta .btn{width:100%}
+  .js .gap__bar{grid-template-columns:100px minmax(0,1fr) 26px;gap:12px}
+  #game .lead{font-size:16.5px}
+  .price__grid{gap:12px;margin-top:26px}
+  .price{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 12px;padding:16px 18px}
+  .price__name{font-size:18.5px}.price__num{font-size:26px;text-align:right}
+  .price__per,.price ul{grid-column:1/-1}
+  .price ul{margin-top:4px;font-size:14px}
+  .price__foot{margin-top:16px;font-size:14px}
+  .about__grid{gap:30px}
+  .aboutpix{max-width:300px;padding-bottom:22px}
+  .tl{gap:12px}.tl__item b{font-size:17.5px}.tl__item span{display:none}
+  .badges{gap:8px;margin-top:20px}.badges .chip{font-size:13px;padding:6px 12px}
+  .faq{gap:9px;margin-top:24px}.faq summary{padding:13px 54px 13px 18px;font-size:17px}.faq summary::after{right:14px;width:28px;height:28px;margin-top:-14px;font-size:17px}.faq p{padding:0 18px 16px;font-size:16px}
+  .foot{padding:44px 0 104px}.foot__grid{gap:24px 20px}.foot__col{gap:7px}.foot__col:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px}.foot__col:last-child b{flex:0 0 100%}.foot__bar{margin-top:26px;padding-top:16px}
+  .final{padding:64px 0 60px}.final__han{display:none}
+}
 </style>
 </head>
 <body>
@@ -1048,7 +1113,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <span>Bảo Khựa <span class="han">阿宝</span><small>China-ready</small></span>
     </a>
     <nav class="nav__links" aria-label="Điều hướng chính">
-      <a href="#lop-dua-top">Lớp đua top</a><a href="#tu-hoc">Tự học</a><a href="#game">Game 3D</a><a href="#hsk">HSK 3.0</a><a href="#goi-hoc">Gói học</a><a href="#doanh-nghiep">Doanh nghiệp</a><a href="#ve-minh">Về Bảo</a>
+      <a href="#sep-goi">Sếp gọi 7:30</a><a href="#game">Phim</a><a href="#goi-hoc">Gói học</a><a href="#ve-minh">Về Bảo</a><a href="#lop-dua-top">Lớp đua top</a><a href="#hsk">HSK 3.0</a><a href="#doanh-nghiep">Doanh nghiệp</a>
     </nav>
     <div class="nav__act">
       <a class="nav__play" id="navPlay" href="hotel/" data-warm><span class="nav__dot" aria-hidden="true"></span><span id="navPlayTxt">Xem Tập 1</span></a>
@@ -1062,15 +1127,15 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 <!-- MENU ĐIỆN THOẠI: mở toàn màn hình -->
 <div class="mnav" id="mnav" aria-hidden="true">
   <nav class="mnav__list" aria-label="Menu">
-    <a href="#lop-dua-top" style="--i:0"><small>01</small>Lớp đua top · giáo trình cho giáo viên</a>
-    <a href="#dua-top" style="--i:1"><small>02</small><span>Đua top tuần <span class="han" lang="zh-CN">排行榜</span> <i class="mnav__py">páihángbǎng</i></span></a>
-    <a href="#tu-hoc" style="--i:2"><small>03</small>Tự học 4 bước</a>
-    <a href="#game" style="--i:3"><small>04</small>Phim tương tác · game 3D</a>
-    <a href="#hsk" style="--i:4"><small>05</small>Lộ trình HSK 3.0</a>
-    <a href="#goi-hoc" style="--i:5"><small>06</small>Gói học</a>
-    <a href="#doanh-nghiep" style="--i:6"><small>07</small>Doanh nghiệp · nhà máy</a>
-    <a href="#pho-3d" style="--i:7"><small>08</small>Phố Bãi Cháy 3D</a>
-    <a href="#ve-minh" style="--i:8"><small>09</small>Về Bảo</a>
+    <a href="#sep-goi" style="--i:0"><small>01</small>Sếp gọi lúc 7:30 · nói ra miệng</a>
+    <a href="#game" style="--i:1"><small>02</small>Phim tương tác · game 3D</a>
+    <a href="#goi-hoc" style="--i:2"><small>03</small>Gói học</a>
+    <a href="#ve-minh" style="--i:3"><small>04</small>Về Bảo</a>
+    <a href="#lop-dua-top" style="--i:4"><small>05</small>Lớp đua top · giáo trình cho giáo viên</a>
+    <a href="#dua-top" style="--i:5"><small>06</small><span>Đua top tuần <span class="han" lang="zh-CN">排行榜</span> <i class="mnav__py">páihángbǎng</i></span></a>
+    <a href="#tu-hoc" style="--i:6"><small>07</small>Tự học 4 bước</a>
+    <a href="#hsk" style="--i:7"><small>08</small>Lộ trình HSK 3.0</a>
+    <a href="#doanh-nghiep" style="--i:8"><small>09</small>Doanh nghiệp · nhà máy</a>
   </nav>
   <div class="mnav__foot">
     <a class="acc macc is-out" id="mAcc" href="tai-khoan/" data-acc aria-label="Đăng nhập hoặc tạo tài khoản đua top"><span class="acc__av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span><span class="acc__txt"><b>Đăng nhập</b><small>Tạo tài khoản đua top tuần</small></span><span class="macc__go" aria-hidden="true">→</span></a>
@@ -1091,25 +1156,22 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <h1>
         <span class="line"><span style="--i:0">Học tiếng Trung</span></span>
         <span class="line"><span style="--i:1">để đi làm.</span></span>
-        <span class="line"><span style="--i:2"><em>Tự học mỗi ngày,</em></span></span>
-        <span class="line"><span style="--i:3"><em>đua top cả lớp.</em></span><svg class="squig" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 4, 110 24, 170 12 S 260 6, 296 14"/></svg></span>
+        <span class="line"><span style="--i:2"><em>Sếp Trung gọi,</em></span></span>
+        <span class="line"><span style="--i:3"><em>bạn nói được.</em></span><svg class="squig" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 4, 110 24, 170 12 S 260 6, 296 14"/></svg></span>
       </h1>
-      <p class="sub fade" style="--dl:.85s">Tự học bằng phim tương tác 3D trên điện thoại, vào Lớp đua top cùng thầy cô, hoặc mở lớp theo đúng nghề cho cả xưởng, cả khách sạn. Lộ trình theo HSK 3.0, câu nào cũng có pinyin và nghĩa Việt.</p>
+      <p class="sub fade" style="--dl:.85s">Tập nói bằng chính giọng bạn ngay trên điện thoại, máy chỉ ra từng thanh sai. Học tiếp bằng phim tương tác 3D. Câu nào cũng có pinyin và nghĩa Việt.</p>
       <div class="hero__cta fade" style="--dl:1.05s">
-        <a class="btn btn--main btn--ring magnet" id="heroTap" href="hotel/" data-warm>
-          <span id="heroTapTxt">Xem Tập 1, học luôn</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a class="btn btn--glass" href="#lop-dua-top"><span aria-hidden="true">🏆</span> Lớp đua top</a>
+        <a class="btn btn--nghe magnet" href="hotel/noi.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 3.2 9 3a1.5 1.5 0 011.5 1l1 2.9a1.5 1.5 0 01-.4 1.6L9.6 10a12 12 0 004.4 4.4l1.5-1.5a1.5 1.5 0 011.6-.4l2.9 1a1.5 1.5 0 011 1.5l-.2 2.4A3 3 0 0117.8 20 14.8 14.8 0 014 6.2a3 3 0 012.6-3z"/></svg>Nghe máy sếp Trung</a>
+        <a class="btn btn--glass" id="heroTap" href="hotel/" data-warm><span id="heroTapTxt">Xem phim Tập 1</span></a>
       </div>
-      <a class="hero__by fade" style="--dl:1.2s" href="#ve-minh">Người dạy: <b>Bảo · <span class="han" lang="zh-CN">阿宝</span> Ā Bǎo</b> · HSK6 · 5 năm đi làm ở Trung Quốc</a>
-      <a class="sale-pill fade" style="--dl:1.35s" href="#goi-hoc"><span class="sale-pill__tag">Gói học</span><span>Tự học từ <b>99k</b> · lớp 8 buổi cùng Bảo <b>1,2tr</b></span></a>
+      <a class="hero__by fade" style="--dl:1.2s" href="#ve-minh"><span>Người dạy: <b>Bảo · <span class="han" lang="zh-CN">阿宝</span> Ā Bǎo</b></span><span>HSK6 · 5 năm đi làm ở Trung Quốc</span></a>
+      <a class="sale-pill fade" style="--dl:1.35s" href="#goi-hoc"><span class="sale-pill__tag">Gói học</span><span>Tự học từ <b>99k</b> · lớp 8 buổi <b>1,2tr</b></span></a>
     </div>
     <aside class="hero__side fade" style="--dl:1.5s" aria-label="Phim tương tác Bức thư phòng 203 trong game Khách sạn Vịnh Ā Bǎo">
       <a class="gcard" id="gcard" href="hotel/" data-warm>
         <span class="gcard__pic"><img src="v4/home/phim-203.jpg" alt="" width="540" height="960" decoding="async"></span>
         <span class="gcard__txt">
-          <small id="gcTag">Phim tương tác · đang chiếu 6 tập</small>
+          <small id="gcTag">Phim tương tác · trọn bộ 12 tập</small>
           <b id="gcTitle">Bức thư phòng 203</b>
           <span id="gcSub">Bức thư tiếng Trung không ai đọc được. Mỗi tập, bạn tự đọc thêm một dòng.</span>
           <span class="gcard__bar" id="gcBar" hidden><i></i></span>
@@ -1119,7 +1181,30 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     </aside>
   </div>
   <p class="hero__cap" aria-hidden="true"><span class="hero__rec"></span>Quay thật ở vịnh Hạ Long · <b>下龙湾</b> Xiàlóng Wān</p>
-  <a class="cue" href="#chon" aria-label="Cuộn xuống"></a>
+  <a class="cue" href="#sep-goi" aria-label="Cuộn xuống"></a>
+</section>
+
+<!-- SẾP GỌI LÚC 7:30 (28/12): cảnh nói 开口说 (hotel/noi.html) lên ngay sau màn đầu. Hai ảnh dựng từ chính cảnh 3D (San.anh trong hotel/noi-san.js),
+     câu sếp hỏi phát tệp tiếng của cảnh nói. Lời lấy từ lượt 1 trong hotel/noi-data.js, sửa bên đó thì sửa cả ở đây. -->
+<section class="s-ink sepgoi" id="sep-goi" aria-labelledby="sepTitle">
+  <div class="wrap sepgoi__grid">
+    <div class="sepgoi__dau">
+      <span class="eyebrow reveal"><span><span class="han" lang="zh-CN">开口说</span> <span class="thuong">kāikǒu shuō</span> · mở miệng nói</span></span>
+      <h2 class="reveal" style="--i:1" id="sepTitle">7:30 sáng, <em>sếp Trung gọi.</em></h2>
+    </div>
+    <div class="goi reveal" style="--i:2" id="goi">
+      <div class="goi__sep"><picture><source srcset="v4/home/goi-sep.webp" type="image/webp"><img src="v4/home/goi-sep.jpg" alt="Quản lý Vương đội mũ bảo hộ trắng, đeo tai nghe, cau mày trong kho hàng" width="1080" height="820" loading="lazy" decoding="async"></picture></div>
+      <div class="goi__ban"><picture><source srcset="v4/home/goi-ban.webp" type="image/webp"><img src="v4/home/goi-ban.jpg" alt="Tổ trưởng kho cầm điện thoại đứng cạnh xe tải đỏ hỏng giữa đường ven vịnh" width="900" height="750" loading="lazy" decoding="async"></picture></div>
+      <button class="goi__loi goi__loi--sep" type="button" id="goiNghe" aria-label="Nghe câu sếp hỏi"><small>Quản lý Vương hỏi <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></small><b lang="zh-CN">喂，早上好。<br>你在哪里？</b><i>Wéi, zǎoshang hǎo. <br>Nǐ zài nǎlǐ?</i><span>A lô, chào buổi sáng. Em đang ở đâu?</span></button>
+      <div class="goi__loi goi__loi--ban"><small>Bạn nói</small><b lang="zh-CN">王经理早上好，<br>我在路上。</b><i>Wáng jīnglǐ zǎoshang hǎo, <br>wǒ zài lùshang.</i><span>Chào quản lý Vương, em đang trên đường ạ.</span></div>
+      <a class="goi__nut" href="hotel/noi.html" aria-label="Nghe máy, vào cuộc gọi với quản lý Vương" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 3.2 9 3a1.5 1.5 0 011.5 1l1 2.9a1.5 1.5 0 01-.4 1.6L9.6 10a12 12 0 004.4 4.4l1.5-1.5a1.5 1.5 0 011.6-.4l2.9 1a1.5 1.5 0 011 1.5l-.2 2.4A3 3 0 0117.8 20 14.8 14.8 0 014 6.2a3 3 0 012.6-3z"/></svg></a>
+    </div>
+    <div class="sepgoi__chu">
+      <p class="lead reveal">Xe chở hàng hỏng giữa đường, sếp gọi hỏi bằng tiếng Trung. Bạn trả lời bằng chính giọng mình. Máy nghe từng chữ, chỉ ra thanh nào sai. Cúp máy là có một thước phim mang giọng bạn.</p>
+      <a class="btn btn--nghe reveal" id="ngheMay" href="hotel/noi.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 3.2 9 3a1.5 1.5 0 011.5 1l1 2.9a1.5 1.5 0 01-.4 1.6L9.6 10a12 12 0 004.4 4.4l1.5-1.5a1.5 1.5 0 011.6-.4l2.9 1a1.5 1.5 0 011 1.5l-.2 2.4A3 3 0 0117.8 20 14.8 14.8 0 014 6.2a3 3 0 012.6-3z"/></svg>Nghe máy</a>
+      <p class="sepgoi__ghi reveal">Sáu câu, câu nào cũng có gợi ý kèm pinyin. Máy chấm ngay trên điện thoại, giọng không rời máy bạn.</p>
+    </div>
+  </div>
 </section>
 
 <!-- BĂNG CÂU TIẾNG TRUNG CHẠY -->
@@ -1142,58 +1227,125 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   </div></div></div>
 </section>
 
-<!-- 3 CÁCH HỌC (12/12): Lớp đua top · Tự học · Doanh nghiệp. Thay các mục "Hai sản phẩm", "Hai cửa", "Bạn là ai";
-     id cũ (san-pham, hai-cua, ban-la-ai, lo-trinh) giữ làm mốc để link cũ vẫn chạy. -->
-<section class="s-sun" id="chon" aria-labelledby="chonTitle">
-  <span id="san-pham" aria-hidden="true"></span>
-  <span class="bg-han" data-speed=".1" data-rot="-6" aria-hidden="true">学</span>
-  <div class="wrap">
-    <span class="eyebrow reveal">3 cách học · chọn 1 để bắt đầu</span>
-    <h2 class="reveal" style="--i:1" id="chonTitle">Bạn học theo <em>cách nào?</em></h2>
-    <p class="lead reveal" style="--i:2">Cùng một lộ trình HSK 3.0, câu nào cũng có pinyin và nghĩa Việt. Chọn đúng cách của bạn, bấm một nút là bắt đầu.</p>
-    <div class="prod__grid prod__grid--3">
-      <article class="prod prod--b reveal" style="--i:2">
-        <span class="prod__art han" aria-hidden="true">答</span>
-        <span class="prod__kick">Cho thầy cô, trung tâm · học viên vào bằng mã PIN</span>
-        <h3>Lớp đua top <span class="han" lang="zh-CN">抢答</span></h3>
-        <p><span class="han" lang="zh-CN">抢答</span> qiǎngdá · thi giành trả lời. Soạn giáo trình một lần, giảng bằng thẻ 3D, cả lớp thi trả lời trên điện thoại.</p>
-        <ul>
-          <li><i aria-hidden="true">📚</i>Giáo viên tự xây giáo trình, dán thẳng từ Excel</li>
-          <li><i aria-hidden="true">📱</i>Học viên nhập mã PIN hoặc quét QR, không cần tài khoản</li>
-          <li><i aria-hidden="true">🏆</i>Câu đúng thành XP, lên bảng đua top tuần</li>
-        </ul>
-        <div class="prod__act"><a class="btn btn--main" href="lop/">Mở Lớp đua top</a><a class="btn btn--ghost" href="lop/#vao">🙋 Nhập mã PIN</a></div>
-      </article>
-      <article class="prod reveal" style="--i:3">
-        <span class="prod__art han" aria-hidden="true">自</span>
-        <span class="prod__kick">Cho người đi làm · 15 phút mỗi ngày</span>
-        <h3>Tự học bằng game 3D</h3>
-        <p>Mở trên điện thoại là học, không cần tải ứng dụng, không cần đăng ký. Đón khách Trung trong game Khách sạn Vịnh Ā Bǎo, ôn từ bằng trò chơi nhanh.</p>
-        <ul>
-          <li><i aria-hidden="true">🎬</i>Phim tương tác “Bức thư phòng 203”, đang chiếu 6 tập</li>
-          <li><i aria-hidden="true">🔁</i><span>Sổ ôn tự nhắc từ đến hạn, ôn bằng <span class="han" lang="zh-CN">消消乐</span> xiāoxiāolè</span></li>
-          <li><i aria-hidden="true">🎫</i>Thẻ tự học 99.000đ/3 tháng mở 3★ → 5★</li>
-        </ul>
-        <div class="prod__act"><a class="btn btn--main" href="hotel/" data-warm>▶ Chơi ngay</a><a class="btn btn--ghost" href="#tu-hoc">4 bước tự học</a></div>
-      </article>
-      <article class="prod prod--c reveal" style="--i:4">
-        <span class="prod__art han" aria-hidden="true">企</span>
-        <span class="prod__kick">Cho nhà máy, khách sạn, công ty, cơ quan</span>
-        <h3>Lớp theo nghề tại doanh nghiệp</h3>
-        <p>Giáo trình soạn riêng cho việc nhân viên làm mỗi ngày: dây chuyền, kiểm hàng, quầy lễ tân, đón đoàn. Học tại chỗ hoặc online.</p>
-        <ul>
-          <li><i aria-hidden="true">🏭</i>6 người, 8 buổi, buổi nào ai cũng nói</li>
-          <li><i aria-hidden="true">📊</i>Đua top nội bộ giữa các tổ, các ca</li>
-          <li><i aria-hidden="true">🤝</i>Bắt đầu bằng buổi trình diễn 30 phút</li>
-        </ul>
-        <div class="prod__act"><a class="btn btn--main" href="#doanh-nghiep">Xem giáo trình theo nghề</a></div>
-      </article>
+<!-- GAME KHÁCH SẠN BẢO KHỰA, CHƠI NGAY TRONG TRANG -->
+<section class="s-game" id="game">
+  <div class="night" aria-hidden="true"></div>
+  <span class="bg-han" data-speed=".12" data-rot="-8" aria-hidden="true">玩</span>
+  <div class="wrap game__grid">
+    <div>
+      <span class="eyebrow reveal">Phim tương tác · chơi ngay trên trang</span>
+      <h2 class="reveal" style="--i:1">Một bức thư tiếng Trung. <em>Hơn hai mươi năm không ai đọc được.</em></h2>
+      <p class="lead reveal" style="--i:2">Đêm bão năm ấy, một người khách lạ ở phòng 203 ba ngày rồi đi, để lại bức thư. Bây giờ bạn giữ chìa khoá nhà nghỉ cũ bên vịnh. Đón khách, trả lời bằng tiếng Trung, và mỗi tập tự đọc thêm một dòng.</p>
+      <ol class="eps reveal" style="--i:3" aria-label="Các tập phim">
+        <li><a class="ep" data-tap="1" href="hotel/#tap1" data-warm><img src="hotel/phim/tap1.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 1</i>Câu nói trên tàu</b><small>Hơn hai mươi năm, bà nhớ đúng một câu tiếng Trung. Mà bà không hiểu.</small></a></li>
+        <li><a class="ep" data-tap="2" href="hotel/#tap2" data-warm><img src="hotel/phim/tap2.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 2</i>Ngọn đèn đêm mưa</b><small>Đêm mưa nào bà cũng bật đèn phòng 203. Bà chờ ai?</small></a></li>
+        <li><a class="ep" data-tap="3" href="hotel/#tap3" data-warm><img src="hotel/phim/tap3.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 3</i>Đúng phòng này</b><small>Cô gái áo vàng chỉ xin đúng một phòng. Sao cô ấy biết?</small></a></li>
+        <li><a class="ep" data-tap="4" href="hotel/#tap4" data-warm><img src="hotel/phim/tap4.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 4</i>Một cốc nước nóng</b><small>Trong va li đỏ có một chiếc cốc của nhà bà.</small></a></li>
+        <li><a class="ep" data-tap="5" href="hotel/#tap5" data-warm><img src="hotel/phim/tap5.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 5</i>Hai người không hiểu nhau</b><small>Bà gọi cô gái bằng tên một người khác.</small></a></li>
+        <li><a class="ep" data-tap="6" href="hotel/#tap6" data-warm><img src="hotel/phim/tap6.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 6</i>Tấm ảnh trong va li đỏ</b><small>Hai tấm ảnh giống hệt nhau. Cô ấy là ai?</small></a></li>
+        <li><a class="ep" data-tap="7" href="hotel/#tap7" data-warm><img src="hotel/phim/tap7.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 7 · 🎫 thẻ tự học</i>Con gái cậu Lâm</b><small>Cô ấy là ai? Bà nhìn nốt ruồi là biết.</small></a></li>
+        <li><a class="ep" data-tap="8" href="hotel/#tap8" data-warm><img src="hotel/phim/tap8.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 8 · 🎫 thẻ tự học</i>Món nợ ba ngày</b><small>Món nợ ba ngày, hơn hai mươi năm mới có người tới trả.</small></a></li>
+        <li><a class="ep" data-tap="9" href="hotel/#tap9" data-warm><img src="hotel/phim/tap9.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 9 · 🎫 thẻ tự học</i>Câu bà sợ quên</b><small>Còn thiếu đúng một tiếng. Hôm nay bạn nghe ra.</small></a></li>
+        <li><a class="ep" data-tap="10" href="hotel/#tap10" data-warm><img src="hotel/phim/tap10.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 10 · 🎫 thẻ tự học</i>Đêm bão ấy</b><small>Bà ốm. Đêm nay, bà kể về Hải.</small></a></li>
+        <li><a class="ep" data-tap="11" href="hotel/#tap11" data-warm><img src="hotel/phim/tap11.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 11 · 🎫 thẻ tự học</i>Tên của mưa</b><small>Cô ấy tên gì? Câu trả lời đang rơi xuống từ trên trời.</small></a></li>
+        <li><a class="ep" data-tap="12" href="hotel/#tap12" data-warm><img src="hotel/phim/tap12.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 12 · 🎫 thẻ tự học</i>Mừng con về nhà</b><small>Cả phố mất điện. Ngoài khơi, một con tàu đang tìm đường về.</small></a></li>
+      </ol>
+      <p class="eps__chu reveal">Trọn bộ 12 tập, xem lần lượt từ Tập 1, mỗi tập vài phút. Sáu tập đầu xem ngay, sáu tập cuối mở bằng thẻ tự học. Đang xem thì đến lượt bạn nói: chọn sai, chuyện rẽ sang hướng buồn cười. Câu nào cũng có pinyin và nghĩa Việt.</p>
+      <ul class="feats">
+        <li class="reveal" style="--i:1"><i aria-hidden="true">🛎️</i><b>Bạn đứng quầy thật</b><span>Khách nói tiếng Trung, bạn đưa đúng món trước khi khách hết kiên nhẫn.</span></li>
+        <li class="reveal" style="--i:2"><i aria-hidden="true">🏨</i><b>Phim trường là khách sạn của bạn</b><span>Cả phố Bãi Cháy dựng 3D. Xem xong một tập, bạn ở lại xây khách sạn từ 1★ lên 5★, đi chợ đêm, qua cầu, ra vịnh.</span></li>
+        <li class="reveal" style="--i:3"><i aria-hidden="true">🎫</i><b>6 tập và 6 ca trực đầu không cần thẻ</b><span>6 tập cuối, 6 ca trực sau, khách sạn 3★ đến 5★ và Thử thách Boss dùng thẻ tự học.</span></li>
+      </ul>
+      <div class="game__cta reveal" style="--i:4">
+        <a class="btn btn--main" id="xemTap" href="hotel/" data-warm><span id="xemTapTxt">Xem Tập 1 toàn màn hình</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a>
+        <a class="btn btn--ghost game__phu" href="hotel/#the" data-warm>🎫 Có mã thẻ? Nhập tại đây</a>
+        <a class="btn btn--ghost game__phu" href="game.html">⚔️ Chế độ Đánh Boss</a>
+      </div>
+    </div>
+    <div class="phone-wrap reveal" style="--i:2">
+      <div class="phone" id="phone">
+        <div class="phone__screen" id="phoneScreen">
+          <span class="phone__notch" aria-hidden="true"></span>
+          <button class="poster" id="playHere" type="button" aria-label="Xem Tập 1 phim Bức thư phòng 203 ngay trong trang">
+            <video class="lazyvid" muted loop playsinline preload="none" poster="v4/home/phim-203.jpg" data-src-mp4="v4/home/phim-203.mp4" aria-hidden="true"></video>
+            <span class="poster__cta"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 001.5.86l12.4-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z"/></svg></span>
+              <b>Xem Tập 1 tại đây</b><small>Không cần tải ứng dụng · tiến độ lưu trên máy bạn</small></span>
+          </button>
+        </div>
+      </div>
+      <span class="pbadge" style="left:-2%;top:9%"><span aria-hidden="true">📜</span> <span id="dongThu">Đọc được 1/12 dòng thư</span></span>
+      <span class="pbadge pbadge--gold" style="right:-3%;top:31%;--t:-2s">+59 🪙 ⚡</span>
+      <span class="pbadge pbadge--ink pbadge--zh" style="left:-7%;bottom:24%;--t:-4s"><b class="han" lang="zh-CN">您好</b>nín hǎo · Xin chào (lễ phép)</span>
+      <span class="pbadge pbadge--stars" style="right:2%;bottom:9%;--t:-1s">⭐⭐⭐⭐⭐</span>
     </div>
   </div>
 </section>
 
+<!-- GÓI HỌC (29/11): bảng giá Hiến chương V7 – 99k · 299k · lớp 8 buổi 1,2tr; chi tiết + đăng ký ở membership.html -->
+<section class="launch s-ink" id="goi-hoc" aria-labelledby="goiTitle">
+  <span id="khai-giang" aria-hidden="true"></span><span id="lop" aria-hidden="true"></span>
+  <div class="wrap">
+    <span class="eyebrow reveal">Gói học</span>
+    <h2 class="reveal" style="--i:1" id="goiTitle">Bắt đầu tự học. <em>Cần người kèm thì vào lớp.</em></h2>
+    <p class="lead reveal" style="--i:2">Gói nào cũng có game 3D và nhóm Zalo bài giảng HSK0 → HSK4. Lớp 8 buổi thêm giờ học trực tuyến với Bảo, sửa phát âm ngay trong buổi.</p>
+    <div class="price__grid">
+      <article class="price reveal"><div class="price__name">Tự học 3 tháng</div><div class="price__num">99.000<small>đ</small></div><div class="price__per">Thử nghiêm túc trong 3 tháng</div>
+        <ul><li>Trọn 12 tập phim Bức thư phòng 203</li><li>Game 3D mở 3★ → 5★, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng</li></ul></article>
+      <article class="price reveal" style="--i:1"><div class="price__name">Tự học 1 năm</div><div class="price__num">299.000<small>đ</small></div><div class="price__per">Học đều cả năm theo nhịp của mình</div>
+        <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện</li></ul></article>
+      <article class="price price--hot reveal" style="--i:2"><span class="price__tag">Bảo dạy trực tiếp</span><div class="price__name">Lớp 8 buổi cùng Bảo</div><div class="price__num">1.200.000<small>đ</small></div><div class="price__per">8 buổi trực tuyến · mở khi đủ 3 người</div>
+        <ul><li>8 buổi học trực tuyến, sửa phát âm ngay trong buổi</li><li>Luyện nói câu dùng khi đi làm</li><li>Kèm thẻ game Tự học 3 tháng</li></ul></article>
+    </div>
+    <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Lớp 8 buổi mở khi đủ 3 người đã đóng học phí; lịch chốt cùng cả lớp qua Zalo. Nhà máy, khách sạn, công ty muốn mở lớp cho nhân viên: xem <a href="#lop-doanh-nghiep" style="color:inherit;font-weight:700">lớp tại doanh nghiệp</a>.</p>
+    <a class="btn btn--main btn--ring magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem chi tiết và đăng ký</a>
+    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" data-link="hoiRieng" href="#lien-he">Hỏi riêng Bảo</a>
+    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" href="hotel/#the" data-warm>🎫 Đã có mã? Nhập trong game</a>
+  </div>
+</section>
+
+<!-- VỀ MÌNH -->
+<section class="s-cream" id="ve-minh">
+  <div class="wrap about__grid">
+    <div class="aboutpix reveal">
+      <figure class="pol pol--main"><picture><source srcset="v4/home/trophy.webp" type="image/webp"><img src="v4/home/trophy.jpg" alt="Bảo (阿宝 Ā Bǎo) cầm cúp và giấy chứng nhận 荣誉证书 Á quân Đại sứ Hình ảnh Du lịch Biên giới Trung – Việt 2025" width="720" height="1080" loading="lazy" decoding="async"></picture><figcaption>🏆 Á quân 2025</figcaption></figure>
+      <figure class="pol pol--side"><picture><source srcset="v4/home/stage-tall.webp" type="image/webp"><img src="v4/home/stage-tall.jpg" alt="Bảo đeo băng đại sứ trên sân khấu lễ trao giải ở Bằng Tường, Trung Quốc, năm 2025" width="640" height="1016" loading="lazy" decoding="async"></picture><figcaption>Lễ trao giải ở Bằng Tường, Trung Quốc</figcaption></figure>
+      <span class="aboutpix__seal" aria-hidden="true">宝</span>
+    </div>
+    <div>
+      <span class="eyebrow reveal">Về mình</span>
+      <h2 class="reveal" style="--i:1">Mình là Bảo, <em>阿宝.</em></h2>
+      <p class="lead reveal" style="--i:2">Mình học tiếng Trung vì phải dùng nó để sống và làm việc suốt 5 năm ở Trung Quốc. Giờ mình về Hạ Long, làm du lịch và dạy lại đúng những gì mình đã dùng.</p>
+      <div class="tl" id="tl" style="margin-top:34px">
+        <span class="tl__fill" aria-hidden="true"></span>
+        <div class="tl__item reveal"><b>5 năm sống và làm việc tại Trung Quốc</b><span>Học, làm và sinh hoạt bằng tiếng Trung mỗi ngày.</span></div>
+        <div class="tl__item reveal"><b>Quản lý tiếp đón · Senbo Resort 5 sao</b><span>Đón và chăm sóc khách tại resort 5 sao ở Trung Quốc.</span></div>
+        <div class="tl__item reveal"><b>Quality Engineer · Tập đoàn TCL</b><span>Kỹ sư chất lượng, làm việc trực tiếp với đối tác Trung Quốc.</span></div>
+        <div class="tl__item reveal"><b>Hướng dẫn viên du lịch quốc tế</b><span>Có thẻ hành nghề, dẫn và điều hành đoàn khách Trung.</span></div>
+        <div class="tl__item reveal"><b>Á quân Đại sứ Hình ảnh Du lịch Biên giới Trung – Việt 2025</b><span>Danh hiệu mình đang giữ, nhận ở lễ trao giải tại Bằng Tường (Quảng Tây).</span></div>
+      </div>
+      <div class="badges reveal">
+        <span class="chip">Chứng chỉ sư phạm</span><span class="chip">Thẻ hướng dẫn viên quốc tế</span><span class="chip">Tiếng Trung thông thạo</span><span class="chip">Tiếng Anh thông thạo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- XEM THÊM (28/12): các mục dài gấp lại thành một chồng thanh, chạm là mở ngay tại chỗ (class .gap, mở thì thêm .mo).
+     Không có JS thì mọi mục mở sẵn. Link #id cũ vẫn chạy: script tự mở mục rồi cuộn tới. id san-pham giữ cho link cũ. -->
+<section class="s-sun chon" id="chon" aria-labelledby="chonTitle">
+  <span id="san-pham" aria-hidden="true"></span>
+  <div class="wrap">
+    <span class="eyebrow reveal">Xem thêm theo việc bạn cần</span>
+    <h2 class="reveal" style="--i:1" id="chonTitle">Bạn học theo <em>cách nào?</em></h2>
+    <p class="lead reveal" style="--i:2">Thầy cô mở lớp thi trả lời, người đi làm tự học mỗi ngày, công ty mở lớp cho nhân viên. Chạm vào từng mục để xem.</p>
+    <div class="chon__act reveal" style="--i:3"><a class="btn btn--main" href="lop/">Mở Lớp đua top</a><a class="btn btn--ghost" href="lop/#vao">Học viên: nhập mã PIN</a></div>
+  </div>
+</section>
+
 <!-- LỚP ĐUA TOP 抢答 (27/11): phần mềm giáo trình 3D cho thầy cô -->
-<section class="s-cream" id="lop-dua-top" aria-labelledby="qdTitle">
+<section class="s-cream gap" id="lop-dua-top" aria-labelledby="qdTitle">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">抢答</b><i>qiǎngdá</i></span><span class="gap__vi"><b>Lớp đua top</b><small>Cho thầy cô: soạn giáo trình một lần, giảng thẻ 3D, cả lớp thi trả lời</small></span><span class="gap__mo" aria-hidden="true"></span></button>
   <span class="bg-han" data-speed=".12" data-rot="6" aria-hidden="true">答</span>
   <div class="wrap qd">
     <div>
@@ -1239,7 +1391,8 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 
 <!-- ĐUA TOP TUẦN 排行榜 (09/12): top 5 học viên tuần này lấy thật từ máy chủ tài khoản (acc.js → BKAcc.top), chỉ tải khi mục sắp hiện.
      Chưa có dữ liệu / máy chủ chưa có tài khoản → bảng trống mời lên bảng đầu tiên, KHÔNG có tên mẫu. Thẻ vai: chọn khi tạo tài khoản. -->
-<section class="s-ink dua" id="dua-top" aria-labelledby="duaTitle">
+<section class="s-ink dua gap" id="dua-top" aria-labelledby="duaTitle">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">排行榜</b><i>páihángbǎng</i></span><span class="gap__vi"><b>Bảng đua top tuần</b><small>Học mỗi ngày thành XP, thứ Hai làm mới</small></span><span class="gap__mo" aria-hidden="true"></span></button>
   <span class="bg-han" data-speed=".12" data-rot="-6" aria-hidden="true">榜</span>
   <div class="wrap">
     <div class="dua__grid">
@@ -1308,7 +1461,8 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 </section>
 
 <!-- TỰ HỌC 4 BƯỚC (12/12): gom game, ôn, tài khoản, thẻ thành một lộ trình rõ ràng; thay mục "Học thế nào" (#lo-trinh) -->
-<section class="s-sun" id="tu-hoc" aria-labelledby="tuTitle">
+<section class="s-sun gap" id="tu-hoc" aria-labelledby="tuTitle">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">自学</b><i>zìxué</i></span><span class="gap__vi"><b>Tự học mỗi ngày</b><small>15 phút, bốn bước, biết rõ hôm nay học gì</small></span><span class="gap__mo" aria-hidden="true"></span></button>
   <span id="lo-trinh" aria-hidden="true"></span>
   <span class="bg-han" data-speed=".14" data-rot="-6" aria-hidden="true">自</span>
   <div class="wrap">
@@ -1326,6 +1480,10 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <div><small>Trưa · 5 phút</small><b>Một ván <span class="han" lang="zh-CN">消消乐</span></b><span>Ôn đúng những từ bạn hay quên.</span></div>
       <div><small>Tối · 10 phút</small><b>Một chương Hành trình</b><span>6 từ mới, có câu mẫu và đọc mẫu.</span></div>
     </div>
+    <a class="xcard xcard--sang reveal" style="--i:5" href="hotel/arcade.html" data-warm>
+        <img src="v4/home/spa-card.webp" alt="Toà suối nước nóng và quán game 温泉电玩城 cuối bãi biển Bãi Cháy trong game 3D, biển neon sáng ban đêm" width="264" height="264" loading="lazy" decoding="async">
+        <span><em>Mới · khu trò chơi suối nóng</em><b>Khu trò chơi <span lang="zh-CN">温泉电玩城</span></b><small><span lang="zh-CN">wēnquán diànwánchéng</span> · suối nóng &amp; quán game cuối bãi biển Bãi Cháy. 3 trò chơi nhanh: Ā Bǎo <span lang="zh-CN">消消乐</span> ghép 3 ôn từ, Ngâm chill bong bóng chữ Hán, Đánh Boss. Nhiệm vụ mỗi ngày, xu mang về khách sạn.</small><i>⚡ Vào chơi ngay, tải tức thì →</i></span>
+      </a>
     <div class="road__cta reveal">
       <a class="btn btn--main magnet" href="hotel/" data-warm>▶ Bắt đầu tự học</a>
       <a class="btn btn--ghost" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo nhận bài</a>
@@ -1334,143 +1492,10 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   </div>
 </section>
 
-<!-- GAME KHÁCH SẠN BẢO KHỰA, CHƠI NGAY TRONG TRANG -->
-<section class="s-game" id="game">
-  <div class="night" aria-hidden="true"></div>
-  <span class="bg-han" data-speed=".12" data-rot="-8" aria-hidden="true">玩</span>
-  <div class="wrap game__grid">
-    <div>
-      <span class="eyebrow reveal">Phim tương tác · chơi ngay trên trang</span>
-      <h2 class="reveal" style="--i:1">Một bức thư tiếng Trung. <em>Hơn hai mươi năm không ai đọc được.</em></h2>
-      <p class="lead reveal" style="--i:2">Đêm bão năm ấy, một người khách lạ ở phòng 203 ba ngày rồi đi, để lại bức thư. Bây giờ bạn giữ chìa khoá nhà nghỉ cũ bên vịnh. Đón khách, trả lời bằng tiếng Trung, và mỗi tập tự đọc thêm một dòng.</p>
-      <ol class="eps reveal" style="--i:3" aria-label="Các tập phim">
-        <li><a class="ep" data-tap="1" href="hotel/#tap1" data-warm><img src="hotel/phim/tap1.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 1</i>Câu nói trên tàu</b><small>Hơn hai mươi năm, bà nhớ đúng một câu tiếng Trung. Mà bà không hiểu.</small></a></li>
-        <li><a class="ep" data-tap="2" href="hotel/#tap2" data-warm><img src="hotel/phim/tap2.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 2</i>Ngọn đèn đêm mưa</b><small>Đêm mưa nào bà cũng bật đèn phòng 203. Bà chờ ai?</small></a></li>
-        <li><a class="ep" data-tap="3" href="hotel/#tap3" data-warm><img src="hotel/phim/tap3.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 3</i>Đúng phòng này</b><small>Cô gái áo vàng chỉ xin đúng một phòng. Sao cô ấy biết?</small></a></li>
-        <li><a class="ep" data-tap="4" href="hotel/#tap4" data-warm><img src="hotel/phim/tap4.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 4</i>Một cốc nước nóng</b><small>Trong va li đỏ có một chiếc cốc của nhà bà.</small></a></li>
-        <li><a class="ep" data-tap="5" href="hotel/#tap5" data-warm><img src="hotel/phim/tap5.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 5</i>Hai người không hiểu nhau</b><small>Bà gọi cô gái bằng tên một người khác.</small></a></li>
-        <li><a class="ep" data-tap="6" href="hotel/#tap6" data-warm><img src="hotel/phim/tap6.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 6</i>Tấm ảnh trong va li đỏ</b><small>Hai tấm ảnh giống hệt nhau. Cô ấy là ai?</small></a></li>
-        <li><span class="ep ep--quay"><img src="hotel/phim/tap7.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b><i>Tập 7 tới 12</i>Đang quay</b><small>Cô ấy là ai, bà chờ ai, và câu nói trên tàu nghĩa là gì.</small></span></li>
-      </ol>
-      <p class="eps__chu reveal">Đang chiếu 6 tập, xem lần lượt từ Tập 1, mỗi tập vài phút. Đang xem thì đến lượt bạn nói: chọn sai, chuyện rẽ sang hướng buồn cười. Câu nào cũng có pinyin và nghĩa Việt.</p>
-      <ul class="feats">
-        <li class="reveal" style="--i:1"><i aria-hidden="true">🛎️</i><b>Bạn đứng quầy thật</b><span>Khách nói tiếng Trung, bạn đưa đúng món trước khi khách hết kiên nhẫn.</span></li>
-        <li class="reveal" style="--i:2"><i aria-hidden="true">🏨</i><b>Phim trường là khách sạn của bạn</b><span>Cả phố Bãi Cháy dựng 3D. Xem xong một tập, bạn ở lại xây khách sạn từ 1★ lên 5★, đi chợ đêm, qua cầu, ra vịnh.</span></li>
-        <li class="reveal" style="--i:3"><i aria-hidden="true">🎫</i><b>6 tập và 6 ca trực đầu không cần thẻ</b><span>6 ca trực sau, khách sạn 3★ đến 5★ và Thử thách Boss dùng thẻ tự học.</span></li>
-      </ul>
-      <div class="game__cta reveal" style="--i:4">
-        <a class="btn btn--main" id="xemTap" href="hotel/" data-warm><span id="xemTapTxt">Xem Tập 1 toàn màn hình</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a>
-        <a class="btn btn--ghost" href="hotel/#the" data-warm>🎫 Có mã thẻ? Nhập tại đây</a>
-        <a class="btn btn--ghost" href="game.html">⚔️ Chế độ Đánh Boss</a>
-      </div>
-      <a class="xcard reveal" style="--i:5" href="hotel/arcade.html" data-warm>
-        <img src="v4/home/spa-card.webp" alt="Toà suối nước nóng và quán game 温泉电玩城 cuối bãi biển Bãi Cháy trong game 3D, biển neon sáng ban đêm" width="264" height="264" loading="lazy" decoding="async">
-        <span><em>Mới · khu trò chơi suối nóng</em><b>Khu trò chơi <span lang="zh-CN">温泉电玩城</span></b><small><span lang="zh-CN">wēnquán diànwánchéng</span> · suối nóng &amp; quán game cuối bãi biển Bãi Cháy. 3 trò chơi nhanh: Ā Bǎo <span lang="zh-CN">消消乐</span> ghép 3 ôn từ, Ngâm chill bong bóng chữ Hán, Đánh Boss. Nhiệm vụ mỗi ngày, xu mang về khách sạn.</small><i>⚡ Vào chơi ngay, tải tức thì →</i></span>
-      </a>
-      <a class="xcard reveal" style="--i:6" href="hotel/noi.html">
-        <img src="v4/home/noi-card.webp" alt="Sếp Vương đội mũ bảo hộ trắng, đeo kính tròn, đang gọi điện trong kho hàng" width="264" height="264" loading="lazy" decoding="async">
-        <span><em>Mới · nói ra miệng</em><b>Sếp Trung gọi <span>lúc 7:30</span></b><small><span lang="zh-CN">开口说</span> kāikǒu shuō · mở miệng nói. Xe hàng hỏng, sếp gọi hỏi. Bạn trả lời bằng giọng của mình, máy chấm từng thanh ngay trên điện thoại, xong có một thước phim mang giọng bạn.</small><i>📞 Nghe máy →</i></span>
-      </a>
-    </div>
-    <div class="phone-wrap reveal" style="--i:2">
-      <div class="phone" id="phone">
-        <div class="phone__screen" id="phoneScreen">
-          <span class="phone__notch" aria-hidden="true"></span>
-          <button class="poster" id="playHere" type="button" aria-label="Xem Tập 1 phim Bức thư phòng 203 ngay trong trang">
-            <video class="lazyvid" muted loop playsinline preload="none" poster="v4/home/phim-203.jpg" data-src-mp4="v4/home/phim-203.mp4" aria-hidden="true"></video>
-            <span class="poster__cta"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 001.5.86l12.4-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z"/></svg></span>
-              <b>Xem Tập 1 tại đây</b><small>Không cần tải ứng dụng · tiến độ lưu trên máy bạn</small></span>
-          </button>
-        </div>
-      </div>
-      <span class="pbadge" style="left:-2%;top:9%"><span aria-hidden="true">📜</span> <span id="dongThu">Đọc được 1/12 dòng thư</span></span>
-      <span class="pbadge pbadge--gold" style="right:-3%;top:31%;--t:-2s">+59 🪙 ⚡</span>
-      <span class="pbadge pbadge--ink pbadge--zh" style="left:-7%;bottom:24%;--t:-4s"><b class="han" lang="zh-CN">您好</b>nín hǎo · Xin chào (lễ phép)</span>
-      <span class="pbadge pbadge--stars" style="right:2%;bottom:9%;--t:-1s">⭐⭐⭐⭐⭐</span>
-    </div>
-  </div>
-</section>
-
-<!-- HỌC THỬ: THẺ LẬT -->
-<section class="s-ink" id="cau">
-  <div class="wrap">
-    <span class="eyebrow reveal">Học thử ngay tại đây</span>
-    <h2 class="reveal" style="--i:1">Khách Trung đứng trước mặt. <em>Bạn nói sao?</em></h2>
-    <p class="lead reveal" style="--i:2">Đoán thử trong đầu, rồi bấm vào thẻ để lật xem câu tiếng Trung và phiên âm.</p>
-    <div class="phrases">
-      <button class="flip reveal" style="--i:0" aria-pressed="false"><span class="flip__in">
-        <span class="flip__f"><span class="flip__where">Quầy lễ tân</span><span class="flip__vi">Anh chị cho em xem hộ chiếu ạ.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
-        <span class="flip__b"><span class="flip__where">Quầy lễ tân</span><span class="flip__zh" lang="zh-CN">请出示一下您的护照。</span><span class="flip__py">Qǐng chūshì yíxià nín de hùzhào.</span></span>
-      </span></button>
-      <button class="flip reveal" style="--i:1" aria-pressed="false"><span class="flip__in">
-        <span class="flip__f"><span class="flip__where">Nhà hàng</span><span class="flip__vi">Bữa sáng ở tầng hai, từ 6 rưỡi đến 9 rưỡi.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
-        <span class="flip__b"><span class="flip__where">Nhà hàng</span><span class="flip__zh" lang="zh-CN">早餐在二楼，六点半到九点半。</span><span class="flip__py">Zǎocān zài èr lóu, liù diǎn bàn dào jiǔ diǎn bàn.</span></span>
-      </span></button>
-      <button class="flip reveal" style="--i:2" aria-pressed="false"><span class="flip__in">
-        <span class="flip__f"><span class="flip__where">Trả phòng</span><span class="flip__vi">Giờ trả phòng là 12 giờ trưa.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
-        <span class="flip__b"><span class="flip__where">Trả phòng</span><span class="flip__zh" lang="zh-CN">退房时间是中午十二点。</span><span class="flip__py">Tuìfáng shíjiān shì zhōngwǔ shí'èr diǎn.</span></span>
-      </span></button>
-      <button class="flip reveal" style="--i:3" aria-pressed="false"><span class="flip__in">
-        <span class="flip__f"><span class="flip__where">Báo giá</span><span class="flip__vi">Giá này đã gồm ăn sáng.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
-        <span class="flip__b"><span class="flip__where">Báo giá</span><span class="flip__zh" lang="zh-CN">这个价格含早餐。</span><span class="flip__py">Zhège jiàgé hán zǎocān.</span></span>
-      </span></button>
-    </div>
-  </div>
-</section>
-
-<!-- LỘ TRÌNH HSK0 → HSK4, đặt trong khung HSK 3.0 (12/12; nguồn CTI chinesetest.cn, xem KICHBAN_media_27-11 trên Drive) -->
-<section class="s-cream" id="hsk">
-  <span class="bg-han" data-speed=".12" data-rot="5" aria-hidden="true">路</span>
-  <div class="wrap">
-    <span class="eyebrow reveal">Lộ trình theo HSK 3.0</span>
-    <h2 class="reveal" style="--i:1">Bắt đầu từ con số 0, <em>đi hết sơ cấp, lên cấp 4.</em></h2>
-    <p class="lead reveal" style="--i:2">Năm chặng, chặng sau khó hơn chặng trước một chút. Mốc thời gian là lộ trình gợi ý nếu bạn học đều mỗi tuần. Ai bận thì đi chậm hơn, không sao cả.</p>
-    <div class="hsk30 reveal" style="--i:3">
-      <b>HSK 3.0 thi toàn cầu từ 13/12/2026</b>
-      <p>9 cấp chia 3 chặng. Người mới cứ bắt đầu từ cấp 1; lộ trình dưới đây đi hết chặng sơ cấp và bước vào cấp 4.</p>
-      <div class="hsk30__lv"><span>Sơ cấp · cấp 1–3</span><span>Trung cấp · cấp 4–6</span><span>Cao cấp · cấp 7–9</span></div>
-      <small>Nguồn: Chinese Testing International (chinesetest.cn). Câu hỏi trong game là luyện tập theo khung HSK, không phải đề thi chính thức.</small>
-    </div>
-    <ol class="road">
-      <li class="road__st reveal" style="--i:0"><span class="road__lv">HSK0</span><span class="road__tm">Tuần 1–2</span><h3>Pinyin và câu chào</h3><p>Bốn thanh điệu, đếm số, chào hỏi, cảm ơn, xin lỗi. Chưa biết chữ nào cũng học được.</p><p class="road__ex"><b class="han" lang="zh-CN">你好！</b> <i>nǐ hǎo</i> · Xin chào!</p></li>
-      <li class="road__st reveal" style="--i:1"><span class="road__lv">HSK1</span><span class="road__tm">Tháng 1–2</span><h3>Tiếp khách cơ bản</h3><p>Hỏi tên, hỏi giờ, hỏi giá, chỉ đường, làm thủ tục nhận phòng.</p><p class="road__ex"><b class="han" lang="zh-CN">我想办理入住。</b> <i>Wǒ xiǎng bànlǐ rùzhù.</i> · Tôi muốn làm thủ tục nhận phòng.</p></li>
-      <li class="road__st reveal" style="--i:2"><span class="road__lv">HSK2</span><span class="road__tm">Tháng 3–5</span><h3>Nói chuyện ca làm</h3><p>Đã… rồi, vì… nên…, so sánh. Xin nghỉ, báo tan ca, báo máy hỏng.</p><p class="road__ex"><b class="han" lang="zh-CN">我已经下班了。</b> <i>Wǒ yǐjīng xiàbān le.</i> · Tôi đã tan ca rồi.</p></li>
-      <li class="road__st reveal" style="--i:3"><span class="road__lv">HSK3</span><span class="road__tm">Tháng 6–8</span><h3>Xử lý sự cố</h3><p>Câu 把, 被, tuy… nhưng…, nếu… thì… Khách phàn nàn, đổi phòng, sự cố ca đêm.</p><p class="road__ex"><b class="han" lang="zh-CN">如果您不满意，我就给您换房间。</b> <i>Rúguǒ nín bù mǎnyì, wǒ jiù gěi nín huàn fángjiān.</i> · Nếu quý khách không hài lòng, tôi sẽ đổi phòng cho quý khách.</p></li>
-      <li class="road__st road__st--peak reveal" style="--i:4"><span class="road__lv">HSK4</span><span class="road__tm">Tháng 9–12 · Đỉnh</span><h3>Họp, đàm phán, phỏng vấn</h3><p>Không những… mà còn…, dù… cũng… Nói trôi chảy trong cuộc họp và buổi phỏng vấn xin việc.</p><p class="road__ex"><b class="han" lang="zh-CN">即使加班，我们也会按时交货。</b> <i>Jíshǐ jiābān, wǒmen yě huì ànshí jiāohuò.</i> · Dù phải tăng ca, chúng tôi cũng giao hàng đúng hạn.</p></li>
-    </ol>
-    <div class="road__cta reveal">
-      <a class="btn btn--main magnet" href="game.html">🥷 Chơi thử trạm HSK0</a>
-      <span class="road__note">Game Đánh Boss đi đúng 5 chặng này. Câu hỏi là luyện tập theo khung HSK, không phải đề thi chính thức.</span>
-    </div>
-  </div>
-</section>
-
-<!-- GÓI HỌC (29/11): bảng giá Hiến chương V7 – 99k · 299k · lớp 8 buổi 1,2tr; chi tiết + đăng ký ở membership.html -->
-<section class="launch s-ink" id="goi-hoc" aria-labelledby="goiTitle">
-  <span id="khai-giang" aria-hidden="true"></span><span id="lop" aria-hidden="true"></span>
-  <div class="wrap">
-    <span class="eyebrow reveal">Gói học</span>
-    <h2 class="reveal" style="--i:1" id="goiTitle">Bắt đầu tự học. <em>Cần người kèm thì vào lớp.</em></h2>
-    <p class="lead reveal" style="--i:2">Gói nào cũng có game 3D và nhóm Zalo bài giảng HSK0 → HSK4. Lớp 8 buổi thêm giờ học trực tuyến với Bảo, sửa phát âm ngay trong buổi.</p>
-    <div class="price__grid">
-      <article class="price reveal"><div class="price__name">Tự học 3 tháng</div><div class="price__num">99.000<small>đ</small></div><div class="price__per">Thử nghiêm túc trong 3 tháng</div>
-        <ul><li>Game 3D mở 3★ → 5★, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng</li></ul></article>
-      <article class="price reveal" style="--i:1"><div class="price__name">Tự học 1 năm</div><div class="price__num">299.000<small>đ</small></div><div class="price__per">Học đều cả năm theo nhịp của mình</div>
-        <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện</li></ul></article>
-      <article class="price price--hot reveal" style="--i:2"><span class="price__tag">Bảo dạy trực tiếp</span><div class="price__name">Lớp 8 buổi cùng Bảo</div><div class="price__num">1.200.000<small>đ</small></div><div class="price__per">8 buổi trực tuyến · mở khi đủ 3 người</div>
-        <ul><li>8 buổi học trực tuyến, sửa phát âm ngay trong buổi</li><li>Luyện nói câu dùng khi đi làm</li><li>Kèm thẻ game Tự học 3 tháng</li></ul></article>
-    </div>
-    <p class="price__foot reveal">Mã thẻ game hiện ngay trên trang khi tiền về, không cần chờ tin nhắn. Lớp 8 buổi mở khi đủ 3 người đã đóng học phí; lịch chốt cùng cả lớp qua Zalo. Nhà máy, khách sạn, công ty muốn mở lớp cho nhân viên: xem <a href="#lop-doanh-nghiep" style="color:inherit;font-weight:700">lớp tại doanh nghiệp</a>.</p>
-    <a class="btn btn--main btn--ring magnet reveal" style="--i:4;margin-top:22px" href="membership.html" id="saleBtn">Xem chi tiết và đăng ký</a>
-    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" data-link="zaloGroup" href="#lien-he">Hỏi Bảo qua Zalo</a>
-    <a class="btn btn--ghost reveal" style="--i:5;margin:12px 6px 0;--fg:var(--sun)" href="hotel/#the" data-warm>🎫 Đã có mã? Nhập trong game</a>
-  </div>
-</section>
-
 <!-- DOANH NGHIỆP · NHÀ MÁY · CƠ QUAN (12/12): giáo trình theo nghề, tại chỗ + online + tự học; dịch vụ China-ready khác ở dưới.
      Chỉ câu và chủ đề chung của nghề: không tên công ty, không tài liệu nội bộ của khách hay của nơi Bảo làm. -->
-<section class="s-denim" id="doanh-nghiep">
+<section class="s-denim gap" id="doanh-nghiep">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">企业</b><i>qǐyè</i></span><span class="gap__vi"><b>Lớp tại doanh nghiệp</b><small>Nhà máy, kho vận, khách sạn, nhà hàng, văn phòng</small></span><span class="gap__mo" aria-hidden="true"></span></button>
   <span id="hai-cua" aria-hidden="true"></span><span id="ban-la-ai" aria-hidden="true"></span>
   <div class="wrap">
     <span class="eyebrow reveal">Doanh nghiệp · nhà máy · cơ quan</span>
@@ -1499,8 +1524,8 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       </div>
       <div class="offer__go">
         <b>Bắt đầu bằng buổi trình diễn 30 phút tại chỗ</b>
-        <p>Nhắn chữ <b style="font:inherit;font-weight:800">KHÁCH SẠN</b> hoặc <b style="font:inherit;font-weight:800">NHÀ MÁY</b> cho Bảo qua Zalo hoặc TikTok @baokhua để hẹn giờ.</p>
-        <a class="btn btn--main" data-link="zaloDN" data-fallback="zaloGroup" href="#lien-he">Nhắn Bảo qua Zalo</a>
+        <p>Nhắn chữ <b style="font:inherit;font-weight:800">KHÁCH SẠN</b> hoặc <b style="font:inherit;font-weight:800">NHÀ MÁY</b> cho Bảo để hẹn giờ. Đây là tin nhắn riêng, không qua nhóm.</p>
+        <a class="btn btn--main" data-link="zaloDN" data-fallback="hoiRieng" href="#lien-he">Nhắn riêng cho Bảo</a>
         <a class="btn btn--ghost" data-link="tiktok" href="#lien-he">TikTok @baokhua</a>
       </div>
     </div>
@@ -1515,14 +1540,93 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     </details>
     <div class="case reveal">
       <div><small>Dự án đã làm</small><h3>Jayden Hotel Hạ Long</h3><p>Website đa ngôn ngữ, bộ ảnh và video, nội dung tiếng Trung cho khách sạn.</p></div>
-      <a class="btn btn--main" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo</a>
+      <a class="btn btn--main" data-link="zaloDN" data-fallback="hoiRieng" href="#lien-he">Hỏi về dịch vụ này</a>
+    </div>
+  </div>
+</section>
+
+<!-- LỘ TRÌNH HSK0 → HSK4, đặt trong khung HSK 3.0 (12/12; nguồn CTI chinesetest.cn, xem KICHBAN_media_27-11 trên Drive) -->
+<section class="s-cream gap" id="hsk">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">路线</b><i>lùxiàn</i></span><span class="gap__vi"><b>Lộ trình HSK 3.0</b><small>Từ con số 0 lên cấp 4, năm chặng</small></span><span class="gap__mo" aria-hidden="true"></span></button>
+  <span class="bg-han" data-speed=".12" data-rot="5" aria-hidden="true">路</span>
+  <div class="wrap">
+    <span class="eyebrow reveal">Lộ trình theo HSK 3.0</span>
+    <h2 class="reveal" style="--i:1">Bắt đầu từ con số 0, <em>đi hết sơ cấp, lên cấp 4.</em></h2>
+    <p class="lead reveal" style="--i:2">Năm chặng, chặng sau khó hơn chặng trước một chút. Mốc thời gian là lộ trình gợi ý nếu bạn học đều mỗi tuần. Ai bận thì đi chậm hơn, không sao cả.</p>
+    <div class="hsk30 reveal" style="--i:3">
+      <b>HSK 3.0 thi toàn cầu từ 13/12/2026</b>
+      <p>9 cấp chia 3 chặng. Người mới cứ bắt đầu từ cấp 1; lộ trình dưới đây đi hết chặng sơ cấp và bước vào cấp 4.</p>
+      <div class="hsk30__lv"><span>Sơ cấp · cấp 1–3</span><span>Trung cấp · cấp 4–6</span><span>Cao cấp · cấp 7–9</span></div>
+      <small>Nguồn: Chinese Testing International (chinesetest.cn). Câu hỏi trong game là luyện tập theo khung HSK, không phải đề thi chính thức.</small>
+    </div>
+    <ol class="road">
+      <li class="road__st reveal" style="--i:0"><span class="road__lv">HSK0</span><span class="road__tm">Tuần 1–2</span><h3>Pinyin và câu chào</h3><p>Bốn thanh điệu, đếm số, chào hỏi, cảm ơn, xin lỗi. Chưa biết chữ nào cũng học được.</p><p class="road__ex"><b class="han" lang="zh-CN">你好！</b> <i>nǐ hǎo</i> · Xin chào!</p></li>
+      <li class="road__st reveal" style="--i:1"><span class="road__lv">HSK1</span><span class="road__tm">Tháng 1–2</span><h3>Tiếp khách cơ bản</h3><p>Hỏi tên, hỏi giờ, hỏi giá, chỉ đường, làm thủ tục nhận phòng.</p><p class="road__ex"><b class="han" lang="zh-CN">我想办理入住。</b> <i>Wǒ xiǎng bànlǐ rùzhù.</i> · Tôi muốn làm thủ tục nhận phòng.</p></li>
+      <li class="road__st reveal" style="--i:2"><span class="road__lv">HSK2</span><span class="road__tm">Tháng 3–5</span><h3>Nói chuyện ca làm</h3><p>Đã… rồi, vì… nên…, so sánh. Xin nghỉ, báo tan ca, báo máy hỏng.</p><p class="road__ex"><b class="han" lang="zh-CN">我已经下班了。</b> <i>Wǒ yǐjīng xiàbān le.</i> · Tôi đã tan ca rồi.</p></li>
+      <li class="road__st reveal" style="--i:3"><span class="road__lv">HSK3</span><span class="road__tm">Tháng 6–8</span><h3>Xử lý sự cố</h3><p>Câu 把, 被, tuy… nhưng…, nếu… thì… Khách phàn nàn, đổi phòng, sự cố ca đêm.</p><p class="road__ex"><b class="han" lang="zh-CN">如果您不满意，我就给您换房间。</b> <i>Rúguǒ nín bù mǎnyì, wǒ jiù gěi nín huàn fángjiān.</i> · Nếu quý khách không hài lòng, tôi sẽ đổi phòng cho quý khách.</p></li>
+      <li class="road__st road__st--peak reveal" style="--i:4"><span class="road__lv">HSK4</span><span class="road__tm">Tháng 9–12 · Đỉnh</span><h3>Họp, đàm phán, phỏng vấn</h3><p>Không những… mà còn…, dù… cũng… Nói trôi chảy trong cuộc họp và buổi phỏng vấn xin việc.</p><p class="road__ex"><b class="han" lang="zh-CN">即使加班，我们也会按时交货。</b> <i>Jíshǐ jiābān, wǒmen yě huì ànshí jiāohuò.</i> · Dù phải tăng ca, chúng tôi cũng giao hàng đúng hạn.</p></li>
+    </ol>
+    <div class="road__cta reveal">
+      <a class="btn btn--main magnet" href="game.html">🥷 Chơi thử trạm HSK0</a>
+      <span class="road__note">Game Đánh Boss đi đúng 5 chặng này. Câu hỏi là luyện tập theo khung HSK, không phải đề thi chính thức.</span>
+    </div>
+  </div>
+</section>
+
+<!-- HỌC THỬ: THẺ LẬT -->
+<section class="s-ink gap" id="cau">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">试学</b><i>shìxué</i></span><span class="gap__vi"><b>Học thử 4 câu</b><small>Khách Trung đứng trước mặt, bạn nói sao?</small></span><span class="gap__mo" aria-hidden="true"></span></button>
+  <div class="wrap">
+    <span class="eyebrow reveal">Học thử ngay tại đây</span>
+    <h2 class="reveal" style="--i:1">Khách Trung đứng trước mặt. <em>Bạn nói sao?</em></h2>
+    <p class="lead reveal" style="--i:2">Đoán thử trong đầu, rồi bấm vào thẻ để lật xem câu tiếng Trung và phiên âm.</p>
+    <div class="phrases">
+      <button class="flip reveal" style="--i:0" aria-pressed="false"><span class="flip__in">
+        <span class="flip__f"><span class="flip__where">Quầy lễ tân</span><span class="flip__vi">Anh chị cho em xem hộ chiếu ạ.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
+        <span class="flip__b"><span class="flip__where">Quầy lễ tân</span><span class="flip__zh" lang="zh-CN">请出示一下您的护照。</span><span class="flip__py">Qǐng chūshì yíxià nín de hùzhào.</span></span>
+      </span></button>
+      <button class="flip reveal" style="--i:1" aria-pressed="false"><span class="flip__in">
+        <span class="flip__f"><span class="flip__where">Nhà hàng</span><span class="flip__vi">Bữa sáng ở tầng hai, từ 6 rưỡi đến 9 rưỡi.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
+        <span class="flip__b"><span class="flip__where">Nhà hàng</span><span class="flip__zh" lang="zh-CN">早餐在二楼，六点半到九点半。</span><span class="flip__py">Zǎocān zài èr lóu, liù diǎn bàn dào jiǔ diǎn bàn.</span></span>
+      </span></button>
+      <button class="flip reveal" style="--i:2" aria-pressed="false"><span class="flip__in">
+        <span class="flip__f"><span class="flip__where">Trả phòng</span><span class="flip__vi">Giờ trả phòng là 12 giờ trưa.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
+        <span class="flip__b"><span class="flip__where">Trả phòng</span><span class="flip__zh" lang="zh-CN">退房时间是中午十二点。</span><span class="flip__py">Tuìfáng shíjiān shì zhōngwǔ shí'èr diǎn.</span></span>
+      </span></button>
+      <button class="flip reveal" style="--i:3" aria-pressed="false"><span class="flip__in">
+        <span class="flip__f"><span class="flip__where">Báo giá</span><span class="flip__vi">Giá này đã gồm ăn sáng.</span><span class="flip__hint"><i>↻</i>Bấm để lật</span></span>
+        <span class="flip__b"><span class="flip__where">Báo giá</span><span class="flip__zh" lang="zh-CN">这个价格含早餐。</span><span class="flip__py">Zhège jiàgé hán zǎocān.</span></span>
+      </span></button>
+    </div>
+  </div>
+</section>
+
+<!-- CÁCH DẠY: KHỐI 3D -->
+<section class="s-sun gap" id="cach-day">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">教法</b><i>jiàofǎ</i></span><span class="gap__vi"><b>Cách Bảo dạy</b><small>Nghe, nói, đọc, viết từ thứ bạn cần ngày mai</small></span><span class="gap__mo" aria-hidden="true"></span></button>
+  <div class="wrap">
+    <span class="eyebrow reveal">Cách mình dạy</span>
+    <h2 class="reveal" style="--i:1">Nghe, nói, đọc, viết. Bắt đầu từ thứ bạn <em>cần ngày mai.</em></h2>
+    <div class="method">
+      <div class="reveal">
+        <div class="cube-box" aria-hidden="true">
+          <div><div class="cube" id="cube"><div>听</div><div>说</div><div>读</div><div>写</div><div>宝</div><div></div></div><div class="cube-shadow"></div></div>
+        </div>
+      </div>
+      <div class="skills" id="skills">
+        <button class="skill is-on" data-face="0"><i>听</i><b>Nghe</b><span>Nghe giọng thật, tốc độ thật, từ những tình huống mình từng gặp khi đi làm.</span></button>
+        <button class="skill" data-face="1"><i>说</i><b>Nói</b><span>Buổi nào bạn cũng phải mở miệng. Mình sửa phát âm cho từng người.</span></button>
+        <button class="skill" data-face="2"><i>读</i><b>Đọc</b><span>Đọc thứ bạn sẽ gặp: bảng giá, tin nhắn WeChat, thông báo của công ty.</span></button>
+        <button class="skill" data-face="3"><i>写</i><b>Viết</b><span>Gõ được tin nhắn công việc bằng pinyin trước, chữ viết tay tính sau.</span></button>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- PHỐ BÃI CHÁY 3D: phim dựng từng khung từ chính game (v4/home/city-tour-*).
      Máy tính: cuộn để tua phim. Điện thoại: phim tự chạy, nhãn khu đổi theo phim. Chạm "Vào khu này" là bay thẳng vào game (hotel/#khu). -->
-<section class="city" id="pho-3d" aria-labelledby="cityTitle">
+<section class="city gap" id="pho-3d" aria-labelledby="cityTitle">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">街道</b><i>jiēdào</i></span><span class="gap__vi"><b>Phố Bãi Cháy 3D</b><small>Bay qua thành phố trong game, chọn khu để vào chơi</small></span><span class="gap__mo" aria-hidden="true"></span></button>
   <div class="city__pin">
     <div class="city__media" aria-hidden="true"><video id="cityVid" muted playsinline preload="none" disablepictureinpicture></video></div>
     <div class="city__shade" aria-hidden="true"></div>
@@ -1553,7 +1657,8 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 </section>
 
 <!-- TỪ HẠ LONG: hai thước phim vịnh + đường vào game 3D -->
-<section class="sea" id="ha-long">
+<section class="sea gap" id="ha-long">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">下龙湾</b><i>Xiàlóng Wān</i></span><span class="gap__vi"><b>Vịnh Hạ Long</b><small>Phim quay thật, nơi khách Trung đến mỗi ngày</small></span><span class="gap__mo" aria-hidden="true"></span></button>
   <div class="wrap sea__grid">
     <div class="sea__media">
       <figure class="reel reel--a reveal"><video class="lazyvid" muted loop playsinline preload="none" poster="v4/home/halong-boats-2k.jpg" data-src-mp4="v4/home/halong-boats-2k.mp4" aria-label="Thuyền đánh cá giữa các đảo đá vôi trên vịnh Hạ Long"></video><figcaption><b lang="zh-CN">下龙湾</b> Xiàlóng Wān · vịnh Hạ Long</figcaption></figure>
@@ -1576,56 +1681,9 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
   </div>
 </section>
 
-<!-- VỀ MÌNH -->
-<section class="s-cream" id="ve-minh">
-  <div class="wrap about__grid">
-    <div class="aboutpix reveal">
-      <figure class="pol pol--main"><picture><source srcset="v4/home/trophy.webp" type="image/webp"><img src="v4/home/trophy.jpg" alt="Bảo (阿宝 Ā Bǎo) cầm cúp và giấy chứng nhận 荣誉证书 Á quân Đại sứ Hình ảnh Du lịch Biên giới Trung – Việt 2025" width="720" height="1080" loading="lazy" decoding="async"></picture><figcaption>🏆 Á quân 2025</figcaption></figure>
-      <figure class="pol pol--side"><picture><source srcset="v4/home/stage-tall.webp" type="image/webp"><img src="v4/home/stage-tall.jpg" alt="Bảo đeo băng đại sứ trên sân khấu lễ trao giải ở Bằng Tường, Trung Quốc, năm 2025" width="640" height="1016" loading="lazy" decoding="async"></picture><figcaption>Lễ trao giải ở Bằng Tường, Trung Quốc</figcaption></figure>
-      <span class="aboutpix__seal" aria-hidden="true">宝</span>
-    </div>
-    <div>
-      <span class="eyebrow reveal">Về mình</span>
-      <h2 class="reveal" style="--i:1">Mình là Bảo, <em>阿宝.</em></h2>
-      <p class="lead reveal" style="--i:2">Mình học tiếng Trung vì phải dùng nó để sống và làm việc suốt 5 năm ở Trung Quốc. Giờ mình về Hạ Long, làm du lịch và dạy lại đúng những gì mình đã dùng.</p>
-      <div class="tl" id="tl" style="margin-top:34px">
-        <span class="tl__fill" aria-hidden="true"></span>
-        <div class="tl__item reveal"><b>5 năm sống và làm việc tại Trung Quốc</b><span>Học, làm và sinh hoạt bằng tiếng Trung mỗi ngày.</span></div>
-        <div class="tl__item reveal"><b>Quản lý tiếp đón · Senbo Resort 5 sao</b><span>Đón và chăm sóc khách tại resort 5 sao ở Trung Quốc.</span></div>
-        <div class="tl__item reveal"><b>Quality Engineer · Tập đoàn TCL</b><span>Kỹ sư chất lượng, làm việc trực tiếp với đối tác Trung Quốc.</span></div>
-        <div class="tl__item reveal"><b>Hướng dẫn viên du lịch quốc tế</b><span>Có thẻ hành nghề, dẫn và điều hành đoàn khách Trung.</span></div>
-        <div class="tl__item reveal"><b>Á quân Đại sứ Hình ảnh Du lịch Biên giới Trung – Việt 2025</b><span>Danh hiệu mình đang giữ, nhận ở lễ trao giải tại Bằng Tường (Quảng Tây).</span></div>
-      </div>
-      <div class="badges reveal">
-        <span class="chip">Chứng chỉ sư phạm</span><span class="chip">Thẻ hướng dẫn viên quốc tế</span><span class="chip">Tiếng Trung thông thạo</span><span class="chip">Tiếng Anh thông thạo</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CÁCH DẠY: KHỐI 3D -->
-<section class="s-sun" id="cach-day">
-  <div class="wrap">
-    <span class="eyebrow reveal">Cách mình dạy</span>
-    <h2 class="reveal" style="--i:1">Nghe, nói, đọc, viết. Bắt đầu từ thứ bạn <em>cần ngày mai.</em></h2>
-    <div class="method">
-      <div class="reveal">
-        <div class="cube-box" aria-hidden="true">
-          <div><div class="cube" id="cube"><div>听</div><div>说</div><div>读</div><div>写</div><div>宝</div><div></div></div><div class="cube-shadow"></div></div>
-        </div>
-      </div>
-      <div class="skills" id="skills">
-        <button class="skill is-on" data-face="0"><i>听</i><b>Nghe</b><span>Nghe giọng thật, tốc độ thật, từ những tình huống mình từng gặp khi đi làm.</span></button>
-        <button class="skill" data-face="1"><i>说</i><b>Nói</b><span>Buổi nào bạn cũng phải mở miệng. Mình sửa phát âm cho từng người.</span></button>
-        <button class="skill" data-face="2"><i>读</i><b>Đọc</b><span>Đọc thứ bạn sẽ gặp: bảng giá, tin nhắn WeChat, thông báo của công ty.</span></button>
-        <button class="skill" data-face="3"><i>写</i><b>Viết</b><span>Gõ được tin nhắn công việc bằng pinyin trước, chữ viết tay tính sau.</span></button>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- NGƯỜI DẠY LÀ NGƯỜI ĐÃ LÀM: khối chứng thực (12/12: dời xuống cuối trang theo lời Bảo) -->
-<section class="proof s-cream" id="chung-thuc">
+<section class="proof s-cream gap" id="chung-thuc">
+  <button class="gap__bar" type="button" aria-expanded="false"><span class="gap__zh"><b lang="zh-CN">证明</b><i>zhèngmíng</i></span><span class="gap__vi"><b>Ảnh đi làm, bằng khen</b><small>Năm năm ở Trung Quốc, chứng thực từng việc</small></span><span class="gap__mo" aria-hidden="true"></span></button>
   <div class="wrap">
     <div class="proof__head">
       <span class="eyebrow reveal">Người dạy là người đã làm</span>
@@ -1691,7 +1749,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
     <p class="lead reveal" style="--i:2">Mỗi tuần có bài mới trong nhóm Zalo, và game 3D để luyện mỗi ngày. Bạn có người quen cũng đang cần tiếng Trung thì gửi trang này cho họ nhé.</p>
     <div class="final__cta reveal" style="--i:3">
       <a class="btn btn--main btn--ring magnet" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo học cùng Bảo</a>
-      <a class="btn btn--ghost" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo</a>
+      <a class="btn btn--ghost" data-link="hoiRieng" href="#lien-he">Hỏi riêng Bảo</a>
       <button class="btn btn--ghost" id="share" type="button">Gửi cho bạn bè</button>
       <a class="btn btn--ghost" data-link="tiktok" href="#lien-he">Xem TikTok</a>
     </div>
@@ -1714,11 +1772,12 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 </footer>
 
 <div class="dock" id="dock">
-  <a class="btn btn--main" data-link="zaloGroup" href="#lien-he">Vào nhóm Zalo</a>
-  <a class="btn btn--ghost" href="#game" id="dockGame">🎮 Chơi game</a>
+  <a class="btn btn--main" href="#game" id="dockGame">▶ Xem Tập 1</a>
+  <a class="btn btn--ghost" data-link="hoiRieng" href="#lien-he">Hỏi riêng Bảo</a>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="lien-he.js"></script>
 <script>
 /* =========================================================
    CẤU HÌNH — chỉ cần sửa các dòng này
@@ -1726,7 +1785,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 const CONFIG = {
   zaloGroup:    "https://zalo.me/g/16yx8ptwane8ggwrnyxl",   // link nhóm Zalo, dạng "https://zalo.me/g/16yx8ptwane8ggwrnyxl"
   tiktok:       "https://www.tiktok.com/@baokhua",   // dạng "https://www.tiktok.com/@ten_kenh"
-  zaloDN:       "",   // Zalo của Bảo cho khách doanh nghiệp (nút "Nhắn KHÁCH SẠN"); trống thì dùng zaloGroup. KHÔNG dán link có số điện thoại (zalo.me/09…)
+  zaloDN:       "",   // Zalo của Bảo cho khách doanh nghiệp (nút "Nhắn KHÁCH SẠN"); trống thì dùng link hỏi riêng. KHÔNG dán link có số điện thoại (zalo.me/09…)
   facebook:     "https://www.facebook.com/profile.php?id=61595253150679",   // fanpage (anh gửi 13/12)
   youtube:      "https://www.youtube.com/@Boringfact-daolyvotri",   // kênh YouTube (anh gửi 13/12; đổi tên kênh/handle thì sửa ở đây)
 };
@@ -1737,12 +1796,25 @@ const CONFIG = {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---- gắn link ---- */
+  CONFIG.hoiRieng = window.BKHoi ? BKHoi.url : CONFIG.facebook;   // nút "Hỏi riêng Bảo": đổi link ở lien-he.js
   let missing = false;
   $$('[data-link]').forEach(a => {
     const url = CONFIG[a.dataset.link] || CONFIG[a.dataset.fallback || ''];
     if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } else missing = true;
   });
   if (missing) $('#linkNote').hidden = false;
+
+  /* ---- mục gấp (.gap): chạm thanh là mở tại chỗ; link #id tới mục đang gấp thì tự mở rồi cuộn tới ---- */
+  const gap = (g, mo) => { if (g.classList.contains('mo') === mo) return; g.classList.toggle('mo', mo); $('.gap__bar', g).setAttribute('aria-expanded', mo); dispatchEvent(new Event('resize')); };
+  $$('.gap__bar').forEach(b => b.addEventListener('click', () => { const g = b.closest('.gap'); gap(g, !g.classList.contains('mo')); }));
+  const moTheo = h => { let e = null; try { e = h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); } catch (x) { /* mốc lạ trong link */ } const g = e && e.closest('.gap'); if (g) gap(g, true); return g && (e.offsetHeight ? e : g); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash) moTheo(a.hash); }, true);   // mở trước khi trình duyệt cuộn
+  addEventListener('hashchange', () => { const e = moTheo(location.hash); if (e) e.scrollIntoView(); });
+  { const e = moTheo(location.hash); if (e) { const toi = () => e.scrollIntoView({ behavior: 'instant' }); toi(); addEventListener('load', toi, { once: true }); } }
+
+  /* ---- "Sếp gọi lúc 7:30": nghe câu sếp hỏi ---- */
+  { const nut = $('#goiNghe'), goi = $('#goi'); let tieng = null;
+    if (nut) nut.addEventListener('click', () => { tieng = tieng || new Audio('hotel/noi/tieng/s1.mp3'); const xong = () => goi.classList.remove('dang-noi'); tieng.onended = tieng.onerror = xong; tieng.currentTime = 0; goi.classList.add('dang-noi'); tieng.play().catch(xong); }); }
 
   /* ---- nút gửi cho bạn bè ---- */
   const toast = $('#toast'); let toastT;
@@ -2101,12 +2173,12 @@ const CONFIG = {
     const card = !!(G.card && G.card.until > Date.now());
     const set = (s, t) => { const el = $(s); if (el) el.textContent = t; };
     set('#gcTag', 'Chơi tiếp · tiến độ lưu trên máy này');
-    const ph = G.phim || {}, dem = o => Math.min(12, Object.values(o || {}).filter(Boolean).length), dong = dem(ph.thu); const CHIEU = 6; let tap = 1; while (tap <= CHIEU && ph.xong && ph.xong[tap]) tap++;   // tập phim kế tiếp; CHIEU: số tập đang chiếu, sửa cùng lúc với CHIEU trong hotel/phim.js
+    const ph = G.phim || {}, dem = o => Math.min(12, Object.values(o || {}).filter(Boolean).length), dong = dem(ph.thu); const CHIEU = 12; let tap = 1; while (tap <= CHIEU && ph.xong && ph.xong[tap]) tap++;   // tập phim kế tiếp; CHIEU: số tập đang chiếu, sửa cùng lúc với CHIEU trong hotel/phim.js
     set('#gcTitle', tap <= CHIEU ? `Tập ${tap} · Khách sạn ${star}★` : `Khách sạn của bạn · ${star}★`);
     set('#gcSub', `📜 Đọc được ${dong}/12 dòng thư · 🪙 ${coins} xu${card ? ' · 🎫 đã có thẻ' : ''}`);
     const bar = $('#gcBar'); if (bar) { bar.hidden = false; bar.firstElementChild.style.setProperty('--w', Math.round(Math.max(ch, dong) / 12 * 100) + '%'); }
     const tiep = tap <= CHIEU ? (tap > 1 ? `Xem tiếp Tập ${tap}` : 'Xem Tập 1') : `Chơi tiếp ${star}★`, toi = tap <= CHIEU ? `hotel/#tap${tap}` : 'hotel/';
-    set('#navPlayTxt', tiep); set('#xemTapTxt', `${tiep} toàn màn hình`); set('#heroTapTxt', tap > 1 ? tiep : 'Xem Tập 1, học luôn'); set('#dongThu', `Đọc được ${dong}/12 dòng thư`); ['#gcard', '#navPlay', '#xemTap', '#heroTap'].forEach(q => { const a = $(q); if (a) a.href = toi; });
+    set('#navPlayTxt', tiep); set('#xemTapTxt', `${tiep} toàn màn hình`); set('#heroTapTxt', tap > 1 ? tiep : 'Xem phim Tập 1'); set('#dongThu', `Đọc được ${dong}/12 dòng thư`); ['#gcard', '#navPlay', '#xemTap', '#heroTap'].forEach(q => { const a = $(q); if (a) a.href = toi; });
     document.querySelectorAll('.ep[data-tap]').forEach(a => { const n = +a.dataset.tap, x = ph.xong && ph.xong[n], i = a.querySelector('i'); if (x) i.textContent = `Tập ${n} · đã xem ✓`; else if (n === tap) { a.classList.add('dang'); i.textContent = `Tập ${n} · xem tiếp`; } else { a.classList.add('sau'); a.href = toi; } });
     if (tap > 2 && tap <= CHIEU) { const e = $(`.ep[data-tap="${tap}"]`), u = e && e.closest('.eps'); if (u) u.scrollLeft = e.parentNode.offsetLeft - u.offsetLeft - 20; }
     const dg = $('#dockGame'); if (dg) { dg.textContent = `▶ ${tiep}`; dg.href = toi; }
@@ -2145,7 +2217,7 @@ const CONFIG = {
         show(idxAt(now)); bar.style.transform = `scaleX(${p.toFixed(4)})`;
         raf = near ? requestAnimationFrame(loop) : 0;
       };
-      new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) { feed(cv, 'v4/home/city-tour-16x9', true, true); if (!raf) raf = requestAnimationFrame(loop); } }, { rootMargin: '120% 0px' }).observe(city);
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) { feed(cv, 'v4/home/city-tour-16x9', true, true); if (!raf) raf = requestAnimationFrame(loop); } }, { rootMargin: '120% 0px' }).observe($('.city__pin', city));
       stops.forEach((a, i) => a.addEventListener('click', e => {
         e.preventDefault(); const r = city.getBoundingClientRect(), span = r.height - innerHeight;
         scrollTo({ top: scrollY + r.top + span * Math.min(1, (T[i] + .25) / DUR), behavior: 'smooth' });
@@ -2159,7 +2231,7 @@ const CONFIG = {
         new IntersectionObserver(([e]) => {
           seen = e.intersectionRatio > .3;
           if (seen) { const pt = portrait(); feed(cv, 'v4/home/city-tour-' + (pt ? '9x16' : '16x9'), pt); if (!document.hidden) play(cv); } else cv.pause();
-        }, { threshold: [0, .3, .6] }).observe(city);
+        }, { threshold: [0, .3, .6] }).observe($('.city__pin', city));
         document.addEventListener('visibilitychange', () => { if (document.hidden) cv.pause(); else if (seen) play(cv); });
       }
       stops.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); if (cv.readyState > 0) cv.currentTime = T[i] + .02; cur = -1; show(i); }));
