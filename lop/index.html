@@ -309,6 +309,46 @@ a.accl:hover{border-color:var(--sun)}
 .ctnote{max-width:640px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .trythis{max-width:520px;margin:0 auto;text-align:center}.trythis summary{cursor:pointer;color:var(--mut,#9aa3b5);font-size:14px;list-style:none;padding:6px 10px;border-radius:999px;display:inline-block}.trythis summary::-webkit-details-marker{display:none}.trythis summary::before{content:'▸ '}.trythis[open] summary::before{content:'▾ '}
+/* Ā Bǎo trong giao diện (25/12): dáng dựng bằng mã game (tools/cast/poses.html), ảnh ở lop/abao/ */
+.ab{display:block;width:auto;height:var(--h,150px);flex:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+.ab.nhun{animation:nhun 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.ab.nhay{animation:abNhay .9s var(--spring) both;transform-origin:50% 100%}
+@keyframes nhun{50%{transform:translateY(-5px) rotate(-1.5deg)}}
+@keyframes abNhay{0%{opacity:0;transform:translateY(30px) scale(.7)}45%{opacity:1;transform:translateY(-16px) scale(1.04)}100%{transform:none}}
+.noi{position:relative;display:inline-block;background:#fff;color:#16171B;border-radius:16px;padding:7px 13px;line-height:1.25;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.22);animation:pop .5s var(--spring) .15s both}
+.noi b{display:block;font:800 19px/1.2 var(--zh)}
+.noi span{display:block;font-size:13px;color:#4c4f5c}
+.noi::after{content:"";position:absolute;left:-7px;bottom:14px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.abrow{display:flex;align-items:center;justify-content:center;gap:12px}
+.abres{position:relative;display:inline-block}
+.abres .dau{position:absolute;right:-20px;bottom:2px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff;border:3px solid #fff;animation:pop .5s var(--spring) .3s both}
+.dau.ok{background:var(--ok)}.dau.no{background:var(--bad)}.dau.hc{background:linear-gradient(180deg,#FFF07A,#FFB800);color:#1a1300!important}
+/* Đầu trang: vịnh Hạ Long lúc hoàng hôn */
+.vinh{position:relative;overflow:hidden;border-radius:26px;min-height:216px;padding:20px 20px 74px;color:#fff;background:linear-gradient(180deg,#1B2E6B 0%,#5B4A9C 38%,#E9748A 70%,#FFC36B 100%);box-shadow:0 20px 44px rgba(0,0,0,.3)}
+.vinh .canh{position:absolute;left:0;right:0;bottom:0;width:100%;height:116px;pointer-events:none}
+.vinh .chu{position:relative;z-index:3;max-width:min(560px,66%)}
+.vinh h1{margin:0;font-size:clamp(23px,5vw,38px);line-height:1.15;letter-spacing:-.01em;text-shadow:0 3px 14px rgba(20,16,60,.45)}
+.vinh p{margin:6px 0 0;font-size:14.5px;line-height:1.4;text-shadow:0 2px 8px rgba(20,16,60,.6)}
+.vinh .a1{position:absolute;right:clamp(8px,5%,60px);bottom:6px;z-index:3;--h:clamp(142px,24vw,196px)}
+.vinh .a2{position:absolute;left:clamp(26px,30%,420px);bottom:11px;z-index:1;--h:62px;animation:boi 4.2s ease-in-out infinite}
+@keyframes boi{50%{transform:translate(12px,5px) rotate(3deg)}}
+.vinh .song{z-index:2}
+/* Thư viện giáo trình theo nghề */
+.lib{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));margin-top:12px}
+.libit{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.libit .o{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;color:#fff;text-align:center;font:800 22px/1 var(--zh);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.libit .o small{display:block;font:600 10.5px/1.1 var(--ui);margin-top:3px}
+.libit .chip{padding:1px 8px;font-size:11.5px;margin-left:6px;vertical-align:.1em}
+@media (max-width:600px){
+  .lobby .ab{--h:92px!important}.host .kqab{--h:96px!important}
+  .lobby{gap:12px}.lobby .batdau{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;width:100%}
+  .dau3 .btn{flex:1 1 40%;padding-left:8px;padding-right:8px;font-size:14.5px}.dau3 .btn.lg{flex:1 1 100%;font-size:19px}
+  .tabs{width:100%;flex-wrap:nowrap}.tabs button{flex:1 1 auto;justify-content:center;padding:9px 4px;font-size:13.5px}.tabs button .ic,.dau3 .btn:not(.lg) .ic{display:none}
+  .vinh .chu{max-width:68%}.vinh p{font-size:13.5px}
+}
+@media (max-width:600px) and (max-height:700px){.host .kqab{--h:70px!important}.lobby .ab{--h:70px!important}.host .podium{padding-top:0}}
+@media (max-height:700px) and (max-width:600px){.res{gap:7px}.res .ab{--h:122px!important}.joinf .ab{--h:92px!important}}
+@media (max-height:460px) and (orientation:landscape){.res .ab{--h:84px!important}.lobby .ab{--h:80px!important}.host .kqab{display:none}}
 </style>
 </head>
 <body>
@@ -385,7 +425,8 @@ const GT_MAU = [
 ];
 /* ---------- 1b. THƯ VIỆN GIÁO TRÌNH MẪU (13/12, Bảo "Có": bộ Nhà máy, Đối ngoại; "OK làm tiếp": bộ Phát âm cho người Việt, âm Hán Việt hv) ----------
    Chỉ bộ đã soát (soat: true) mới hiện cho mọi người, đúng như trang chủ ghi "bộ nào soát xong từng câu sẽ hiện".
-   Bảo soát ngay trong phần mềm bằng lop/?soat=1 (hiện cả bộ chờ soát, có nhãn). Soát xong: đổi soat thành true và thêm tên vào BO_DAT.
+   Từ 24/12 (Bảo: "Tự soát đi", CAP_NHAT_HIEN_HANH A12) Claude tự soát: python3 tools/test/lop-soat.py (pinyin, biến điệu, Hán Việt), node tools/test/lop-py.js.
+   Bộ chưa soát để soat:false, chỉ hiện khi mở lop/?soat=1. Soát xong thì đổi soat thành true.
    Câu và từ là kiến thức chung của nghề: không tên công ty, không tài liệu nội bộ. Pinyin đã đối chiếu từ điển (biến điệu 一/不 viết như sách dạy). */
 const GT_NGHE = [
   {id:"nen-phat-am", soat:true, ban:'2026-12-13', ten:"Phát âm cho người Việt · thanh điệu, bật hơi, vần khó", ngon_ngu:'zh', mau:0, mo_ta:"7 bài nền trước khi học từ: 4 thanh và thanh nhẹ, phụ âm bật hơi, phụ âm cong lưỡi, vần người Việt hay đọc sai, biến điệu, câu chào hằng ngày. Mỗi bài có ghi chú so với âm tiếng Việt và âm Hán Việt để dễ nhớ.", bai:[
@@ -404,7 +445,31 @@ const GT_NGHE = [
     {ten:"Câu chào hằng ngày", muc_tieu:"Chào, cảm ơn, xin lỗi, tạm biệt.", ghi_chu:"Chữ thứ hai của 谢谢 và 关系 đọc thanh nhẹ. 不客气 đọc bú kèqi vì 客 là thanh 4. 对不起 đọc duìbuqǐ, chữ 不 ở giữa đọc nhẹ.", tu:[{"han":"谢谢","py":"xièxie","nghia":"cảm ơn","hv":"tạ tạ"},{"han":"不客气","py":"bú kèqi","nghia":"không có gì","hv":"bất khách khí"},{"han":"对不起","py":"duìbuqǐ","nghia":"xin lỗi","hv":"đối bất khởi"},{"han":"没关系","py":"méi guānxi","nghia":"không sao","hv":"một quan hệ"},{"han":"再见","py":"zàijiàn","nghia":"tạm biệt","hv":"tái kiến"}],
      cau:[{"han":"谢谢你！","py":"Xièxie nǐ!","nghia":"Cảm ơn bạn!"},{"han":"对不起，我来晚了。","py":"Duìbuqǐ, wǒ lái wǎn le.","nghia":"Xin lỗi, tôi đến muộn."}]}
   ]},
-  {id:"nghe-nha-may", soat:false, ban:'2026-12-13', ten:"Tiếng Trung nhà máy · sản xuất, kiểm hàng", ngon_ngu:'zh', mau:2, mo_ta:"8 bài cho người làm dây chuyền, QC, kho ở nhà máy có đối tác Trung Quốc: giao ca, báo máy hỏng, kiểm hàng, 5S, an toàn, báo cáo. Bài 9 là từ ngành linh kiện điện tử (tuỳ chọn). Câu và từ chung của nghề, không gắn công ty nào.", bai:[
+  {id:"nghe-le-tan-20", soat:true, ban:"2026-12-25", ten:"Lễ tân khách sạn · 20 câu tại quầy", ngon_ngu:"zh", mau:0, mo_ta:"20 câu lễ tân dùng mỗi ca, chia 5 bài theo hành trình của khách: đón khách, nhận phòng, dịch vụ, xử lý yêu cầu, trả phòng. Kiểm đầu và cuối khoá: đọc tình huống, học viên nói câu tiếng Trung. Đạt khi nói đủ ý, đúng thanh, trong khoảng 5 giây; thiếu một trong ba thì ghi Chưa.", bai:[
+    {ten:"Đón khách", muc_tieu:"Câu 1–4: chào, hỏi đặt phòng, hỏi họ, xin khách chờ.", ghi_chu:"Tình huống: (1) khách bước vào sảnh; (2) khách tới quầy; (3) tìm tên trong danh sách đặt phòng; (4) bắt đầu làm thủ tục. Với khách dùng 您 nín, không dùng 你 nǐ. Xin khách chờ thì nói 请稍等 qǐng shāo děng; 等一下 děng yíxià là cách nói giữa bạn bè.", tu:[{"han":"客人","py":"kèrén","nghia":"khách","hv":"khách nhân"},{"han":"前台","py":"qiántái","nghia":"quầy lễ tân","hv":"tiền đài"},{"han":"预订","py":"yùdìng","nghia":"đặt trước","hv":"dự đính"},{"han":"稍等","py":"shāo děng","nghia":"chờ một chút","hv":"sảo đẳng"}],
+     cau:[{"han":"您好，欢迎光临！","py":"Nín hǎo, huānyíng guānglín!","nghia":"Xin chào, kính chào quý khách!"},{"han":"请问您有预订吗？","py":"Qǐngwèn nín yǒu yùdìng ma?","nghia":"Xin hỏi quý khách đã đặt phòng trước chưa?"},{"han":"请问您贵姓？","py":"Qǐngwèn nín guìxìng?","nghia":"Xin hỏi quý khách họ gì?"},{"han":"请稍等，我马上帮您办理入住。","py":"Qǐng shāo děng, wǒ mǎshàng bāng nín bànlǐ rùzhù.","nghia":"Xin chờ một chút, tôi làm thủ tục nhận phòng cho quý khách ngay."}]},
+    {ten:"Nhận phòng", muc_tieu:"Câu 5–8: xin hộ chiếu, mời ký tên, đưa thẻ phòng, chỉ thang máy.", ghi_chu:"Tình huống: (5) cần giấy tờ của khách; (6) khách điền phiếu xong; (7) đưa thẻ phòng; (8) khách có vali. 签字 qiānzì là ký tên. 那边 nàbiān (thanh 4) là bên kia; đọc thành 哪边 nǎbiān (thanh 3) là hỏi bên nào.", tu:[{"han":"护照","py":"hùzhào","nghia":"hộ chiếu","hv":"hộ chiếu"},{"han":"签字","py":"qiānzì","nghia":"ký tên","hv":"thiêm tự"},{"han":"房卡","py":"fángkǎ","nghia":"thẻ phòng"},{"han":"电梯","py":"diàntī","nghia":"thang máy","hv":"điện thê"},{"han":"行李","py":"xíngli","nghia":"hành lý","hv":"hành lý"}],
+     cau:[{"han":"请出示您的护照。","py":"Qǐng chūshì nín de hùzhào.","nghia":"Xin quý khách cho xem hộ chiếu."},{"han":"请在这里签字。","py":"Qǐng zài zhèlǐ qiānzì.","nghia":"Xin quý khách ký tên ở đây."},{"han":"这是您的房卡，房间在八楼。","py":"Zhè shì nín de fángkǎ, fángjiān zài bā lóu.","nghia":"Đây là thẻ phòng của quý khách, phòng ở tầng tám."},{"han":"电梯在那边，我帮您拿行李。","py":"Diàntī zài nàbiān, wǒ bāng nín ná xíngli.","nghia":"Thang máy ở bên kia, để tôi mang hành lý giúp quý khách."}]},
+    {ten:"Dịch vụ", muc_tieu:"Câu 9–12: báo giờ ăn sáng, mật khẩu WiFi, gọi taxi, số máy lễ tân.", ghi_chu:"Tình huống: (9) khách hỏi bữa sáng; (10) khách hỏi WiFi; (11) khách chuẩn bị ra ngoài; (12) khách sắp lên phòng. Số 7 đọc 七 qī, thanh 1, cao và ngang. Tầng hai là 二楼 èr lóu, còn hai giờ là 两点 liǎng diǎn.", tu:[{"han":"早餐","py":"zǎocān","nghia":"bữa sáng","hv":"tảo xan"},{"han":"餐厅","py":"cāntīng","nghia":"nhà hàng, phòng ăn","hv":"xan sảnh"},{"han":"密码","py":"mìmǎ","nghia":"mật khẩu","hv":"mật mã"},{"han":"出租车","py":"chūzūchē","nghia":"taxi","hv":"xuất tô xa"},{"han":"需要","py":"xūyào","nghia":"cần","hv":"nhu yếu"}],
+     cau:[{"han":"早餐从七点到十点，在二楼餐厅。","py":"Zǎocān cóng qī diǎn dào shí diǎn, zài èr lóu cāntīng.","nghia":"Bữa sáng từ 7 giờ đến 10 giờ, ở nhà hàng tầng hai."},{"han":"WiFi密码在房卡上。","py":"WiFi mìmǎ zài fángkǎ shàng.","nghia":"Mật khẩu WiFi ở trên thẻ phòng."},{"han":"需要帮您叫出租车吗？","py":"Xūyào bāng nín jiào chūzūchē ma?","nghia":"Quý khách có cần tôi gọi taxi giúp không?"},{"han":"有什么需要，请打前台电话。","py":"Yǒu shénme xūyào, qǐng dǎ qiántái diànhuà.","nghia":"Quý khách cần gì xin gọi điện cho lễ tân."}]},
+    {ten:"Xử lý yêu cầu", muc_tieu:"Câu 13–16: xin lỗi vì chờ lâu, báo sửa điều hoà, đổi phòng, báo hết phòng.", ghi_chu:"Tình huống: (13) quầy đông, khách đứng chờ; (14) khách báo điều hoà hỏng; (15) phòng chưa sửa được; (16) khách hỏi thêm phòng mà đã kín. Tránh trả lời cụt 不行 bù xíng (không được); nói lý do hoặc đưa cách giải quyết.", tu:[{"han":"空调","py":"kōngtiáo","nghia":"điều hoà","hv":"không điều"},{"han":"毛巾","py":"máojīn","nghia":"khăn mặt, khăn tắm","hv":"mao cân"},{"han":"换","py":"huàn","nghia":"đổi","hv":"hoán"},{"han":"修","py":"xiū","nghia":"sửa","hv":"tu"},{"han":"满","py":"mǎn","nghia":"đầy, kín","hv":"mãn"}],
+     cau:[{"han":"不好意思，让您久等了。","py":"Bù hǎoyìsi, ràng nín jiǔ děng le.","nghia":"Xin lỗi, để quý khách phải chờ lâu."},{"han":"空调坏了吗？我马上叫人去修。","py":"Kōngtiáo huài le ma? Wǒ mǎshàng jiào rén qù xiū.","nghia":"Điều hoà bị hỏng ạ? Tôi gọi người lên sửa ngay."},{"han":"我帮您换一个房间。","py":"Wǒ bāng nín huàn yí ge fángjiān.","nghia":"Tôi đổi phòng khác cho quý khách."},{"han":"对不起，今天房间满了。","py":"Duìbuqǐ, jīntiān fángjiān mǎn le.","nghia":"Xin lỗi, hôm nay kín phòng rồi ạ."}]},
+    {ten:"Trả phòng", muc_tieu:"Câu 17–20: nhận lại thẻ phòng, cho trả phòng muộn, hỏi cách thanh toán, tiễn khách.", ghi_chu:"Tình huống: (17) khách kéo vali tới quầy; (18) khách xin trả phòng muộn; (19) khách thanh toán; (20) khách ra về. 可以 đọc kéyǐ, 两点 đọc liáng diǎn, vì hai thanh 3 đi liền thì chữ trước đọc thành thanh 2. 还是 trong câu hỏi lựa chọn là háishi (hay là).", tu:[{"han":"退房","py":"tuìfáng","nghia":"trả phòng","hv":"thoái phòng"},{"han":"押金","py":"yājīn","nghia":"tiền đặt cọc","hv":"áp kim"},{"han":"发票","py":"fāpiào","nghia":"hoá đơn","hv":"phát phiếu"},{"han":"现金","py":"xiànjīn","nghia":"tiền mặt","hv":"hiện kim"},{"han":"下午","py":"xiàwǔ","nghia":"buổi chiều","hv":"hạ ngọ"}],
+     cau:[{"han":"您要退房吗？请给我房卡。","py":"Nín yào tuìfáng ma? Qǐng gěi wǒ fángkǎ.","nghia":"Quý khách trả phòng ạ? Xin cho tôi nhận lại thẻ phòng."},{"han":"可以，最晚到下午两点。","py":"Kěyǐ, zuì wǎn dào xiàwǔ liǎng diǎn.","nghia":"Được ạ, muộn nhất tới 2 giờ chiều."},{"han":"您刷卡还是付现金？","py":"Nín shuākǎ háishi fù xiànjīn?","nghia":"Quý khách quẹt thẻ hay trả tiền mặt?"},{"han":"谢谢您，欢迎下次再来！","py":"Xièxie nín, huānyíng xià cì zài lái!","nghia":"Cảm ơn quý khách, hẹn đón quý khách lần sau!"}]}
+  ]},
+  {id:"tet-2027", soat:true, ban:"2026-12-25", ten:"Tết · 元旦 Yuándàn và 春节 Chūnjié", ngon_ngu:"zh", mau:4, mo_ta:"5 bài cho dịp 01/01 (Tết Dương lịch) và 06/02/2027 (mùng Một Tết Nguyên đán): từ về hai cái Tết, lời chúc, món ăn, đón khách Trung Quốc ngày Tết.", bai:[
+    {ten:"元旦 Yuándàn · Tết Dương lịch", muc_tieu:"Chúc năm mới ngày 01/01, rủ xem pháo hoa.", ghi_chu:"Dễ nhầm: 元旦 Yuándàn có âm Hán Việt là “nguyên đán” nhưng trong tiếng Trung là ngày 01/01 Dương lịch. Tết Nguyên đán của người Việt là 春节 Chūnjié. 新年快乐 xīnnián kuàilè dùng được cho cả hai dịp.", tu:[{"han":"元旦","py":"Yuándàn","nghia":"Tết Dương lịch (01/01)","hv":"nguyên đán"},{"han":"新年","py":"xīnnián","nghia":"năm mới","hv":"tân niên"},{"han":"跨年","py":"kuànián","nghia":"đón giao thừa sang năm mới","hv":"khoá niên"},{"han":"放假","py":"fàngjià","nghia":"nghỉ lễ","hv":"phóng giả"},{"han":"烟花","py":"yānhuā","nghia":"pháo hoa","hv":"yên hoa"}],
+     cau:[{"han":"新年快乐！","py":"Xīnnián kuàilè!","nghia":"Chúc mừng năm mới!"},{"han":"元旦我们放假一天。","py":"Yuándàn wǒmen fàngjià yì tiān.","nghia":"Tết Dương lịch chúng tôi nghỉ một ngày."},{"han":"今晚一起看烟花吧！","py":"Jīnwǎn yìqǐ kàn yānhuā ba!","nghia":"Tối nay cùng xem pháo hoa nhé!"},{"han":"祝您在下龙玩得开心！","py":"Zhù nín zài Xiàlóng wán de kāixīn!","nghia":"Chúc quý khách chơi ở Hạ Long thật vui!"}]},
+    {ten:"春节 Chūnjié · Tết Nguyên đán", muc_tieu:"Từ chính của ngày Tết, câu chúc Tết.", ghi_chu:"春节快乐 Chūnjié kuàilè chỉ dùng dịp Tết Nguyên đán. 恭喜发财 gōngxǐ fācái là lời chúc phát tài, hay nói khi gặp nhau đầu năm và khi nhận 红包 hóngbāo (lì xì).", tu:[{"han":"春节","py":"Chūnjié","nghia":"Tết Nguyên đán","hv":"xuân tiết"},{"han":"除夕","py":"chúxī","nghia":"đêm 30 Tết","hv":"trừ tịch"},{"han":"拜年","py":"bàinián","nghia":"đi chúc Tết","hv":"bái niên"},{"han":"红包","py":"hóngbāo","nghia":"lì xì","hv":"hồng bao"},{"han":"团圆","py":"tuányuán","nghia":"đoàn viên, sum họp","hv":"đoàn viên"}],
+     cau:[{"han":"春节快乐！","py":"Chūnjié kuàilè!","nghia":"Chúc Tết Nguyên đán vui vẻ!"},{"han":"给您拜年了！","py":"Gěi nín bàinián le!","nghia":"Xin chúc Tết quý vị!"},{"han":"恭喜发财！","py":"Gōngxǐ fācái!","nghia":"Chúc phát tài!"},{"han":"祝您全家团圆！","py":"Zhù nín quánjiā tuányuán!","nghia":"Chúc cả nhà đoàn viên!"}]},
+    {ten:"Lời chúc", muc_tieu:"Bốn lời chúc dùng cho khách, đồng nghiệp, người lớn tuổi.", ghi_chu:"Mẫu câu: 祝您 zhù nín + điều muốn chúc. 岁岁平安 suìsuì píng'ān còn được nói khi lỡ làm vỡ đồ ngày Tết, vì 碎 suì (vỡ) đồng âm với 岁 suì (tuổi, năm).", tu:[{"han":"身体","py":"shēntǐ","nghia":"sức khoẻ, cơ thể","hv":"thân thể"},{"han":"健康","py":"jiànkāng","nghia":"khoẻ mạnh","hv":"kiện khang"},{"han":"平安","py":"píng'ān","nghia":"bình an","hv":"bình an"},{"han":"幸福","py":"xìngfú","nghia":"hạnh phúc","hv":"hạnh phúc"},{"han":"顺利","py":"shùnlì","nghia":"thuận lợi","hv":"thuận lợi"}],
+     cau:[{"han":"祝您身体健康！","py":"Zhù nín shēntǐ jiànkāng!","nghia":"Chúc quý vị dồi dào sức khoẻ!"},{"han":"祝您万事如意！","py":"Zhù nín wànshì rúyì!","nghia":"Chúc quý vị vạn sự như ý!"},{"han":"祝您工作顺利！","py":"Zhù nín gōngzuò shùnlì!","nghia":"Chúc quý vị công việc thuận lợi!"},{"han":"岁岁平安！","py":"Suìsuì píng'ān!","nghia":"Năm nào cũng bình an!"}]},
+    {ten:"Món ăn, phong tục", muc_tieu:"Kể chuyện ăn Tết ở Việt Nam và Trung Quốc.", ghi_chu:"Người Trung Quốc gọi bánh chưng Việt Nam là 粽子 zòngzi (cùng họ bánh gói lá), nhưng họ ăn 粽子 vào Tết Đoan Ngọ. Dịp Tết, miền Bắc Trung Quốc ăn 饺子 jiǎozi (sủi cảo).", tu:[{"han":"粽子","py":"zòngzi","nghia":"bánh chưng, bánh ú","hv":"tống tử"},{"han":"饺子","py":"jiǎozi","nghia":"sủi cảo","hv":"giảo tử"},{"han":"年夜饭","py":"niányèfàn","nghia":"bữa cơm tất niên","hv":"niên dạ phạn"},{"han":"春联","py":"chūnlián","nghia":"câu đối Tết","hv":"xuân liên"},{"han":"桃花","py":"táohuā","nghia":"hoa đào","hv":"đào hoa"}],
+     cau:[{"han":"越南人过年吃粽子。","py":"Yuènán rén guònián chī zòngzi.","nghia":"Người Việt Nam ăn Tết có bánh chưng."},{"han":"中国北方人过年吃饺子。","py":"Zhōngguó běifāng rén guònián chī jiǎozi.","nghia":"Người miền Bắc Trung Quốc ăn sủi cảo dịp Tết."},{"han":"我们一起吃年夜饭吧！","py":"Wǒmen yìqǐ chī niányèfàn ba!","nghia":"Chúng ta cùng ăn bữa cơm tất niên nhé!"},{"han":"门上贴着春联。","py":"Mén shàng tiēzhe chūnlián.","nghia":"Trên cửa có dán câu đối Tết."}]},
+    {ten:"Đón khách ngày Tết", muc_tieu:"Báo giờ mở cửa dịp Tết, tặng quà nhỏ, chào tạm biệt cuối năm.", ghi_chu:"营业 yíngyè là mở cửa buôn bán; 开门 kāimén là mở cửa nói chung. 明年见 míngnián jiàn (hẹn gặp năm sau) là câu chào vui mấy ngày cuối năm.", tu:[{"han":"营业","py":"yíngyè","nghia":"mở cửa buôn bán","hv":"doanh nghiệp"},{"han":"开门","py":"kāimén","nghia":"mở cửa","hv":"khai môn"},{"han":"关门","py":"guānmén","nghia":"đóng cửa","hv":"quan môn"},{"han":"礼物","py":"lǐwù","nghia":"quà","hv":"lễ vật"},{"han":"热闹","py":"rènao","nghia":"đông vui, náo nhiệt","hv":"nhiệt náo"}],
+     cau:[{"han":"春节期间我们正常营业。","py":"Chūnjié qījiān wǒmen zhèngcháng yíngyè.","nghia":"Dịp Tết chúng tôi vẫn mở cửa bình thường."},{"han":"这是给您的新年小礼物。","py":"Zhè shì gěi nín de xīnnián xiǎo lǐwù.","nghia":"Đây là món quà năm mới nhỏ tặng quý khách."},{"han":"春节的夜市很热闹。","py":"Chūnjié de yèshì hěn rènao.","nghia":"Chợ đêm dịp Tết rất đông vui."},{"han":"明年见！","py":"Míngnián jiàn!","nghia":"Hẹn gặp năm sau!"}]}
+  ]},
+  {id:"nghe-nha-may", soat:true, ban:'2026-12-13', ten:"Tiếng Trung nhà máy · sản xuất, kiểm hàng", ngon_ngu:'zh', mau:2, mo_ta:"8 bài cho người làm dây chuyền, QC, kho ở nhà máy có đối tác Trung Quốc: giao ca, báo máy hỏng, kiểm hàng, 5S, an toàn, báo cáo. Bài 9 là từ ngành linh kiện điện tử (tuỳ chọn). Câu và từ chung của nghề, không gắn công ty nào.", bai:[
     {ten:"Chào hỏi, bộ phận", muc_tieu:"Giới thiệu tên, bộ phận, hỏi đồng nghiệp làm ở đâu.", tu:[{"han":"部门","py":"bùmén","nghia":"bộ phận","hv":"bộ môn"},{"han":"车间","py":"chējiān","nghia":"phân xưởng","hv":"xa gian"},{"han":"主管","py":"zhǔguǎn","nghia":"quản lý trực tiếp","hv":"chủ quản"},{"han":"同事","py":"tóngshì","nghia":"đồng nghiệp","hv":"đồng sự"},{"han":"质量","py":"zhìliàng","nghia":"chất lượng","hv":"chất lượng"}],
      cau:[{"han":"我是质量部的小兰。","py":"Wǒ shì zhìliàng bù de Xiǎo Lán.","nghia":"Tôi là Lan ở bộ phận chất lượng."},{"han":"你在哪个部门？","py":"Nǐ zài nǎge bùmén?","nghia":"Bạn làm ở bộ phận nào?"},{"han":"我是新来的，请多关照。","py":"Wǒ shì xīn lái de, qǐng duō guānzhào.","nghia":"Tôi là người mới, mong được giúp đỡ."}]},
     {ten:"Ca làm, giao ca", muc_tieu:"Nói ca làm, tăng ca, giao ca.", tu:[{"han":"白班","py":"báibān","nghia":"ca ngày","hv":"bạch ban"},{"han":"夜班","py":"yèbān","nghia":"ca đêm","hv":"dạ ban"},{"han":"加班","py":"jiābān","nghia":"tăng ca","hv":"gia ban"},{"han":"交接班","py":"jiāojiēbān","nghia":"giao ca","hv":"giao tiếp ban"},{"han":"打卡","py":"dǎkǎ","nghia":"chấm công"}],
@@ -424,7 +489,7 @@ const GT_NGHE = [
     {ten:"Từ ngành linh kiện điện tử (tuỳ chọn)", muc_tieu:"Từ chung của nhà máy tụ điện, pin; đo và báo lỗi linh kiện.", tu:[{"han":"电容","py":"diànróng","nghia":"tụ điện","hv":"điện dung"},{"han":"超级电容","py":"chāojí diànróng","nghia":"siêu tụ điện","hv":"siêu cấp điện dung"},{"han":"电池","py":"diànchí","nghia":"pin","hv":"điện trì"},{"han":"电压","py":"diànyā","nghia":"điện áp","hv":"điện áp"},{"han":"电阻","py":"diànzǔ","nghia":"điện trở","hv":"điện trở"}],
      cau:[{"han":"请测一下电压。","py":"Qǐng cè yíxià diànyā.","nghia":"Xin đo điện áp."},{"han":"这个电容漏液了。","py":"Zhège diànróng lòuyè le.","nghia":"Tụ điện này bị rò dung dịch."}]}
   ]},
-  {id:"nghe-doi-ngoai", soat:false, ban:'2026-12-13', ten:"Tiếng Trung đối ngoại · đón đoàn", ngon_ngu:'zh', mau:4, mo_ta:"8 bài cho người đón và làm việc với đoàn khách Trung Quốc ở doanh nghiệp, cơ quan: xưng hô, lịch trình, đón đoàn, lễ đón, toạ đàm, tiệc, tham quan, tiễn khách. Chỉ nghi thức và câu giao tiếp chung, không bàn chính trị.", bai:[
+  {id:"nghe-doi-ngoai", soat:true, ban:'2026-12-13', ten:"Tiếng Trung đối ngoại · đón đoàn", ngon_ngu:'zh', mau:4, mo_ta:"8 bài cho người đón và làm việc với đoàn khách Trung Quốc ở doanh nghiệp, cơ quan: xưng hô, lịch trình, đón đoàn, lễ đón, toạ đàm, tiệc, tham quan, tiễn khách. Chỉ nghi thức và câu giao tiếp chung, không bàn chính trị.", bai:[
     {ten:"Chào hỏi, xưng hô", muc_tieu:"Chào trang trọng, hỏi quý danh, làm quen.", tu:[{"han":"领导","py":"lǐngdǎo","nghia":"lãnh đạo","hv":"lãnh đạo"},{"han":"各位","py":"gèwèi","nghia":"quý vị","hv":"các vị"},{"han":"先生","py":"xiānsheng","nghia":"ông, ngài","hv":"tiên sinh"},{"han":"女士","py":"nǚshì","nghia":"bà, quý bà","hv":"nữ sĩ"},{"han":"贵姓","py":"guìxìng","nghia":"quý danh (họ)","hv":"quý tính"}],
      cau:[{"han":"各位领导，大家好！","py":"Gèwèi lǐngdǎo, dàjiā hǎo!","nghia":"Kính chào quý vị lãnh đạo!"},{"han":"请问您贵姓？","py":"Qǐngwèn nín guìxìng?","nghia":"Xin hỏi quý danh của ngài?"},{"han":"很高兴认识您。","py":"Hěn gāoxìng rènshi nín.","nghia":"Rất vui được làm quen với ngài."}]},
     {ten:"Lịch trình", muc_tieu:"Đọc lịch trình, báo giờ xuất phát, báo thay đổi.", tu:[{"han":"日程","py":"rìchéng","nghia":"lịch trình","hv":"nhật trình"},{"han":"安排","py":"ānpái","nghia":"sắp xếp","hv":"an bài"},{"han":"出发","py":"chūfā","nghia":"xuất phát","hv":"xuất phát"},{"han":"变化","py":"biànhuà","nghia":"thay đổi","hv":"biến hoá"},{"han":"通知","py":"tōngzhī","nghia":"thông báo","hv":"thông tri"}],
@@ -443,6 +508,8 @@ const GT_NGHE = [
      cau:[{"han":"感谢各位的到来。","py":"Gǎnxiè gèwèi de dàolái.","nghia":"Cảm ơn quý vị đã đến."},{"han":"祝各位一路平安！","py":"Zhù gèwèi yílù píng'ān!","nghia":"Chúc quý vị thượng lộ bình an!"},{"han":"祝合作顺利！","py":"Zhù hézuò shùnlì!","nghia":"Chúc hợp tác thuận lợi!"}]}
   ]}
 ];
+// Chữ trên ô màu của thư viện: chữ Hán, pinyin, nghĩa (nghĩa hiện khi rê chuột).
+const LIB_CHU = {'nen-phat-am': ['音', 'yīn', 'âm'], 'nghe-le-tan-20': ['店', 'diàn', 'khách sạn, cửa hàng'], 'tet-2027': ['春', 'chūn', 'mùa xuân'], 'nghe-nha-may': ['厂', 'chǎng', 'nhà máy'], 'nghe-doi-ngoai': ['宾', 'bīn', 'khách quý']};
 const SOAT = /[?&]soat=1(&|$)/.test(location.search);
 // Dạy qua TikTok LIVE: lop/?live=1 ẩn mã QR (TikTok hạ tiếp cận LIVE có QR), chỉ hiện PIN to + địa chỉ để đọc.
 const LIVE = /[?&]live=1(&|$)/.test(location.search);
@@ -708,7 +775,7 @@ const Voice = {
   pick(lang) {
     if (!this.ok) return null;
     const vs = speechSynthesis.getVoices() || [], l = lang.toLowerCase(), pre = l.split('-')[0];
-    return vs.find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === l) || vs.find(v => v.lang && v.lang.toLowerCase().startsWith(pre)) || null;
+    return vs.find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === l) || vs.find(v => v.lang && v.lang.toLowerCase().startsWith(pre) && !(pre === 'zh' && /hk|yue|mo\b/i.test(v.lang))) || null;   // zh-HK là tiếng Quảng Đông, không dùng để đọc mẫu
   },
   say(text, nn) {
     if (!this.ok || !text) return false;
@@ -837,10 +904,29 @@ const Store = {
     if (ch) this.save();
   },
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.d)); return true; } catch (e) { toast('Không lưu được: bộ nhớ trình duyệt đầy hoặc đang ẩn danh.'); return false; } },
+  // Tab khác của cùng trình duyệt vừa lưu (vd. tab này soạn bài, tab kia chạy phòng): nhận bản mới, để lần lưu sau của tab này không ghi đè mất.
+  nhan(raw) {
+    let d = null; try { d = JSON.parse(raw); } catch (e) {} if (!d || typeof d !== 'object') return;
+    const gop = (cu, moi, f) => (Array.isArray(moi) ? moi : []).map(n => { const o = cu.find(x => x.id === n.id); if (!o) return n; f(o, n); return o; });
+    this.d.sets = gop(this.d.sets, d.sets, (o, n) => Object.assign(o, n));
+    this.d.phien = gop(this.d.phien, d.phien, () => {});
+    this.d.gts = gop(this.d.gts, (Array.isArray(d.gts) ? d.gts : []).map(g => normGt(g, true)), (o, n) => { if (n.sua_luc > o.sua_luc && location.hash !== '#gt-sua/' + o.id) Object.assign(o, n); else o.dong_bo = Math.max(o.dong_bo || 0, n.dong_bo || 0); });
+    if (d.tk && typeof d.tk === 'object') this.d.tk = d.tk;
+  },
   set(id) { return id === 'tam' ? this.d.tam : this.d.sets.find(s => s.id === id); },
   phien(id) { return this.d.phien.find(p => p.id === id); },
   gt(id) { return this.d.gts.find(g => g.id === id); }
 };
+
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) Store.nhan(e.newValue); });
+/* Đang gõ dở thì lần lưu chờ vài trăm mili giây; tắt trang, chuyển ứng dụng hay sang màn khác thì lưu ngay. */
+const Cho = {
+  t: 0, f: null,
+  hen(f, ms) { clearTimeout(this.t); this.f = f; this.t = setTimeout(() => this.ngay(), ms); },
+  ngay() { clearTimeout(this.t); const f = this.f; this.f = null; if (f) f(); }
+};
+addEventListener('pagehide', () => Cho.ngay());
+document.addEventListener('visibilitychange', () => { if (document.hidden) Cho.ngay(); });
 
 /* ---------- 9. MÁY CHỦ: tài khoản giáo viên, đồng bộ giáo trình, thống kê ---------- */
 const DIEU_KHOAN = [
@@ -867,14 +953,17 @@ const Cloud = {
   async register(ten) { const j = await this.api('/api/gv', {method: 'POST', body: {ten, dong_y: true}}); this.setMe({id: j.id, token: j.token, ten: j.ten, dk: j.dieu_khoan, luc: Date.now()}); this.status('ok'); return j; },
   push(g) { if (!this.ok() || !g) return; this.q.add(g.id); clearTimeout(this.t); this.status('dang'); this.t = setTimeout(() => this.flush(), 2500); },
   async flush() {
-    clearTimeout(this.t); const ids = [...this.q]; this.q.clear(); if (!ids.length) return;
+    clearTimeout(this.t); const ids = [...this.q]; let hong = 0; this.q.clear(); if (!ids.length) return true;
     for (const id of ids) {
       const g = Store.gt(id); if (!g) continue;
       try { await this.api('/api/giao-trinh/' + id, {method: 'PUT', body: {du_lieu: g}}); g.dong_bo = Date.now(); Store.save(); this.status('ok'); }
-      catch (e) { if (e.status === 401) { this.setMe(null); } this.status('loi', e.message); }
+      catch (e) { hong++; if (e.status === 401) this.setMe(null); else if (!e.status || e.status >= 500) this.q.add(id); this.status('loi', e.message); }
     }
+    if (this.q.size) { clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 30000); }   // mất mạng / máy chủ bận: thử lại, hoặc ngay khi có mạng
+    else if (!hong && this.st.s === 'dang') this.status('ok');   // giáo trình đang chờ lưu đã bị xoá
+    return !hong;
   },
-  async pushAll() { Store.d.gts.forEach(g => this.q.add(g.id)); await this.flush(); },
+  async pushAll() { Store.d.gts.forEach(g => this.q.add(g.id)); return this.flush(); },
   async pull() {
     const r = await this.api('/api/giao-trinh'); let n = 0;
     for (const x of r.ds || []) {
@@ -940,6 +1029,7 @@ function prepQuestions(set) {
   return out;
 }
 const showPyDuring = q => !!(q.han && q.pinyin && q.loai === 'chon');
+const docLoDapAn = q => q.loai === 'chon' && !!q.doc.trim() && q.doc.trim() === q.dap_an[q.dung].trim();   // câu "nghĩa → chữ Hán": đọc mẫu chính là đọc đáp án
 
 /* ---------- 11. TỰ SINH CÂU HỎI TỪ GIÁO TRÌNH ----------
    Mỗi từ / mẫu câu sinh nhiều kiểu câu; đáp án nhiễu lấy từ chính giáo trình (ưu tiên cùng bài).
@@ -954,10 +1044,26 @@ function gtBank(g, opt) {
   opt = opt || {}; const sel = opt.bai ? new Set(opt.bai) : null, kinds = new Set(opt.kieu || Object.keys(KIEU)), nn = g.ngon_ngu;
   const {words, sents} = gtPools(g), out = [];
   const lang = nn === 'zh' ? 'tiếng Trung' : nn === 'en' ? 'tiếng Anh' : '';
-  const dis = (pool, it, f) => {
-    const seen = new Set([it[f].trim().toLowerCase()]), same = [], rest = [];
-    shuffle(pool.slice()).forEach(x => { if (x.id !== it.id) (x.bai === it.bai ? same : rest).push(x); });
-    const r = []; for (const x of same.concat(rest)) { const v = x[f].trim().toLowerCase(); if (v && !seen.has(v)) { seen.add(v); r.push(x); } if (r.length === 3) break; }
+  // Đáp án nhiễu không được cũng đúng: bỏ mục trùng chữ, trùng nghĩa; câu nghe bỏ cả mục đồng âm (他 / 她 đều đọc tā).
+  const key = v => String(v || '').trim().toLowerCase(), am = v => key(v).replace(/[\s'’.,!?。，！？]/g, '');
+  // Rút ngẫu nhiên từng mục, đủ 3 thì dừng (trước đây xáo cả kho cho mỗi từ: giáo trình 600 từ gõ 1 phím chờ hơn 2 giây).
+  const nhom = new Map();
+  for (const pool of [words, sents]) for (const x of pool) {
+    x._ = {han: key(x.han), nghia: key(x.nghia), am: am(x.py)};
+    const n = (pool === words ? 'w' : 's') + x.bai; if (!nhom.has(n)) nhom.set(n, []); nhom.get(n).push(x);
+  }
+  const caTu = words.slice(), caCau = sents.slice();
+  const dis = (pool, it, f, nghe) => {
+    const tu = pool === words, seen = new Set([it._[f]]), r = [];
+    const trung = x => x.id === it.id || x._.han === it._.han || x._.nghia === it._.nghia || (nghe && it._.am && x._.am === it._.am);
+    const rut = (ds, boBai) => {
+      for (let i = 0; i < ds.length && r.length < 3; i++) {
+        const j = i + Math.floor(Math.random() * (ds.length - i)), x = ds[j]; ds[j] = ds[i]; ds[i] = x;
+        if ((boBai && x.bai === it.bai) || trung(x)) continue;
+        const v = x._[f]; if (v && !seen.has(v)) { seen.add(v); r.push(x); }
+      }
+    };
+    rut(nhom.get((tu ? 'w' : 's') + it.bai)); if (r.length < 3) rut(tu ? caTu : caCau, true);
     return r;
   };
   const gt = it => it.han + (it.py ? ' (' + it.py + ')' : '') + ' – ' + it.nghia;
@@ -966,7 +1072,10 @@ function gtBank(g, opt) {
     const dn = dis(words, w, 'nghia');
     if (dn.length === 3) {
       if (kinds.has('nghia')) out.push({k: `${g.id}:${w.id}:nghia`, kieu: 'nghia', item: w, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: 'Từ này nghĩa là gì?', han: w.han, pinyin: w.py, dap_an: [w.nghia, ...dn.map(x => x.nghia)], dung: 0, giai_thich: gt(w), doc: w.han}});
-      if (kinds.has('nghe')) out.push({k: `${g.id}:${w.id}:nghe`, kieu: 'nghe', item: w, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe và chọn nghĩa đúng.', han: w.han, pinyin: w.py, dap_an: [w.nghia, ...dn.map(x => x.nghia)], dung: 0, giai_thich: gt(w), doc: w.han}});
+    }
+    const da = kinds.has('nghe') ? dis(words, w, 'nghia', true) : [];
+    if (da.length === 3) {
+      out.push({k: `${g.id}:${w.id}:nghe`, kieu: 'nghe', item: w, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe và chọn nghĩa đúng.', han: w.han, pinyin: w.py, dap_an: [w.nghia, ...da.map(x => x.nghia)], dung: 0, giai_thich: gt(w), doc: w.han}});
     }
     const dh = dis(words, w, 'han');
     if (kinds.has('viet') && dh.length === 3) out.push({k: `${g.id}:${w.id}:viet`, kieu: 'viet', item: w, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: `“${w.nghia}” ${lang} là gì?`, han: '', pinyin: w.py, dap_an: [w.han, ...dh.map(x => x.han)], dap_an_py: nn === 'zh' ? [w.py, ...dh.map(x => x.py)] : [], dung: 0, giai_thich: gt(w), doc: w.han}});
@@ -974,9 +1083,9 @@ function gtBank(g, opt) {
   }
   for (const s of sents) {
     if (sel && !sel.has(s.bai)) continue;
-    const ds = dis(sents, s, 'nghia'); if (ds.length < 3) continue;
-    if (kinds.has('cau')) out.push({k: `${g.id}:${s.id}:cau`, kieu: 'cau', item: s, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: 'Câu này nghĩa là gì?', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...ds.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
-    if (kinds.has('nghe')) out.push({k: `${g.id}:${s.id}:nghec`, kieu: 'nghe', item: s, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe câu và chọn nghĩa đúng.', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...ds.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
+    const ds = dis(sents, s, 'nghia'), da = kinds.has('nghe') ? dis(sents, s, 'nghia', true) : [];
+    if (kinds.has('cau') && ds.length === 3) out.push({k: `${g.id}:${s.id}:cau`, kieu: 'cau', item: s, q: {loai: 'chon', ngon_ngu: nn, cau_hoi: 'Câu này nghĩa là gì?', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...ds.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
+    if (da.length === 3) out.push({k: `${g.id}:${s.id}:nghec`, kieu: 'nghe', item: s, q: {loai: 'nghe', ngon_ngu: nn, cau_hoi: 'Nghe câu và chọn nghĩa đúng.', han: s.han, pinyin: s.py, dap_an: [s.nghia, ...da.map(x => x.nghia)], dung: 0, giai_thich: gt(s), doc: s.han}});
   }
   return out;
 }
@@ -1022,19 +1131,52 @@ function openNet(pin, onMsg, o) {
     addEventListener('storage', fn);
     return {mode: 'mot_may', send: m => lsSet(k, JSON.stringify({m, r: Math.random()})), close: () => removeEventListener('storage', fn)};
   }
-  let ws = null, closed = false, tries = 0, pingT = 0; const queue = [];
+  let ws = null, closed = false, tries = 0, pingT = 0, laiT = 0, doT = 0, nhan = 0; const queue = [], PING = '{"t":"ping"}';
   const url = SERVER.replace(/^http/, 'ws') + '/ws/' + pin + '?vai=' + (o.vai === 'gv' ? 'gv&khoa=' + o.khoa + '&may=' + mayGv() : 'hs');
   function open() {
-    try { ws = new WebSocket(url); } catch (e) { return later(); }
-    ws.onopen = () => { tries = 0; onState('mo'); queue.splice(0).forEach(m => { try { ws.send(m); } catch (e) {} }); clearInterval(pingT); pingT = setInterval(() => { try { if (ws.readyState === 1) ws.send('{"t":"ping"}'); } catch (e) {} }, 25000); };
-    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m && m.t !== 'pong') onMsg(m); };
-    ws.onclose = () => { clearInterval(pingT); if (!closed) { onState('mat'); later(); } };
-    ws.onerror = () => {};
+    clearTimeout(laiT);
+    let w; try { w = ws = new WebSocket(url); } catch (e) { return later(); }
+    w.onopen = () => { if (w !== ws) return; tries = 0; onState('mo'); queue.splice(0).forEach(m => { try { w.send(m); } catch (e) {} }); clearInterval(pingT); pingT = setInterval(() => doNoi(10000), 25000); };
+    w.onmessage = e => { if (w !== ws) return; nhan++; let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m && m.t !== 'pong') onMsg(m); };
+    w.onclose = () => { if (w !== ws) return; clearInterval(pingT); clearTimeout(doT); if (!closed) { onState('mat'); later(); } };
+    w.onerror = () => {};
   }
-  function later() { const d = Math.min(8000, 400 * Math.pow(2, tries++)) + Math.random() * 300; setTimeout(() => { if (!closed) open(); }, d); }
+  function later() { const d = Math.min(8000, 400 * Math.pow(2, tries++)) + Math.random() * 300; clearTimeout(laiT); laiT = setTimeout(() => { if (!closed) open(); }, d); }
+  // Đổi wifi sang 4G hoặc khoá máy: kết nối cũ có thể chết mà trình duyệt chưa báo. Hỏi máy chủ, quá hạn không trả lời thì nối mới.
+  function doNoi(cho) {
+    if (closed || !ws || ws.readyState !== 1) return;
+    const n0 = nhan; try { ws.send(PING); } catch (e) {}
+    clearTimeout(doT); doT = setTimeout(() => {
+      if (closed || nhan !== n0 || ws.readyState !== 1) return;
+      const cu = ws; ws = null; clearInterval(pingT); try { cu.close(); } catch (e) {} onState('mat'); if (!closed) open();
+    }, cho);
+  }
+  const thucDay = () => {
+    if (closed || document.hidden) return;
+    if (!ws || ws.readyState === 3) { tries = 0; open(); } else doNoi(4000);   // mở lại máy / có mạng lại: nối ngay, không chờ hết giờ lùi
+  };
+  addEventListener('online', thucDay); document.addEventListener('visibilitychange', thucDay);
   open();
   return {mode: 'may_chu', send: m => { const s = JSON.stringify(m); if (ws && ws.readyState === 1) { try { ws.send(s); } catch (e) {} } else if (queue.length < 60) queue.push(s); },
-    close: () => { closed = true; clearInterval(pingT); try { ws && ws.close(1000); } catch (e) {} }};
+    close: () => { closed = true; clearInterval(pingT); clearTimeout(laiT); clearTimeout(doT); removeEventListener('online', thucDay); document.removeEventListener('visibilitychange', thucDay); try { ws && ws.close(1000); } catch (e) {} }};
+}
+
+/* ---------- 12b. Ā BǍO ----------
+   Dáng: chao (vẫy tay), moi (mời vào), mung (nhảy mừng), buon (tiếc), nghi (chờ), cup (ôm cúp), phao (bơi). Không tải được ảnh thì hiện con dấu 宝. */
+const AB = {chao: 215, moi: 254, mung: 239, buon: 221, nghi: 194, cup: 203, phao: 271};
+function abao(p, cls, cao) {
+  return h('img', {class: 'ab ' + (cls || ''), src: 'abao/' + p + '.webp', width: AB[p], height: 420, alt: '', draggable: 'false', decoding: 'async', style: cao ? '--h:' + cao + 'px' : null,
+    onerror: e => e.currentTarget.replaceWith(h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}))});
+}
+const noi = (zh, py, vi) => h('div', {class: 'noi'}, h('b', {lang: 'zh-CN', text: zh}), h('span', {text: py + ' · ' + vi}));
+const abTai = () => ['mung', 'buon', 'nghi', 'cup'].forEach(p => { new Image().src = 'abao/' + p + '.webp'; });
+/* Vịnh Hạ Long vẽ bằng SVG: đảo đá hai lớp, mặt nước. truoc = lớp sóng phía trước Ā Bǎo đang bơi. */
+function canhVinh(truoc) {
+  const e = h('div', {'aria-hidden': 'true', class: 'canh' + (truoc ? ' song' : '')});
+  e.innerHTML = '<svg viewBox="0 0 900 116" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">' + (truoc
+    ? '<path d="M0 98q22-9 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0 45 0v18H0z" fill="#16407E"/>'
+    : '<path d="M0 78V50l26-24 20 6 18 26 30 4 22-34 26-8 24 30 14 28h90l16-30 22-18 24 12 14 34h120l10-22 22-24 20 2 24 30 20 14h70l18-40 26-20 22 14 20 32 26 14h60V78z" fill="#6A4C93" opacity=".75"/><path d="M0 84V66l34-22 30 14 20 26h180l20-34 30-14 26 20 18 28h170l26-26 24-4 26 30h120l24-44 34-16 30 22 20 24 34 6v14z" fill="#3B3672"/><rect y="82" width="900" height="34" fill="#23539A"/><path d="M60 92h70M250 90h46M420 94h90M640 90h60M780 95h60" stroke="#FFD98A" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>') + '</svg>';
+  return e;
 }
 
 /* ---------- 13. ĐIỂM ---------- */
@@ -1044,6 +1186,7 @@ const ranking = ps => [...ps].sort((a, b) => b.diem - a.diem || a.tg - b.tg || a
 /* ---------- 14. ĐIỀU HƯỚNG (chuyển trang mượt bằng View Transitions khi trình duyệt hỗ trợ) ---------- */
 let curHash = location.hash;
 function route() {
+  Cho.ngay();
   if (Host.st && location.hash !== curHash) {
     if (Host.busy() && !confirm('Đang chạy phòng chơi. Thoát thì học viên mất kết nối. Thoát?')) { history.replaceState(null, '', curHash); return; }
     Host.close();
@@ -1055,7 +1198,7 @@ function route() {
     document.body.classList.remove('light');
     const parts = location.hash.replace(/^#\/?/, '').split('/'), p = parts[0], a = parts[1], b = parts[2];
     const app = $('#app'); app.textContent = ''; window.scrollTo(0, 0);
-    if (p === 'vao') return Player.view(app, a);
+    if (p === 'vao') abTai(); if (p === 'vao') return Player.view(app, a);
     if (p === 'sua') return Editor.view(app, a);
     if (p === 'phong') return Host.view(app, a);
     if (p === 'bao-cao') return Report.view(app, a);
@@ -1101,8 +1244,7 @@ function sheet(title, body, foot) {
 /* ---------- 14b. DÀNH CHO GIÁO VIÊN (#giao-vien) ----------
    Trang đọc trong 1 phút cho thầy cô trung tâm, gia sư tự do (LENH_TUAN_07-12 Việc 3, bản nháp, chưa duyệt đăng).
    Không ghi giá cho giáo viên (chốt sau khi 5 giáo viên dùng 3 tuần liền). Không mời trường công, nhóm phụ huynh.
-   BO_DAT: chỉ thêm tên bộ giáo trình đã được Gem Biên tập giáo trình chấm ĐẠT và đã nạp bằng tools/lop-gt/nap.mjs. */
-const BO_DAT = [];
+   Danh sách bộ mẫu lấy thẳng từ GT_NGHE (soat: true). */
 const LIEN_HE_GV = {tiktok: 'https://www.tiktok.com/@baokhua', zalo: 'https://zalo.me/g/16yx8ptwane8ggwrnyxl'};
 const Teach = {
   view(app) {
@@ -1110,9 +1252,7 @@ const Teach = {
       h('div', {style: 'width:40px;height:40px;border-radius:50%;background:var(--sun);color:#1a1a1a;display:grid;place-items:center;font-weight:800;font-size:19px', text: String(n)}),
       h('div', null, h('div', {style: 'font-weight:800;margin-bottom:4px', text: title}), h('div', {style: 'color:var(--mut);font-size:14.5px;line-height:1.5', text: body})));
     const feat = (title, body) => h('li', null, h('b', null, title), ' – ', body);
-    const bo = BO_DAT.length
-      ? h('ul', {style: 'margin:0;padding-left:20px;display:grid;gap:4px'}, ...BO_DAT.map(x => h('li', {text: x})))
-      : h('p', {style: 'margin:0;color:var(--mut)'}, 'Các bộ mẫu (HSK1–3, câu nghề khách sạn, nhà máy, đối ngoại đón đoàn, điều hành tour, thanh điệu, tiếng Anh nghề) đang được soát từng câu. Bộ nào soát xong sẽ hiện ở đây. Trong lúc chờ, thầy cô tự soạn giáo trình của lớp mình được ngay.');
+    const bo = h('ul', {style: 'margin:0;padding-left:20px;display:grid;gap:4px'}, ...GT_NGHE.filter(g => g.soat).map(g => h('li', null, zhSpan(g.ten))));
     app.append(h('div', {class: 'wrap page'}, topbar('#', 'Dành cho giáo viên'),
       h('div', {class: 'card rise', style: 'margin-bottom:14px'},
         h('p', {style: 'margin:0 0 6px;font-size:17px;font-weight:800'}, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · Lớp đua top'),
@@ -1148,15 +1288,15 @@ const Teach = {
 const Home = {
   view(app, tab) {
     const hero = h('header', {class: 'hero'},
-      h('div', {class: 'brand'}, h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}),
-        h('div', null, h('h1', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · Lớp đua top'),
-          h('p', null, 'qiǎngdá – thi giành trả lời · giáo trình 3D · đua top · báo cáo cho thầy cô'))),
+      h('div', {class: 'vinh'}, canhVinh(), abao('phao', 'a2'), canhVinh(true), abao('chao', 'a1'),
+        h('div', {class: 'chu'}, h('h1', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' ', h('span', {style: 'display:block'}, 'Lớp đua top')),
+          h('p', null, 'qiǎngdá – thi giành trả lời'), h('p', null, 'Giáo trình 3D, thi đua, báo cáo.'))),
       h('div', {class: 'row'}, cloudSlot(), h('span', {class: 'chip'}, 'Bản chạy thử'), (() => {
         const s = Acc.get(); if (!s) return null;           // tài khoản baokhua.com đang đăng nhập trên máy này
         const st = Acc.staff(s) ? (s.tk.trang_thai === 'ok' ? ' · mở phòng chính thức ✓' : ' · chờ Bảo duyệt') : '';
         return h('a', {class: 'chip' + (st.includes('✓') ? ' ok' : ''), href: SITE + 'tai-khoan/', title: 'Tài khoản baokhua.com', style: 'text-decoration:none'}, Acc.emoji(s.tk) + ' @' + s.tk.handle + st);
       })()),
-      h('div', {class: 'row'},
+      h('div', {class: 'row dau3'},
         h('a', {class: 'btn pri lg', href: '#vao'}, ic('users'), 'Học viên vào phòng'),
         h('a', {class: 'btn', href: '#tai-khoan'}, ic('cloud'), 'Đồng bộ giáo trình'),
         h('a', {class: 'btn ghost', href: '#giao-vien'}, ic('chart'), 'Dành cho giáo viên')));
@@ -1187,17 +1327,18 @@ const Home = {
   gtLib() {
     const lib = GT_NGHE.filter(g => g.soat || SOAT);
     if (!lib.length) return h('p', {class: 'note', style: 'margin:0 0 14px'}, 'Bộ giáo trình mẫu theo nghề (nhà máy, đối ngoại đón đoàn…) đang được soát từng câu; soát xong sẽ hiện ở đây để thầy cô thêm vào lớp.');
-    return h('div', {class: 'card', style: 'margin-bottom:14px'},
-      h('h2', {style: 'font-size:17px;margin:0 0 4px'}, 'Thư viện giáo trình theo nghề'),
-      h('p', {style: 'margin:0 0 8px;color:var(--mut);font-size:14.5px;line-height:1.5'}, 'Bấm “Thêm” để chép bộ mẫu vào giáo trình của bạn, rồi sửa tuỳ lớp.' + (SOAT ? ' Đang mở chế độ soát: bộ chờ soát chỉ hiện khi có ?soat=1.' : '')),
-      ...lib.map(g => {
-        const n = normGt(clone(g)), c = gtCount(n), da = Store.d.gts.some(x => x.ten === g.ten);
-        return h('div', {class: 'row', style: 'gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap'},
-          h('div', {style: 'min-width:0'}, h('b', {style: 'display:block;line-height:1.35'}, g.ten),
-            h('span', {style: 'color:var(--mut);font-size:13.5px'}, c.bai + ' bài · ' + c.tu + ' từ · ' + c.cau + ' câu mẫu'),
-            g.soat ? null : h('span', {class: 'chip', style: 'margin-left:6px'}, 'Chờ Bảo soát')),
-          h('button', {class: 'btn sm' + (da ? '' : ' pri'), disabled: da, onclick: () => { Store.d.gts.unshift(n); Store.save(); toast('Đã thêm “' + g.ten + '” vào giáo trình của bạn.'); route(); }}, da ? 'Đã thêm' : 'Thêm'));
-      }));
+    return h('div', {class: 'card', style: 'margin-bottom:18px'},
+      h('h2', {style: 'font-size:18px;margin:0 0 4px'}, 'Thư viện giáo trình có sẵn'),
+      h('p', {style: 'margin:0;color:var(--mut);font-size:14.5px;line-height:1.5'}, 'Bấm “Thêm” để chép bộ mẫu vào giáo trình của bạn, rồi sửa tuỳ lớp.' + (SOAT ? ' Đang mở chế độ soát: bộ chờ soát chỉ hiện khi có ?soat=1.' : '')),
+      h('div', {class: 'lib'}, ...lib.map(g => {
+        const n = normGt(clone(g)), c = gtCount(n), da = Store.d.gts.some(x => x.ten === g.ten), k = LIB_CHU[g.id] || ['书', 'shū', 'sách'];
+        return h('div', {class: 'libit'},
+          h('div', {class: 'o cv' + n.mau, title: k[0] + ' ' + k[1] + ' · ' + k[2]}, h('div', null, h('span', {lang: 'zh-CN', text: k[0]}), h('small', {text: k[1]}))),
+          h('div', {class: 'grow'}, h('b', {style: 'display:block;line-height:1.3;font-size:15px'}, zhSpan(g.ten)),
+            h('span', {style: 'color:var(--mut);font-size:13px'}, c.bai + ' bài · ' + c.tu + ' từ · ' + c.cau + ' câu mẫu'),
+            g.soat ? (g.ban >= '2026-12-25' ? h('span', {class: 'chip warn'}, 'Mới') : null) : h('span', {class: 'chip'}, 'Chờ soát')),
+          h('button', {class: 'btn sm' + (da ? '' : ' pri'), style: 'flex:none', disabled: da, 'aria-label': (da ? 'Đã thêm ' : 'Thêm ') + g.ten, onclick: () => { Store.d.gts.unshift(n); Store.save(); toast('Đã thêm “' + g.ten + '” vào giáo trình của bạn.'); route(); }}, da ? 'Đã thêm' : 'Thêm'));
+      })));
   },
   gtCard(g) {
     const c = gtCount(g), preview = [];
@@ -1408,7 +1549,7 @@ const GtView = {
         h('div', {class: 'fface front'}, h('div', {class: 'hz'}, zh && w.py ? PY.colorHan(w.han, w.py) : zhSpan(w.han)), w.py ? h('div', {class: 'py'}, zh ? PY.colorize(w.py) : w.py) : null, h('div', {class: 'hint'}, 'chạm để lật')),
         h('div', {class: 'fface back'}, h('div', {class: 'vi'}, zhSpan(w.nghia)), h('div', {class: 'py', style: 'font-weight:700'}, zhSpan(w.han), w.py ? ' · ' + w.py : ''),
           w.hv ? h('div', {class: 'hv'}, 'Hán Việt: ' + w.hv) : null,
-          ex ? h('div', {class: 'ex'}, zhSpan(ex.han), h('br'), zhSpan(ex.nghia)) : null, h('div', {class: 'hint'}, 'chạm để lật lại')));
+          ex ? h('div', {class: 'ex'}, zhSpan(ex.han), h('br'), ex.py ? [ex.py, h('br')] : null, zhSpan(ex.nghia)) : null, h('div', {class: 'hint'}, 'chạm để lật lại')));
       return flip;
     }, {label: 'Từ vựng của bài', w: 250, ratio: 1.25, onOpen: (i, c) => { const f = c.querySelector('.flip'); f.classList.toggle('on'); Sfx.pick(); if (f.classList.contains('on')) Voice.say(b.tu[i].han, g.ngon_ngu); }});
     const sents = h('div', {class: 'list rise'});
@@ -1419,7 +1560,7 @@ const GtView = {
       topbar('#gt/' + g.id, h('span', null, 'Bài ' + (bi + 1) + ' · ', zhSpan(b.ten)), h('button', {class: 'btn sm icon', title: 'Toàn màn hình', 'aria-label': 'Toàn màn hình', onclick: fullscreen}, ic('full'))),
       b.muc_tieu ? h('p', {class: 'mut', style: 'margin:0 0 4px'}, ic('check'), ' ', zhSpan(b.muc_tieu)) : null,
       b.tu.length ? ring.el : h('div', {class: 'note'}, 'Bài chưa có từ vựng.'),
-      b.tu.length ? h('p', {class: 'mut small center', style: 'margin:6px 0 14px'}, 'Chạm thẻ giữa: lật xem nghĩa · lật lại: nghe đọc mẫu') : null,
+      b.tu.length ? h('p', {class: 'mut small center', style: 'margin:6px 0 14px'}, 'Chạm thẻ giữa để lật: xem nghĩa và nghe đọc mẫu') : null,
       h('div', {class: 'row', style: 'justify-content:center;margin-bottom:18px'},
         h('button', {class: 'btn pri lg', disabled: !gtBank(g, {bai: [b.id]}).length, onclick: () => Play.setup(g, [b.id])}, ic('play'), 'Thi đua bài này'),
         bi > 0 ? h('a', {class: 'btn', href: '#gt/' + g.id + '/' + g.bai[bi - 1].id}, ic('back'), 'Bài trước') : null,
@@ -1437,16 +1578,16 @@ const GtEdit = {
   view(app, id) {
     const g = Store.gt(id);
     if (!g) { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy giáo trình.'), h('a', {class: 'btn', href: '#'}, 'Về thư viện'))); return; }
-    let t = 0; const counter = h('span', {class: 'chip ok'});
+    const counter = h('span', {class: 'chip ok'});
     const refresh = () => { const c = gtCount(g); counter.replaceChildren(ic('bolt'), `${c.bai} bài · ${c.tu} từ · ${c.cau} câu mẫu → ${c.bank} câu tự sinh`); };
-    const save = () => { g.sua_luc = Date.now(); refresh(); clearTimeout(t); t = setTimeout(() => { Store.save(); Cloud.push(g); }, 400); };
+    const save = () => { g.sua_luc = Date.now(); refresh(); Cho.hen(() => { if (!Store.gt(g.id)) Store.d.gts.unshift(g); Store.save(); Cloud.push(g); }, 400); };
     const list = h('div', null);
     const draw = open => { list.textContent = ''; g.bai.forEach((b, i) => list.append(this.lessonCard(g, b, i, save, draw, i === open))); };
     app.append(h('div', {class: 'wrap page'},
       topbar('#gt/' + g.id, 'Soạn giáo trình', cloudSlot()),
       h('div', {class: 'row', style: 'margin-bottom:6px'}, counter,
         h('a', {class: 'btn sm', href: '#gt/' + g.id}, ic('cube'), 'Xem 3D'),
-        h('button', {class: 'btn sm pri', onclick: () => { Store.save(); Play.setup(g); }}, ic('play'), 'Thi đua')),
+        h('button', {class: 'btn sm pri', onclick: () => { Cho.ngay(); Store.save(); Play.setup(g); }}, ic('play'), 'Thi đua')),
       h('label', {class: 'f'}, 'Tên giáo trình'),
       h('input', {class: 'i', value: g.ten, maxlength: 80, oninput: e => { g.ten = e.target.value; save(); }}),
       h('div', {class: 'row', style: 'align-items:flex-end'},
@@ -1550,14 +1691,14 @@ const Editor = {
     const s0 = Store.set(id);
     if (!s0 || id === 'tam') { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy bộ câu hỏi.'), h('a', {class: 'btn', href: '#bo'}, 'Về thư viện'))); return; }
     const s = normSet(s0); s.id = s0.id;
-    let saveT = 0;
-    const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) { Store.d.sets[i] = s; Store.save(); } }, 300); };
+    const luu = () => { const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) Store.d.sets[i] = s; else Store.d.sets.unshift(s); Store.save(); };
+    const save = () => Cho.hen(luu, 300);
     const list = h('div', null);
     const draw = open => { list.textContent = ''; s.cau.forEach((q, i) => list.append(this.qCard(s, q, i, save, draw, i === open))); };
     app.append(h('div', {class: 'wrap page'},
       topbar('#bo', 'Soạn bộ câu hỏi',
         h('button', {class: 'btn sm', onclick: () => download(slug(s.ten) + '.json', JSON.stringify({ten: s.ten, ngon_ngu: s.ngon_ngu, cau: s.cau}, null, 1), 'application/json')}, ic('download'), 'JSON'),
-        h('button', {class: 'btn sm pri', onclick: () => { clearTimeout(saveT); const i = Store.d.sets.findIndex(x => x.id === s.id); if (i >= 0) Store.d.sets[i] = s; Store.save(); location.hash = '#phong/' + s.id; }}, ic('play'), 'Mở phòng')),
+        h('button', {class: 'btn sm pri', onclick: () => { Cho.ngay(); luu(); location.hash = '#phong/' + s.id; }}, ic('play'), 'Mở phòng')),
       h('label', {class: 'f'}, 'Tên bộ câu hỏi'), h('input', {class: 'i', value: s.ten, maxlength: 80, oninput: e => { s.ten = e.target.value; save(); }}),
       h('label', {class: 'f'}, 'Ngôn ngữ chính'), h('select', {class: 'i', onchange: e => { s.ngon_ngu = e.target.value; save(); }}, Object.keys(NN).map(k => h('option', {value: k, selected: k === s.ngon_ngu}, NN[k]))),
       h('p', {class: 'mut small'}, 'Tự lưu khi gõ. Pinyin gõ số cũng được: ', h('b', null, 'ni3 hao3'), ' → ', h('b', null, 'nǐ hǎo'), '. Màu: ',
@@ -1664,6 +1805,7 @@ const Host = {
     this.connect();
     st.onKey = e => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (st.phase === 'end') return;   // màn kết quả: để Enter/Space bấm nút đang chọn
       if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); this.primary(); }
       else if (e.key === 'f' || e.key === 'F') fullscreen(); else if (e.key === 'p' || e.key === 'P') this.togglePy(); else if (e.key === 's' || e.key === 'S') this.speak();
     };
@@ -1693,7 +1835,7 @@ const Host = {
     else if (m.t === 'hello' && typeof m.from === 'string') this.send({t: 'room', to: m.from, ten: st.set.ten, phase: st.phase});
     else if (m.t === 'join') this.join(m.pid, m.ten, 'hs', m.th);
     else if (m.t === 'ans') this.answer(m.pid, m.qi, m.chon);
-    else if (m.t === 'roi') { const p = st.players.get(m.pid); if (p) { p.off = true; this.onPlayers(); } }
+    else if (m.t === 'roi') { const p = st.players.get(m.pid); if (p) { p.off = true; this.onPlayers(); setTimeout(() => { if (this.st === st) this.checkAll(); }, 3000); } }
   },
   join(pid, ten, kind, th) {
     const st = this.st;
@@ -1720,7 +1862,7 @@ const Host = {
     const st = this.st, p = st.players.get(pid); if (!p) return;
     if (!confirm('Mời “' + p.ten + '” ra khỏi phòng?')) return;
     st.players.delete(pid); st.ans.delete(pid); st.banned.add(pid);
-    this.send({t: 'kick', to: pid}); this.onPlayers(); this.saveSoon();
+    this.send({t: 'kick', to: pid}); this.onPlayers(); this.saveSoon(); this.checkAll();
   },
   addBots(n) {
     const st = this.st;
@@ -1749,7 +1891,7 @@ const Host = {
   sync(p) {
     const st = this.st, to = p.pid;
     if (st.phase === 'q') { const m = this.qPayload(st.qs[st.qi], true); m.to = to; const a = st.ans.get(to); if (a) m.chon = a.chon; this.send(m); }
-    else if (st.phase === 'reveal') this.send(Object.assign(this.kqMsg(), {to}));
+    else if (st.phase === 'reveal') { const a = st.ans.get(to); this.send(Object.assign(this.kqMsg(), {to, chon: a ? a.chon : null})); }
     else if (st.phase === 'board') this.send(Object.assign(this.bangMsg(), {to}));
     else if (st.phase === 'end') this.send(Object.assign(this.hetMsg(), {to}));
   },
@@ -1771,10 +1913,10 @@ const Host = {
   next() { const st = this.st; if (st.qi + 1 < st.qs.length) { st.qi++; this.question(); } else this.end(); },
   question(resume) {
     const st = this.st, q = st.qs[st.qi];
-    st.phase = 'q'; st.ans.clear(); st.qStart = Date.now(); st.lastSec = -1;
+    st.phase = 'q'; if (!resume) st.ans.clear(); st.qStart = Date.now(); st.lastSec = -1;
     for (const p of st.players.values()) { p.gain = 0; }
     this.send(this.qPayload(q, false));
-    clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), q.giay * 1000 + 300);
+    clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(true), q.giay * 1000 + 300);
     st.botT.forEach(clearTimeout); st.botT = [];
     const acc = clamp(.88 - .1 * (q.do_kho - 1), .35, .95);
     for (const p of st.players.values()) {
@@ -1783,7 +1925,7 @@ const Host = {
       let c = q.dung; if (!right) { const wrong = q.dap_an.map((_, i) => i).filter(i => i !== q.dung); c = wrong[Math.floor(Math.random() * wrong.length)]; }
       const qi = st.qi; st.botT.push(setTimeout(() => this.answer(p.pid, qi, c), d));
     }
-    this.save(); this.render();
+    this.save(); this.render(); if (resume) this.checkAll();
     if (q.loai === 'nghe') setTimeout(() => this.speak(), 450);
   },
   answer(pid, qi, chon) {
@@ -1794,11 +1936,15 @@ const Host = {
     chon = parseInt(chon, 10); if (!(chon >= 0 && chon < q.dap_an.length)) return;
     st.ans.set(pid, {chon, ms: clamp(Date.now() - st.qStart, 0, q.giay * 1000)});
     if (p.kind === 'hs') this.send({t: 'got', to: pid, qi, chon});
-    this.drawCount();
-    const act = this.active().length;
-    if (act && [...st.ans.keys()].filter(k => { const x = st.players.get(k); return x && !x.off; }).length >= act) { clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(), 600); }
+    if (!st.ansT) st.ansT = setTimeout(() => { st.ansT = 0; if (this.st === st) this.save(); }, 300);   // tải lại trang giữa câu không mất câu đã trả lời
+    this.drawCount(); this.checkAll();
   },
-  reveal() {
+  checkAll() {   // mọi người đang có mặt đã trả lời thì hiện đáp án luôn
+    const st = this.st; if (!st || st.phase !== 'q') return;
+    const act = this.active().length;
+    if (act && [...st.ans.keys()].filter(k => { const x = st.players.get(k); return x && !x.off; }).length >= act) { clearTimeout(st.timer); st.timer = setTimeout(() => this.reveal(true), 600); }
+  },
+  reveal(tuDong) {
     const st = this.st; if (!st || st.phase !== 'q') return;
     clearTimeout(st.timer); clearInterval(st.tick); st.botT.forEach(clearTimeout); st.botT = [];
     const q = st.qs[st.qi], lim = q.giay * 1000;
@@ -1810,13 +1956,13 @@ const Host = {
       p.diem += pts; p.gain = pts; p.tg += a ? a.ms : lim;
       p.kq[st.qi] = {c: a ? a.chon : null, ok, ms: a ? a.ms : null, d: pts};
     }
-    st.phase = 'reveal';
+    st.phase = 'reveal'; if (tuDong) st.lastAct = Date.now() + 450;   // hết giờ đúng lúc giáo viên bấm "xem đáp án": bỏ lần bấm đó, không nhảy qua đáp án
     this.send(this.kqMsg()); this.save(); Sfx.reveal();
     this.render();
   },
   kqMsg() {
     const st = this.st, q = st.qs[st.qi], rk = ranking(st.players.values()), res = {};
-    rk.forEach((p, i) => { const k = p.kq[st.qi] || {}; res[p.pid] = [k.ok ? 1 : 0, k.d || 0, p.diem, i + 1, p.streak]; });
+    rk.forEach((p, i) => { const k = p.kq[st.qi]; if (k) res[p.pid] = [k.ok ? 1 : 0, k.d || 0, p.diem, i + 1, p.streak]; });
     return {t: 'kq', qi: st.qi, dung: q.dung, dap: q.dap_an[q.dung], py: q.pinyin, han: q.han, gt: q.giai_thich, n: rk.length, res};
   },
   board() { const st = this.st; st.phase = 'board'; this.send(this.bangMsg()); this.save(); this.render(); },
@@ -1831,7 +1977,7 @@ const Host = {
     const rk = ranking(st.players.values());
     const ph = {id: uid(), pin: st.pin, setId: st.set.id, gt: st.set.gt, ten: st.set.ten, luc: st.luc, xong: Date.now(),
       qs: st.qs.map(q => ({id: q.id, k: q.k || null, loai: q.loai, nn: q.ngon_ngu, cau_hoi: q.cau_hoi, han: q.han, pinyin: q.pinyin, dap_an: q.dap_an, dung: q.dung, giay: q.giay})),
-      hs: rk.map(p => ({ten: p.ten, kind: p.kind, diem: p.diem, kq: st.qs.map((_, i) => p.kq[i] || {c: null, ok: false, ms: null, d: 0})}))};
+      hs: rk.filter(p => !p.off || p.kq.some(k => k && k.c != null)).map(p => ({ten: p.ten, kind: p.kind, diem: p.diem, kq: st.qs.map((_, i) => p.kq[i] || {c: null, ok: false, ms: null, d: 0})}))};
     Store.d.phien.unshift(ph); Store.d.phien = Store.d.phien.slice(0, MAX_PHIEN);
     // Thống kê câu tự sinh: chỉ tính học viên thật và tổ (bỏ học viên ảo), không gửi tên học viên.
     const items = [];
@@ -1851,7 +1997,7 @@ const Host = {
     rk.forEach((p, i) => { res[p.pid] = [i + 1, p.diem, p.kq.filter(k => k && k.ok).length]; });
     return {t: 'het', n: rk.length, nq: st.qs.length, top: rk.slice(0, 3).map(p => [p.ten, p.diem]), res};
   },
-  speak() { const st = this.st; if (!st || st.qi < 0) return; const q = st.qs[st.qi]; Voice.say(q.doc || q.han, q.ngon_ngu); },
+  speak() { const st = this.st; if (!st || st.qi < 0) return; const q = st.qs[st.qi]; if (st.phase === 'q' && docLoDapAn(q)) { toast('Câu này đọc mẫu sẽ lộ đáp án. Hiện đáp án rồi đọc nhé.'); return; } Voice.say(q.doc || q.han, q.ngon_ngu); },
   togglePy() { const st = this.st; st.showPy = !st.showPy; lsSet('bk_lop_py', st.showPy ? '1' : '0'); toast(st.showPy ? 'Hiện pinyin gợi ý' : 'Ẩn pinyin gợi ý'); if (st.phase === 'q') this.send(this.qPayload(st.qs[st.qi], true)); this.render(true); },
   toggleTone() { const st = this.st; st.tone = !st.tone; lsSet('bk_lop_tone', st.tone ? '1' : '0'); this.render(true); },
   toggleLight() { const on = !document.body.classList.contains('light'); document.body.classList.toggle('light', on); lsSet('bk_lop_light', on ? '1' : '0'); },
@@ -1903,7 +2049,7 @@ const Host = {
     stage.append(body); app.append(stage); st.body = body;
     if (st.phase === 'lobby') this.drawLobby();
     else if (st.phase === 'q') this.drawQ();
-    else if (st.phase === 'reask') body.append(h('div', {class: 'res'}, h('div', {class: 'ico wait', lang: 'zh-CN', text: '宝'}), h('h2', null, 'Đang khôi phục phòng…'), h('p', {class: 'waitdots'}, h('i'), h('i'), h('i'))));
+    else if (st.phase === 'reask') body.append(h('div', {class: 'res'}, abao('nghi', 'nhun'), h('h2', null, 'Đang khôi phục phòng…'), h('p', {class: 'waitdots'}, h('i'), h('i'), h('i'))));
     else if (st.phase === 'reveal') this.drawReveal();
     else if (st.phase === 'board') this.drawBoard();
     else if (st.phase === 'end') this.drawEnd();
@@ -1916,6 +2062,7 @@ const Host = {
       h('div', {class: 'joinwrap'},
         qr ? h('div', {class: 'qrbox'}, qr) : null,
         h('div', {class: 'joinbox'}, h('div', {class: 'mut'}, LIVE ? 'Mở baokhua.com/lop trên điện thoại, nhập PIN' : 'Quét QR hoặc vào trang học viên, nhập PIN'), h('div', {class: 'pinbig', text: st.pin}), h('div', {class: 'mut small', style: 'word-break:break-all;max-width:420px'}, LIVE ? 'baokhua.com/lop · học viên từ 16 tuổi · điểm chỉ để xếp hạng' : url.replace(/^https?:\/\//, '')))),
+      h('div', {class: 'abrow'}, abao('moi', 'nhun', 132), noi('欢迎！', 'huānyíng', 'chào mừng cả lớp')),
       h('h2', {style: 'margin:0'}, zhSpan(st.set.ten)),
       h('div', {class: 'mut'}, st.qs.length + ' câu · ', st.count, ' người trong phòng'),
       st.chips,
@@ -1928,7 +2075,7 @@ const Host = {
           h('button', {class: 'btn sm', onclick: () => this.addBots(5)}, '＋5 học viên ảo'),
           h('button', {class: 'btn sm', onclick: () => this.addBots(20)}, '＋20 học viên ảo')),
         h('p', {class: 'mut small', style: 'margin:8px 0 0'}, 'Học viên ảo chỉ để thầy cô xem trước màn chơi trên máy này.')),
-      h('button', {class: 'btn pri lg', style: 'min-width:240px', onclick: () => this.primary()}, ic('play'), 'Bắt đầu'),
+      h('button', {class: 'btn pri lg batdau', style: 'min-width:240px', onclick: () => this.primary()}, ic('play'), 'Bắt đầu'),
       SERVER ? (st.ctEl = h('div', {class: 'mut small ctnote'}, this.ctNote())) : null,
       h('div', {class: 'mut small'}, 'Bấm tên để mời ra khỏi phòng. Phím tắt: Space/Enter/→ = tiếp, F = toàn màn hình, P = pinyin, S = đọc mẫu.')));
     this.drawLobbyList();
@@ -1968,7 +2115,7 @@ const Host = {
     st.teamBox = teams.length ? h('div', {class: 'teams'}) : null;
     if (st.teamBox) body.append(h('div', {class: 'card'}, h('div', {class: 'mut small', style: 'margin-bottom:6px'}, 'Tổ giơ thẻ – giáo viên bấm đáp án của từng tổ (bấm sớm được nhiều điểm hơn):'), st.teamBox));
     body.append(h('div', {class: 'row'}, h('span', {class: 'mut'}, 'Đã trả lời: ', st.cnt), h('div', {class: 'meter'}, st.meter), h('span', {class: 'grow'}),
-      q.doc || q.han ? h('button', {class: 'btn sm', onclick: () => this.speak()}, ic('sound'), 'Đọc mẫu') : null,
+      (q.doc || q.han) && !docLoDapAn(q) ? h('button', {class: 'btn sm', onclick: () => this.speak()}, ic('sound'), 'Đọc mẫu') : null,
       h('button', {class: 'btn sm pri', onclick: () => this.primary()}, 'Hết giờ, xem đáp án', ic('next'))));
     this.drawCount();
     if (!RM) requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.transition = `stroke-dashoffset ${left}ms linear`; fg.style.strokeDashoffset = C; }));
@@ -1996,7 +2143,7 @@ const Host = {
   drawReveal() {
     const st = this.st, q = st.qs[st.qi], body = st.body;
     const counts = q.dap_an.map(() => 0); for (const a of st.ans.values()) counts[a.chon]++;
-    const total = Math.max(1, st.ans.size), nOk = counts[q.dung] || 0, all = Math.max(1, this.active().length), pct = Math.round(100 * nOk / all);
+    const total = Math.max(1, st.ans.size), nOk = counts[q.dung] || 0, all = Math.max(1, [...st.players.values()].filter(p => p.kq[st.qi] && (!p.off || st.ans.has(p.pid))).length), pct = Math.round(100 * nOk / all);
     const pctEl = h('b', {text: '0%'});
     body.append(this.progress(), h('div', {class: 'qhead'}, h('div', {class: 'grow'}, h('p', {class: 'qtxt'}, zhSpan(q.cau_hoi)), this.qMedia(q, true)),
       h('div', {class: 'ring done'}, h('div', {style: 'position:absolute;inset:0;border-radius:50%;background:var(--ok);opacity:.18'}), pctEl)));
@@ -2039,7 +2186,8 @@ const Host = {
   },
   drawEnd() {
     const st = this.st, body = st.body, rk = ranking(st.players.values());
-    body.append(h('h2', {style: 'margin:0;text-align:center'}, ic('trophy'), ' Kết quả · ', zhSpan(st.set.ten)));
+    body.append(h('h2', {style: 'margin:0;text-align:center'}, ic('trophy'), ' Kết quả · ', zhSpan(st.set.ten)),
+      h('div', {class: 'abrow'}, abao('cup', 'nhay kqab', 150), noi('恭喜！', 'gōngxǐ', 'chúc mừng')));
     const pod = h('div', {class: 'podium'});
     [[1, 'p2'], [0, 'p1'], [2, 'p3']].forEach(([i, c]) => { const p = rk[i]; if (p) pod.append(h('div', {class: 'pcol ' + c}, h('div', {class: 'nm', text: (i === 0 ? '👑 ' : '') + p.ten}), h('div', {class: 'pt', text: num(p.diem) + ' điểm'}), h('div', {class: 'pbar', text: i + 1}))); });
     body.append(pod, h('div', {class: 'row', style: 'justify-content:center'},
@@ -2078,7 +2226,7 @@ const Player = {
     const old = pin ? this.meLocal(pin) : null;
     const back = old ? h('button', {class: 'btn lg', type: 'button', style: 'width:100%', onclick: () => { Sfx.wake(); st.pid = old.pid; st.pin = old.pin; st.ten = old.ten; this.connect(true); }}, 'Vào lại với tên “' + old.ten + '”') : null;
     if (pin && !old) setTimeout(() => { try { nameI.focus({preventScroll: true}); } catch (e) {} }, 400);   // PIN có sẵn từ link: vào thẳng ô tên
-    body.append(h('form', {class: 'rise', style: 'max-width:420px;width:100%;margin:auto;display:grid;gap:14px', onsubmit: e => {
+    body.append(h('form', {class: 'rise joinf', style: 'max-width:420px;width:100%;margin:auto;display:grid;gap:14px', onsubmit: e => {
       e.preventDefault(); Sfx.wake();
       const p = pinI.value.trim(), n = cleanName(nameI.value);
       if (!/^\d{6}$/.test(p)) { toast('Mã PIN gồm 6 số.'); pinI.focus(); return; }
@@ -2086,7 +2234,7 @@ const Player = {
       lsSet('bk_lop_ten', n); go.disabled = true; go.textContent = 'Đang tìm phòng…';
       st.pin = p; st.ten = n; st.pid = 'hs-' + uid(); this.connect(false);
     }}, ...stag([
-      h('div', {class: 'brand', style: 'justify-content:center'}, h('div', {class: 'seal', lang: 'zh-CN', text: '宝'}), h('div', null, h('h1', null, 'Vào lớp đua top'), h('p', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · qiǎngdá'))),
+      h('div', {class: 'brand', style: 'justify-content:center'}, abao('chao', 'nhun', 112), h('div', null, h('h1', null, 'Vào lớp đua top'), h('p', null, 'Ā Bǎo ', h('span', {lang: 'zh-CN', text: '抢答'}), ' · qiǎngdá – thi giành trả lời'))),
       err ? h('div', {class: 'warn', style: 'text-align:center;font-size:15px'}, err) : null,
       this.accLine(), back, pinI, nameI, go,
       h('p', {class: 'mut small', style: 'text-align:center;margin:0'}, 'Dành cho người học từ 16 tuổi. Chỉ ghi tên gọi hoặc biệt danh; không ghi họ tên đầy đủ, số điện thoại, nơi học hay nơi làm.')].filter(Boolean))));
@@ -2152,7 +2300,7 @@ const Player = {
     const st = this.st; if (!st) return;
     let c = $('.conn');
     if (s === 'mat' && st.joined) { if (!c) document.body.append(h('div', {class: 'conn', role: 'status'}, 'Mất kết nối, đang nối lại…')); }
-    else if (s === 'mo') { if (!st.everOpen) { st.everOpen = true; if (SERVER && !st.found) { clearTimeout(st.helloT); st.helloT = setTimeout(st.give, 5000); } } if (c) c.remove(); if (st.joined) { this.hello(); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } }
+    else if (s === 'mo') { if (!st.everOpen) { st.everOpen = true; if (SERVER && !st.found) { clearTimeout(st.helloT); st.helloT = setTimeout(st.give, 5000); } } else if (!st.joined && !st.found) this.hello(); if (c) c.remove(); if (st.joined) { this.hello(); st.net.send({t: 'join', pid: st.pid, ten: st.ten}); } }
   },
   onMsg(m) {
     const st = this.st; if (!st || !m || typeof m !== 'object') return;
@@ -2173,15 +2321,15 @@ const Player = {
       case 'tk_ok': st.tkOk = true; st.tkBad = false; this.redrawAcc(); break;
       case 'tk_sai': st.tkBad = true; st.tkOk = false; this.redrawAcc(); break;
       case 'xp': this.gotXp(m); break;
-      case 'got': if (st.phase === 'q' && st.q && m.qi === st.q.qi) this.markPick(m.chon); break;
+      case 'got': if (st.phase === 'q' && st.q && m.qi === st.q.qi) { st.xong = m.qi; this.markPick(m.chon); } break;
       case 'kq': this.drawKq(m); break;
       case 'bang': this.drawBang(m); break;
       case 'het': this.drawHet(m); break;
       case 'gv_mat': if (st.joined && !$('.conn')) document.body.append(h('div', {class: 'conn', role: 'status'}, 'Giáo viên đang nối lại…')); break;
       case 'gv_lai': { const c = $('.conn'); if (c) c.remove(); break; }
-      case 'day': ssSet('bk_lop_me', null); this.drawJoin(st.pin, 'Phòng đã đủ người.'); break;
-      case 'kick': ssSet('bk_lop_me', null); st.joined = false; this.stopNet(); this.drawWait('Giáo viên đã mời bạn ra khỏi phòng.', false, true); break;
-      case 'dong': ssSet('bk_lop_me', null); st.joined = false; this.stopNet(); if (st.phase !== 'het') this.drawWait('Phòng đã đóng.', false, true); break;
+      case 'day': this.meClear(); this.drawJoin(st.pin, 'Phòng đã đủ người.'); break;
+      case 'kick': this.meClear(); st.joined = false; this.stopNet(); this.drawWait('Giáo viên đã mời bạn ra khỏi phòng.', false, true); break;
+      case 'dong': this.meClear(); st.joined = false; this.stopNet(); if (st.phase !== 'het') this.drawWait('Phòng đã đóng.', false, true); break;
     }
   },
   stopNet() { const st = this.st; try { st.net && st.net.close(); } catch (e) {} st.net = null; const c = $('.conn'); if (c) c.remove(); },
@@ -2189,7 +2337,7 @@ const Player = {
     const st = this.st; if (!leave) st.phase = lobby ? 'lobby' : 'wait';
     const body = this.shell();
     body.append(h('div', {class: 'res'},
-      h('div', {class: 'ico wait', lang: 'zh-CN', text: '宝', style: lobby ? 'animation:pop .55s var(--spring) both, float 4s ease-in-out .6s infinite' : ''}),
+      lobby ? h('div', {class: 'abrow'}, abao('chao', 'nhun', 160), noi('你好！', 'nǐ hǎo', 'xin chào')) : abao(leave ? 'chao' : 'nghi', 'nhun', 150),
       h('h2', {text: lobby ? 'Bạn đã vào!' : (leave ? 'Kết thúc' : 'Chờ chút…')}),
       lobby ? h('p', {style: 'font-size:22px;font-weight:800;color:var(--sun)', text: st.ten}) : null,
       lobby && st.net && st.net.mode === 'may_chu' ? (st.accEl = this.accLine()) : null,
@@ -2200,7 +2348,7 @@ const Player = {
   drawQ(m) {
     const st = this.st;
     const same = st.phase === 'q' && st.q && st.q.qi === m.qi;
-    st.chon = typeof m.chon === 'number' ? m.chon : (same ? st.chon : null); st.phase = 'q'; st.q = m;
+    st.chon = typeof m.chon === 'number' ? m.chon : (same ? st.chon : null); if (!same) st.xong = null; st.phase = 'q'; st.q = m;
     const body = this.shell();
     const limit = m.giay * 1000, left = typeof m.left === 'number' ? m.left : limit, bar = h('i', {style: 'display:block;height:100%;background:var(--sun);transform-origin:left'});
     body.append(h('div', null,
@@ -2217,6 +2365,8 @@ const Player = {
     bar.style.transform = 'scaleX(' + (left / limit) + ')';
     if (!RM) requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'transform ' + left + 'ms linear'; bar.style.transform = 'scaleX(0)'; }));
     if (st.chon != null) this.markPick(st.chon);
+    // Giáo viên hỏi lại đúng câu này mà chưa xác nhận đáp án (khôi phục phòng, một bên vừa rớt mạng): gửi lại đáp án đã chọn (máy giáo viên bỏ qua nếu đã có).
+    if (same && st.chon != null && m.chon == null && (m.left == null || st.xong !== m.qi) && st.net) st.net.send({t: 'ans', pid: st.pid, qi: m.qi, chon: st.chon});
   },
   pick(i) {
     const st = this.st; if (st.phase !== 'q' || st.chon != null || !st.net) return;
@@ -2230,15 +2380,17 @@ const Player = {
     if (st.status) st.status.replaceChildren('Đã chọn ' + KEYS[i] + '. Chờ cả lớp ', h('span', {class: 'waitdots'}, h('i'), h('i'), h('i')));
   },
   drawKq(m) {
-    const st = this.st; st.phase = 'kq';
-    const r = m.res[st.pid];
+    const st = this.st, r = m.res[st.pid];
+    if (r && st.phase === 'kq' && st.kqQi === m.qi) return;   // vừa nối lại, nhận lại đáp án đang hiện: không rung, không kêu lần nữa
+    st.phase = 'kq'; st.kqQi = m.qi;
     if (!r) { this.drawWait('Bạn vào giữa chừng – chờ câu sau nhé.'); return; }
     const [ok, pts, tong, rank, streak] = r, before = st.diem; st.diem = tong; st.rank = rank; st.n = m.n;
-    const body = this.shell(), answered = st.chon != null, ptsEl = h('span', {text: '+0'});
+    const body = this.shell(), coQ = !!st.q && st.q.qi === m.qi, chon = coQ ? st.chon : m.chon, answered = chon != null, muon = !ok && answered && chon === m.dung, ptsEl = h('span', {text: '+0'});
     st.scoreEl.textContent = num(before) + ' điểm';
     body.append(h('div', {class: 'res'},
-      h('div', {class: 'ico ' + (ok ? 'ok' : 'no'), text: ok ? '✓' : '✗'}),
-      h('h2', {text: ok ? 'Chính xác!' : (answered ? 'Chưa đúng' : 'Hết giờ')}),
+      h('div', {class: 'abrow'}, h('div', {class: 'abres'}, abao(ok ? 'mung' : answered && !muon ? 'buon' : 'nghi', ok ? 'nhay' : '', 150), h('div', {class: 'dau ' + (ok ? 'ok' : 'no'), text: ok ? '✓' : '✗'})),
+        h('div', {style: 'margin-left:14px'}, ok ? noi('太好了！', 'tài hǎo le', 'tốt quá') : noi('加油！', 'jiāyóu', 'cố lên'))),
+      h('h2', {text: ok ? 'Chính xác!' : (muon ? 'Trả lời muộn mất rồi' : answered ? 'Chưa đúng' : 'Hết giờ')}),
       ok ? h('p', {class: 'pts'}, ptsEl, ' điểm', streak >= 2 ? h('span', {style: 'margin-left:8px'}, '🔥 chuỗi ' + streak) : null) : null,
       h('p', null, 'Đáp án: ', h('b', null, KEYS[m.dung] + '. '), zhSpan(m.dap)),
       m.py ? h('p', {class: 'pyl', style: 'font-size:18px'}, PY.colorize(m.py)) : null,
@@ -2257,11 +2409,12 @@ const Player = {
     body.append(b, h('p', {class: 'mut', style: 'text-align:center'}, m.last ? 'Sắp công bố kết quả' : 'Chờ câu tiếp theo', h('span', {class: 'waitdots', style: 'margin-left:6px'}, h('i'), h('i'), h('i'))));
   },
   drawHet(m) {
-    const st = this.st; st.phase = 'het';
+    const st = this.st; if (st.phase === 'het') return;
+    st.phase = 'het';
     const r = m.res[st.pid], body = this.shell(), s = st.net && st.net.mode === 'may_chu' ? Acc.get() : null;
     st.hetBoard = h('div', {class: 'board', style: 'max-width:420px'}, m.top.map(([ten, d], i) => h('div', {class: 'brow' + (ten === st.ten ? ' me' : ''), style: 'font-size:18px'}, h('span', {class: 'rk', text: ['🥇', '🥈', '🥉'][i]}), h('span', {class: 'grow ell', text: ten}), h('span', {class: 'sc', text: num(d)}))));
     body.append(st.hetBox = h('div', {class: 'res'},
-      h('div', {class: 'ico ok', style: 'background:radial-gradient(circle at 35% 30%,#FFF07A,#FFB800);color:#1a1300', text: r ? (r[0] <= 3 ? ['🥇', '🥈', '🥉'][r[0] - 1] : r[0]) : '🏁'}),
+      h('div', {class: 'abres'}, abao(r && r[0] <= 3 ? 'cup' : 'mung', 'nhay', 150), h('div', {class: 'dau hc', text: r ? (r[0] <= 3 ? ['🥇', '🥈', '🥉'][r[0] - 1] : r[0]) : '🏁'})),
       h('h2', {text: r ? (r[0] === 1 ? 'Vô địch lớp!' : r[0] <= 3 ? 'Lên bục rồi!' : 'Hoàn thành!') : 'Kết thúc'}),
       r ? h('p', {style: 'font-size:20px'}, 'Hạng ' + r[0] + '/' + m.n + ' · ' + num(r[1]) + ' điểm · đúng ' + r[2] + '/' + m.nq + ' câu') : null,
       r && s && st.tkOk && !st.tkBad && !st.xp ? h('p', {class: 'mut small xpwait'}, 'Đang cộng XP đua top…') : null,
@@ -2307,7 +2460,7 @@ const Report = {
   view(app, id) {
     const p = Store.phien(id);
     if (!p) { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy phiên này.'), h('a', {class: 'btn', href: '#lich-su'}, 'Báo cáo'))); return; }
-    const st = sessionStats(p), stamp = new Date(p.luc).toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const st = sessionStats(p), stamp = new Date(p.luc - new Date(p.luc).getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const hard = st.perQ.filter(x => x.pct < 50 && x.nAns > 0), skipped = st.perQ.filter(x => x.nAns === 0), hasBots = p.hs.some(s => s.kind === 'ao');
     const statEls = [[st.nHs, 'người chơi', ''], [st.pct, 'tỉ lệ đúng chung', '%'], [st.avg, 'điểm trung bình', ''], [hard.length, 'câu dưới 50% đúng', '']].map(([v, l, suf], i) => { const b = h('b', {class: i === 3 ? (v ? 'bad' : 'okc') : null, text: '0' + suf}); setTimeout(() => FX.count(b, 0, v, 800, suf), 150 + i * 80); return h('div', {class: 'card stat'}, b, h('span', null, l)); });
     app.append(h('div', {class: 'wrap page'},
@@ -2355,7 +2508,7 @@ const Account = {
         const t = name.value.trim(); if (!t) { toast('Nhập tên hiển thị.'); name.focus(); return; }
         if (!agree.checked) return;
         go.disabled = true; go.textContent = 'Đang đăng ký…';
-        try { await Cloud.register(t); await Cloud.pushAll(); toast('Đã đăng ký và lưu giáo trình lên máy chủ.'); route(); }
+        try { await Cloud.register(t); const du = await Cloud.pushAll(); toast(du ? 'Đã đăng ký và lưu giáo trình lên máy chủ.' : 'Đã đăng ký. Giáo trình chưa lưu hết, máy sẽ tự thử lại.'); route(); }
         catch (e) { toast(e.message || 'Không đăng ký được.'); go.disabled = false; go.textContent = 'Đăng ký và đồng bộ giáo trình'; }
       });
       box.append(h('div', {class: 'card rise'},
@@ -2371,7 +2524,7 @@ const Account = {
     box.append(h('div', {class: 'card rise'},
       h('div', {class: 'row'}, h('div', {class: 'seal', style: 'width:46px;height:46px;font-size:24px', lang: 'zh-CN', text: '师', title: '师 shī · thầy cô'}), h('div', {class: 'grow'}, h('div', {style: 'font-weight:800;font-size:18px', text: me.ten}), h('div', {class: 'mut small', text: 'Mã giáo viên …' + me.id.slice(-6) + (me.luc ? ' · đăng ký ' + fmtTime(me.luc) : '')}))),
       h('div', {class: 'row', style: 'margin-top:14px'},
-        h('button', {class: 'btn pri', onclick: async e => { e.currentTarget.disabled = true; await Cloud.pushAll(); toast('Đã lưu tất cả giáo trình lên máy chủ.'); route(); }}, ic('upload'), 'Lưu tất cả lên máy chủ'),
+        h('button', {class: 'btn pri', onclick: async e => { e.currentTarget.disabled = true; const du = await Cloud.pushAll(); toast(du ? 'Đã lưu tất cả giáo trình lên máy chủ.' : 'Chưa lưu hết: ' + (Cloud.st.msg || 'lỗi máy chủ') + '.'); route(); }}, ic('upload'), 'Lưu tất cả lên máy chủ'),
         h('button', {class: 'btn', onclick: async () => { try { const n = await Cloud.pull(); toast(n ? 'Đã tải ' + n + ' giáo trình mới hơn từ máy chủ.' : 'Máy này đã có bản mới nhất.'); route(); } catch (e) { toast(e.message); } }}, ic('download'), 'Tải từ máy chủ')),
       h('h3', null, 'Dùng trên máy khác'),
       h('p', {class: 'mut small'}, 'Lưu tệp mã giáo viên, mở trang này trên máy khác rồi bấm “Nhập mã”. Giữ tệp này riêng tư như mật khẩu.'),
@@ -2523,6 +2676,7 @@ const Admin = {
 /* ---------- 26. KHỞI ĐỘNG ---------- */
 Store.load();
 if (SERVER && !location.hash.startsWith('#vao')) Cloud.ping();
+addEventListener('online', () => { if (Cloud.ok() && Cloud.q.size) Cloud.flush(); });
 route();
 </script>
 </body>
