@@ -1,0 +1,418 @@
+阿姨，房间打扫好了吗？|Cô ơi, phòng dọn xong chưa ạ?
+我比姐姐矮一点儿。|Tôi thấp hơn chị gái một chút.
+他的爱人是老师。|Vợ anh ấy là giáo viên.
+这里很安静，也很安全。|Ở đây rất yên tĩnh, cũng rất an toàn.
+请把门关上。|Làm ơn đóng cửa lại.
+我想把桌子搬到窗边。|Tôi muốn chuyển cái bàn ra cạnh cửa sổ.
+我们班级有三十个人。|Lớp học của chúng tôi có ba mươi người.
+下个月我要搬家。|Tháng sau tôi chuyển nhà.
+这件事很难办。|Việc này khó làm lắm.
+别着急，我来想办法。|Đừng sốt ruột, để tôi nghĩ cách.
+经理在办公室等您。|Giám đốc đang đợi ông ở văn phòng.
+我等了半天，他才来。|Tôi đợi mãi anh ấy mới đến.
+谢谢你的帮助。|Cảm ơn sự giúp đỡ của bạn.
+我吃饱了。|Tôi ăn no rồi.
+爷爷每天看报纸。|Ngày nào ông cũng đọc báo.
+河内在越南的北方。|Hà Nội ở miền Bắc Việt Nam.
+从这儿往北走就到了。|Từ đây đi về phía bắc là đến.
+我的手机被他拿走了。|Điện thoại của tôi bị anh ấy cầm đi rồi.
+上课要认真做笔记。|Lên lớp phải chăm chú ghi chép.
+今天比较冷。|Hôm nay khá lạnh.
+我的笔记本电脑坏了。|Máy tính xách tay của tôi hỏng rồi.
+我喜欢运动，比如跑步和打羽毛球。|Tôi thích vận động, ví dụ chạy bộ và đánh cầu lông.
+明天有一场足球比赛。|Ngày mai có một trận bóng đá.
+进工厂必须穿工作服。|Vào nhà máy bắt buộc phải mặc đồ bảo hộ.
+天气变冷了。|Trời trở lạnh rồi.
+这个句子请再读一遍。|Câu này mời đọc lại một lượt.
+我们变成了好朋友。|Chúng tôi đã trở thành bạn tốt.
+这几年，城市的变化很大。|Mấy năm nay thành phố thay đổi rất nhiều.
+晚会上有很多表演。|Trong đêm hội có nhiều tiết mục biểu diễn.
+还有别的颜色吗？|Còn màu khác không?
+别人能做到，我也能。|Người khác làm được, tôi cũng làm được.
+这家宾馆离机场很近。|Khách sạn này rất gần sân bay.
+我的可乐不要冰。|Cô ca của tôi không lấy đá.
+夏天我喜欢吃冰激凌。|Mùa hè tôi thích ăn kem.
+牛奶在冰箱里。|Sữa ở trong tủ lạnh.
+医生在给病人看病。|Bác sĩ đang khám cho bệnh nhân.
+她不但会说汉语，而且说得很好。|Cô ấy không những biết nói tiếng Trung mà còn nói rất giỏi.
+好久不见！你最近怎么样？|Lâu rồi không gặp! Dạo này bạn thế nào?
+我的护照不见了。|Hộ chiếu của tôi biến mất rồi.
+不用谢，这是我应该做的。|Không cần cảm ơn, đây là việc tôi nên làm.
+两个房间的大小不同。|Hai phòng to nhỏ khác nhau.
+他来越南不久。|Anh ấy đến Việt Nam chưa lâu.
+现在不行，我在开会。|Bây giờ không được, tôi đang họp.
+这是我们的菜单，请看。|Đây là thực đơn của chúng tôi, mời xem ạ.
+欢迎您参加我们的会议。|Hoan nghênh ông tham dự cuộc họp của chúng tôi.
+羊在草地上吃草。|Đàn dê ăn cỏ trên bãi cỏ.
+您的房间在八层。|Phòng của ông ở tầng tám.
+我帮您查一下。|Để tôi tra giúp ông.
+还差两个箱子。|Còn thiếu hai thùng.
+两家酒店的价钱差不多。|Giá hai khách sạn gần như nhau.
+您尝一下，这是我们这里有名的菜。|Mời ông nếm thử, đây là món nổi tiếng ở chỗ chúng tôi.
+他常来这儿喝咖啡。|Anh ấy hay đến đây uống cà phê.
+这是很常见的问题。|Đây là vấn đề rất hay gặp.
+这是工作中常用的词。|Đây là từ thường dùng trong công việc.
+我常常忘记带伞。|Tôi hay quên mang ô.
+他穿着白色的衬衫。|Anh ấy mặc áo sơ mi trắng.
+这次考试的成绩很好。|Kết quả thi lần này rất tốt.
+对不起，我迟到了。|Xin lỗi, tôi đến muộn.
+我们明天几点出发？|Ngày mai mấy giờ mình xuất phát?
+我是一九九八年出生的。|Tôi sinh năm 1998.
+奶奶明天可以出院了。|Ngày mai bà được ra viện rồi.
+我初中的时候开始学汉语。|Tôi bắt đầu học tiếng Trung từ hồi cấp hai.
+除了汉语，他还会说英语。|Ngoài tiếng Trung, anh ấy còn biết tiếng Anh.
+坐船看下龙湾非常漂亮。|Đi thuyền ngắm vịnh Hạ Long đẹp vô cùng.
+春天的花{358}开了。|Hoa mùa xuân nở rồi.
+这个词可以查词典。|Từ này có thể tra từ điển.
+这个孩子真聪明。|Đứa bé này thông minh thật.
+服务员正在打扫房间。|Nhân viên đang dọn phòng.
+周末你有什么打算？|Cuối tuần bạn có dự định gì?
+从这里到机场大概要一个小时。|Từ đây đến sân bay khoảng một tiếng.
+大人一百块，小孩儿五十块。|Người lớn một trăm tệ, trẻ em năm mươi tệ.
+孩子们想看大熊猫。|Bọn trẻ muốn xem gấu trúc.
+外面冷，穿上大衣吧。|Ngoài trời lạnh, mặc áo khoác dài vào.
+请带好您的护照。|Xin ông mang theo hộ chiếu.
+别担心，我来帮您。|Đừng lo, để tôi giúp ông.
+妈妈给我买了生日蛋糕。|Mẹ mua cho tôi bánh sinh nhật.
+当然可以！|Đương nhiên là được!
+春节的时候，到处都是人。|Dịp Tết, đâu đâu cũng là người.
+她得{583}了第一名。|Cô ấy được giải nhất.
+我得到了一个好机会。|Tôi có được một cơ hội tốt.
+这个球员今天得分最多。|Cầu thủ này hôm nay ghi nhiều điểm nhất.
+有问题的话，请给我打电话。|Nếu có vấn đề thì gọi điện cho tôi.
+太晚了，我得{587}走了。|Muộn quá rồi, tôi phải đi đây.
+出门前请关灯。|Trước khi ra ngoài xin tắt đèn.
+地{589}上有水，请小心。|Sàn có nước, xin cẩn thận.
+见面的地点在哪儿？|Địa điểm gặp mặt ở đâu?
+这个地方很有名。|Chỗ này rất nổi tiếng.
+请给我一张城市地图。|Cho tôi một tấm bản đồ thành phố.
+我的手机没电了。|Điện thoại tôi hết pin rồi.
+请坐电梯到五层。|Mời đi thang máy lên tầng năm.
+我在手机上看电子书。|Tôi đọc sách điện tử trên điện thoại.
+我的房卡丢了，怎么办？|Tôi mất thẻ phòng rồi, làm thế nào đây?
+太阳从东边出来。|Mặt trời mọc từ phía đông.
+广宁在越南的东北。|Quảng Ninh ở đông bắc Việt Nam.
+东方文化和西方文化不同。|Văn hoá phương Đông và phương Tây khác nhau.
+这里的冬天不太冷。|Mùa đông ở đây không lạnh lắm.
+他懂得怎样照顾客人。|Anh ấy biết cách chăm sóc khách.
+动物园里有很多动物。|Trong vườn thú có rất nhiều động vật.
+这条短裤太短了。|Cái quần đùi này ngắn quá.
+这段路很难走。|Đoạn đường này rất khó đi.
+要想身体健康，就要锻炼。|Muốn cơ thể khoẻ mạnh thì phải rèn luyện.
+请听下面的对话。|Mời nghe đoạn hội thoại sau.
+我饿了，想吃方便面。|Tôi đói rồi, muốn ăn mì ăn liền.
+他的耳朵不太好。|Tai ông ấy không được tốt.
+我戴着耳机听音乐。|Tôi đeo tai nghe nghe nhạc.
+我把照片发给你了。|Tôi gửi ảnh cho bạn rồi.
+孩子发烧了，要去医院。|Con bị sốt, phải đi bệnh viện.
+发生了什么事？|Có chuyện gì xảy ra thế?
+我们发现箱子坏了。|Chúng tôi phát hiện thùng bị hỏng.
+这个城市发展得很快。|Thành phố này phát triển rất nhanh.
+住在这里很方便。|Ở đây rất thuận tiện.
+这个方法又简单又好用。|Cách này vừa đơn giản vừa dễ dùng.
+您走错方向了。|Ông đi nhầm hướng rồi.
+他买了一个大房子。|Anh ấy mua một ngôi nhà to.
+行李请放在这里。|Hành lý xin để ở đây.
+我们放假三天。|Chúng tôi được nghỉ lễ ba ngày.
+您放心，我马上去办。|Ông yên tâm, tôi đi làm ngay.
+孩子四点放学。|Con tan học lúc bốn giờ.
+这两种茶请分开放。|Hai loại trà này xin để riêng ra.
+今天刮大风。|Hôm nay gió to.
+我收到一封信。|Tôi nhận được một bức thư.
+这对夫妻想要一个海边的房间。|Cặp vợ chồng này muốn một phòng ven biển.
+谢谢，你们的服务很好。|Cảm ơn, dịch vụ của các bạn rất tốt.
+附近有银行吗？|Gần đây có ngân hàng không?
+考试前要好好复习。|Trước khi thi phải ôn tập cho kỹ.
+时间不早了，我该走了。|Không còn sớm nữa, tôi phải đi thôi.
+房间很干净。|Phòng rất sạch.
+我对中国文化很感兴趣。|Tôi rất quan tâm đến văn hoá Trung Quốc.
+见到你，我感到很高兴。|Gặp được bạn, tôi cảm thấy rất vui.
+我感冒了，嗓子疼。|Tôi bị cảm, đau họng.
+你在干什么？|Bạn đang làm gì thế?
+我刚到公司。|Tôi vừa đến công ty.
+刚才有人找你。|Vừa nãy có người tìm bạn.
+火车刚刚开走。|Tàu vừa mới chạy.
+坐高铁更快。|Đi tàu cao tốc nhanh hơn.
+根据天气预报，明天有雨。|Theo dự báo thời tiết, ngày mai có mưa.
+这个箱子有二十公斤。|Cái vali này nặng hai mươi cân.
+爷爷在公园里跑步。|Ông đang chạy bộ trong công viên.
+工作日我六点就起床。|Ngày đi làm tôi dậy từ sáu giờ.
+奶奶给我讲了一个故事。|Bà kể cho tôi nghe một câu chuyện.
+飞机起飞前，请关机。|Trước khi máy bay cất cánh, xin tắt máy.
+我们是同事关系。|Chúng tôi là quan hệ đồng nghiệp.
+谢谢您的关心。|Cảm ơn ông đã quan tâm.
+这是一本关于历史的书。|Đây là một quyển sách về lịch sử.
+请关注我们的网站。|Xin theo dõi trang web của chúng tôi.
+你去过多少个国家？|Bạn đã đến bao nhiêu nước?
+过节的时候，大家都回家。|Dịp lễ mọi người đều về nhà.
+过去{660}这里没有路灯。|Trước đây chỗ này không có đèn đường.
+从房间可以看到海。|Từ phòng nhìn thấy biển.
+她害怕坐飞机。|Cô ấy sợ đi máy bay.
+今天来了好多客人。|Hôm nay có rất nhiều khách đến.
+他好像不太高兴。|Hình như anh ấy không vui lắm.
+请写下您的电话号码。|Xin ông viết số điện thoại.
+河边有很多人。|Bên sông có rất nhiều người.
+这件衣服很合适。|Bộ quần áo này rất vừa.
+老师在黑板上写字。|Thầy giáo viết chữ trên bảng đen.
+前面有红绿灯，请慢一点儿。|Phía trước có đèn giao thông, xin đi chậm một chút.
+开始很难，后来就容易了。|Lúc đầu rất khó, về sau thì dễ.
+后年他大学毕业。|Năm sau nữa anh ấy tốt nghiệp đại học.
+后天我休假。|Ngày kia tôi nghỉ phép.
+请给我看一下您的护照。|Cho tôi xem hộ chiếu của ông.
+花园里的树都开花了。|Cây trong vườn hoa đều nở hoa cả rồi.
+他是一位有名的画家。|Ông ấy là một hoạ sĩ nổi tiếng.
+欢迎来到下龙湾！|Chào mừng đến với vịnh Hạ Long!
+我明天还{678}你钱。|Mai tôi trả tiền bạn.
+这里的环境很好。|Môi trường ở đây rất tốt.
+可以换一个房间吗？|Đổi phòng khác được không?
+那辆黄色的出租车是我叫的。|Chiếc taxi màu vàng kia là tôi gọi.
+请回答我的问题。|Xin trả lời câu hỏi của tôi.
+下午三点有一个会{683}。|Ba giờ chiều có một cuộc họp.
+坐船或坐车都可以。|Đi thuyền hoặc đi xe đều được.
+您可以刷卡或者付现金。|Ông có thể quẹt thẻ hoặc trả tiền mặt.
+我不吃鸡，只{975}吃鱼。|Tôi không ăn thịt gà, chỉ ăn cá.
+他几乎每天都来。|Hầu như ngày nào anh ấy cũng đến.
+这里的风景好极了。|Phong cảnh ở đây đẹp cực kỳ.
+不急，您慢慢看。|Không vội, ông cứ từ từ xem.
+这个词我记住了。|Từ này tôi nhớ rồi.
+秋天是最舒服的季节。|Mùa thu là mùa dễ chịu nhất.
+这里的雨季很长。|Mùa mưa ở đây rất dài.
+请加一双筷子。|Cho thêm một đôi đũa.
+假期你想去哪儿玩？|Kỳ nghỉ bạn muốn đi chơi đâu?
+学语言要坚持每天练习。|Học ngôn ngữ phải kiên trì luyện tập mỗi ngày.
+请检查一下您的行李。|Xin ông kiểm tra lại hành lý.
+请在这里排队检票。|Xin xếp hàng soát vé ở đây.
+我们在哪儿见面？|Mình gặp nhau ở đâu?
+一块钱是十角。|Một đồng là mười hào.
+我走了一天，脚很疼。|Tôi đi bộ cả ngày, chân rất đau.
+你怎么不接电话？|Sao bạn không nghe điện thoại?
+这条街上有很多小店。|Trên phố này có nhiều cửa hàng nhỏ.
+我今天有三节课。|Hôm nay tôi có ba tiết học.
+他们去年结婚了。|Họ kết hôn năm ngoái.
+这个节目很有意思。|Chương trình này rất thú vị.
+中秋节是中国的重要节日。|Tết Trung thu là ngày lễ quan trọng của Trung Quốc.
+会议几点结束？|Mấy giờ cuộc họp kết thúc?
+这个问题怎么解决？|Vấn đề này giải quyết thế nào?
+她们俩是姐妹。|Hai cô ấy là chị em gái.
+可以借一下你的笔吗？|Cho tôi mượn cái bút được không?
+我要买两斤苹果。|Tôi muốn mua hai cân ta táo.
+这辆车经过火车站吗？|Xe này có đi qua ga tàu không?
+我是这里的经理，有什么可以帮您？|Tôi là quản lý ở đây, tôi giúp gì được cho ông?
+你学汉语多久了？|Bạn học tiếng Trung bao lâu rồi?
+喝了酒就不能开车。|Uống rượu rồi thì không được lái xe.
+这本词典很旧，但是很有用。|Quyển từ điển này cũ nhưng rất có ích.
+我想说几句话。|Tôi muốn nói vài câu.
+我决定去中国留学。|Tôi quyết định sang Trung Quốc du học.
+可以用银行卡吗？|Dùng thẻ ngân hàng được không?
+经理每天早上开会。|Sáng nào giám đốc cũng họp.
+手机没电了，不能开机。|Điện thoại hết pin, không bật máy được.
+祝你每天开心！|Chúc bạn ngày nào cũng vui!
+看来今天不会下雨。|Xem ra hôm nay sẽ không mưa.
+这件事可不容易。|Việc này quả là không dễ.
+我渴了，有矿泉水吗？|Tôi khát rồi, có nước khoáng không?
+你家的小狗真可爱。|Con chó nhỏ nhà bạn đáng yêu thật.
+我想买，可是钱不够。|Tôi muốn mua nhưng không đủ tiền.
+现在是八点一刻。|Bây giờ là tám giờ mười lăm.
+请打开课本第十页。|Mời mở sách giáo khoa trang mười.
+客人到了，请准备茶。|Khách đến rồi, xin chuẩn bị trà.
+房间的空调坏了。|Điều hoà trong phòng hỏng rồi.
+孩子为什么哭了？|Sao đứa bé lại khóc?
+我们都来自越南。|Chúng tôi đều đến từ Việt Nam.
+天很蓝，海也很蓝。|Trời rất xanh, biển cũng rất xanh.
+请给老人让座。|Xin nhường ghế cho người già.
+这座老房子有一百年了。|Ngôi nhà cũ này đã một trăm năm rồi.
+他已经离开公司了。|Anh ấy đã rời công ty rồi.
+这是送给您的小礼物。|Đây là món quà nhỏ tặng ông.
+你的脸怎么红了？|Sao mặt bạn đỏ thế?
+我每天练半个小时的声调。|Mỗi ngày tôi luyện thanh điệu nửa tiếng.
+今天很凉快。|Hôm nay trời mát mẻ.
+门口有两辆汽车。|Trước cửa có hai chiếc ô tô.
+我们边喝茶边聊吧。|Mình vừa uống trà vừa nói chuyện nhé.
+他喜欢跟邻居聊天儿。|Ông ấy thích nói chuyện phiếm với hàng xóm.
+我想多了解一下这家公司。|Tôi muốn tìm hiểu thêm về công ty này.
+我们学校有很多留学生。|Trường tôi có rất nhiều du học sinh.
+电梯坏了，请走楼梯。|Thang máy hỏng, mời đi cầu thang bộ.
+车停在路边。|Xe đỗ ở ven đường.
+到了路口往右走。|Đến ngã tư thì đi về bên phải.
+我没骑过马。|Tôi chưa từng cưỡi ngựa.
+过{347}马路要小心。|Qua đường phải cẩn thận.
+请等一下，我马上来。|Xin đợi một chút, tôi đến ngay.
+客人对房间很满意。|Khách rất hài lòng về phòng.
+一块五毛，太便宜了！|Một đồng rưỡi, rẻ quá!
+从酒店到海边只{975}有两百米。|Từ khách sạn ra biển chỉ có hai trăm mét.
+在很多人面前说话，我有点儿怕。|Nói trước mặt nhiều người, tôi hơi sợ.
+我明白您的意思了。|Tôi hiểu ý ông rồi.
+名单上有您的名字。|Trong danh sách có tên của ông.
+他很努力，后来成了名人。|Anh ấy rất cố gắng, về sau thành người nổi tiếng.
+往南走就是海。|Đi về phía nam là biển.
+汉字难写，但不难学。|Chữ Hán khó viết nhưng không khó học.
+南方人喜欢吃米饭。|Người miền Nam thích ăn cơm.
+听到这个新闻，我很难过。|Nghe tin này tôi rất buồn.
+这个颜色有点儿难看。|Màu này hơi xấu.
+那个男人是我们的司机。|Người đàn ông kia là tài xế của chúng tôi.
+我们班男生少，女生多。|Lớp tôi nam ít, nữ nhiều.
+这是一个大难题。|Đây là một bài toán khó.
+我唱歌很难听。|Tôi hát dở lắm.
+你上几年级？|Bạn học lớp mấy?
+她看起来很年轻。|Cô ấy trông rất trẻ.
+牛和羊都吃草。|Bò và dê đều ăn cỏ.
+那个女人是谁？|Người phụ nữ kia là ai?
+我们明天去爬山。|Ngày mai mình đi leo núi.
+可以帮我们拍照吗？|Chụp ảnh giúp chúng tôi được không?
+请把盘子和碗洗干净。|Xin rửa sạch đĩa và bát.
+我最近胖了。|Dạo này tôi béo lên.
+来两瓶啤酒。|Cho hai chai bia.
+我平时六点下班。|Bình thường sáu giờ tôi tan làm.
+瓶子里没有水了。|Trong chai hết nước rồi.
+他骑自行车上班。|Anh ấy đi xe đạp đi làm.
+奇怪，门怎么开了？|Lạ thật, sao cửa lại mở?
+其实我也不知道。|Thật ra tôi cũng không biết.
+其他人都走了。|Những người khác đều đi rồi.
+你明天几点起？|Mai bạn dậy lúc mấy giờ?
+我没有钢笔，只{975}有铅笔。|Tôi không có bút máy, chỉ có bút chì.
+我前年来过{351}这里。|Năm kia tôi đã đến đây.
+他们是前天到的。|Họ đến từ hôm kia.
+您可以再说清楚一点儿吗？|Ông nói rõ hơn một chút được không?
+我想请假一天。|Tôi muốn xin nghỉ một ngày.
+今天我请客。|Hôm nay tôi mời.
+球场上有很多人。|Trên sân bóng có rất nhiều người.
+她今天穿了一条红裙子。|Hôm nay cô ấy mặc váy đỏ.
+先洗手，然后吃饭。|Rửa tay trước, sau đó ăn cơm.
+这里的人非常热情。|Người ở đây rất nhiệt tình.
+你还认得我吗？|Bạn còn nhận ra tôi không?
+我认为他说得对。|Tôi cho rằng anh ấy nói đúng.
+如果下雨，我们就不去了。|Nếu mưa thì chúng ta không đi nữa.
+请把地{589}扫一下。|Xin quét nhà một chút.
+他坐在沙发上看书。|Anh ấy ngồi trên ghế sô pha đọc sách.
+这件上衣多少钱？|Cái áo này bao nhiêu tiền?
+请给我一个勺子。|Cho tôi một cái thìa.
+我身边没有带钱。|Tôi không mang tiền bên người.
+你身高多少？|Bạn cao bao nhiêu?
+请大声一点儿。|Xin nói to lên một chút.
+我很喜欢这里的生活。|Tôi rất thích cuộc sống ở đây.
+对不起，请别生气。|Xin lỗi, xin đừng giận.
+你的声音真好听。|Giọng bạn hay thật.
+从机场到市里要多久？|Từ sân bay vào thành phố mất bao lâu?
+这双鞋我可以试一下吗？|Đôi giày này tôi thử được không?
+请到会议室等我。|Mời đến phòng họp đợi tôi.
+下龙湾是世界有名的地方。|Vịnh Hạ Long là nơi nổi tiếng thế giới.
+这里收越南的钱吗？|Ở đây có nhận tiền Việt không?
+他在公司很受欢迎。|Anh ấy rất được quý mến ở công ty.
+你瘦了，要多吃一点儿。|Bạn gầy đi rồi, phải ăn nhiều vào.
+很多人受到他的影响。|Nhiều người chịu ảnh hưởng của anh ấy.
+叔叔是司机。|Chú tôi là tài xế.
+路边有很多树。|Ven đường có nhiều cây.
+我的数学不好。|Tôi học toán không giỏi.
+睡觉前要刷牙。|Trước khi đi ngủ phải đánh răng.
+他的汉语水平很高。|Trình độ tiếng Trung của anh ấy rất cao.
+越南北方有四季。|Miền Bắc Việt Nam có bốn mùa.
+咖啡要加糖吗？|Cà phê có cho đường không ạ?
+今天的菜特别好吃。|Món hôm nay đặc biệt ngon.
+我想提高我的口语。|Tôi muốn nâng cao khả năng nói.
+他喜欢看体育比赛。|Anh ấy thích xem thi đấu thể thao.
+体育馆里在打网球。|Trong nhà thi đấu đang đánh quần vợt.
+这个西瓜很甜。|Quả dưa hấu này rất ngọt.
+孩子高兴得跳了起来。|Đứa bé vui đến nỗi nhảy lên.
+听说你要结婚了？|Nghe nói bạn sắp cưới?
+这个饮料挺好喝的。|Đồ uống này khá ngon.
+我的同事是中国人。|Đồng nghiệp của tôi là người Trung Quốc.
+经理同意了。|Giám đốc đồng ý rồi.
+她的头发很长。|Tóc cô ấy rất dài.
+突然下起雨来了。|Trời đột nhiên đổ mưa.
+我在图书馆复习。|Tôi ôn bài ở thư viện.
+我跑了十公里，腿很疼。|Tôi chạy mười cây số, chân rất đau.
+很多外地人来这里工作。|Nhiều người tỉnh khác đến đây làm việc.
+你会几种外语？|Bạn biết mấy ngoại ngữ?
+工作都完成了。|Công việc hoàn thành cả rồi.
+我要一碗牛肉面。|Cho tôi một bát mì bò.
+飞机晚点两个小时。|Máy bay trễ hai tiếng.
+这件事为我们带来了机会。|Việc này mang lại cơ hội cho chúng tôi.
+为了工作，我学习汉语。|Tôi học tiếng Trung vì công việc.
+卫生间在哪儿？|Nhà vệ sinh ở đâu?
+屋子里很暖和。|Trong phòng rất ấm.
+从这儿往西走，十分钟就到。|Từ đây đi về phía tây, mười phút là đến.
+中国的西北很少下雨。|Tây bắc Trung Quốc rất ít mưa.
+酒店在城市的东南，机场在西南。|Khách sạn ở đông nam thành phố, sân bay ở tây nam.
+我习惯早睡早起。|Tôi quen ngủ sớm dậy sớm.
+他的歌受到大家的喜爱。|Bài hát của anh ấy được mọi người yêu thích.
+洗衣机在卫生间里。|Máy giặt ở trong nhà vệ sinh.
+我每天晚上洗澡。|Tối nào tôi cũng tắm.
+这里的夏天很热。|Mùa hè ở đây rất nóng.
+您先请。|Mời ông đi trước.
+香蕉多少钱一斤？|Chuối bao nhiêu tiền một cân ta?
+请相信我。|Hãy tin tôi.
+请向前走。|Xin đi về phía trước.
+她长{968}得很像妈妈。|Cô ấy trông rất giống mẹ.
+我买了一个新相机。|Tôi mua một cái máy ảnh mới.
+我们小区很安静。|Khu chung cư của tôi rất yên tĩnh.
+校园里有一个花园。|Trong trường có một vườn hoa.
+校长在跟老师们开会。|Hiệu trưởng đang họp với các thầy cô.
+她心里很高兴。|Trong lòng cô ấy rất vui.
+新年快乐！|Chúc mừng năm mới!
+这里的鱼很新鲜。|Cá ở đây rất tươi.
+可以用信用卡吗？|Dùng thẻ tín dụng được không?
+行，没问题。|Được, không vấn đề gì.
+他对历史没有兴趣。|Anh ấy không có hứng thú với lịch sử.
+您需要帮助吗？|Ông có cần giúp không ạ?
+您选哪一个？|Ông chọn cái nào?
+这是最好的选择。|Đây là lựa chọn tốt nhất.
+这个学期我有五门课。|Học kỳ này tôi có năm môn.
+我牙疼，不能吃甜的。|Tôi đau răng, không ăn được đồ ngọt.
+房间里有新的牙刷。|Trong phòng có bàn chải đánh răng mới.
+我家养了两只{287}猫。|Nhà tôi nuôi hai con mèo.
+客人有什么要求？|Khách có yêu cầu gì?
+我明天一定来。|Mai tôi nhất định đến.
+一共八百块。|Tổng cộng tám trăm tệ.
+我们一块儿去吧。|Mình cùng đi nhé.
+这两个字的声音一样。|Hai chữ này âm giống nhau.
+以前我不会说，以后我要多说。|Trước đây tôi không biết nói, sau này tôi sẽ nói nhiều.
+二十岁以上的人可以参加。|Người từ hai mươi tuổi trở lên được tham gia.
+除了周末以外，我每天上班。|Ngoài cuối tuần ra, ngày nào tôi cũng đi làm.
+我以为你不来了。|Tôi cứ tưởng bạn không đến.
+十度以下就很冷了。|Dưới mười độ là rất lạnh rồi.
+我一般七点吃早饭。|Tôi thường ăn sáng lúc bảy giờ.
+她一边走路，一边打电话。|Cô ấy vừa đi vừa gọi điện.
+一直往前走，就是银行。|Đi thẳng về phía trước là ngân hàng.
+您应该早点儿告诉我。|Đáng lẽ ông nên bảo tôi sớm hơn.
+这个怎么用？|Cái này dùng thế nào?
+我给您发了一个邮件。|Tôi đã gửi cho ông một email.
+夏天，下龙的游客很多。|Mùa hè Hạ Long rất đông du khách.
+孩子在玩手机游戏。|Đứa bé đang chơi trò chơi điện thoại.
+请写下您的邮箱。|Xin ông viết địa chỉ email.
+这件事跟我有关。|Việc này có liên quan đến tôi.
+他又迟到了。|Anh ấy lại đến muộn rồi.
+学一门语言需要时间。|Học một ngôn ngữ cần thời gian.
+下雨了，快穿上雨衣。|Mưa rồi, mau mặc áo mưa vào.
+我在工作中遇到了一个问题。|Tôi gặp một vấn đề trong công việc.
+我在路上遇见了老同学。|Tôi gặp bạn học cũ trên đường.
+你愿意跟我一起去吗？|Bạn có muốn đi cùng tôi không?
+雨越下越大。|Mưa càng lúc càng to.
+今晚的月亮真漂亮。|Trăng tối nay đẹp thật.
+他是运动员，常参加运动会。|Anh ấy là vận động viên, hay tham gia đại hội thể thao.
+咱们走吧！|Chúng mình đi thôi!
+衣服脏了，要洗一下。|Quần áo bẩn rồi, phải giặt thôi.
+门口站{966}着一个人。|Có một người đứng ở cửa.
+我要两张票。|Tôi muốn hai vé.
+孩子长{968}大了。|Con lớn rồi.
+我用手机照了几张照片。|Tôi chụp mấy tấm ảnh bằng điện thoại.
+他直到晚上十点才下班。|Mãi đến mười giờ tối anh ấy mới tan làm.
+请给我一张纸。|Cho tôi một tờ giấy.
+今天只能坐公交车。|Hôm nay chỉ có thể đi xe buýt.
+我只是想看一看。|Tôi chỉ muốn xem thôi.
+只要多练习，就能说好。|Chỉ cần luyện nhiều là nói được tốt.
+这个房间只有一张床。|Phòng này chỉ có một cái giường.
+酒店在银行和超市中间。|Khách sạn ở giữa ngân hàng và siêu thị.
+我终于听懂了！|Cuối cùng tôi cũng nghe hiểu rồi!
+这种茶很有名。|Loại trà này rất nổi tiếng.
+我们主要做电子产品。|Chúng tôi chủ yếu làm đồ điện tử.
+请注意安全。|Xin chú ý an toàn.
+奶奶住院了，我要去看她。|Bà nằm viện rồi, tôi phải đi thăm bà.
+这本字典是我的。|Quyển tự điển này là của tôi.
+他总说自己很忙。|Anh ấy lúc nào cũng nói mình bận.
+她总是笑着跟客人说话。|Cô ấy luôn cười khi nói chuyện với khách.
+张开嘴，说“啊”。|Há miệng ra, nói “a”.
+你最好早点儿去。|Tốt nhất bạn nên đi sớm.
+最后一个问题是什么？|Câu hỏi cuối cùng là gì?
+欢迎来我家做客。|Mời đến nhà tôi chơi.
+作业做完了吗？|Bài tập làm xong chưa?
+他在茶园工作。|Anh ấy làm việc ở vườn chè.
