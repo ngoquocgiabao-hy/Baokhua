@@ -754,13 +754,25 @@ const PY = (() => {
     syl.forEach((y, k) => { out += str.slice(p, y.s) + mark(y.base, tones[k]); p = y.e; });
     return out + str.slice(p);
   }
-  function toneOptions(py) {
+  /* Phương án sai không được là cách đọc cũng đúng của chính từ đó: biến điệu 3+3 (你好 viết nǐ hǎo, đọc ní hǎo),
+     一 / 不 đổi thanh theo chữ sau, âm nhẹ đọc rõ thanh gốc (先生 xiānsheng / xiānshēng). Hai dãy thanh cùng khoá = cùng một cách đọc. */
+  function khoaDoc(tones, right, han) {
+    const k = tones.slice();
+    for (let i = k.length - 1; i >= 0; i--) {
+      if (k.length > 1 && (right[i] === 5 || /[一不]/.test(han[i] || ''))) k[i] = '*';
+      else if ((k[i] === 2 || k[i] === 3) && (k[i + 1] === 3 || k[i + 1] === '3')) k[i] = '3';
+    }
+    return k.join('');
+  }
+  function toneOptions(py, chu) {
     const syl = syllables(py); if (!syl.length) return null;
     const right = syl.map(y => y.tone), key = t => t.join('');
-    const seen = new Set([key(right)]), opts = [right]; let guard = 0;
-    while (opts.length < 4 && guard++ < 300) {
+    let han = [...String(chu || '')].filter(c => HAN.test(c)); if (han.length !== syl.length) han = [];
+    const seen = new Set([key(right)]), opts = [right], docDung = khoaDoc(right, right, han); let guard = 0;
+    while (opts.length < 4 && guard++ < 600) {
       const t = right.slice(), n = t.length, k = n === 1 ? 1 : (Math.random() < .6 ? 1 : 2);
       for (let j = 0; j < k; j++) { const i = Math.floor(Math.random() * n); let nt; do { nt = 1 + Math.floor(Math.random() * 4); } while (nt === t[i]); t[i] = nt; }
+      if (guard <= 300 && khoaDoc(t, right, han) === docDung) continue;   // từ quá ngắn (一个 yí ge) không đủ 4 phương án thì nới
       if (!seen.has(key(t))) { seen.add(key(t)); opts.push(t); }
     }
     const strs = opts.map(t => render(py, syl, t)), order = shuffle(strs.map((_, i) => i));
@@ -1025,7 +1037,7 @@ function prepQuestions(set) {
   const out = [];
   for (const q0 of set.cau) {
     const q = normQ(q0, set.ngon_ngu); if (checkQ(q)) continue;
-    if (q.loai === 'thanh_dieu') { const g = PY.toneOptions(q.pinyin); if (!g) continue; out.push(Object.assign({}, q, {dap_an: g.opts, dung: g.dung, dap_an_py: []})); }
+    if (q.loai === 'thanh_dieu') { const g = PY.toneOptions(q.pinyin, q.han); if (!g) continue; out.push(Object.assign({}, q, {dap_an: g.opts, dung: g.dung, dap_an_py: []})); }
     else { const idx = [0, 1, 2, 3].filter(i => q.dap_an[i].trim()); out.push(Object.assign({}, q, {dap_an: idx.map(i => q.dap_an[i]), dap_an_py: idx.map(i => q.dap_an_py[i] || ''), dung: idx.indexOf(q.dung)})); }
   }
   return out;
@@ -1046,18 +1058,18 @@ function gtBank(g, opt) {
   opt = opt || {}; const sel = opt.bai ? new Set(opt.bai) : null, kinds = new Set(opt.kieu || Object.keys(KIEU)), nn = g.ngon_ngu;
   const {words, sents} = gtPools(g), out = [];
   const lang = nn === 'zh' ? 'tiếng Trung' : nn === 'en' ? 'tiếng Anh' : '';
-  // Đáp án nhiễu không được cũng đúng: bỏ mục trùng chữ, trùng nghĩa; câu nghe bỏ cả mục đồng âm (他 / 她 đều đọc tā).
+  // Đáp án nhiễu không được cũng đúng: bỏ mục trùng chữ, trùng nghĩa hay trùng một nghĩa (公司 "công ty" / 企业 "doanh nghiệp, công ty"); câu nghe bỏ cả mục đồng âm (他 / 她 đều đọc tā).
   const key = v => String(v || '').trim().toLowerCase(), am = v => key(v).replace(/[\s'’.,!?。，！？]/g, '');
   // Rút ngẫu nhiên từng mục, đủ 3 thì dừng (trước đây xáo cả kho cho mỗi từ: giáo trình 600 từ gõ 1 phím chờ hơn 2 giây).
   const nhom = new Map();
   for (const pool of [words, sents]) for (const x of pool) {
-    x._ = {han: key(x.han), nghia: key(x.nghia), am: am(x.py)};
+    x._ = {han: key(x.han), nghia: key(x.nghia), am: am(x.py), y: pool === words ? key(x.nghia).replace(/\([^)]*\)/g, '').split(/[,;/，；、]/).map(v => v.trim()).filter(Boolean) : []};
     const n = (pool === words ? 'w' : 's') + x.bai; if (!nhom.has(n)) nhom.set(n, []); nhom.get(n).push(x);
   }
   const caTu = words.slice(), caCau = sents.slice();
   const dis = (pool, it, f, nghe) => {
     const tu = pool === words, seen = new Set([it._[f]]), r = [];
-    const trung = x => x.id === it.id || x._.han === it._.han || x._.nghia === it._.nghia || (nghe && it._.am && x._.am === it._.am);
+    const trung = x => x.id === it.id || x._.han === it._.han || x._.nghia === it._.nghia || x._.y.some(v => it._.y.includes(v)) || (nghe && it._.am && x._.am === it._.am);
     const rut = (ds, boBai) => {
       for (let i = 0; i < ds.length && r.length < 3; i++) {
         const j = i + Math.floor(Math.random() * (ds.length - i)), x = ds[j]; ds[j] = ds[i]; ds[i] = x;
@@ -1114,7 +1126,8 @@ function gtGenerate(g, opt) {
     return q;
   });
 }
-function gtCount(g) { let tu = 0, cau = 0; g.bai.forEach(b => { tu += b.tu.length; cau += b.cau.length; }); return {bai: g.bai.length, tu, cau, bank: gtBank(g).length}; }
+const coChu = ds => ds.filter(x => x.han.trim());   // dòng còn để trống trong màn soạn: không đếm, không lên thẻ 3D
+function gtCount(g) { let tu = 0, cau = 0; g.bai.forEach(b => { tu += coChu(b.tu).length; cau += coChu(b.cau).length; }); return {bai: g.bai.length, tu, cau, bank: gtBank(g).length}; }
 
 /* ---------- 12. LỚP NỐI ----------
    Có máy chủ: WebSocket tới Durable Object của phòng (tự nối lại, ping 25 giây).
@@ -1181,6 +1194,23 @@ function canhVinh(truoc) {
   return e;
 }
 
+/* ---------- 12c. GIỮ MÀN HÌNH SÁNG ----------
+   Trong phòng chơi, học viên nhìn máy chiếu nên điện thoại hay tự tắt màn hình rồi rớt khỏi phòng. Máy không hỗ trợ thì bỏ qua. */
+const Sang = {
+  can: false, khoa: null, dang: false,
+  async bat() {
+    this.can = true; if (this.khoa || this.dang || document.hidden || !navigator.wakeLock) return;
+    this.dang = true;
+    try {
+      const k = await navigator.wakeLock.request('screen');
+      if (!this.can) k.release(); else { this.khoa = k; k.addEventListener('release', () => { if (this.khoa === k) this.khoa = null; }); }
+    } catch (e) {}
+    this.dang = false;
+  },
+  tat() { this.can = false; const k = this.khoa; this.khoa = null; if (k) try { k.release().catch(() => {}); } catch (e) {} }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Sang.can) Sang.bat(); });   // trình duyệt tự nhả khi chuyển ứng dụng
+
 /* ---------- 13. ĐIỂM ---------- */
 function scoreOf(ms, limitMs, streak) { return Math.round(1000 * (1 - clamp(ms / limitMs, 0, 1) / 2)) + Math.min(Math.max(streak - 1, 0), 4) * 100; }
 const ranking = ps => [...ps].sort((a, b) => b.diem - a.diem || a.tg - b.tg || a.ten.localeCompare(b.ten, 'vi'));
@@ -1196,7 +1226,7 @@ function route() {
   curHash = location.hash; const luot = ++luotRoute;
   const render = () => {
     if (luot !== luotRoute) return;   // đã sang màn khác trước khi hiệu ứng chuyển trang kịp chạy: vẽ lại lần nữa sẽ mở phòng hai lần, mất người vừa vào
-    Host.stop(); Player.stop(); Ring.stopAll();
+    Host.stop(); Player.stop(); Ring.stopAll(); Sang.tat();
     try { if (Voice.ok) speechSynthesis.cancel(); } catch (e) {}
     document.body.classList.remove('light');
     const parts = location.hash.replace(/^#\/?/, '').split('/'), p = parts[0], a = parts[1], b = parts[2];
@@ -1514,13 +1544,13 @@ const GtView = {
     if (!g) { app.append(h('div', {class: 'wrap page'}, h('p', null, 'Không thấy giáo trình.'), h('a', {class: 'btn', href: '#'}, 'Về thư viện'))); return; }
     const c = gtCount(g);
     const ring = Ring.make(g.bai.length, i => {
-      const b = g.bai[i], hz = b.tu.slice(0, 3).map(w => w.han).join(g.ngon_ngu === 'zh' ? '' : ' · '), py3 = g.ngon_ngu === 'zh' ? b.tu.slice(0, 3).map(w => w.py).filter(Boolean).join(' ') : '';
+      const b = g.bai[i], tu = coChu(b.tu), hz = tu.slice(0, 3).map(w => w.han).join(g.ngon_ngu === 'zh' ? '' : ' · '), py3 = g.ngon_ngu === 'zh' ? tu.slice(0, 3).map(w => w.py).filter(Boolean).join(' ') : '';
       return h('div', {class: 'lesson cv' + ((g.mau + i) % 6)}, h('div', {class: 'shine'}),
         h('div', {class: 'no', text: 'BÀI ' + (i + 1)}), h('h3', null, zhSpan(b.ten)),
         b.muc_tieu ? h('div', {class: 'small', style: 'opacity:.9;margin-top:6px'}, zhSpan(b.muc_tieu)) : null,
         h('div', {class: 'zh', lang: g.ngon_ngu === 'zh' ? 'zh-CN' : null, style: g.ngon_ngu === 'zh' ? '' : 'font-size:26px', text: hz || '…'}),
         py3 ? h('div', {class: 'small', style: 'opacity:.9', text: py3}) : null,
-        h('div', {class: 'cnt', text: b.tu.length + ' từ · ' + b.cau.length + ' câu mẫu · chạm để mở'}));
+        h('div', {class: 'cnt', text: tu.length + ' từ · ' + coChu(b.cau).length + ' câu mẫu · chạm để mở'}));
     }, {label: 'Các bài của giáo trình', onOpen: i => { location.hash = '#gt/' + g.id + '/' + g.bai[i].id; }});
     const weak = Object.keys(Store.d.tk).filter(k => k.startsWith(g.id + ':')).map(k => ({k, e: errRate(k), n: Store.d.tk[k][0]})).filter(x => x.n >= 3 && x.e > .3).sort((a, b) => b.e - a.e).slice(0, 6);
     const itemOf = k => { const iid = k.split(':')[1]; for (const b of g.bai) for (const x of b.tu.concat(b.cau)) if (x.id === iid) return x; return null; };
@@ -1544,7 +1574,7 @@ const GtView = {
   lesson(app, id, bid) {
     const g = Store.gt(id), bi = g ? g.bai.findIndex(b => b.id === bid) : -1;
     if (bi < 0) { location.hash = g ? '#gt/' + id : '#'; return; }
-    const b = g.bai[bi], zh = g.ngon_ngu === 'zh';
+    const b = Object.assign({}, g.bai[bi]), zh = g.ngon_ngu === 'zh'; b.tu = coChu(b.tu); b.cau = coChu(b.cau);
     const exFor = w => b.cau.find(s => s.han.includes(w.han)) || null;
     const ring = Ring.make(b.tu.length, i => {
       const w = b.tu[i], ex = exFor(w);
@@ -1623,6 +1653,7 @@ const GtEdit = {
       const close = sheet(kind === 'tu' ? 'Dán nhiều từ' : 'Dán nhiều câu', h('div', null, h('p', {class: 'mut small'}, zh && kind === 'tu' ? 'Mỗi dòng: từ | phiên âm | nghĩa | Hán Việt (cột 4 tuỳ chọn). Dán thẳng từ Excel / Google Trang tính cũng được.' : 'Mỗi dòng: từ | phiên âm | nghĩa. Dán thẳng từ Excel / Google Trang tính (3 cột) cũng được.'), ta),
         [h('span', {class: 'grow'}), h('button', {class: 'btn pri', onclick: () => {
           let n = 0, du = 0;
+          if (ta.value.trim()) for (let i = arr.length - 1; i >= 0; i--) if (![arr[i].han, arr[i].py, arr[i].nghia, arr[i].hv].some(v => (v || '').trim())) arr.splice(i, 1);   // dòng trống sẵn có: thế chỗ, không để nằm trước các từ vừa dán
           ta.value.split(/\r?\n/).forEach(line => {
             const p = line.split(line.includes('\t') ? '\t' : '|').map(s => s.trim()); if (!p[0]) return;
             if (arr.length >= toiDa) { du++; return; }
@@ -1639,7 +1670,7 @@ const GtEdit = {
   },
   lessonCard(g, b, i, save, draw, open) {
     const sum = h('span', {class: 'grow'});
-    const refresh = () => sum.replaceChildren(zhSpan(b.ten || 'Bài'), h('span', {class: 'mut small'}, ` · ${b.tu.length} từ · ${b.cau.length} câu`));
+    const refresh = () => sum.replaceChildren(zhSpan(b.ten || 'Bài'), h('span', {class: 'mut small'}, ` · ${coChu(b.tu).length} từ · ${coChu(b.cau).length} câu`));
     const s2 = () => { refresh(); save(); };
     refresh();
     return h('details', {class: 'q', open},
@@ -1718,7 +1749,7 @@ const Editor = {
     const pyPrev = h('div', {class: 'pyprev'});
     const drawPy = () => { pyPrev.textContent = ''; if (q.pinyin) pyPrev.append(PY.colorize(q.pinyin)); if (q.han && q.pinyin) { pyPrev.append('  '); pyPrev.append(PY.colorHan(q.han, q.pinyin)); } };
     const toneBox = h('div', {class: 'mut small'});
-    const drawTone = () => { toneBox.textContent = ''; if (q.loai !== 'thanh_dieu') return; const g = PY.toneOptions(q.pinyin); toneBox.append(g ? 'Đáp án tự sinh khi chơi, ví dụ: ' + g.opts.join(' · ') : 'Nhập chữ Hán và pinyin đúng để máy tự sinh 4 phương án.'); };
+    const drawTone = () => { toneBox.textContent = ''; if (q.loai !== 'thanh_dieu') return; const g = PY.toneOptions(q.pinyin, q.han); toneBox.append(g ? 'Đáp án tự sinh khi chơi, ví dụ: ' + g.opts.join(' · ') : 'Nhập chữ Hán và pinyin đúng để máy tự sinh 4 phương án.'); };
     const ansBox = h('div', null);
     const drawAns = () => {
       ansBox.textContent = ''; if (q.loai === 'thanh_dieu') return;
@@ -1814,7 +1845,7 @@ const Host = {
       if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); this.primary(); }
       else if (e.key === 'f' || e.key === 'F') fullscreen(); else if (e.key === 'p' || e.key === 'P') this.togglePy(); else if (e.key === 's' || e.key === 'S') this.speak();
     };
-    addEventListener('keydown', st.onKey);
+    addEventListener('keydown', st.onKey); Sang.bat();
     if (st.phase === 'q') st.phase = 'reask';
     this.render();
   },
@@ -2321,7 +2352,7 @@ const Player = {
       } break;
       case 'joined':
         st.ten = m.ten; st.joined = true; if (typeof m.diem === 'number') st.diem = m.diem;
-        this.meSave();
+        this.meSave(); if (st.phase !== 'het') Sang.bat();
         if (st.phase === 'join' || st.phase === 'wait') { st.phase = 'lobby'; Sfx.join(); this.drawWait('Đã vào phòng “' + (m.bo || '') + '”. Chờ giáo viên bắt đầu', true); }
         break;
       case 'q': if (st.phase === 'het') st.xp = null; this.drawQ(m); break;
@@ -2339,7 +2370,7 @@ const Player = {
       case 'dong': this.meClear(); st.joined = false; this.stopNet(); if (st.phase !== 'het') this.drawWait('Phòng đã đóng.', false, true); break;
     }
   },
-  stopNet() { const st = this.st; try { st.net && st.net.close(); } catch (e) {} st.net = null; const c = $('.conn'); if (c) c.remove(); },
+  stopNet() { const st = this.st; Sang.tat(); try { st.net && st.net.close(); } catch (e) {} st.net = null; const c = $('.conn'); if (c) c.remove(); },
   drawWait(msg, lobby, leave) {
     const st = this.st; if (!leave) st.phase = lobby ? 'lobby' : 'wait';
     const body = this.shell();
@@ -2432,7 +2463,7 @@ const Player = {
       h('a', {class: 'btn', href: SITE + 'hotel/xiao.html', style: 'margin-top:8px'}, h('span', null, 'Ôn tiếp trong Ā Bǎo ', h('span', {lang: 'zh-CN', text: '消消乐'}), ' · xiāoxiāolè · ghép 3 ôn từ')),
       r && !s ? h('a', {class: 'accl out', href: SITE + 'tai-khoan/#dang-ky', style: 'margin-top:6px'}, h('span', null, h('b', null, 'Tạo tài khoản'), ' để trận sau được tính vào bảng đua top tuần')) : null));
     if (st.xp) this.drawXp(false);
-    this.meClear(); st.joined = false;
+    Sang.tat(); this.meClear(); st.joined = false;
     if (r && r[0] <= 3) { Sfx.win(); FX.confetti(140); }
   }
 };
