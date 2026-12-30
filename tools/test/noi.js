@@ -16,6 +16,7 @@ const D = require('../../hotel/noi-data.js'), L = [], sai = []; const kiem = (n,
     window.__tep = null; let ctx = null;
     navigator.mediaDevices.getUserMedia = async () => { ctx = ctx || new AudioContext(); await ctx.resume(); const o = ctx.createMediaStreamDestination(); if (window.__tep) { const s = ctx.createBufferSource(); s.buffer = await ctx.decodeAudioData(window.__tep.slice(0)); s.connect(o); s.start(ctx.currentTime + .45); window.__tep = null; } return o.stream; };
   });
+  if (CANH !== 'sep730') await p.addInitScript(() => { try { const k = 'bk_hotel_v3', o = JSON.parse(localStorage.getItem(k) || '{}'); o.card = { until: Date.now() + 9e8 }; localStorage.setItem(k, JSON.stringify(o)); } catch (e) { } });   // cảnh theo nghề cần thẻ còn hạn
   const chup = n => p.screenshot({ path: path.join(OUT, `noi-${W}-${n}.png`) }), t0 = Date.now();
   await p.goto(GOC + 'noi.html?' + Q + (CANH === 'sep730' ? '' : '&canh=' + CANH)); await p.waitForSelector('#nghe'); if (!/phang/.test(Q)) { const c3 = await p.waitForFunction(() => document.body.classList.contains('co3d'), null, { timeout: 30000 }).then(() => true, () => false); kiem('Cảnh 3D mở được', c3); await p.waitForTimeout(900); } await p.waitForTimeout(400); await chup('1-chuong');
   await p.click('#nghe'); const C = D.CANH[CANH], thoi = []; let i = 0;
