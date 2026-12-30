@@ -14,7 +14,7 @@ const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n)
       const { May, San, Phim, D } = __noi, C = D.CANH[canh], ctx = new AudioContext(), kq = []; San.vai(vai); await May.tai(); let long = 50;
       for (const [i, [id, b64]] of cau.entries()) { const buf = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(Uint8Array.from(atob(b64), x => x.charCodeAt(0)).buffer), c = C.luot[i].chon.find(x => x.id === id), x = new Float32Array(buf.length + 8000); x.set(buf.getChannelData(0), 4000); May.bat(16000); May.am(new Float32Array(x)); const r = await May.xong([D.cauCham(c)]), q = BKNoiCore.diemCau(r.k.kq[0], (BKNoiMau[id] || {}).tin); kq.push({ c, y: c.y, diem: q.tong, am: q.am, pcm: r.pcm }); long += c.y === 2 ? 14 : c.y ? -4 : -30; }
       San.giu(true); San.S.co(720, 1280, 1); San.S.che(0); const tot = long >= 55, k = await Phim.kichBan(C, kq, tot, ctx), cv = document.createElement('canvas'); cv.width = 720; cv.height = 1280; const diem = Math.round(kq.reduce((a, k) => a + k.diem, 0) / kq.length * .75 + 25 * (kq.filter(k => k.y === 2).length / kq.length));
-      window.__p = { ...k, cv, kq, chieu: Phim.may(k.ds, cv.getContext('2d', { alpha: false }), { diem, tot }), t: 0 };
+      window.__p = { ...k, cv, kq, chieu: Phim.may(k.ds, cv.getContext('2d', { alpha: false }), { diem, tot, C }), t: 0 };
       /** tua tới giây t (bước 1/15 giây, không vẽ) rồi vẽ */
       window.__den = t => { const ve = San.S.ve; San.S.ve = () => {}; while (__p.t < t - .1) { __p.t += 1 / 15; __p.chieu(__p.t, 1 / 15); } San.S.ve = ve; }; window.__khung = t => { __p.chieu(t, t - __p.t); __p.t = t; return cv.toDataURL('image/jpeg', .93).slice(23); }; return k.dai;
     }, [cau, opt('vai', 'nam'), CANH]); return [p, dai];
