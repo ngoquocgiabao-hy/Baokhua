@@ -1,7 +1,7 @@
 /* TỰ SINH bằng tools/tudien/nghe.js, đừng sửa tay. Từ nghề: TU [bộ, chữ Hán, pinyin, nghĩa, Hán Việt, [câu]] · CAU [chữ Hán, pinyin, nghĩa] */
 (function (r) {
 'use strict';
-const BO = ["Lễ tân","Tết","Nhà máy","Đón đoàn","Khách sạn và vịnh"];
+const BO = ["Lễ tân","Tết","Nhà máy","Đón đoàn","Khách sạn và vịnh","Địa danh","Họ người Việt"];
 const TU = [
 [0,"客人","kèrén","khách","khách nhân",[]],
 [0,"前台","qiántái","quầy lễ tân","tiền đài",[]],
@@ -153,7 +153,45 @@ const TU = [
 [4,"游船","yóuchuán","Du thuyền","",[]],
 [4,"摩天轮","mótiānlún","Vòng quay","",[]],
 [4,"海鲜","hǎixiān","Hải sản","",[]],
-[4,"云","yún","Mây","",[]]
+[4,"云","yún","Mây","",[]],
+[5,"越南","Yuènán","Việt Nam","việt nam",[]],
+[5,"中国","Zhōngguó","Trung Quốc","trung quốc",[]],
+[5,"河内","Hénèi","Hà Nội","hà nội",[]],
+[5,"胡志明市","Húzhìmíng Shì","Thành phố Hồ Chí Minh","hồ chí minh thị",[]],
+[5,"岘港","Xiàngǎng","Đà Nẵng","hiện cảng",[]],
+[5,"海防","Hǎifáng","Hải Phòng","hải phòng",[]],
+[5,"广宁","Guǎngníng","Quảng Ninh","quảng ninh",[]],
+[5,"芒街","Mángjiē","Móng Cái","mang nhai",[]],
+[5,"北京","Běijīng","Bắc Kinh","bắc kinh",[]],
+[5,"上海","Shànghǎi","Thượng Hải","thượng hải",[]],
+[5,"广州","Guǎngzhōu","Quảng Châu","quảng châu",[]],
+[5,"深圳","Shēnzhèn","Thâm Quyến","thâm quyến",[]],
+[5,"广西","Guǎngxī","Quảng Tây","quảng tây",[]],
+[5,"南宁","Nánníng","Nam Ninh","nam ninh",[]],
+[5,"东兴","Dōngxīng","Đông Hưng","đông hưng",[]],
+[5,"韩国","Hánguó","Hàn Quốc","hàn quốc",[]],
+[5,"日本","Rìběn","Nhật Bản","nhật bản",[]],
+[5,"美国","Měiguó","Mỹ","mỹ quốc",[]],
+[6,"阮","Ruǎn","họ Nguyễn","nguyễn",[]],
+[6,"陈","Chén","họ Trần","trần",[]],
+[6,"黎","Lí","họ Lê","lê",[]],
+[6,"范","Fàn","họ Phạm","phạm",[]],
+[6,"黄","Huáng","họ Hoàng, họ Huỳnh; màu vàng","hoàng",[]],
+[6,"武","Wǔ","họ Vũ, họ Võ","vũ",[]],
+[6,"吴","Wú","họ Ngô","ngô",[]],
+[6,"裴","Péi","họ Bùi","bùi",[]],
+[6,"邓","Dèng","họ Đặng","đặng",[]],
+[6,"杜","Dù","họ Đỗ","đỗ",[]],
+[6,"胡","Hú","họ Hồ","hồ",[]],
+[6,"杨","Yáng","họ Dương","dương",[]],
+[6,"李","Lǐ","họ Lý","lý",[]],
+[6,"潘","Pān","họ Phan","phan",[]],
+[6,"丁","Dīng","họ Đinh","đinh",[]],
+[6,"张","Zhāng","họ Trương","trương",[]],
+[6,"段","Duàn","họ Đoàn","đoàn",[]],
+[6,"郑","Zhèng","họ Trịnh","trịnh",[]],
+[6,"刘","Liú","họ Lưu","lưu",[]],
+[6,"王","Wáng","họ Vương","vương",[]]
 ];
 const CAU = [
 ["您好，欢迎光临！","Nín hǎo, huānyíng guānglín!","Xin chào, kính chào quý khách!"],
@@ -246,6 +284,8 @@ const CAU = [
 ["祝各位一路平安！","Zhù gèwèi yílù píng'ān!","Chúc quý vị thượng lộ bình an!"],
 ["祝合作顺利！","Zhù hézuò shùnlì!","Chúc hợp tác thuận lợi!"]
 ];
-const X = { BO, TU, CAU };
+/** từ bộ này trở đi mở cho mọi người, không cần thẻ */
+const MO = 4;
+const X = { BO, TU, CAU, MO };
 if (typeof module !== 'undefined' && module.exports) module.exports = X; else r.BKTuNghe = X;
 })(typeof self !== 'undefined' ? self : this);

@@ -1,7 +1,6 @@
-/* Danh sách tiếng cần có của từ điển: [{loai:'cau'|'tu', k: khoá tệp, zh, py}] · khoá = băm FNV-1a của "chữ|pinyin", giống khoa() trong hotel/tu-noi.js */
+/* Danh sách tiếng cần có của từ điển: [{loai:'cau'|'tu', k: khoá tệp, zh, py}] · khoá = băm FNV-1a của "chữ|pinyin", là khoa() trong hotel/tu-noi.js */
 'use strict';
-const X = require('../../hotel/tu-dien-data.js'), khoa = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
-const ds = X.CAU.map(c => ({ loai: 'cau', k: 'c' + khoa(c[0] + '|' + c[1]), zh: c[0], py: c[1] }));
-for (const t of X.TU) { const k = 't' + khoa(t[2] + '|' + t[3]); if (!ds.some(d => d.k === k)) ds.push({ loai: 'tu', k, zh: t[2], py: t[3] }); }
-const kh = new Set(ds.map(d => d.k)); if (kh.size !== ds.length) throw new Error('Trùng khoá tiếng');
+const X = require('../../hotel/tu-dien-data.js'), N = require('../../hotel/tu-dien-nghe.js'), { khoa } = require('../../hotel/tu-noi.js');
+const ds = [], co = new Set(), them = (loai, zh, py) => { py = loai === 'tu' ? py.split('/')[0] : py; const s = zh + '|' + py, k = loai[0] + khoa(s); if (co.has(s + loai)) return; if (ds.some(d => d.k === k)) throw new Error('Trùng khoá tiếng ' + s); co.add(s + loai); ds.push({ loai, k, zh, py }); };
+X.CAU.concat(N.CAU).forEach(c => them('cau', c[0], c[1])); X.TU.forEach(t => them('tu', t[2], t[3])); N.TU.forEach(t => them('tu', t[1], t[2]));
 if (require.main === module) process.stdout.write(JSON.stringify(ds)); else module.exports = ds;

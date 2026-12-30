@@ -170,6 +170,7 @@ body[data-mode=inside] .zoom-pad,body.st-on .zoom-pad,body.dr-on .zoom-pad{displ
 .btn{border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:800;background:#FFD91F;color:#3a2600;box-shadow:0 4px 0 #b8901c;text-align:center;text-decoration:none;display:block;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.15);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .btn.xiao-rv{margin:0 0 10px;background:linear-gradient(90deg,#FF7FB6,#9A63FF);color:#fff;box-shadow:0 4px 0 #5B2DBF}
+.btn.tu-rv{background:linear-gradient(90deg,#1E5AA8,#2a7fc0);box-shadow:0 4px 0 #133c73}
 .btn.xiao-rv small{display:block;font-size:11.5px;font-weight:700;opacity:.92;margin-top:3px}
 .btn.zalo{background:#0068ff;color:#fff;box-shadow:0 4px 0 #0040a0}
 .btn.dark{background:#16171B;color:#FFD91F;box-shadow:0 4px 0 #000}
@@ -1067,7 +1068,8 @@ if (!S.own.floor) S.own.floor = 1;
 if (S.cardV == null) { let s0 = 0; STAR_PTS.forEach(t => { if (S.pts >= t) s0++; }); s0 = Math.max(1, Math.min(FREE_MAX_STAR, s0, S.lv == null ? FREE_MAX_STAR : lvCap())); if (RAW.pts && s0 > FREE_STAR) S.legacyStar = s0; S.cardV = 1; }
 ['bought', 'boss'].forEach(k => { if (!S.ev[k] || typeof S.ev[k] !== 'object') S.ev[k] = {}; });
 if (S.own.desk && !S.furn.desk) S.furn.desk = 1;   // bản cũ đã mua quầy lễ tân ngoài phố   // khách sạn 1★ luôn có sẵn 1 tầng = 3 phòng
-function save() { S.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+let khongLuu = false;   // đang mở tệp tiến độ: chờ tải lại trang, đừng ghi đè
+function save() { if (khongLuu) return; S.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
 const owned = id => id === 'desk' ? (S.furn && S.furn.desk ? 1 : 0) : (S.own[id] || 0);
 function starOf(pts) { let s = 0; STAR_PTS.forEach(t => { if (pts >= t) s++; }); return Math.max(1, Math.min(S.vip ? 10 : FREE_MAX_STAR, s, S.vip ? 10 : lvCap(), cardCap())); }
@@ -1999,6 +2001,7 @@ const Gate = (() => {
   const perks = () => `<ul class="perks">${Phim.CHIEU > 6 ? '<li>🎬 <b>6 tập cuối "Bức thư phòng 203"</b> và 6 ca trực nâng cao, đọc trọn 12 dòng thư</li>' : '<li>🛎️ <b>6 ca trực nâng cao</b>: ca 7 đến ca 12, khách đông hơn, vội hơn, nói câu dài hơn</li>'}
       <li>🏨 <b>Khách sạn 3★ → 5★</b>: mặt tiền, sảnh, bể bơi, đèn vòng quay 7 màu, pháo hoa… mỗi món một từ mới</li>
       <li>🗺️ <b>Hành trình chặng 3–4</b>: 6 chương HSK2–HSK3 (Cẩm Phả, chợ Hạ Long, cầu Bãi Cháy, Bạch Đằng…)</li>
+      <li>📖 <b>Từ điển HSK 3.0 cấp 2 và 3</b>: thêm 700 từ có câu ví dụ, tập viết, nói thử có chấm điểm</li>
       <li>⚔️ <b>Thử thách Boss HSK3–HSK4</b> · khách nói câu dài như ở quầy lễ tân thật</li>
       <li>📄 Tài liệu học + 💬 nhóm Zalo bài giảng theo lộ trình HSK0 → HSK4 · không gồm lớp Zoom</li>
       <li>👑 Thẻ 1 năm: mở 6★ → 10★ ngay khi ra mắt</li></ul>`;
@@ -2831,10 +2834,13 @@ const Learn = (() => {
       <div class="face b"><button type="button" class="spk" data-say="1" aria-label="Nghe">🔊</button><div class="hz" lang="zh-CN" style="font-size:34px">${esc(c.zh)}</div><div class="py">${esc(c.py)}</div><div class="vi">${esc(c.vi)}</div>
         ${c.ex ? `<div class="ex"><span lang="zh-CN">${hl(c.ex[0], c.zh)}</span><i>${esc(c.ex[1])}</i>${esc(c.ex[2])}</div>` : ''}</div></div></div>`;
   }
+  /** sổ từ của trang Từ điển (tu-dien.html, bk_tu_v1): chỉ đọc. Từ 1–300 là cấp 1, còn lại cần thẻ */
+  function soTu() { let w = {}; try { w = (JSON.parse(localStorage.getItem('bk_tu_v1') || 'null') || {}).w || {}; } catch (e) {} const k = Object.keys(w), t = hasCard(); return { hoc: k.filter(x => +x).length, han: k.filter(x => w[x][0] <= Date.now() && (t || !(+x > 300))).length }; }
   function html() {
     const due = dueList(), now = dueNow(), have = Object.keys(S.cards).filter(id => C[id]).length, total = Object.keys(C).length;
     let h = `<div class="card learn-top"><div class="lt-n"><b>${due.length}</b><small>thẻ cần ôn hôm nay</small></div><div class="lt-n"><b>${have}/${total}</b><small>thẻ đã có</small></div><div class="lt-n"><b>${star()}★</b><small>${HSK_OF_STAR[star()]}</small></div></div>
       <button type="button" class="btn xiao-rv" id="xiaoRv">✨ ${due.length ? `Ôn ${due.length} thẻ bằng trò ghép 3` : 'Chơi ghép 3 ôn từ'} <span lang="zh-CN">消消乐</span><small>Hết giờ thì trả lời 1 câu: thẻ đến hạn hỏi trước · xu cộng vào khách sạn</small></button>`;
+    { const w = soTu(); h += `<button type="button" class="btn xiao-rv tu-rv" id="tuRv">📖 ${w.han ? `Ôn ${w.han} từ HSK đến hạn` : w.hoc ? 'Học 10 từ HSK tiếp theo' : 'Từ điển 1.000 từ HSK 3.0'} <span lang="zh-CN">词典</span><small>${w.hoc ? `Đã học ${w.hoc.toLocaleString('vi-VN')} trong 1.000 từ cấp 1 tới 3` : 'Tra từ, học 10 từ mỗi ngày, tập viết từng nét, nói thử có chấm điểm'}</small></button>`; }
     if (now.length) { curId = now[0]; const c = C[curId], sc = S.cards[curId];
       h += `<div class="card review">${cardFace(c)}<div class="grades" id="grades" hidden>${['Lại', 'Khó', 'Được', 'Dễ'].map((t, g) => `<button type="button" class="g${g}" data-g="${g}">${t}<small>${ivlLabel(nextIvl(sc, g))}</small></button>`).join('')}</div>
         <p class="note">Chấm thật lòng: quên thì bấm "Lại", thẻ quay lại sau 10 phút. Ôn đúng lịch giúp nhớ lâu (ôn ngắt quãng như Anki).</p></div>`; }
@@ -2857,10 +2863,11 @@ const Learn = (() => {
     root.querySelectorAll('[data-card]').forEach(b => b.onclick = () => { const c = C[b.dataset.card]; speak(c.zh, true); toast(`${c.zh} · ${c.py} · ${c.vi}`); });
     $('rmHour').onchange = e => { S.hour = +e.target.value; save(); syncSW(); };
     const xb = root.querySelector('#xiaoRv'); if (xb) xb.onclick = () => { Snd.unlock(); Snd.play('ui'); Xiao.show('&lv=next'); };
+    $('tuRv').onclick = () => { Snd.unlock(); Snd.play('ui'); const w = soTu(); Xiao.tuDien(w.han ? 'on' : ''); };
     $('rmOn').onclick = enableNotify; $('rmIcs').onclick = downloadICS; if ($('rmInstall')) $('rmInstall').onclick = () => { installEvt.prompt(); installEvt = null; renderReview(); };
   }
   function badge() {
-    const n = dueList().length, b = $('dueBadge'); if (b) { b.textContent = n; b.hidden = !n; }
+    const n = dueList().length + soTu().han, b = $('dueBadge'); if (b) { b.textContent = n; b.hidden = !n; }
     try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   }
   /** v8.3 · danh mục thẻ cho mini-game Ā Bǎo 消消乐 (xiao.html): [mã thẻ, chữ Hán, pinyin, nghĩa, mức HSK] */
@@ -2887,7 +2894,7 @@ const Xiao = (() => {
   let trang = '';
   function show(q, t, page) {
     if (open) return; Learn.exportCat(); open = true; trang = page || ''; task = t || ''; got = { coins: 0, learn: 0, rooms: 0, games: 0 };
-    $('evtTitle').innerHTML = page === 'ca.html' ? '🛎️ <span lang="zh-CN">前台值班</span> · Ca trực lễ tân' : page === 'noi.html' ? '📞 <span lang="zh-CN">开口说</span> · Nói bằng giọng của bạn' : page === 'arcade.html' ? '♨️ <span lang="zh-CN">温泉电玩城</span> · Khu trò chơi Suối nóng' : '✨ Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ'; $('evt').hidden = false; document.body.classList.add('ev-on');
+    $('evtTitle').innerHTML = page === 'ca.html' ? '🛎️ <span lang="zh-CN">前台值班</span> · Ca trực lễ tân' : page === 'noi.html' ? '📞 <span lang="zh-CN">开口说</span> · Nói bằng giọng của bạn' : page === 'tu-dien.html' ? '📖 <span lang="zh-CN">词典</span> · Từ điển 1.000 từ HSK 3.0' : page === 'arcade.html' ? '♨️ <span lang="zh-CN">温泉电玩城</span> · Khu trò chơi Suối nóng' : '✨ Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ'; $('evt').hidden = false; document.body.classList.add('ev-on');
     Scene.setActive(false); if (Inside.open) Inside.send({ bk: 'pause' }); Snd.suspend(); Voice.stop(); hideTipNow();
     $('evtFrame').src = (page || 'xiao.html') + '?in=1' + (q || '');
   }
@@ -2902,13 +2909,13 @@ const Xiao = (() => {
     Scene.setActive(true); Snd.resume(); caUi(); renderHud(); renderBuild(); if (Phim.troDong()) return;   // mở từ phim: quay lại xem tiếp
     if (Inside.open) Inside.card();
     report(got);
-    if (trang === 'ca.html') Onboard.sauCa();
+    if (trang === 'ca.html') Onboard.sauCa(); if (trang === 'tu-dien.html') { Learn.badge(); if ($('tab-review').classList.contains('on')) renderReview(); }
     if (starTo) { const s = starTo; starTo = 0; setTimeout(() => starUp(s), 900); }   // lên sao: báo sau khi đóng khung (không bị khung che)
   }
   function report(g) {
     if (!g.coins && !g.learn) return;
     if (g.coins) { Snd.coin(Math.min(6, 2 + g.rooms)); const r = rectOf($('serveBtn')); if (r) burstAt(r.left + r.width / 2, r.top, 30, 160); }
-    toast(trang === 'ca.html' || g.ca ? `🛎️ Ca trực: +${g.coins} 🪙${g.learn ? ` · ôn ${g.learn} lượt từ` : ''}` : g.games ? `♨️ 温泉电玩城 wēnquán diànwánchéng: +${g.coins} 🪙${g.rooms ? ` · dọn ${g.rooms} phòng 消消乐` : ''}${g.learn ? ` · ôn ${g.learn} thẻ` : ''}`
+    toast(trang === 'tu-dien.html' ? `📖 Từ điển: +${g.coins} 🪙` : trang === 'ca.html' || g.ca ? `🛎️ Ca trực: +${g.coins} 🪙${g.learn ? ` · ôn ${g.learn} lượt từ` : ''}` : g.games ? `♨️ 温泉电玩城 wēnquán diànwánchéng: +${g.coins} 🪙${g.rooms ? ` · dọn ${g.rooms} phòng 消消乐` : ''}${g.learn ? ` · ôn ${g.learn} thẻ` : ''}`
       : `✨ 消消乐 xiāoxiāolè: ${g.rooms ? `dọn ${g.rooms} phòng · +${g.coins} 🪙` : 'chưa dọn xong phòng'}${g.learn ? ` · ôn ${g.learn} thẻ` : ''}`);
   }
   function learn(id, ok) { id = Learn.thuc(id); if (!Learn.has(id)) return; Learn.met(id, !!ok); got.learn++; }
@@ -2942,7 +2949,7 @@ const Xiao = (() => {
   }
   /** đợi màn chờ dựng phố xong mới báo (để người chơi thấy "+X 🪙" thay vì báo dưới màn chờ hay bị lời nhắc ôn đè) */
   function afterBoot(f, n = 0) { const b = document.getElementById('boot'); if (!b || b.classList.contains('done') || n > 120) setTimeout(f, Math.max(700, 3300 - performance.now())); else setTimeout(() => afterBoot(f, n + 1), 300); }   // sau lời nhắc ôn (2,5 giây) để không bị đè
-  return { show, close, pickup, arcade, ca: q => show(q || '', '', 'ca.html'), noi: (k, phim) => show((phim ? '&phim=1' : '') + '&canh=' + (k || 'sep730'), '', 'noi.html'), quenSao() { starTo = 0; }, get open() { return open; } };
+  return { show, close, pickup, arcade, ca: q => show(q || '', '', 'ca.html'), tuDien: h => show(h ? '#' + h : '', '', 'tu-dien.html'), noi: (k, phim) => show((phim ? '&phim=1' : '') + '&canh=' + (k || 'sep730'), '', 'noi.html'), quenSao() { starTo = 0; }, get open() { return open; } };
 })();
 /* --- nhắc ôn: thông báo (sw.js), lịch .ics, cài app --- */
 let installEvt = null, swReg = null;
@@ -3072,15 +3079,37 @@ function renderMe() {
       <label class="toggle"><span>🔋 Chế độ mượt cho máy yếu (30 khung hình/giây, ít người xe hơn)</span><input type="checkbox" id="lowChk" ${Scene.low ? 'checked' : ''}></label>
       <button type="button" class="btn ghost" id="lvBtn">🎚️ Đổi trình độ (đang: ${S.lv == null ? 'chưa chọn' : ['HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4+'][S.lv]})</button>
       <button type="button" class="btn ghost" id="tutBtn">📖 Xem lại hướng dẫn chơi</button></div>
+    <div class="card"><b>💾 Giữ tiến độ</b><p class="note" style="margin:4px 0 8px">Tiến độ chỉ nằm trên máy này. Lưu ra một tệp để đổi điện thoại, hoặc phòng khi trình duyệt xoá dữ liệu. Tệp không chứa mã thẻ: sang máy mới thì nhập lại mã.</p>
+      <div class="row-btns"><button type="button" class="btn ghost" id="tdLuu">Lưu ra tệp</button><button type="button" class="btn ghost" id="tdMo">Mở tệp đã lưu</button></div><input type="file" id="tdTep" accept=".json,application/json" hidden><div id="tdHoi"></div></div>
     <div class="row-btns"><button type="button" class="btn ghost" id="shareBtn">📤 Khoe khách sạn</button></div>
     ${EMBED ? '' : '<a class="btn ghost" href="../index.html">🏠 Trang giới thiệu Bảo Khựa</a>'}`;
-  $('shareBtn').onclick = share; Gate.bind('me');
+  $('shareBtn').onclick = share; Gate.bind('me'); TienDo.bind();
   $('lowChk').onchange = e => Scene.setLow(e.target.checked);
   $('musicChk').onchange = e => { Snd.setMusic(e.target.checked); save(); toast(e.target.checked ? '🎵 Đã bật nhạc nền' : 'Đã tắt nhạc nền'); };
   $('tutBtn').onclick = () => { if (!hotelOpen()) { toast('Hướng dẫn khách sạn mở sau chặng 1 · đang ở bản đồ Hành trình'); return; } closeDrawer(); switchTab('build'); Tut.start(); };
   $('lvBtn').onclick = () => { closeDrawer(); Onboard.pick(); };
   $('trackBtn').onclick = () => { Snd.unlock(); if (!S.music) { Snd.setMusic(true); save(); musicUi(); $('musicChk').checked = true; } Snd.nextTrack(); setTimeout(() => { const b = $('trackBtn'); if (b) b.textContent = `⏭️ Đổi bài · đang: ${Snd.track.name}`; }, 60); };
 }
+/** lưu và mở lại tiến độ bằng tệp: mọi khoá bk_* của game và từ điển, trừ tài khoản, Lớp đua top, hộp thư, danh mục thẻ và mã thẻ */
+const TienDo = (() => {
+  const LAY = k => /^bk_(hotel_v3|tu_v1|ca_v1|xiao_v1|noi_v1|arcade_v1|chill_v1)$/.test(k);
+  function luu() {
+    save(); const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (LAY(k)) try { d[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {} } if (d.bk_hotel_v3) delete d.bk_hotel_v3.card;
+    const n = new Date(), ten = `bao-khua-tien-do-${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}.json`, f = new File([JSON.stringify({ app: 'bk-hotel', v: 1, at: Date.now(), d })], ten, { type: 'application/json' });
+    const tai = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = ten; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('💾 Đã lưu tệp ' + ten); };
+    if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(e => { if (e.name !== 'AbortError') tai(); }); else tai();
+  }
+  function mo(f) {
+    f.text().then(t => {
+      const o = JSON.parse(t), h = o && o.app === 'bk-hotel' && o.d && o.d.bk_hotel_v3; if (!h || typeof h !== 'object' || typeof h.served !== 'number' || !h.cards) throw 0;
+      const w = Object.keys((o.d.bk_tu_v1 || {}).w || {}).length;
+      $('tdHoi').innerHTML = `<p style="margin:10px 0 8px">Tệp lưu ngày <b>${new Date(o.at).toLocaleDateString('vi-VN')}</b>: ${+h.star || 1}★, ${h.served} khách đã phục vụ, ${Object.keys(h.cards).length} thẻ ôn, ${w} từ trong sổ từ điển. Mở tệp này sẽ thay tiến độ đang có trên máy.</p><div class="row-btns"><button type="button" class="btn dark" id="tdOk">Thay bằng tệp này</button><button type="button" class="btn ghost" id="tdKhong">Thôi</button></div>`;
+      $('tdKhong').onclick = () => { $('tdHoi').innerHTML = ''; };
+      $('tdOk').onclick = () => { h.card = S.card || null; khongLuu = true; try { Object.keys(o.d).filter(LAY).forEach(k => localStorage.setItem(k, JSON.stringify(o.d[k]))); } catch (e) {} location.reload(); };
+    }).catch(() => { $('tdHoi').innerHTML = '<p style="margin:10px 0 0">Tệp này không phải tệp tiến độ của game. Chọn tệp có tên bắt đầu bằng bao-khua-tien-do.</p>'; });
+  }
+  return { bind() { $('tdLuu').onclick = luu; $('tdMo').onclick = () => $('tdTep').click(); $('tdTep').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) mo(f); }; } };
+})();
 async function share() {
   const text = `Khách sạn Bảo Khựa của mình đạt ${star()}★, phục vụ ${S.served} khách bằng tiếng Trung! 🏨\nXây khách sạn của bạn: ${GAME_URL}`;
   try { if (navigator.share) { await navigator.share({ title: 'Khách sạn Bảo Khựa 阿宝', text, url: GAME_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -3155,12 +3184,12 @@ function init() {
     if (!pm.hidden) return placeClose();
     // Mini-game Thanh điệu 10 giây (tone10s.html) luôn ở đầu menu, kể cả khi máy không mở được hình 3D
     const tone = !TONE10S ? '' : `<a class="pm-wide" role="menuitem" href="../tone10s.html"${EMBED ? ' target="_top"' : ''}><span class="pi">🎵</span><span class="pn">Thanh điệu 10 giây<small><span lang="zh-CN">声调 shēngdiào</span> · thanh điệu</small></span></a>`;
-    const xiao = `<button type="button" class="pm-wide" role="menuitem" id="pmNoi"><span class="pi">📞</span><span class="pn">Sếp Trung gọi lúc 7:30<small><span lang="zh-CN">开口说 kāikǒu shuō</span> · nói bằng giọng của bạn, máy chấm từng thanh</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmSpa"><span class="pi">♨️</span><span class="pn">Khu trò chơi Suối nóng<small><span lang="zh-CN">温泉电玩城 wēnquán diànwánchéng</span> · 消消乐, Ngâm chill, Đánh Boss</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmXiao"><span class="pi">✨</span><span class="pn">Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ<small><span lang="zh-CN">xiāoxiāolè</span> · dọn phòng, kiếm xu</small></span></button>`;
+    const xiao = `<button type="button" class="pm-wide" role="menuitem" id="pmTu"><span class="pi">📖</span><span class="pn">Từ điển 1.000 từ HSK 3.0<small><span lang="zh-CN">词典 cídiǎn</span> · tra từ, học 10 từ mỗi ngày, tập viết, nói thử</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmNoi"><span class="pi">📞</span><span class="pn">Sếp Trung gọi lúc 7:30<small><span lang="zh-CN">开口说 kāikǒu shuō</span> · nói bằng giọng của bạn, máy chấm từng thanh</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmSpa"><span class="pi">♨️</span><span class="pn">Khu trò chơi Suối nóng<small><span lang="zh-CN">温泉电玩城 wēnquán diànwánchéng</span> · 消消乐, Ngâm chill, Đánh Boss</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmXiao"><span class="pi">✨</span><span class="pn">Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ<small><span lang="zh-CN">xiāoxiāolè</span> · dọn phòng, kiếm xu</small></span></button>`;
     const phim = `<button type="button" class="pm-wide" role="menuitem" id="pmPhim"><span class="pi">🎬</span><span class="pn">Phim: Bức thư phòng 203<small>${Phim.CHIEU < Phim.N ? `Đang chiếu Tập ${Phim.CHIEU > 1 ? '1 đến ' : ''}${Phim.CHIEU}` : `${Phim.N} tập`} · đọc được ${Phim.docDuoc()}/${Phim.N} dòng thư</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmCa"><span class="pi">🛎️</span><span class="pn">Ca trực lễ tân<small><span lang="zh-CN">前台值班 qiántái zhíbān</span> · 12 ca, thêm ca mỗi ngày</small></span></button>`;
     pm.innerHTML = '<b>📍 Đi tới</b>' + phim + xiao + tone + (has3d ? W.places.map(p => `<button type="button" role="menuitem" data-pl="${p.id}"><span class="pi">${p.ico}</span><span class="pn">${esc(p.name)}<small lang="zh-CN">${p.zh} ${p.py}</small></span></button>`).join('') : '<small class="pm-note">Máy chưa mở được hình 3D</small>');
     $('pmPhim').onclick = () => { placeClose(); Snd.play('ui'); Phim.ds(); }; $('pmCa').onclick = () => { placeClose(); Snd.play('ui'); if (Inside.open) Inside.close(); Xiao.ca(); };
     $('pmXiao').onclick = () => { placeClose(); Snd.play('ui'); if (Inside.open) Inside.close(); Xiao.show('&lv=next'); };
-    $('pmNoi').onclick = () => { placeClose(); Snd.play('ui'); Xiao.noi(); };
+    $('pmNoi').onclick = () => { placeClose(); Snd.play('ui'); Xiao.noi(); }; $('pmTu').onclick = () => { placeClose(); Snd.play('ui'); if (Inside.open) Inside.close(); Xiao.tuDien(); };
     $('pmSpa').onclick = () => { placeClose(); Snd.play('ui'); Xiao.arcade(); };
     pm.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { const p = W.places.find(x => x.id === b.dataset.pl); placeClose(); Snd.play('ui'); if (Inside.open) Inside.close(); W.goPlace(p.id); speak(p.zh); toast(`${p.ico} ${p.name} · ${p.zh} ${p.py}`); hideTipNow(); });
     pm.hidden = false; $('placeBtn').setAttribute('aria-expanded', 'true');
@@ -3244,6 +3273,7 @@ function arrive(p) {
     if (H === 'the') { if (S.lv != null && !busy) { clearInterval(t); Gate.code(); } }
     else if (H === 'xiao') { if (S.lv != null && !busy) { clearInterval(t); Xiao.show('&lv=next'); } }
     else if (H === 'phim' || /^tap\d+$/.test(H)) { if (Phim.mo) { clearInterval(t); return; } if (S.lv != null && !busy) { clearInterval(t); const k = Phim.tapKe(), m = +H.slice(3) || 0; if (H === 'phim') Phim.ds(); else Phim.xem(k && m > k ? k : m); } }
+    else if (H === 'tudien') { if (S.lv != null && !busy) { clearInterval(t); Xiao.tuDien(); } }
     else if (H === 'noi') { if (S.lv != null && !busy) { clearInterval(t); Xiao.noi(); } }
     else if (H === 'ca') { if (S.lv != null && !busy) { clearInterval(t); Xiao.ca(); } }
     else if (H === 'arcade' || H === 'spa') { if (S.lv != null && !busy) { clearInterval(t); Xiao.arcade(); } }

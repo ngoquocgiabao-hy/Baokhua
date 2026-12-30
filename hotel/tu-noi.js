@@ -56,11 +56,13 @@
     if (a.loi === 'dau') return `âm đầu ${dau}${a.ra ? `, máy nghe ra ${a.ra}` : ' chưa rõ'}. ${V[ma] || 'Nghe mẫu rồi nói chậm lại.'}`;
     return `vần chưa rõ${a.ra ? `, máy nghe ra ${a.ra}` : ''}. ${V.van}`;
   }
-  let dang = null;
+  let dang = null, bo = false;
+  /** bỏ lần thu đang dở (người dùng bấm nghe, đóng tấm từ…) */
+  const huy = () => { if (dang) { bo = true; dang(); } };
   async function thu({ zh, py, bao = () => {}, trang = () => {} }) {
     if (dang) { dang(); return undefined; }
     if (!Mic.co()) throw Object.assign(new Error('khong-mic'), { ma: 'khong' });
-    let dung; const het = new Promise(r => { dung = r; }); dang = dung;
+    let dung; const het = new Promise(r => { dung = r; }); dang = dung; bo = false;
     try {
       trang('cho'); bao('Đang mở micro…'); await chuanBi(); May.tai();
       const c = cauNoi(zh, py), cau = root.BKNoi.cauCham(c); let on = .006, dem = 0, noi = 0, lang = 0, n = 0, coTieng = false, bat = false, nghe = true; const doi = [];
@@ -72,7 +74,7 @@
         if ((coTieng && lang > .9 && noi > .2) || n > 10 || (!coTieng && n > 6)) dung();
       });
       SR = sr; May.bat(sr); bat = true; doi.forEach(x => May.am(x)); trang('dang', 0); bao('Đang nghe bạn nói…');
-      await het; nghe = false; Mic.dong(); trang('cho');
+      await het; nghe = false; Mic.dong(); if (bo) { May.huy(); return undefined; } trang('cho');
       if (!coTieng) { May.huy(); return null; }
       May.theo(p => bao(p < 1 ? `Đang tải máy chấm ${Math.round(p * 100)}%` : 'Đang chấm…')); const r = await May.xong([cau]); May.theo(null);
       const q = root.BKNoiCore.diemCau(r.k.kq[0]); return { hieu: q.hieu, tong: q.tong, am: q.am, loi: q.am.filter(a => a.loi).sort((a, b) => a.d - b.d).map(a => ({ zh: a.zh, py: a.py, chu: khuyen(a) })), pcm: r.pcm };
@@ -85,6 +87,6 @@
     s(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, x.length * 2, true);
     for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i] * g)) * 32767, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
   }
-  const api = { khoa, cauNoi, thu, wav, co: Mic.co, HAN };
+  const api = { khoa, cauNoi, thu, huy, wav, co: Mic.co, HAN };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BKTuNoi = api;
 })(typeof self !== 'undefined' ? self : this);
