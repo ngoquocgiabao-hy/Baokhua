@@ -217,7 +217,7 @@
   function banNoi(chi) {
     const l = C.luot[G.i], cs = chi ? l.chon.filter(c => c.id === chi) : l.chon; G.chi = chi || null; $('goi').classList.remove('nx');
     $('ban').classList.remove('gon'); G.rong = l.chon[0].id; if (l.sep) { $('loi').innerHTML = `<button id="ngheLai">${ic('loa')} ${zh(l.sep.zh)}</button>`; $('ngheLai').onclick = () => { if (!G.dangThu) Tieng.mau(l.sep.a); }; } else $('loi').innerHTML = `<span class="v" style="font-size:16px">${esc(l.nhac)}</span>`;
-    { const d = D.DIEN[l.chon[0].id] || []; San.dien('toi', { mat: 'thuong', cu: NGAN || MAT ? null : 'phone' }); San.quay(MAT ? 'toiNho' : d[2] || 'toiVua', true); }
+    { const d = D.DIEN[l.chon[0].id] || []; San.dien('toi', { mat: 'thuong', cu: NGAN || MAT ? null : 'phone' }); San.quay(MAT ? 'hai' : d[2] || 'toiVua', true); }
     $('ban').innerHTML = chamTien() + `<h2>${!G.mic ? (cs.length > 1 ? 'Bạn trả lời thế nào?' : 'Chạm để nói câu này') : chi ? 'Nói lại câu này' : cs.length > 1 ? 'Bạn trả lời thế nào? Nói to một câu' : 'Nói to câu này'}</h2>` + cs.map(c => theCau(c, !G.mic)).join('') +
       (G.mic ? `<div class="chan"><div class="mic"><button id="mic" aria-label="Chạm để nói">${ic('mic')}</button><span id="micT" role="status">Chạm rồi nói</span></div></div>` : '');
     ganLoa(); $('ban').scrollTop = 0;
