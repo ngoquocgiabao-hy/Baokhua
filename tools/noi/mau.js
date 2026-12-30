@@ -15,7 +15,7 @@ const fs = require('fs'), path = require('path'), { moMay, pcm, HOTEL } = requir
     out[ma] = o;
   };
   for (const k in D.CANH) { const q = D.CANH[k]; for (const l of q.luot) { if (l.sep) await doc(l.sep.a, l.sep, 1); for (const c of l.chon) { await doc(c.id, c, 0); if (c.dap) await doc(c.dap.a, c.dap, 1); } } for (const c of Object.values(q.ket || {})) await doc(c.a, c, 1); }
-  for (const c of D.HOI_LAI) await doc(c.a, c, 1);
+  for (const c of new Set([...D.HOI_LAI, ...Object.values(D.CANH).flatMap(q => q.hoi || [])])) await doc(c.a, c, 1);
   fs.writeFileSync(path.join(HOTEL, 'noi/mau.js'), '/* tự sinh bằng node tools/noi/mau.js, đừng sửa tay */\nvar BKNoiMau = {\n' + Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n') + '\n};\n');
   console.log(Object.keys(out).length, 'câu', fs.statSync(path.join(HOTEL, 'noi/mau.js')).size, 'byte'); if (xau.length) console.log('Nên nghe lại:\n' + xau.join('\n'));
 })();
