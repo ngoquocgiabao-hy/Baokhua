@@ -1,5 +1,5 @@
-/* Kiểm trang Gói học (membership.html) và mục #goi-hoc của trang chủ theo bảng giá Hiến chương V7:
-   đúng 3 gói 99.000đ · 299.000đ · lớp 8 buổi 1.200.000đ, không còn gói đã bỏ, không chữ cấm, không tràn ngang,
+/* Kiểm trang Gói học (membership.html) và mục #goi-hoc của trang chủ theo bảng giá ở máy chủ:
+   đúng 3 gói 99.000đ · 299.000đ · lớp 8 buổi 1.600.000đ, không còn gói đã bỏ, không chữ cấm, không tràn ngang,
    luồng "trả tiền là nhận mã": chọn gói → tạo đơn → (giả lập Bảo bấm "Đã nhận tiền") → mã thẻ hiện trên trang.
    Cần: máy chủ tĩnh http://127.0.0.1:8765 và wrangler dev cổng 8787 chạy với --var ADMIN_KEY:thu-nghiem-cuc-bo-khong-dung-that-1234
    node tools/test/goi-hoc.js <thư mục ảnh> <rộng> <cao> */
@@ -36,7 +36,7 @@ const visibleText = p => p.evaluate(() => document.body.innerText);
   await p.click('#co .btn--main'); res.lienHeBatBuoc = /Zalo hoặc số điện thoại/.test(await p.textContent('#co'));
   await p.fill('#co input', 'Zalo Lan thử'); await p.click('#co .btn--main');
   await p.waitForSelector('#co .co__big'); const ma = (await p.textContent('#co .co__big')).trim();
-  res.lopDon = ma; res.lopTien = /1\.200\.000đ/.test(await p.textContent('#co'));
+  res.lopDon = ma; res.lopTien = /1\.600\.000đ/.test(await p.textContent('#co'));
   const r = await fetch(`${API}/api/quan-tri/don/${ma}/xac-nhan`, { method: 'POST', headers: ADM }).then(x => x.json());
   res.xacNhan = r.ket_qua;
   await p.waitForSelector('.co__done', { timeout: 15000 });
@@ -47,8 +47,8 @@ const visibleText = p => p.evaluate(() => document.body.innerText);
   await p.click('[data-goi="the1y"]'); await p.waitForFunction(() => /299\.000đ/.test(document.getElementById('co').textContent) && !document.querySelector('#co .co__done'), null, { timeout: 8000 });
   res.the1y = true;
   res.errs = errs;
-  res.ok = home.length === 3 && /99\.000/.test(res.home[0]) && /299\.000/.test(res.home[1]) && /Lớp 8 buổi.*1\.200\.000/.test(res.home[2]) && !res.homeCam && !res.homeHscroll
-    && res.tiers.length === 3 && /Lớp 8 buổi.*1\.200\.000/.test(res.tiers[2]) && !res.memCam && !res.hscroll && !res.hscrollCo
+  res.ok = home.length === 3 && /99\.000/.test(res.home[0]) && /299\.000/.test(res.home[1]) && /Lớp 8 buổi.*1\.600\.000/.test(res.home[2]) && !res.homeCam && !res.homeHscroll
+    && res.tiers.length === 3 && /Lớp 8 buổi.*1\.600\.000/.test(res.tiers[2]) && !res.memCam && !res.hscroll && !res.hscrollCo
     && res.lienHeBatBuoc && /^BK[A-HJ-NP-Z2-9]{6}$/.test(ma) && res.lopTien && res.xacNhan === 'da_cap_ma' && res.lopMa && res.lopXepLop && res.the1y && !errs.length;
   console.log(JSON.stringify(res)); await b.close(); process.exit(res.ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

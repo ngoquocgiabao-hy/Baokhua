@@ -55,7 +55,7 @@ ok(sl2.gan_day.so_phong===sl0.gan_day.so_phong+2&&sl2.gan_day.so_gv===sl0.gan_da
 [s,b]=await j('/api/giao-trinh',{headers:A}); ok(s===401,'sau khi xoá không còn tài khoản');
 // Đơn hàng: trả tiền là nhận mã (cần --var SEPAY_API_KEY:sepay-thu-cuc-bo và kho mã đã nạp)
 const ADM={'x-admin-key':'thu-nghiem-cuc-bo-khong-dung-that-1234'};
-[s,b]=await j('/api/goi'); ok(s===200&&b.goi.lop8.gia===1200000&&b.goi.the3m.gia===99000&&b.goi.the1y.gia===299000&&!b.goi.donghanh&&!b.goi.chuyensau,'bảng giá V7 ở máy chủ (99k · 299k · lớp 8 buổi 1,2tr)');
+[s,b]=await j('/api/goi'); ok(s===200&&b.goi.lop8.gia===1600000&&b.goi.the3m.gia===99000&&b.goi.the1y.gia===299000&&!b.goi.donghanh&&!b.goi.chuyensau,'bảng giá ở máy chủ (99k · 299k · lớp 8 buổi 1,6tr)');
 [s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'vip'})}); ok(s===400,'gói lạ bị từ chối');
 [s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'lop8'})}); ok(s===400,'gói có lớp phải có liên hệ');
 [s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'chuyensau',lien_he:'Zalo Lan Thu'})}); ok(s===400,'gói đã bỏ (Chuyên sâu) bị từ chối');
@@ -71,7 +71,7 @@ const RUN=Date.now(); const hook=(body,key)=>j('/api/sepay',{method:'POST',heade
 const ma1=b.ma_the;
 [s,b]=await hook({transferType:'in',transferAmount:299000,content:d1.ma,id:RUN+2},'sepay-thu-cuc-bo'); ok(b.ket_qua==='da_tra_truoc','webhook gửi lại không cấp trùng');
 [s,b]=await j('/api/don/'+d1.ma+'?k='+d1.khoa); ok(b.ma_the===ma1,'mã giữ nguyên');
-[s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'lop8',lien_he:'Zalo Lan Thu'})}); const d2=b; ok(s===201&&d2.so_tien===1200000,'tạo đơn lớp 8 buổi');
+[s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'lop8',lien_he:'Zalo Lan Thu'})}); const d2=b; ok(s===201&&d2.so_tien===1600000,'tạo đơn lớp 8 buổi');
 [s,b]=await j('/api/quan-tri/don/'+d2.ma+'/xac-nhan',{method:'POST'}); ok(s===403,'xác nhận đơn cần khoá quản trị');
 [s,b]=await j('/api/quan-tri/don/'+d2.ma+'/xac-nhan',{method:'POST',headers:ADM}); ok(s===200&&b.ket_qua==='da_cap_ma','Bảo bấm xác nhận → cấp mã');
 [s,b]=await j('/api/don/'+d2.ma+'?k='+d2.khoa); ok(/^BK3M-/.test(b.ma_the||''),'lớp 8 buổi kèm thẻ 3 tháng');

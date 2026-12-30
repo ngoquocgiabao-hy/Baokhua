@@ -84,7 +84,7 @@ const cleanText = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u
 const GOI = {
   the3m: {ten: 'Thẻ tự học 3 tháng', gia: 99000, the: 'BK3M', lop: false},
   the1y: {ten: 'Thẻ tự học 1 năm', gia: 299000, the: 'BK1Y', lop: false},
-  lop8:  {ten: 'Lớp 8 buổi cùng Bảo', gia: 1200000, the: 'BK3M', lop: true}
+  lop8:  {ten: 'Lớp 8 buổi cùng Bảo', gia: 1600000, the: 'BK3M', lop: true}
 };
 const DEM_BUOC = ['trang', 'goi', 'qr'];   // mốc phễu trang gửi lên (tạo đơn, đã trả đếm từ don_hang)
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // không có O, I, 0, 1 (dễ nhầm)
