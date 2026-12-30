@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Quản lý Vương · xuất hình ghép</title><style>html,body{margin:0;background:#789}canvas{display:block}</style></head><body>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script type="module">
+/* Hình sếp cho máy không có 3D: chụp chính diễn viên sepVuong() của hotel/w-sep.js trên nền trong suốt.
+   ve(mặt, miệng 0..3, nhắm) → dataURL 660×720. Xuất cả tấm bằng tools/noi/sep.js */
+import * as THREE from 'three';
+import { sepVuong } from '../../hotel/w-sep.js';
+import { tick } from '../../hotel/w-cast.js';
+import { datMat, datHinh } from '../../hotel/w-mat.js';
+const W = 660, H = 720, R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.setClearAlpha(0); R.toneMapping = THREE.NoToneMapping; document.body.append(R.domElement);
+const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(24.5, W / H, .1, 30); C.position.set(.08, 1.36, 2.95); C.lookAt(.0, 1.255, 0); S.add(new THREE.HemisphereLight('#fff6e6', '#8f9dbb', 1.35)); const a = new THREE.DirectionalLight('#fff0d2', 1.9); a.position.set(2.6, 5.3, 4.2); const b = new THREE.DirectionalLight('#ffd79a', 1.15); b.position.set(-3.2, 2.4, -4.5); S.add(a, b);
+const c = sepVuong(S), MAT = { thuong: ['thuong', null], nong: ['gian', 'chong'], vui: ['cuoi', null] }, MIENG = ['m', 'i', 'a', 'o'];
+window.ve = (m, k, nham) => { const [mat, cu] = MAT[m]; datMat(c, mat); c.cuchi = cu; c.root.rotation.y = 0; if (k) datHinh(c, [[0, MIENG[k]]], 99); else if (c.guong) c.guong.hinh = null; c.noi = 0; c.idle = 1; for (let i = 0; i < 50; i++) { c.idle = 1; if (c.guong && !nham) { c.guong.cT = 0; c.guong.chop = 9; } tick(c, .05); } if (nham && c.guong) { c.guong.chop = 0; c.guong.cT = 0; for (let i = 0; i < 4; i++) tick(c, .02); } R.render(S, C); return R.domElement.toDataURL('image/png'); };
+window.__ready = 1;
+</script></body></html>

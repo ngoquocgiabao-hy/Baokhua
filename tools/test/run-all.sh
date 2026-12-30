@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chạy bộ kiểm thử chính ở 2 khung điện thoại (360×640, 390×844). Ảnh lưu ở tools/test/out (không commit).
 # Dùng: bash tools/test/run-all.sh        (từ thư mục repo; cần Node + Playwright có Chromium)
-set -u
+set -u -o pipefail
 cd "$(dirname "$0")/../.."
 OUT=tools/test/out; mkdir -p "$OUT"
 if ! curl -s -o /dev/null http://127.0.0.1:8765/game.html; then (python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &); sleep 1; fi
@@ -23,5 +23,12 @@ echo "== Mini-game 消消乐: lõi ghép 3 + bot 20 phòng"; node tools/test/xia
 for sz in "360 640" "390 844"; do set -- $sz; echo "== 消消乐 nối game Khách sạn $1×$2"; node tools/test/xiao.js "$OUT" $1 $2 > "$OUT/xiao-$1.json" || { ok=0; tail -c 600 "$OUT/xiao-$1.json"; }; done
 for sz in "360 640" "390 844"; do set -- $sz; echo "== Khu trò chơi Suối nóng 温泉电玩城 + Ngâm chill + 消消乐 sôi sục/VIP $1×$2"; node tools/test/arcade.js "$OUT" $1 $2 > "$OUT/arcade-$1.json" || { ok=0; tail -c 600 "$OUT/arcade-$1.json"; }; done
 for sz in "360 640" "390 844"; do set -- $sz; echo "== Game Khách sạn (phục vụ, tab, sảnh, menu, sự kiện) $1×$2"; node tools/test/hotel-smoke.js "$OUT" $1 $2 > "$OUT/hotel-$1.json" || { ok=0; tail -c 600 "$OUT/hotel-$1.json"; }; done
-for sz in "360 640" "390 844" "1440 900"; do set -- $sz; echo "== Trang chủ $1×$2"; node tools/test/home.js "$OUT" $1 $2 > "$OUT/home-$1.json" || { ok=0; tail -c 600 "$OUT/home-$1.json"; }; done
+echo "== Từ điển: 1.000 từ, câu mẫu, tiếng"; node tools/test/tu-dien-data.js || ok=0
+for sz in "360 640" "390 844"; do set -- $sz; echo "== Từ điển: tra, viết, học, ôn, nói thử; trong game $1×$2"; node tools/test/tu-dien.js "$OUT" $1 $2 | grep -v "^✓" ; [ ${PIPESTATUS[0]} = 0 ] || ok=0; node tools/test/tu-dien-game.js "$OUT" $1 $2 | grep -v "^✓"; [ ${PIPESTATUS[0]} = 0 ] || ok=0; done
+echo "== Ca trực lễ tân: dữ liệu 12 ca"; node tools/test/ca-data.js || ok=0
+echo "== Phim Bức thư phòng 203: kịch bản 12 tập"; node tools/test/phim-data.js || ok=0
+for sz in "360 640" "390 844"; do set -- $sz; echo "== Phim Bức thư phòng 203: người mới, xem liền 12 tập, lối vào lẻ $1×$2"; node tools/test/phim.js "$OUT" $1 $2 > "$OUT/phim-$1.json" || { ok=0; tail -c 600 "$OUT/phim-$1.json"; }; done
+for sz in "360 640" "390 844"; do set -- $sz; echo "== Phim: đúng số tập đang chiếu $1×$2"; node tools/test/phim-chieu.js "$OUT" $1 $2 || ok=0; CHIEU=1 node tools/test/phim.js "$OUT" $1 $2 moi | tail -c 400 || ok=0; done
+for sz in "360 640" "390 844"; do set -- $sz; echo "== Ca trực lễ tân $1×$2"; node tools/test/ca.js "$OUT" $1 $2 > "$OUT/ca-$1.json" || { ok=0; tail -c 600 "$OUT/ca-$1.json"; }; done
+for sz in "360 640" "390 844" "1440 900"; do set -- $sz; echo "== Trang chủ $1×$2"; node tools/test/trang-chu.js "$OUT" $1 $2 || ok=0; node tools/test/home.js "$OUT" $1 $2 > "$OUT/home-$1.json" || { ok=0; tail -c 600 "$OUT/home-$1.json"; }; done
 [ $ok = 1 ] && echo "KẾT QUẢ: ĐẠT" || { echo "KẾT QUẢ: CÓ LỖI"; exit 1; }

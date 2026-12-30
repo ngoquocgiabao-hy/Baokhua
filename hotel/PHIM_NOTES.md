@@ -5,7 +5,7 @@ Cách làm: bỏ hẳn trang giới thiệu. Người mới mở game là thấy
 Bảo 27/12 tối (18:50): ưng ý tưởng phim và cách mỗi tập dẫn vào game; chưa ưng nhân vật 3D (mặt thiếu cảm xúc), giọng đọc (muốn chất bản địa, có diễn cảm), kết cấu truyện. v10 làm lại ba thứ đó. Tập 1 tới 6 xong 28/12. **v11 (29/12): Tập 7 tới 12 dựng xong theo truyện mới, bản nháp, chờ Bảo duyệt mở.**
 
 ## Đang chiếu mấy tập: `CHIEU`
-Trang thật: 6 (đăng 28/12). Nhánh v11: 12, chờ Bảo duyệt. Số này nằm ở **hai chỗ**, đổi cùng lúc: đầu `hotel/phim.js` và dòng `const CHIEU` cuối `index.html`; kèm dải tập `.eps`, câu chữ "trọn bộ 12 tập" trong mục `#game`, mục Gói học của trang chủ và `membership.html`. `CHIEU` > 6 thì màn thẻ tự học mới nhắc "6 tập cuối". Hết các tập đang chiếu: nút chính thành "Ca trực hôm nay".
+Trang thật: 12 (đăng 29/12, `main` 4fb540a). Số này nằm ở **hai chỗ**, đổi cùng lúc: đầu `hotel/phim.js` và dòng `const CHIEU` cuối `index.html`; kèm dải tập `.eps`, câu chữ "trọn bộ 12 tập" trong mục `#game`, mục Gói học của trang chủ và `membership.html`. `CHIEU` > 6 thì màn thẻ tự học mới nhắc "6 tập cuối". Hết các tập đang chiếu: nút chính thành "Ca trực hôm nay".
 Thử đủ 12 tập trên máy: đặt `window.BK_CHIEU` trước khi trang chạy để ép số tập (bài kiểm `phim.js`, `noi-phim.js` làm vậy); bản chỉ chiếu 6 tập: `CHIEU=6 node tools/test/phim.js <ảnh> 390 844 moi` và `node tools/test/phim-chieu.js <ảnh> 390 844` (số tập tự lấy từ `index.html`, soát cả việc câu thoại nào cũng có tệp tiếng).
 
 ## Đường dây truyện v10

@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Cảnh nói · thử góc máy</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#111}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas>
+<script type="importmap">{ "imports": { "three": "../../hotel/lib/three.module.min.js" } }</script>
+<script src="../../hotel/noi-data.js"></script>
+<script type="module">
+/* Thử góc máy và diễn xuất của hotel/noi-canh.js. Dùng qua tools/noi/canh.js; d.canh = mã cảnh theo nghề, d.cau = { sep: 'lt-s1' } lấy nét mặt, cử chỉ của câu đó */
+import { moTruong, them } from '../../hotel/noi-canh.js';
+import * as TRUONG from '../../hotel/noi-truong.js'; them(TRUONG);
+const S = window.S = moTruong(document.getElementById('c'), { giu: 1 });
+S.dat('sep', 'sep', 'kho', 0, 0, 0); S.dat('toi', 'abao', 'duong', 0, .8, -8, { cu: 'phone' }); S.dienThoai('toi');
+window.ve = (w, h, d) => { S.co(w, h, d.dpr || 1); if (d.muc != null) S.muc_(d.muc); if (d.canh) { const q = BKNoi.CANH[d.canh]; S.datChung(q.noi, q.phu); q.nv.forEach(([id, ten, x, z, g, o]) => S.dat(id, d.nu && id === 'toi' ? 'nu' : ten, q.noi, x, z, g, o)); S.dienThoai('toi', false); if (d.cau) for (const [id, ma] of Object.entries(d.cau)) { const [mat, cu] = BKNoi.DIEN[ma]; S.dien(id, { mat, cu }); } } if (d.ai) for (const a of d.ai) S.dat(...a); S.quay(d.may, { lai: 1 }); S.che(d.che || 0); for (const id in d.dien || {}) S.dien(id, d.dien[id]); if (d.ham) (0, eval)(d.ham); for (let i = 0; i < (d.buoc || 30); i++) S.buoc(.05); for (const id in S.nv) { const g = S.nv[id].guong; if (g && !d.nham) { g.cT = 0; g.chop = 5; } } S.buoc(.001); if (d.noi) { for (const id in d.noi) S.noi_(id, [[0, d.noi[id]]], 9); for (let i = 0; i < 8; i++) S.buoc(.03); } S.ve(); return S.R.info.render.triangles; };
+window.san = 1;
+</script></body></html>

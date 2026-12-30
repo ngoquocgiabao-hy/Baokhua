@@ -1,0 +1,10 @@
+/* Đo độ khó Ca trực: bot phản xạ như người (đọc 1,3 giây + 0,16 giây/chữ + chọn món, đưa sai pSai%). node tools/test/ca-bot.js [lượt=6] [giây đọc thêm=0] [pSai=0.1] */
+'use strict';
+const { chromium } = require('playwright'), N = +process.argv[2] || 6, THEM = +process.argv[3] || 0, PS = process.argv[4] == null ? .1 : +process.argv[4];
+(async () => { const b = await chromium.launch(); const kq = {};
+  await Promise.all([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [0]].map(async ds => { const p = await b.newPage({ viewport: { width: 390, height: 844 } }); await p.addInitScript(require('./ca-dongho.js')); await p.goto('http://127.0.0.1:8765/hotel/ca.html'); await p.evaluate(() => __tick(300));
+    for (const id of ds) { const r = []; for (let l = 0; l < N; l++) { await p.evaluate(([id]) => { for (const t of BKCa.TU) __ca.SV.w[t[0]] = 1; __ca.SV.best = { 1: { sao: 1 }, 2: { sao: 1 }, 4: { sao: 1 }, 6: { sao: 1 } }; __ca.vao(id); window.__cho = 0; window.__k = null; }, [id]);
+      await p.evaluate(([THEM, PS]) => { const buoc = () => { const G = __ca.G; if (!G.chay) return false; const k = G.ks.filter(x => x.bb && !x.di).sort((a, b) => a.con - b.con)[0]; if (!k) return true; if (window.__k !== k.q[0] + G.xong + k.can.length) { window.__k = k.q[0] + G.xong + k.can.length; window.__cho = G.t + 1.3 + THEM + k.q[0].length * .16; } if (G.t >= window.__cho) { __ca.dua(Math.random() > PS); window.__k = null; } return true; }; for (let i = 0; i < 2400; i++) { __tick(160); if (!buoc()) break; } }, [THEM, PS]);
+      r.push(await p.evaluate(() => ({ x: __ca.G.xong, bo: __ca.G.bo, sai: __ca.G.sai, t: Math.round(__ca.G.t), d: __ca.G.diem }))); }
+      const tb = k => +(r.reduce((a, x) => a + x[k], 0) / N).toFixed(1); kq[id] = `ca ${id}: qua ${r.filter(x => x.bo < 3).length}/${N} [${r.map(x => x.bo < 3 ? 'Đ' : 'x').join('')}] · khách xong ${tb('x')} · bỏ đi ${tb('bo')} · sai ${tb('sai')} · ${tb('t')} giây · ${tb('d')} điểm`; } }));
+  Object.values(kq).forEach(x => console.log(x)); await b.close(); })();

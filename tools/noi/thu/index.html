@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bản chơi thử chung</title>
+<meta name="claude:search" content="Bản chơi thử game học tiếng Trung trong phố 3D: phim tương tác Bức thư phòng 203 và cảnh nói Sếp gọi lúc 7:30. Chọn một cảnh rồi chơi trên điện thoại.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#0c1326;color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.dau{position:relative;min-height:44vh;display:flex;align-items:flex-end;padding:24px 18px 20px;background:linear-gradient(180deg,rgba(12,19,38,0) 30%,#0c1326 98%),url(phim/ten.webp) 50% 18%/cover no-repeat}
+.dau div{width:100%;max-width:560px;margin:0 auto}
+h1{margin:0;font-size:36px;line-height:1.08;font-weight:900;text-wrap:balance;text-shadow:0 2px 18px rgba(12,19,38,.9)}
+.dau p{margin:8px 0 0;color:#bcd0f5;font-weight:600}
+main{max-width:596px;margin:0 auto;padding:6px 18px 30px;display:grid;gap:12px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.muc{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:10px;border-radius:18px;background:#16213f}
+.muc img{width:92px;height:92px;object-fit:cover;border-radius:12px;display:block;background:#0c1326}
+.muc b{display:block;font-size:18px;line-height:1.25;font-weight:900}
+.muc span{display:block;margin-top:3px;color:#bcd0f5;font-size:14.5px;line-height:1.42}
+.muc.nhat{background:#FFD91F;color:#1b1430}.muc.nhat span{color:#3c3357}
+.ghi{margin:8px 0 0;color:#bcd0f5;font-size:14px}
+#khung{position:fixed;inset:0;z-index:5;background:#0c1326;display:flex;flex-direction:column}
+#khung[hidden]{display:none}
+#khung iframe{flex:1;width:100%;border:0;background:#0c1326}
+#ve{height:44px;padding:0 16px;background:#0c1326;color:#bcd0f5;font-weight:800;font-size:14px}
+</style>
+</head>
+<body>
+<header class="dau"><div><h1>Bản chơi thử chung</h1><p>Phim, game và cảnh nói trong cùng một phố Bãi Cháy.</p></div></header>
+<main id="ds"></main>
+<div id="khung" hidden><button type="button" id="ve">‹ Chọn cảnh khác</button><iframe id="f" title="Cảnh đang chơi" allow="autoplay; fullscreen"></iframe></div>
+<script>
+{
+const DS = [
+  { k: 'moi', h: 'phim/tap1.webp', t: 'Vào như người mới', m: 'Màn tên phim, trọn Tập 1 có giọng, rồi ca trực đầu tiên. Khoảng 6 phút.', nhat: 1 },
+  { k: 'noi', h: 'sep.webp', t: 'Sếp gọi lúc 7:30', m: 'Cả cuộc gọi với sếp Vương, có màn kết quả và Phim của bạn. Khoảng 2 phút.' },
+  { k: 'tap', n: 7, b: 0, h: 'phim/tap7.webp', t: 'Tập 7, đoạn sếp Vương gọi', m: 'Từ nhà máy Cẩm Phả sang cuộc gọi, rồi về lại khách sạn.' },
+  { k: 'tap', n: 9, b: 2, h: 'phim/tap9.webp', t: 'Tập 9, nói câu bà nhớ', m: 'Chuyến tàu năm xưa, dòng thư thứ chín, rồi bạn nói lại cho bà nghe.' },
+  { k: 'tap', n: 12, b: 0, h: 'phim/tap12.webp', t: 'Tập 12, mừng con về nhà', m: 'Ông Lâm đứng trước cửa. Câu cuối cùng là của bạn.' }
+];
+const $ = i => document.getElementById(i), cat = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+$('ds').innerHTML = DS.map((d, i) => `<button type="button" class="muc${d.nhat ? ' nhat' : ''}" data-i="${i}"><img src="${d.h}" alt=""><div><b>${d.t}</b><span>${d.m}</span></div></button>`).join('') + '<p class="ghi">Ở đây micro bị khoá, nên các cảnh nói chơi bằng cách chạm và nhân vật dùng giọng mẫu. Trên baokhua.com thì nói thật, máy chấm từng thanh. Tập 2 tới 12 còn lời cũ và chưa thu giọng.</p>';
+function mo(d) {
+  if (d.k === 'moi') { ['bk_hotel_v3', 'bk_ca_v1'].forEach(k => cat(k, null)); $('f').src = 'khach-san.html'; }
+  else if (d.k === 'noi') $('f').src = 'noi.html';
+  else {
+    const xong = {}, done = {}; for (let i = 1; i < d.n; i++) { xong[i] = 1; done['c' + i] = 2; }
+    cat('bk_hotel_v3', { lv: 1, tut: 'done', intro: true, coins: 300, pts: 60, star: 2, served: 5, answered: 5, correct: 5, cardV: 1, card: { until: Date.now() + 9e9, plan: '3m' }, caDat: 12, phim: { xong, thu: Object.assign({}, xong), t: d.n, b: d.b }, story: { done } });
+    $('f').src = 'khach-san.html?tap=' + d.n + '#tap' + d.n;
+  }
+  $('khung').hidden = false; $('ve').focus();
+}
+document.querySelectorAll('.muc').forEach(b => b.onclick = () => mo(DS[+b.dataset.i]));
+$('ve').onclick = () => { $('khung').hidden = true; $('f').src = 'about:blank'; };
+}
+</script>
+</body>
+</html>

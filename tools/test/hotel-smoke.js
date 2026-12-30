@@ -1,7 +1,7 @@
 /* Kiểm nhanh toàn bộ game Khách sạn (hotel/index.html) trên khung điện thoại: không lỗi console, không gọi máy chủ ngoài, không tràn ngang.
    node tools/test/hotel-smoke.js <thư mục ảnh> <rộng> <cao>       (máy chủ tĩnh ở http://127.0.0.1:8765)
    Người chơi có sẵn tiến độ: phục vụ 6 khách, mở từng tab, vào trong sảnh, menu 📍 Đi tới, sự kiện 🧹 dọn phòng (消消乐),
-   đóng khung giữa chừng; người mới: màn chào chọn trình độ. In JSON, thoát 1 nếu hỏng. */
+   đóng khung giữa chừng; người mới: vào thẳng phim Tập 1. In JSON, thoát 1 nếu hỏng. */
 'use strict';
 const { chromium } = require('playwright');
 const OUT = process.argv[2] || 'tools/test/out', W = +process.argv[3] || 390, H = +process.argv[4] || 844;
@@ -39,10 +39,10 @@ const SEED = { lv: 1, tut: 'done', intro: true, coins: 300, pts: 60, star: 2, se
   res.xiaoOpen = await p.evaluate(() => !document.getElementById('evt').hidden);
   await p.evaluate(() => document.getElementById('evtClose').click()); await p.waitForTimeout(600);
   res.xiaoClosed = await p.evaluate(() => document.getElementById('evt').hidden && !__hotel.Xiao.open);
-  /* người mới: từ 28/12 màn chào là phim Bức thư phòng 203, có nút Xem tập 1 */
+  /* người mới: vào thẳng phim Tập 1 (màn tên phim), không có trang giới thiệu */
   await p.goto('http://127.0.0.1:8765/404.html'); await p.evaluate(() => localStorage.clear());
   await p.goto('http://127.0.0.1:8765/hotel/'); await p.waitForTimeout(6000);
-  res.newUser = await p.evaluate(() => [...document.querySelectorAll('button, a')].some(b => /Xem tập 1/.test(b.textContent) && b.getClientRects().length > 0));
+  res.newUser = await p.evaluate(() => !!document.querySelector('.ph:not([hidden]) .ph-ten .ph-nut'));
   await p.screenshot({ path: `${OUT}/hotel-new-${W}.png` });
   res.errs = errs; res.ext = ext;
   res.ok = res.served >= 4 && res.coins[1] > res.coins[0] && !res.hscroll && res.menu.includes('pmXiao') && !res.menu.includes('../tone10s.html') && /bừa bộn/.test(res.evTitle) && res.xiaoOpen && res.xiaoClosed && res.newUser && !errs.length && !ext.length;
