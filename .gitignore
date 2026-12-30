@@ -14,3 +14,4 @@ tools/lop-server/.dev.vars
 
 # phông Google tải về cho tools/cast (không commit, tải lại theo README)
 tools/cast/fonts/
+tools/tudien/*.tmp
