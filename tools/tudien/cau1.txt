@@ -161,3 +161,9 @@
 这家店卖水果。|Cửa hàng này bán hoa quả.
 这个杯子很漂亮。|Cái cốc này rất đẹp.
 他学了两年汉语。|Anh ấy học tiếng Trung hai năm rồi.
+你好，我是学生。|Xin chào, tôi là học sinh.
+谢谢老师！|Cảm ơn thầy ạ!
+你是中国人吗？|Bạn là người Trung Quốc à?
+我不是老师，我是学生。|Tôi không phải giáo viên, tôi là học sinh.
+谢谢您！|Cảm ơn ông!
+再见，明天见！|Tạm biệt, mai gặp nhé!
