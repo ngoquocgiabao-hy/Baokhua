@@ -102,6 +102,13 @@ if loi: print('\n'.join(dict.fromkeys(loi)), file=sys.stderr); print(len(loi), '
 # thứ tự học: mỗi bước chọn câu có ít từ mới nhất (ưu tiên từ hay gặp), nên từ mới luôn nằm trong câu mà các từ khác đã biết
 TRONG = [sorted({w['n'] for w in W.values() if k in w['_het']}) for k in range(len(CAU))]
 GAP = collections.Counter(n for t in TRONG for n in t); biet, HOC = set(), []
+# 60 từ đầu xếp tay như người dạy: chào hỏi, tên, người, số đếm, rồi mới để máy xếp theo câu
+DAU = '你好 谢谢 不客气 再见 我 你 是 不 中国 人 老师 学生 他 她 叫 什么 名字 吗 您 对不起 没关系 很 好 忙 也 我们 有 没有 朋友 爸爸 妈妈 家 一 二 三 四 五 六 七 八 九 十 这 那 的 个 几 岁 去 来 哪儿 吃 喝 水 茶 想 要 今天 明天 工作'.split()
+for z in DAU:
+    w = next((w for w in W.values() if w['zh'] == z and w['n'] not in biet), None)
+    if not w: print('không có trong đề cương cấp 1–3:', z); continue
+    k = min((k for k, t in enumerate(TRONG) if w['n'] in t), key=lambda k: (CAU[k]['lv'] > w['lv'], sum(n not in biet and n != w['n'] for n in TRONG[k]), CAU[k]['n']))
+    HOC.append((w['n'], k)); biet.add(w['n']); w['cau'] = [k] + [x for x in w['cau'] if x != k][:1]
 for L in (1, 2, 3):
     can = {w['n'] for w in W.values() if w['lv'] == L}
     while can - biet:

@@ -3094,7 +3094,7 @@ function renderMe() {
 const TienDo = (() => {
   const LAY = k => /^bk_(hotel_v3|tu_v1|ca_v1|xiao_v1|noi_v1|arcade_v1|chill_v1)$/.test(k);
   function luu() {
-    save(); const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (LAY(k)) try { d[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {} } if (d.bk_hotel_v3) delete d.bk_hotel_v3.card;
+    save(); const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (LAY(k)) try { d[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {} } if (d.bk_hotel_v3) { delete d.bk_hotel_v3.card; delete d.bk_hotel_v3.cardUsed; }
     const n = new Date(), ten = `bao-khua-tien-do-${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}.json`, f = new File([JSON.stringify({ app: 'bk-hotel', v: 1, at: Date.now(), d })], ten, { type: 'application/json' });
     const tai = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = ten; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('💾 Đã lưu tệp ' + ten); };
     if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(e => { if (e.name !== 'AbortError') tai(); }); else tai();
@@ -3105,7 +3105,7 @@ const TienDo = (() => {
       const w = Object.keys((o.d.bk_tu_v1 || {}).w || {}).length;
       $('tdHoi').innerHTML = `<p style="margin:10px 0 8px">Tệp lưu ngày <b>${new Date(o.at).toLocaleDateString('vi-VN')}</b>: ${+h.star || 1}★, ${h.served} khách đã phục vụ, ${Object.keys(h.cards).length} thẻ ôn, ${w} từ trong sổ từ điển. Mở tệp này sẽ thay tiến độ đang có trên máy.</p><div class="row-btns"><button type="button" class="btn dark" id="tdOk">Thay bằng tệp này</button><button type="button" class="btn ghost" id="tdKhong">Thôi</button></div>`;
       $('tdKhong').onclick = () => { $('tdHoi').innerHTML = ''; };
-      $('tdOk').onclick = () => { h.card = S.card || null; khongLuu = true; try { Object.keys(o.d).filter(LAY).forEach(k => localStorage.setItem(k, JSON.stringify(o.d[k]))); } catch (e) {} location.reload(); };
+      $('tdOk').onclick = () => { h.card = S.card || null; h.cardUsed = S.cardUsed || []; khongLuu = true; try { Object.keys(o.d).filter(LAY).forEach(k => localStorage.setItem(k, JSON.stringify(o.d[k]))); } catch (e) {} location.reload(); };
     }).catch(() => { $('tdHoi').innerHTML = '<p style="margin:10px 0 0">Tệp này không phải tệp tiến độ của game. Chọn tệp có tên bắt đầu bằng bao-khua-tien-do.</p>'; });
   }
   return { bind() { $('tdLuu').onclick = luu; $('tdMo').onclick = () => $('tdTep').click(); $('tdTep').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) mo(f); }; } };

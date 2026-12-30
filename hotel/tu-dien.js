@@ -107,7 +107,7 @@ async function noiThu(the) {
 
 /* ---------- tấm từ ---------- */
 const amChu = t => { try { return D.cauCham(Noi.cauNoi(t.zh, t.py.split('/')[0])).map(a => a.py); } catch (e) { return [t.py]; } };
-const oChu = t => { const c = [...t.zh], a = amChu(t), h = t.hv ? t.hv.split(' ') : [], hop = a.length === c.length; return `<div class="o" style="--k:${Math.max(3, c.length)}">${c.map((x, i) => `<div>${hop ? `<div class="p">${esc(a[i])}</div>` : ''}<div class="mi" lang="zh-CN"><span>${esc(x)}</span></div>${h.length === c.length ? `<div class="h">${esc(h[i])}</div>` : ''}</div>`).join('')}</div>${hop ? '' : `<div class="o"><div class="p" style="width:auto">${esc(t.py)}</div></div>`}`; };
+const oChu = t => { const c = [...t.zh], a = amChu(t), h = t.hv ? t.hv.split(' ') : [], hop = a.length === c.length; return `${hop ? '' : `<div class="o"><div class="p" style="width:auto">${esc(t.py)}</div></div>`}<div class="o" style="--k:${Math.max(3, c.length)}">${c.map((x, i) => `<div>${hop ? `<div class="p">${esc(a[i])}</div>` : ''}<div class="mi" lang="zh-CN"><span>${esc(x)}</span></div>${h.length === c.length ? `<div class="h">${esc(h[i])}</div>` : ''}</div>`).join('')}</div>`; };
 let tuMo = null, truoc = null;
 function moTu(k, lui) {
   const t = theoK.get(k); if (!t) return; im(); if (tuMo && !lui) truoc = tuMo; tuMo = t; const w = SV.w[t.k], m = mo(t);
