@@ -708,17 +708,19 @@ const PY = (() => {
   }
   const hasNumbers = s => /[a-zü:]+[1-5]/i.test(s || '');
   function strip(s) { let b = '', t = []; for (const c of s) { const m = TM[c]; if (m) { b += m[0]; t.push(m[1]); } else { b += c; t.push(0); } } return {b, t}; }
-  function seg(s, i, memo) {
+  /* chat = theo chính tả pinyin: âm tiết bắt đầu bằng a, o, e đứng giữa từ phải có dấu cách âm (xī'ān), nên dàngāo là dàn + gāo, không phải dàng + āo. */
+  function seg(s, i, memo, chat) {
     if (i === s.length) return [];
     if (memo[i] !== undefined) return memo[i];
     // Lượt 2 mới thử âm uốn lưỡi (哪儿 nǎr, 一点儿 yìdiǎnr): chữ r dính vào âm tiết đứng trước.
-    for (const r of ['', 'r']) for (const ini of INI) {
+    for (const r of chat ? [''] : ['', 'r']) for (const ini of INI) {
+      if (chat && !ini && i) continue;
       if (ini && !s.startsWith(ini, i)) continue;
       const j = i + ini.length;
       for (const fin of FIN) {
         if (!s.startsWith(fin + r, j)) continue;
         if (!ini && (!'aoe'.includes(fin[0]) || (r && i))) continue;   // dianr là dian + r, không phải di + anr
-        const k = j + fin.length + r.length, rest = seg(s, k, memo);
+        const k = j + fin.length + r.length, rest = seg(s, k, memo, chat);
         if (rest) return (memo[i] = [[i, k], ...rest]);
       }
     }
@@ -728,7 +730,7 @@ const PY = (() => {
     str = String(str || '').normalize('NFC');
     const out = [], re = /[A-Za-z\u00C0-\u024F]+/g; let m;
     while ((m = re.exec(str))) {
-      const tok = m[0], {b, t} = strip(tok), segs = seg(b.toLowerCase(), 0, {});
+      const tok = m[0], {b, t} = strip(tok), low = b.toLowerCase(), segs = seg(low, 0, {}, true) || seg(low, 0, {});
       if (!segs) continue;
       for (const [s, e] of segs) out.push({s: m.index + s, e: m.index + e, base: b.slice(s, e), tone: t.slice(s, e).find(x => x) || 5});
     }
@@ -741,9 +743,11 @@ const PY = (() => {
     if (p < str.length) f.append(str.slice(p));
     return f;
   }
+  // Chữ Latinh nằm sẵn trong câu (WiFi密码 – WiFi mìmǎ) không phải pinyin: che đi, giữ nguyên vị trí, để số âm tiết khớp số chữ Hán.
+  const cheLatin = (py, han) => { const t = new Set((String(han || '').match(/[A-Za-z]+/g) || []).map(x => x.toLowerCase())); return t.size ? String(py || '').normalize('NFC').replace(/[A-Za-z\u00C0-\u024F]+/g, w => t.has(w.toLowerCase()) ? ' '.repeat(w.length) : w) : py; };
   function colorHan(han, py) {
     const chars = [...String(han || '')], hans = chars.filter(c => HAN.test(c)), syl = [];
-    for (const y of syllables(py)) { syl.push(y); if (/.r$/i.test(y.base) && !/^er$/i.test(y.base) && hans[syl.length] === '儿') syl.push(y); }   // nǎr = 哪 + 儿
+    for (const y of syllables(cheLatin(py, han))) { syl.push(y); if (/.r$/i.test(y.base) && !/^er$/i.test(y.base) && hans[syl.length] === '儿') syl.push(y); }   // nǎr = 哪 + 儿
     if (!syl.length || hans.length !== syl.length) return zhSpan(han);
     const span = h('span', null); let k = 0;
     chars.forEach(c => { if (HAN.test(c)) span.append(h('span', {lang: 'zh-CN', class: 't' + syl[k++].tone, text: c})); else span.append(zhSpan(c)); });
@@ -765,7 +769,7 @@ const PY = (() => {
     return k.join('');
   }
   function toneOptions(py, chu) {
-    const syl = syllables(py); if (!syl.length) return null;
+    const syl = syllables(cheLatin(py, chu)); if (!syl.length) return null;
     const right = syl.map(y => y.tone), key = t => t.join('');
     let han = [...String(chu || '')].filter(c => HAN.test(c)); if (han.length !== syl.length) han = [];
     const seen = new Set([key(right)]), opts = [right], docDung = khoaDoc(right, right, han); let guard = 0;
@@ -1016,6 +1020,7 @@ function normQ(q0, nn) {
   const da = Array.isArray(q.dap_an) ? q.dap_an.map(x => String(x == null ? '' : x)) : []; while (da.length < 4) da.push(''); q.dap_an = da.slice(0, 4);
   const py = Array.isArray(q.dap_an_py) ? q.dap_an_py.map(x => String(x || '')) : (Array.isArray(q.optionPy) ? q.optionPy.map(x => String(x || '')) : []); q.dap_an_py = py.slice(0, 4);
   q.dung = clamp(parseInt(q.dung, 10) || 0, 0, 3); q.do_kho = clamp(parseInt(q.do_kho, 10) || 1, 1, 5); q.giay = clamp(parseInt(q.giay, 10) || 20, 5, 120); q.chang = String(q.chang || '');
+  if (q.ngon_ngu === 'zh') { q.pinyin = pyFix(q.pinyin); q.dap_an_py = q.dap_an_py.map(pyFix); }   // bộ nhập từ JSON ghi hu4zhao4: đổi ra dấu, không thì câu thanh điệu lộ đáp án
   delete q.type; delete q.zh; delete q.speak; delete q.optionPy; delete q.optionVi; delete q.topic;
   return q;
 }
@@ -1025,6 +1030,7 @@ function checkQ(q) {
   if (q.loai === 'nghe' && !q.doc.trim() && !q.han.trim()) return 'Câu nghe cần câu đọc mẫu.';
   if (q.dap_an.filter(x => x.trim()).length < 2) return 'Cần ít nhất 2 đáp án.';
   if (!q.dap_an[q.dung].trim()) return 'Đáp án đúng đang để trống.';
+  if (q.dap_an.some((x, i) => i !== q.dung && x.trim() === q.dap_an[q.dung].trim())) return 'Có đáp án khác giống hệt đáp án đúng.';
   return '';
 }
 function normSet(s0) {
@@ -1459,7 +1465,7 @@ function importSets(data) {
 }
 function importGt(data) {
   const arr = Array.isArray(data) ? data : (data && Array.isArray(data.giao_trinh) ? data.giao_trinh.map(x => x.du_lieu || x) : [data]);
-  const gs = arr.filter(x => x && Array.isArray(x.bai)).slice(0, 30).map(x => { const g = normGt(x); g.dong_bo = 0; return g; });
+  const gs = arr.filter(x => x && Array.isArray(x.bai)).slice(0, 30).map(x => { const g = normGt(x); g.dong_bo = 0; if (g.ngon_ngu === 'zh') g.bai.forEach(b => [...b.tu, ...b.cau].forEach(w => { w.py = pyFix(w.py); })); return g; });
   if (!gs.length) { toast('Không đọc được giáo trình trong tệp.'); return; }
   Store.d.gts.unshift(...gs); Store.save(); gs.forEach(g => Cloud.push(g)); toast('Đã nhập ' + gs.length + ' giáo trình.'); location.hash = '#'; route();
 }
@@ -1530,7 +1536,7 @@ const Ring = {
     wrap.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); } else if (e.key === 'Enter' && o.onOpen) o.onOpen(idx, cards[idx]); });
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => layout()) : null;
     const api = {el: h('div', null, wrap, n > 1 ? nav : null), go, get idx() { return idx; }, cards,
-      start() { if (ro) ro.observe(wrap); layout(); if (!RM && n > 1) { ang = step * 1.4; target = 0; kick(); } },
+      start() { if (ro) ro.observe(wrap); layout(); if (!RM && n > 1) { ang = step * 1.4; target = 0; kick(); } try { wrap.focus({preventScroll: true}); } catch (e) {} },   // phím ← → và bút trình chiếu dùng được ngay, không phải bấm vào vòng thẻ trước
       stop() { alive = false; if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); }};
     this.live.add(api);
     return api;
@@ -1552,8 +1558,8 @@ const GtView = {
         py3 ? h('div', {class: 'small', style: 'opacity:.9', text: py3}) : null,
         h('div', {class: 'cnt', text: tu.length + ' từ · ' + coChu(b.cau).length + ' câu mẫu · chạm để mở'}));
     }, {label: 'Các bài của giáo trình', onOpen: i => { location.hash = '#gt/' + g.id + '/' + g.bai[i].id; }});
-    const weak = Object.keys(Store.d.tk).filter(k => k.startsWith(g.id + ':')).map(k => ({k, e: errRate(k), n: Store.d.tk[k][0]})).filter(x => x.n >= 3 && x.e > .3).sort((a, b) => b.e - a.e).slice(0, 6);
     const itemOf = k => { const iid = k.split(':')[1]; for (const b of g.bai) for (const x of b.tu.concat(b.cau)) if (x.id === iid) return x; return null; };
+    const weak = Object.keys(Store.d.tk).filter(k => k.startsWith(g.id + ':') && itemOf(k)).map(k => ({k, e: errRate(k), n: Store.d.tk[k][0]})).filter(x => x.n >= 3 && x.e > .3).sort((a, b) => b.e - a.e).slice(0, 6);   // từ đã xoá khỏi giáo trình thì bỏ
     app.append(h('div', {class: 'wrap page'},
       topbar('#', zhSpan(g.ten), cloudSlot()),
       h('div', {class: 'row', style: 'gap:6px;margin-bottom:6px'}, h('span', {class: 'chip'}, NN[g.ngon_ngu]), h('span', {class: 'chip'}, c.bai + ' bài · ' + c.tu + ' từ · ' + c.cau + ' câu mẫu'), h('span', {class: 'chip ok'}, ic('bolt'), c.bank + ' câu tự sinh')),
@@ -1696,6 +1702,7 @@ const Play = {
     const pref = (() => { try { return JSON.parse(lsGet('bk_lop_setup', '{}')) || {}; } catch (e) { return {}; } })();
     const st = {bai: new Set(preBai || g.bai.map(b => b.id)), n: pref.n || 10, giay: pref.giay || 20, kieu: new Set(pref.kieu || Object.keys(KIEU)), uuTien: pref.uuTien !== false};
     const giuThanh = g.ngon_ngu !== 'zh' && st.kieu.delete('thanh');   // chơi giáo trình tiếng Anh xong, giáo trình tiếng Trung vẫn còn kiểu Thanh điệu
+    if (!st.kieu.size) Object.keys(KIEU).forEach(k => { if (k !== 'thanh' || g.ngon_ngu === 'zh') st.kieu.add(k); });   // lần trước chỉ chọn Thanh điệu: giáo trình tiếng Anh không còn kiểu nào
     const info = h('div', {class: 'note', style: 'margin-top:14px'});
     const seg = (vals, get, set, fmt) => { const s = h('div', {class: 'seg'}); vals.forEach(v => s.append(h('button', {class: get() === v ? 'on' : '', onclick: e => { set(v); [...s.children].forEach(x => x.classList.toggle('on', x === e.currentTarget)); upd(); }}, fmt ? fmt(v) : String(v)))); return s; };
     const toggles = (items, set) => { const s = h('div', {class: 'seg'}); items.forEach(([v, label]) => s.append(h('button', {class: set.has(v) ? 'on' : '', onclick: e => { set.has(v) ? set.delete(v) : set.add(v); e.currentTarget.classList.toggle('on', set.has(v)); upd(); }}, label))); return s; };
@@ -2352,7 +2359,7 @@ const Player = {
       } break;
       case 'joined':
         st.ten = m.ten; st.joined = true; if (typeof m.diem === 'number') st.diem = m.diem;
-        this.meSave(); if (st.phase !== 'het') Sang.bat();
+        if (st.phase !== 'het') { this.meSave(); Sang.bat(); }   // đã xem kết quả rồi mới nối lại: không nhớ phòng cũ nữa
         if (st.phase === 'join' || st.phase === 'wait') { st.phase = 'lobby'; Sfx.join(); this.drawWait('Đã vào phòng “' + (m.bo || '') + '”. Chờ giáo viên bắt đầu', true); }
         break;
       case 'q': if (st.phase === 'het') st.xp = null; this.drawQ(m); break;
