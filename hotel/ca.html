@@ -423,7 +423,7 @@ function the() {
   dung(); const hoc = TU.filter(t => muc(t[0]) > 0).length;
   moPhu(`<img src="ca/chao.webp" alt="" height="110"><h2>${SV.hieu ? `Bạn đã hiểu đúng ${so(SV.hieu)} câu khách nói` : 'Sáu ca nâng cao'}</h2><p>${hoc ? `${hoc} từ đã vào tai. ` : ''}Sáu ca sau khách nói câu dài như thật: phòng thiếu gối, điều hoà hỏng, cần taxi ra sân bay.</p>
     <div class="tu">${CA.slice(THU).map(c => `<button type="button" data-doc="${esc(c.cau[0][0])}"><i>Ca ${c.id}</i><em style="color:var(--ink);font-weight:800">${esc(c.vi)}</em><em>${zh(c.cau[0][0])}</em></button>`).join('')}</div>
-    <p>Thẻ tự học mở 6 ca này cùng toàn bộ game Khách sạn: <b>99.000đ / 3 tháng</b> hoặc <b>299.000đ / năm</b>.</p>
+    <p>Thẻ tự học mở 6 ca này cùng toàn bộ game Khách sạn: <b>99.000đ / 3 tháng</b> hoặc <b>297.000đ / năm</b>.</p>
     <a class="nut" href="../membership.html"${IN_FRAME ? ' target="_top"' : ''}>🎫 Xem thẻ tự học</a><button type="button" class="nut p" id="cacca">Để sau, luyện tiếp 6 ca đầu</button>${IN_FRAME ? '' : '<p class="ghi">Đã có thẻ? <a href="./#the">Nhập mã trong game Khách sạn</a></p>'}`);
   $('cacca').onclick = danhSach;
 }

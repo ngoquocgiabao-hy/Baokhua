@@ -723,7 +723,7 @@ const FAST_BONUS = { listen: 3, order: 4, situ: 2 }; // dạng câu dài/nghe đ
 function fastSecs(q) { return FAST_SECONDS + (FAST_BONUS[q && q.type] || 0); }
 const STAR_PTS = [0, 50, 160, 400, 750, 1200, 1800, 2600, 3600, 5000];   // thang 10 sao
 const FREE_MAX_STAR = 5;                          // bản hiện tại: tối đa 5★, 6★–10★ khoá
-const MEMBER_PRICE = '299.000đ', MEMBER_3M = '99.000đ';
+const MEMBER_PRICE = '297.000đ', MEMBER_3M = '99.000đ';
 /* v8 · THẺ HỌC VIÊN: bản thường mở tới 2★ và Hành trình chặng 1–2 (HSK0–HSK1).
    Từ 3★, chặng 3–4 (HSK2–HSK3) và Thử thách Boss cần thẻ. Mỗi người một mã riêng, Bảo gửi qua Zalo sau khi chuyển khoản.
    Game chỉ giữ dấu băm SHA-256 có muối (16 ký tự đầu) của 300 mã, không giữ mã gốc.
