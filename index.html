@@ -1026,6 +1026,10 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 .sepgoi__chu .btn{width:100%;margin-top:20px;min-height:60px;font-size:18px}
 .sepgoi__ghi{margin-top:16px;font-size:14.5px;line-height:1.5;color:var(--mut)}
 .goi{position:relative;aspect-ratio:1/1.12;border-radius:26px;overflow:hidden;background:var(--sun);isolation:isolate}
+.canhn{grid-column:1/-1;display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:22px calc(50% - 50vw) 0;padding:2px max(20px,calc(50vw - 50%)) 8px}.canhn::-webkit-scrollbar{display:none}
+.canhn a{flex:0 0 138px;scroll-snap-align:center;display:grid;align-content:start;gap:2px;color:inherit;text-decoration:none;font-size:14.5px;line-height:1.3}.canhn img{width:100%;height:150px;object-fit:cover;object-position:50% 34%;border-radius:16px;margin-bottom:5px}.canhn small{font-size:13px;opacity:.85}
+@media (max-height:700px){.canhn{margin-top:14px}.canhn img{height:112px}}
+@media (min-width:900px){.canhn{margin:34px 0 0;padding:0;overflow:visible}.canhn a{flex:1 1 0;font-size:17px}.canhn img{height:210px}.canhn small{font-size:15px}}
 .goi__sep,.goi__ban{position:absolute;inset:0}
 .goi__sep{clip-path:polygon(0 0,100% 0,100% 43%,0 57%)}
 .goi__ban{clip-path:polygon(0 calc(57% + 6px),100% calc(43% + 6px),100% 100%,0 100%)}
@@ -1079,6 +1083,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
 }
 .chon{padding:72px 0 44px}.chon__act{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 #lop-doanh-nghiep{scroll-margin-top:84px}.gap>span[id]{scroll-margin-top:178px}
+.xcard--tu{background:linear-gradient(135deg,#17325c,#1E5AA8)}.xcard--tu img{background:#FFF8EF}
 .xcard--sang{margin:26px 0 0;background:linear-gradient(135deg,#3A2470,#5B2F8F);max-width:760px}
 @media (max-width:899px){
   section{padding:64px 0}
@@ -1204,6 +1209,8 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <a class="btn btn--nghe reveal" id="ngheMay" href="hotel/noi.html"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 3.2 9 3a1.5 1.5 0 011.5 1l1 2.9a1.5 1.5 0 01-.4 1.6L9.6 10a12 12 0 004.4 4.4l1.5-1.5a1.5 1.5 0 011.6-.4l2.9 1a1.5 1.5 0 011 1.5l-.2 2.4A3 3 0 0117.8 20 14.8 14.8 0 014 6.2a3 3 0 012.6-3z"/></svg>Nghe máy</a>
       <p class="sepgoi__ghi reveal">Sáu câu, câu nào cũng có gợi ý kèm pinyin. Máy chấm ngay trên điện thoại, giọng không rời máy bạn.</p>
     </div>
+    <!-- 5 cảnh nói theo nghề (30/12): vuốt ngang, mỗi thẻ mở thẳng một cảnh của hotel/noi.html -->
+    <div class="canhn reveal" role="group" aria-label="Năm cảnh nói khác theo nghề"><a href="hotel/noi.html?canh=letan"><img src="hotel/noi/nen/letan.webp" alt="Khách kéo vali đỏ đứng trước quầy lễ tân lúc đêm" width="720" height="900" loading="lazy" decoding="async"><b>Khách tới quầy 22:40</b><small><span lang="zh-CN">办理入住</span> bànlǐ rùzhù</small></a><a href="hotel/noi.html?canh=phongvan"><img src="hotel/noi/nen/phongvan.webp" alt="Quản lý Lý ngồi đối diện người xin việc bên bàn dài" width="720" height="900" loading="lazy" decoding="async"><b>Phỏng vấn xin việc</b><small><span lang="zh-CN">面试</span> miànshì</small></a><a href="hotel/noi.html?canh=nhahang"><img src="hotel/noi/nen/nhahang.webp" alt="Khách ngồi bàn hải sản hỏi người phục vụ" width="720" height="900" loading="lazy" decoding="async"><b>Bàn số 5 gọi món</b><small><span lang="zh-CN">点菜</span> diǎn cài</small></a><a href="hotel/noi.html?canh=kiemhang"><img src="hotel/noi/nen/kiemhang.webp" alt="Khách và tổ kiểm hàng đứng bên bàn kiểm trong kho" width="720" height="900" loading="lazy" decoding="async"><b>Khách thấy hàng lỗi</b><small><span lang="zh-CN">验货</span> yàn huò</small></a><a href="hotel/noi.html?canh=dondoan"><img src="hotel/noi/nen/dondoan.webp" alt="Trưởng đoàn và hướng dẫn viên trên cầu tàu vịnh Hạ Long" width="720" height="900" loading="lazy" decoding="async"><b>Đón đoàn ở bến tàu</b><small><span lang="zh-CN">接团</span> jiē tuán</small></a></div>
   </div>
 </section>
 
@@ -1262,6 +1269,10 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
         <a class="btn btn--ghost game__phu" href="hotel/#the" data-warm>🎫 Có mã thẻ? Nhập tại đây</a>
         <a class="btn btn--ghost game__phu" href="game.html">⚔️ Chế độ Đánh Boss</a>
       </div>
+      <a class="xcard xcard--tu reveal" style="--i:5" href="hotel/tu-dien.html">
+        <img src="v4/home/tu-dien-card.webp" alt="Tấm từ 朋友 trong từ điển: chữ trong ô tập viết, pinyin ở trên, âm Hán Việt bằng hữu ở dưới" width="264" height="264" loading="lazy" decoding="async">
+        <span><em>Mới · dùng cùng game</em><b>Từ điển HSK 3.0</b><small>1.000 từ, gõ tiếng Việt hay pinyin đều ra. Có giọng đọc, tập viết, nói thử. 300 từ mở sẵn.</small><i>Tra thử một từ →</i></span>
+      </a>
     </div>
     <div class="phone-wrap reveal" style="--i:2">
       <div class="phone" id="phone">
@@ -1765,7 +1776,7 @@ body.menu-open .nav .brand__seal{background:var(--sun);color:var(--ink)}
       <p>Tiếng Trung để đi làm, dạy từ Hạ Long. Bài mới mỗi tuần trong nhóm Zalo, game 3D luyện mỗi ngày.</p>
     </div>
     <nav class="foot__col" aria-label="Học cùng Bảo"><b>Học cùng Bảo</b><a data-link="zaloGroup" href="#lien-he">Nhóm Zalo</a><a href="#tu-hoc">Tự học 4 bước</a><a href="#cau">Học thử 4 câu</a><a href="#hsk">Lộ trình HSK 3.0</a><a href="membership.html">Gói học</a><a href="lop/">Lớp đua top · giáo trình 3D</a><a href="top/">Bảng đua top</a><a href="tai-khoan/">Tài khoản</a></nav>
-    <nav class="foot__col" aria-label="Game"><b>Game</b><a href="hotel/">Khách sạn Vịnh Ā Bǎo 3D</a><a href="hotel/#market">Chợ đêm Bãi Cháy</a><a href="hotel/#bridge">Cầu Bãi Cháy</a><a href="hotel/arcade.html">Khu trò chơi Suối nóng <span lang="zh-CN">温泉电玩城</span></a><a href="hotel/xiao.html">Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ</a><a href="hotel/#the">Nhập mã thẻ</a><a href="game.html">Game Đánh Boss</a></nav>
+    <nav class="foot__col" aria-label="Game"><b>Game</b><a href="hotel/">Khách sạn Vịnh Ā Bǎo 3D</a><a href="hotel/tu-dien.html">Từ điển HSK 3.0</a><a href="hotel/#market">Chợ đêm Bãi Cháy</a><a href="hotel/#bridge">Cầu Bãi Cháy</a><a href="hotel/arcade.html">Khu trò chơi Suối nóng <span lang="zh-CN">温泉电玩城</span></a><a href="hotel/xiao.html">Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ</a><a href="hotel/#the">Nhập mã thẻ</a><a href="game.html">Game Đánh Boss</a></nav>
     <nav class="foot__col" aria-label="Kết nối"><b>Kết nối</b><a data-link="zaloGroup" href="#lien-he">Zalo</a><a data-link="tiktok" href="#lien-he">TikTok @baokhua</a><a data-link="facebook" href="#lien-he">Fanpage Facebook</a><a data-link="youtube" href="#lien-he">YouTube</a><a href="#doanh-nghiep">Doanh nghiệp, nhà máy</a><span>Hạ Long, Quảng Ninh</span></nav>
   </div>
   <div class="wrap foot__bar"><span>© 2026 Bảo Khựa <span class="han">阿宝</span> · China-ready · baokhua.com</span><a href="#top">Lên đầu trang ↑</a></div>
