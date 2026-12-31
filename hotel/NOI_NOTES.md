@@ -10,7 +10,7 @@ Trạng thái: bản 1 (hình ghép) ĐÃ ĐĂNG 27/12, Bảo "duyệt đăng đ
 - **Phim của bạn** (`noi-san.js`, `Phim`): xong cuộc gọi, máy diễn lại cả cảnh bằng chính giọng người học, khớp miệng theo mốc từng chữ, quay phim dọc 720×1280 ngay trên điện thoại (MediaRecorder). Phim chỉ rời máy khi người học bấm gửi hoặc tải.
 - Máy yếu tự hạ: xoá phông + bóng (2) → vẽ thẳng (1) → nhẹ nhất (0) → tắt 3D, dùng `noi/sep.webp`. Thử: `?muc=0|1|2`, `?phang=1`.
 
-## 6 cảnh đi làm (30/12, app trọn đời đợt 2; CHỜ Bảo duyệt đăng)
+## 6 cảnh đi làm (30/12, app trọn đời; ĐÃ ĐĂNG 31/12, Bảo chọn "Đăng luôn")
 - Bảng chọn cảnh (`noi.html?chon=1`, nút "6 cảnh" ở màn mở đầu, menu 📍 trong game, hàng thẻ ở trang chủ). Thứ tự ở `NGHE` trong `noi-data.js`: `sep730`, `letan` (khách tới quầy 22:40), `phongvan` (phỏng vấn tìm việc), `nhahang` (khách dị ứng đậu phộng), `kiemhang` (khách bắt lỗi thùng hàng), `dondoan` (đón đoàn ở bến tàu).
 - `sep730` và `letan` mở sẵn (`mo1`); 4 cảnh kia cần thẻ còn hạn (`moCanh` trong `noi-ui.js`, đọc thẻ của game Khách sạn). Cảnh ngắn trong phim không bị khoá.
 - Cảnh mặt đối mặt là cảnh có `hoi` (ba câu hỏi lại khi người học nói không ra, mỗi người một giọng); biến `MAT` trong `noi-ui.js`. Không có điện thoại, không có bà nói chen; phần còn lại dùng chung với cảnh gọi điện: chấm, phiếu, kết quả, phim của bạn.
