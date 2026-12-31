@@ -71,8 +71,8 @@ function dungKho(root) {
   const xe = new THREE.Group(); xe.position.set(-6, 0, -5.6); g.add(xe);
   { const x = new THREE.Group(); x.add(rb(1.15, .52, .8, '#FFC21F', -.15, .52, 0, .1)); x.add(rb(.5, .46, .78, '#e0a400', -.55, .82, 0, .1)); for (const a of [-.42, .28]) for (const b of [-.34, .34]) x.add(rb(.05, 1.15, .05, '#2b2d3a', a, 1.35, b, .01)); x.add(rb(.95, .06, .82, '#2b2d3a', -.07, 1.94, 0, .02)); for (const b of [-.2, .2]) x.add(rb(.07, 1.7, .08, '#4a5268', .52, .95, b, .01)); for (const b of [-.17, .17]) x.add(rb(.75, .05, .1, '#4a5268', .92, .28, b, .01)); bake(x, xe, { vc: true }); xe.banh = []; for (const a of [-.52, .34]) for (const b of [-.4, .4]) { const w = cyl(.2, .2, .13, '#23232c', a, .2, b, 14); w.rotation.x = Math.PI / 2; xe.add(w); } const hang = thung(.66, .5, .62, THUNG[1], .95, .31, 0); xe.add(hang); xe.hang = hang; const l = chibi({ skin: '#e9be96', hair: '#1c1a20', helm: '#FFD91F', shirt: '#3a6ea5', pants: '#2b2d42' }, xe, true); l.root.position.set(-.18, .42, 0); l.root.rotation.y = Math.PI / 2; l.root.scale.setScalar(.8); xe.lai = l; }
   const ve = []; for (const [x, y, z, w, h, d] of [[1.02, .11, -1.5, .6, .44, .5], [1.68, .11, -1.5, .6, .44, .5], [1.02, .11, -.98, .6, .44, .46], [1.68, .11, -.98, .6, .44, .46], [1.02, .55, -1.45, .58, .42, .5], [1.68, .55, -1.45, .58, .42, .5], [1.35, .55, -.98, .6, .42, .46], [1.35, .97, -1.35, .58, .42, .5]]) { const b = thung(w, h, d, THUNG[ve.length % 5], x, y, z); b.visible = false; b.y0 = b.position.y; g.add(b); ve.push(b); }
-  let T = 0, ht = -1; const P = { g, loa, hangVe(k) { ht = k ? 0 : -1; ve.forEach(b => { b.visible = false; }); }, buoc(dt) {
-    T += dt; const gi = 7 * 3600 + 30 * 60 + T; kGiay.rotation.z = -(gi % 60 | 0) / 60 * 6.2832; kPhut.rotation.z = -(gi % 3600) / 3600 * 6.2832; kGio.rotation.z = -(gi % 43200) / 43200 * 6.2832;
+  let T = 0, ht = -1, g0 = 7 * 3600 + 30 * 60; const P = { g, loa, datGio(x) { g0 = x; }, hangVe(k) { ht = k ? 0 : -1; ve.forEach(b => { b.visible = false; }); }, buoc(dt) {
+    T += dt; const gi = g0 + T; kGiay.rotation.z = -(gi % 60 | 0) / 60 * 6.2832; kPhut.rotation.z = -(gi % 3600) / 3600 * 6.2832; kGio.rotation.z = -(gi % 43200) / 43200 * 6.2832;
     bc.forEach((b, i) => { b.position.x = 5.3 - ((T * .42 + i * 1.18) % 4.72); }); loa.material.opacity = .5 + .06 * Math.sin(T * .7);
     const k = T % 15; if (k < 6) { xe.position.x = -5.4 + k * 1.5; xe.rotation.y = 0; } else if (k < 7) xe.rotation.y = (k - 6) * Math.PI; else if (k < 13) { xe.position.x = 3.6 - (k - 7) * 1.5; xe.rotation.y = Math.PI; } else if (k < 14) xe.rotation.y = Math.PI * (k - 12); xe.hang.visible = k < 6.5; xe.lai.idle += dt;
     if (ht >= 0) { ht += dt; ve.forEach((b, i) => { const q = clamp((ht - i * .13) / .34, 0, 1); b.visible = q > 0; b.position.y = b.y0 + (1 - q * q) * 1.5; if (q >= 1 && !b.xong) { b.xong = 1; puff(g.position.x + b.position.x, b.y0 - .1, b.position.z + .3, .5); } if (q < 1) b.xong = 0; }); }
@@ -157,7 +157,20 @@ export const MAY = {
   hienToi: { o: 'hien', p: [-.35, 1.32, 2.5], l: [.48, 1.20, 0], rong: .98, cao: 1.04, net: .32, troi: [.12, 0, -.1], s: 9 },
   hienNho: { o: 'hien', p: [-.35, 1.40, 2.9], l: [.48, 1.33, 0], rong: 1.0, cao: 1.30, net: .32, troi: [.10, 0, -.06], s: 9 }
 };
+/* cảnh theo nghề: hai người đứng ở x = ∓0,66 trong bất cứ phim trường nào, dùng chung một bộ góc máy; độ cao hạ theo P.dy (người ngồi) */
+export const MAY_CHUNG = {
+  xa: { p: [.5, 1.7, 6.3], l: [0, 1.28, -.5], rong: 3.3, cao: 2.9, net: .2, xoa: .06, troi: [-.4, -.1, -1.0], s: 10 },
+  hai: { p: [.35, 1.45, 5.0], l: [0, 1.14, 0], rong: 2.35, cao: 1.75, net: .25, xoa: .22, troi: [-.25, 0, -.25], s: 9 },
+  kia: { ai: 'sep', p: [.42, 1.34, 2.45], l: [-.64, 1.18, 0], rong: 1.0, cao: 1.06, net: .32, troi: [-.12, 0, -.12], s: 9 },
+  kiaSat: { ai: 'sep', p: [.26, 1.32, 1.95], l: [-.64, 1.23, 0], rong: .76, cao: .84, net: .32, troi: [-.04, 0, -.14], s: 5 },
+  toi: { ai: 'toi', p: [-.42, 1.34, 2.55], l: [.64, 1.18, 0], rong: 1.0, cao: 1.06, net: .32, troi: [.12, 0, -.1], s: 9 },
+  toiNho: { ai: 'toi', p: [-.42, 1.40, 2.95], l: [.64, 1.31, 0], rong: 1.0, cao: 1.30, net: .32, troi: [.10, 0, -.06], s: 9 }
+};
 const DUNG = { kho: dungKho, duong: dungDuong, hien: dungHien };
+const NGUOI_THEM = {}, PHU = {};
+/** nạp phim trường và người đối diện của các cảnh theo nghề (noi-truong.js) */
+export function them(T) { Object.assign(NO, T.NO); Object.assign(NGUOI_THEM, T.NGUOI); Object.assign(PHU, T.PHU); for (const k in T.TRUONG) DUNG[k] = root => T.TRUONG[k](root, daoDa); }
+let DG_ = null; function daoDa(g, x, z, h, r, k, y) { DG_ = DG_ || [11, 23, 37, 51].map(daoGeo); const d = new THREE.Mesh(DG_[Math.abs(Math.round(x * 3)) % 4], new THREE.MeshToonMaterial({ vertexColors: true, color: ['#ffffff', '#e6eef2', '#d4e4ee'][k], fog: true })); d.position.set(x, y, z); d.scale.set(r, h / 2, r * .85); d.rotation.y = x * 1.7; g.add(d); }
 
 export function moTruong(cv, o = {}) {
   let muc = o.muc == null ? 2 : o.muc;   // 2 đủ xoá phông · 1 vẽ thẳng · 0 nhẹ nhất
@@ -167,13 +180,15 @@ export function moTruong(cv, o = {}) {
   nang.castShadow = true; nang.shadow.mapSize.set(1024, 1024); nang.shadow.bias = -.0012; nang.shadow.normalBias = .025; nang.shadow.radius = 4; Object.assign(nang.shadow.camera, { left: -3, right: 3, top: 3.2, bottom: -1.2, near: .5, far: 16 });
   let hk; const cho = {}, nv = {}; let noi = null, may = null, W = 1, H = 1, T = 0, lac = 0, chop = 0;
   const truong = n => cho[n] || (cho[n] = DUNG[n](scene));
-  const nguoiNao = { sep: DIENVIEN.sep, abao: DIENVIEN.abao, nu: toTruong, co: DIENVIEN.co, ba: DIENVIEN.ba, lamgia: DIENVIEN.lamgia, k1: DIENVIEN.k1 };
-  function dat(id, ten, noiO, x, z, goc, d = {}) { let c = nv[id]; if (!c || c.ten !== ten) { if (c) c.root.parent.remove(c.root); c = nv[id] = nguoiNao[ten](truong(noiO).g); c.ten = ten; c.idle = 1; } if (c.root.parent !== truong(noiO).g) truong(noiO).g.add(c.root); c.root.position.set(x, 0, z); c.face = goc * RAD; c.root.rotation.set(0, c.face, 0); c.sit = !!d.ngoi; c.cuchi = d.cu || null; if (c.suitcase) c.suitcase.visible = !!d.vali; if (d.mat) datMat(c, d.mat); return c; }
+  const nguoiNao = { sep: DIENVIEN.sep, abao: DIENVIEN.abao, nu: toTruong, co: DIENVIEN.co, ba: DIENVIEN.ba, lamgia: DIENVIEN.lamgia, k1: DIENVIEN.k1, ...NGUOI_THEM };
+  function dat(id, ten, noiO, x, z, goc, d = {}) { let c = nv[id]; if (!c || c.ten !== ten) { if (c) c.root.parent.remove(c.root); c = nv[id] = nguoiNao[ten](truong(noiO).g); c.ten = ten; c.idle = 1; } if (c.root.parent !== truong(noiO).g) truong(noiO).g.add(c.root); c.root.position.set(x, chung && chung.dy && chung.dy[id] || 0, z); c.face = goc * RAD; c.root.rotation.set(0, c.face, 0); c.sit = !!d.ngoi; c.cuchi = d.cu || null; if (c.suitcase) c.suitcase.visible = !!d.vali; if (d.mat) datMat(c, d.mat); return c; }
   /** điện thoại trong tay */
   function dienThoai(c, co = true) { if (c.dt) { c.dt.visible = co; return; } if (!co) return; const p = new THREE.Group(); p.position.set(0, -.205, .034); p.rotation.set(.12, 0, .1); p.add(ol(rb(.022, .145, .074, '#1d2230', 0, 0, 0, .012), .005)); p.add(rb(.004, .125, .062, '#8fd8ff', .0115, 0, 0, .002)); p.add(rb(.006, .034, .034, '#3a4258', -.012, .042, .012, .006)); c.tayR.add(p); c.dt = p; }
   function anhSang(a) { scene.background.set(a.nen); scene.fog.color.set(a.xa); scene.fog.near = a.mu[0]; scene.fog.far = a.mu[1]; hemi.color.set(a.h1); hemi.groundColor.set(a.h2); hemi.intensity = a.hs; nang.color.set(a.d); nang.intensity = a.ds; ven.color.set(a.f); ven.intensity = a.fs; const p = NO[noi]; nang.target.position.copy(p).add(V(0, .9, 0)); nang.position.copy(p).add(a.dv).add(V(0, .9, 0)); ven.target.position.copy(p); ven.position.copy(p).add(a.fv); }
+  /** cảnh theo nghề: chọn phim trường cho bộ góc máy chung, bày thêm đồ */
+  let chung = null; function datChung(n, phu) { chung = null; if (!n) return; const t = truong(n); chung = { o: n, dy: t.dy || {} }; if (phu && PHU[phu] && !t['co_' + phu]) { t['co_' + phu] = 1; PHU[phu](t); } }
   function quay(ten, k = {}) {
-    const m = MAY[ten]; if (!m) return; if (may && may.ten === ten && !k.lai) return; if (noi !== m.o) { for (const n in cho) cho[n].g.visible = false; const t = truong(m.o); t.g.visible = true; noi = m.o; anhSang(t.anh); }
+    let m = MAY[ten]; if (chung) { const c = MAY_CHUNG[ten] || MAY_CHUNG[/Sat/.test(ten) ? 'kiaSat' : 'kia'], dy = c.ai ? chung.dy[c.ai] || 0 : ((chung.dy.sep || 0) + (chung.dy.toi || 0)) / 2; m = Object.assign({}, c, { o: chung.o, p: [c.p[0], c.p[1] + dy, c.p[2]], l: [c.l[0], c.l[1] + dy, c.l[2]] }); } if (!m) return; if (may && may.ten === ten && !k.lai) return; if (noi !== m.o) { for (const n in cho) cho[n].g.visible = false; const t = truong(m.o); t.g.visible = true; noi = m.o; anhSang(t.anh); }
     may = { ten, m, t: 0, p: V(...m.p).add(NO[m.o]), l: V(...m.l).add(NO[m.o]), tr: V(...(m.troi || [0, 0, 0])) }; buocMay(0);
   }
   function buocMay(dt) {
@@ -186,7 +201,7 @@ export function moTruong(cv, o = {}) {
   }
   let lech = 0;
   const S = {
-    get noi() { return noi; }, get may() { return may && may.ten; }, get muc() { return muc; }, nv, scene, cam, R, truong, quay, dat,
+    get noi() { return noi; }, get may() { return may && may.ten; }, get muc() { return muc; }, nv, scene, cam, R, truong, quay, dat, datChung,
     muc_(k) { muc = k; if (k < 2 && hk) { hk.bo(); hk = null; } S.co(W, H); },
     /** cỡ khung (điểm CSS), dpr: ép tỉ lệ điểm ảnh; lech: phần khung phía dưới bị che (0–.4) */
     co(w, h, dpr) { W = Math.max(2, w); H = Math.max(2, h); R.setPixelRatio(dpr || Math.min([1, 1.5, 2][muc], window.devicePixelRatio || 1)); R.setSize(W, H, false); buocMay(0); },

@@ -10,6 +10,15 @@ Trạng thái: bản 1 (hình ghép) ĐÃ ĐĂNG 27/12, Bảo "duyệt đăng đ
 - **Phim của bạn** (`noi-san.js`, `Phim`): xong cuộc gọi, máy diễn lại cả cảnh bằng chính giọng người học, khớp miệng theo mốc từng chữ, quay phim dọc 720×1280 ngay trên điện thoại (MediaRecorder). Phim chỉ rời máy khi người học bấm gửi hoặc tải.
 - Máy yếu tự hạ: xoá phông + bóng (2) → vẽ thẳng (1) → nhẹ nhất (0) → tắt 3D, dùng `noi/sep.webp`. Thử: `?muc=0|1|2`, `?phang=1`.
 
+## 6 cảnh đi làm (30/12, app trọn đời; ĐÃ ĐĂNG 31/12, Bảo chọn "Đăng luôn")
+- Bảng chọn cảnh (`noi.html?chon=1`, nút "6 cảnh" ở màn mở đầu, menu 📍 trong game, hàng thẻ ở trang chủ). Thứ tự ở `NGHE` trong `noi-data.js`: `sep730`, `letan` (khách tới quầy 22:40), `phongvan` (phỏng vấn tìm việc), `nhahang` (khách dị ứng đậu phộng), `kiemhang` (khách bắt lỗi thùng hàng), `dondoan` (đón đoàn ở bến tàu).
+- `sep730` và `letan` mở sẵn (`mo1`); 4 cảnh kia cần thẻ còn hạn (`moCanh` trong `noi-ui.js`, đọc thẻ của game Khách sạn). Cảnh ngắn trong phim không bị khoá.
+- Cảnh mặt đối mặt là cảnh có `hoi` (ba câu hỏi lại khi người học nói không ra, mỗi người một giọng); biến `MAT` trong `noi-ui.js`. Không có điện thoại, không có bà nói chen; phần còn lại dùng chung với cảnh gọi điện: chấm, phiếu, kết quả, phim của bạn.
+- Phim trường và người: `noi-truong.js` (chỉ tải khi vào cảnh mặt đối mặt) `sanh`, `vanphong`, `quan`, `ben`, cộng bàn kiểm hàng đặt trong `kho`; người `chen`, `ly`, `chu`, `trieu`, `luu`. Góc máy chung `MAY_CHUNG` trong `noi-canh.js`, chỉnh cao thấp từng phim trường bằng `dy`. Người đối diện luôn mang mã `sep`, người học là `toi`.
+- Ảnh nền cho máy không có 3D: `noi/nen/<mã>.webp`, dựng bằng `node tools/noi/nen.js`.
+- Lời thoại là tình huống chung của nghề, không tên công ty, không tài liệu nội bộ. Người nói tiếng Trung là giọng máy (Qwen3-TTS): anh Trần, quản lý Lý, chị Chu, anh Triệu, trưởng đoàn Lưu; ba giọng `nam`, `nu`, `namlon` (`giong` của từng cảnh).
+- Giới hạn: câu hỏi lại dùng chung cho mọi lượt của một cảnh; chưa có cảnh nào do người bản ngữ soát.
+
 ## Người học thấy gì
 Điện thoại đổ chuông lúc 7:30, Quản lý Vương 王经理 (Wáng jīnglǐ) hỏi vì sao hàng trễ. Sáu lượt, mỗi lượt hiện hai câu trả lời, người học **nói to một câu**, không phải chạm chọn. Máy tự nhận ra họ nói câu nào, chấm từng chữ (âm đầu, vần, thanh), vẽ đường giọng của họ chồng lên giọng mẫu. Sếp phản ứng theo câu đã chọn: "không biết" thì nổi nóng, hẹn giờ rõ thì dịu lại. Nói không ra thì sếp hỏi lại 你说什么？ (nǐ shuō shénme). Cuối cuộc gọi có điểm nói, câu hay nhất, ba chữ nên sửa trước (bấm Sửa để nói lại), cách xử lý việc, ảnh 1080×1920 để khoe.
 Điểm = 65% điểm nói các câu + 25% xử lý việc + 10% phản xạ. Gọi là "kết quả nói", không gọi là chứng chỉ.
@@ -39,7 +48,7 @@ Bảo: thêm giọng Việt bản địa thân thuộc để diễn giải, nế
 - `noi/`: mô hình `.gz`, `sep.webp` (3 mặt × 5 miệng), `tieng/*.mp3`, `mau.js`, `GIAY_PHEP.txt`
 
 ## Thêm cảnh mới
-1. Viết lời trong `noi-data.js` (câu khéo đứng đầu mỗi lượt), thêm dòng `DIEN`. 2. Thêm lời dặn diễn xuất ở `LOI_DAN` trong `tools/noi/giong.py` rồi chạy: đọc mỗi câu nhiều lần. 3. `node tools/noi/chon-giong.js <thư mục>` chọn lần đúng âm, đúng thanh nhất, ghi mp3. 4. Câu người học phải nói thì đo độ tin: `tools/noi/tieng.py … --tin <thư mục> <mã>` rồi `node tools/noi/do-tin.js <thư mục> --them`. 5. `node tools/noi/mau.js`. 6. `node tools/test/noi-data.js --in` để người soát đọc.
+1. Viết lời trong `noi-data.js` (câu khéo đứng đầu mỗi lượt), thêm dòng `DIEN`; cảnh theo nghề thì viết bằng `C()`, `T()` như `letan`, diễn xuất đi kèm từng câu, thêm mã vào `NGHE`. 2. Thêm lời dặn diễn xuất ở `LOI_DAN` trong `tools/noi/giong.py` rồi chạy: đọc mỗi câu nhiều lần. 3. `node tools/noi/chon-giong.js <thư mục>` chọn lần đúng âm, đúng thanh nhất, ghi mp3. 4. Câu người học phải nói thì đo độ tin: `tools/noi/tieng.py … --tin <thư mục> <mã>` rồi `node tools/noi/do-tin.js <thư mục> --them`. 5. `node tools/noi/mau.js`. 6. `node tools/test/noi-data.js --in` để người soát đọc.
 Xem góc máy: `node tools/noi/canh.js` (cách dùng ở đầu tệp). Vẽ lại hình ghép dự phòng: `node tools/noi/sep.js`.
 
 ## Ghép vào phim "Bức thư phòng 203"
