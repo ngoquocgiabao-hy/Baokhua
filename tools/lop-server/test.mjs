@@ -55,7 +55,7 @@ ok(sl2.gan_day.so_phong===sl0.gan_day.so_phong+2&&sl2.gan_day.so_gv===sl0.gan_da
 [s,b]=await j('/api/giao-trinh',{headers:A}); ok(s===401,'sau khi xoá không còn tài khoản');
 // Đơn hàng: trả tiền là nhận mã (cần --var SEPAY_API_KEY:sepay-thu-cuc-bo và kho mã đã nạp)
 const ADM={'x-admin-key':'thu-nghiem-cuc-bo-khong-dung-that-1234'};
-[s,b]=await j('/api/goi'); ok(s===200&&b.goi.lop8.gia===1600000&&b.goi.the3m.gia===99000&&b.goi.the1y.gia===299000&&!b.goi.donghanh&&!b.goi.chuyensau,'bảng giá ở máy chủ (99k · 299k · lớp 8 buổi 1,6tr)');
+[s,b]=await j('/api/goi'); ok(s===200&&b.goi.lop8.gia===1600000&&b.goi.the3m.gia===99000&&b.goi.the1y.gia===299000&&b.goi.trondoi.gia===990000&&b.goi.trondoi.the==='BKTD'&&!b.goi.donghanh&&!b.goi.chuyensau,'bảng giá ở máy chủ (99k · 299k · lớp 8 buổi 1,6tr)');
 [s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'vip'})}); ok(s===400,'gói lạ bị từ chối');
 [s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'lop8'})}); ok(s===400,'gói có lớp phải có liên hệ');
 [s,b]=await j('/api/don',{method:'POST',body:JSON.stringify({goi:'chuyensau',lien_he:'Zalo Lan Thu'})}); ok(s===400,'gói đã bỏ (Chuyên sâu) bị từ chối');

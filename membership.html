@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gói học · Bảo Khựa 阿宝</title>
 <meta name="theme-color" content="#FFD91F">
-<meta name="description" content="Gói học Bảo Khựa 阿宝: thẻ tự học 99.000đ/3 tháng hoặc 299.000đ/năm; lớp 8 buổi cùng Bảo 1.600.000đ. Mã thẻ hiện ngay trên trang khi tiền về.">
+<meta name="description" content="Gói học Bảo Khựa 阿宝: thẻ tự học 99.000đ/3 tháng, 299.000đ/năm hoặc 990.000đ trọn đời; lớp 8 buổi cùng Bảo 1.600.000đ. Mã thẻ hiện ngay trên trang khi tiền về.">
 <meta property="og:title" content="Gói học · Bảo Khựa 阿宝">
 <meta property="og:description" content="Game 3D + nhóm Zalo bài giảng HSK0 → HSK4. Cần người thật sửa phát âm thì vào lớp 8 buổi cùng Bảo.">
 <meta property="og:image" content="https://baokhua.com/v4/og-home.jpg?v=2">
@@ -83,11 +83,12 @@ const BANK_HOLDER = "NGO QUOC BAO";
 const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR; đọc từ chính ảnh QR của Bảo (11/12). Đổi ngân hàng thì đổi cả số này */
 </script>
 <style>
-/* --- Gói học v3: bảng giá theo GOI ở máy chủ (99k · 299k · lớp 8 buổi 1,6tr), trả tiền là nhận mã --- */
+/* --- Gói học v3: bảng giá theo GOI ở máy chủ (99k · 299k · trọn đời 990k · lớp 8 buổi 1,6tr), trả tiền là nhận mã --- */
 #the-thanh-vien.s-cream{background:var(--bg);color:var(--fg);padding:80px 0 92px;position:relative;overflow-x:clip}
 .mem__han{position:absolute;right:-10px;top:-20px;font-family:var(--han);font-weight:900;font-size:clamp(120px,22vw,220px);line-height:1;opacity:.08;pointer-events:none;color:var(--ink)}
 .tiers{display:grid;gap:18px;margin-top:34px;align-items:stretch}
-@media(min-width:760px){.tiers{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:760px){.tiers{grid-template-columns:repeat(2,1fr);row-gap:30px}}
+@media(min-width:1080px){.tiers{grid-template-columns:repeat(4,1fr)}}
 .tier{position:relative;padding:26px 20px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:0 8px 0 rgba(22,23,27,.9);display:flex;flex-direction:column;gap:8px;transition:transform .35s var(--ease-spring),box-shadow .35s;opacity:0;transform:translateY(24px);animation:tierIn .7s var(--ease-out) forwards;animation-delay:calc(var(--i,0) * 90ms)}
 @keyframes tierIn{to{opacity:1;transform:none}}
 @media(hover:hover){.tier:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 14px 0 rgba(22,23,27,.9)}}
@@ -101,7 +102,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
 .tier__price small{font-family:var(--body);font-size:14px;font-weight:600;opacity:.75;margin-left:3px}
 .tier__per{font-size:13.5px;font-weight:600;color:var(--mut)}
 .tier__note{font-size:14px;color:var(--mut)}
-.tier ul{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px;flex:1}
+.tier ul{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px;flex:1;align-content:start}
 .tier li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45}
 .tier li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:2px;background:var(--denim);transform:rotate(45deg)}
 .tier--hot li::before{background:var(--ink)}.tier--deep li::before{background:var(--sun)}
@@ -125,7 +126,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
 .mem__terms b{color:var(--ink)}
 .mem__terms ul{margin:6px 0 0;padding-left:18px}.mem__terms li{margin:3px 0}
 .cmp{margin-top:26px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid var(--line);background:#fff}
-.cmp table{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
+.cmp table{width:100%;border-collapse:collapse;font-size:14px;min-width:580px}
 .cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center}
 .cmp th:first-child,.cmp td:first-child{text-align:left;position:sticky;left:0;background:#fff}
 .cmp thead th{font-family:var(--disp);font-size:15px;background:var(--paper)}
@@ -179,7 +180,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
         <div class="tier__name">Tự học 3 tháng</div>
         <div class="tier__price">99.000<small>đ</small></div>
         <div class="tier__per">Thử nghiêm túc trong 3 tháng</div>
-        <ul><li>Trọn 12 tập phim tương tác "Bức thư phòng 203"</li><li>Game 3D Khách sạn Vịnh Ā Bǎo: mở 3★ → 5★, chặng 3–4, Thử thách Boss</li><li>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</li></ul>
+        <ul><li>Trọn 12 tập phim tương tác "Bức thư phòng 203"</li><li>Game 3D Khách sạn Vịnh Ā Bǎo: mở 3★ → 5★, chặng 3–4, Thử thách Boss</li><li>Từ điển 1.000 từ HSK 3.0 cấp 1 tới 3 và 6 cảnh nói</li><li>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</li></ul>
         <button class="btn btn--ghost" type="button" data-goi="the3m">Chọn 3 tháng</button>
       </article>
       <article class="tier" style="--i:1" aria-label="Tự học 1 năm">
@@ -189,7 +190,14 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
         <ul><li>Mọi thứ của gói 3 tháng, dùng cả năm</li><li>Tự học, tự luyện, không có người sửa riêng</li></ul>
         <button class="btn btn--ghost" type="button" data-goi="the1y">Chọn tự học 1 năm</button>
       </article>
-      <article class="tier tier--hot" style="--i:2" aria-label="Lớp 8 buổi cùng Bảo">
+      <article class="tier" style="--i:2" aria-label="Tự học trọn đời">
+        <div class="tier__name">Tự học trọn đời</div>
+        <div class="tier__price">990.000<small>đ</small></div>
+        <div class="tier__per">Trả một lần, dùng suốt thời gian app còn hoạt động</div>
+        <ul><li>Mọi thứ của gói 1 năm, không phải gia hạn</li><li>Đổi điện thoại thì nhập lại mã là dùng tiếp</li><li>Tự học, tự luyện, không có người sửa riêng</li></ul>
+        <button class="btn btn--ghost" type="button" data-goi="trondoi">Chọn trọn đời</button>
+      </article>
+      <article class="tier tier--hot" style="--i:3" aria-label="Lớp 8 buổi cùng Bảo">
         <span class="tier__tag">Bảo dạy trực tiếp</span>
         <div class="tier__name">Lớp 8 buổi cùng Bảo</div>
         <div class="tier__price">1.600.000<small>đ</small></div>
@@ -228,22 +236,24 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
       <ul>
         <li>Gói nào cũng kèm mã thẻ game. Mã hiện ngay trên trang này khi tiền về, không cần chờ tin nhắn.</li>
         <li>Lớp 8 buổi mở khi đủ 3 người đã đóng học phí. Lịch học chốt cùng cả lớp qua Zalo.</li>
+        <li>“Trọn đời” là suốt thời gian app còn hoạt động. Từ điển hiện có tới HSK 3.0 cấp 3.</li>
         <li>Câu hỏi trong game là luyện tập theo khung HSK, không phải đề thi chính thức.</li>
       </ul>
     </div>
 
     <p class="mem__hoi">Chưa biết chọn gói nào? <a data-hoi href="#" target="_blank" rel="noopener">Hỏi riêng Bảo</a></p>
 
-    <p class="cmp__hint">Vuốt ngang bảng để xem đủ 3 gói →</p>
-    <div class="cmp" role="region" aria-label="So sánh 3 gói" tabindex="0">
+    <p class="cmp__hint">Vuốt ngang bảng để xem đủ 4 gói →</p>
+    <div class="cmp" role="region" aria-label="So sánh 4 gói" tabindex="0">
       <table>
-        <thead><tr><th>Có gì trong gói</th><th>Tự học 3 tháng</th><th>Tự học 1 năm</th><th>Lớp 8 buổi</th></tr></thead>
+        <thead><tr><th>Có gì trong gói</th><th>Tự học 3 tháng</th><th>Tự học 1 năm</th><th>Trọn đời</th><th>Lớp 8 buổi</th></tr></thead>
         <tbody>
-          <tr><td>Game 3D mở 3★ → 5★, Thử thách Boss</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-          <tr><td>8 buổi học trực tuyến cùng Bảo</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
-          <tr><td>Bảo sửa phát âm ngay trong buổi học</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
-          <tr><td>Thời hạn thẻ game</td><td>3 tháng</td><td>12 tháng</td><td>3 tháng</td></tr>
+          <tr><td>Game 3D mở 3★ → 5★, Thử thách Boss</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Từ điển 1.000 từ, 6 cảnh nói</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>8 buổi học trực tuyến cùng Bảo</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Bảo sửa phát âm ngay trong buổi học</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+          <tr><td>Thời hạn thẻ game</td><td>3 tháng</td><td>12 tháng</td><td>Trọn đời</td><td>3 tháng</td></tr>
         </tbody>
       </table>
     </div>
@@ -267,7 +277,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
   'use strict';
   const $ = id => document.getElementById(id);
   // Chỉ để hiển thị: giá thật do máy chủ quyết (GOI trong tools/lop-server/src/index.js). Bảng giá theo Hiến chương V7.
-  const GOI = {the3m: {ten: 'Tự học 3 tháng', gia: 99000, lop: false}, the1y: {ten: 'Tự học 1 năm', gia: 299000, lop: false}, lop8: {ten: 'Lớp 8 buổi cùng Bảo', gia: 1600000, lop: true}};
+  const GOI = {the3m: {ten: 'Tự học 3 tháng', gia: 99000, lop: false}, the1y: {ten: 'Tự học 1 năm', gia: 299000, lop: false}, trondoi: {ten: 'Tự học trọn đời', gia: 990000, lop: false}, lop8: {ten: 'Lớp 8 buổi cùng Bảo', gia: 1600000, lop: true}};
   const money = n => Number(n).toLocaleString('vi-VN') + 'đ';
   const LS = 'bk_don_v1';
   const loadOrders = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]').filter(o => o && /^BK[A-Z0-9]{6}$/.test(o.ma)); } catch (e) { return []; } };

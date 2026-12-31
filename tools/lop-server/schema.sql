@@ -33,7 +33,7 @@ CREATE INDEX IF NOT EXISTS thong_ke_gt ON thong_ke_cau(gt_id);
 CREATE TABLE IF NOT EXISTS don_hang (
   ma        TEXT PRIMARY KEY,          -- BK + 6 ký tự, ghi vào nội dung chuyển khoản
   khoa      TEXT NOT NULL,             -- khoá xem đơn, chỉ máy người mua giữ (không đoán được mã thẻ của người khác)
-  goi       TEXT NOT NULL,             -- the3m | the1y | lop8 (donghanh, chuyensau: gói đã bỏ 29/11)
+  goi       TEXT NOT NULL,             -- the3m | the1y | trondoi | lop8 (donghanh, chuyensau: gói đã bỏ 29/11)
   so_tien   INTEGER NOT NULL,
   lien_he   TEXT,                      -- tên Zalo / số điện thoại người mua tự nhập (chỉ gói có lớp)
   trang_thai TEXT NOT NULL,            -- cho | dang_cap | da_tra | huy
@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS don_hang (
 CREATE INDEX IF NOT EXISTS don_hang_tt ON don_hang(trang_thai, tao_luc);
 -- Kho mã thẻ game đã tạo sẵn (mã gốc chỉ nằm ở đây, KHÔNG nằm trong repo; game chỉ giữ dấu băm).
 CREATE TABLE IF NOT EXISTS kho_ma (
-  ma      TEXT PRIMARY KEY,            -- BK1Y-XXXX-XXXX / BK3M-XXXX-XXXX
-  loai    TEXT NOT NULL,               -- BK1Y | BK3M
+  ma      TEXT PRIMARY KEY,            -- BK1Y-XXXX-XXXX / BK3M-XXXX-XXXX / BKTD-XXXX-XXXX
+  loai    TEXT NOT NULL,               -- BK1Y | BK3M | BKTD
   don     TEXT,                        -- mã đơn đã nhận
   cap_luc INTEGER
 );
