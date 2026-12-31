@@ -20,11 +20,11 @@
     const mucDau = () => { if (KHOA) return +QS.get('muc'); const n = navigator, ios = /iP(hone|ad)|Macintosh/.test(n.userAgent); return ios || (n.deviceMemory || 4) >= 6 ? 2 : (n.deviceMemory || 4) >= 4 ? 1 : 0; };
     function mo(canh) {
       if (tat || !coGL()) { tat = true; return Promise.resolve(false); } if (dangMo) return dangMo;
-      return dangMo = import('./noi-canh.js').then(m => { S = m.moTruong(cv, { muc: mucDau() }); xep(canh); co(); document.body.classList.add('co3d'); truoc = performance.now(); requestAnimationFrame(vong); return true; }).catch(e => { console.warn('[noi] không mở được cảnh 3D:', e && e.message); tatHan(); return false; });
+      return dangMo = Promise.all([import('./noi-canh.js'), canh.hoi ? import('./noi-truong.js') : null]).then(([m, them]) => { if (them) m.them(them); S = m.moTruong(cv, { muc: mucDau() }); xep(canh); co(); document.body.classList.add('co3d'); truoc = performance.now(); requestAnimationFrame(vong); return true; }).catch(e => { console.warn('[noi] không mở được cảnh 3D:', e && e.message); tatHan(); return false; });
     }
     function tatHan() { tat = true; document.body.classList.remove('co3d'); if (S) { try { S.bo(); } catch (e) {} } S = null; }
     /** xếp diễn viên của một cảnh */
-    function xep(q) { if (!S) return; C.q = q; if (q.nv) q.nv.forEach(([id, ten, x, z, g, d]) => S.dat(id, ten, q.noi, x, z, g, d)); else { S.dat('toi', C.vai === 'nu' ? 'nu' : 'abao', 'duong', 0, .8, -8, { cu: 'phone' }); S.dienThoai('toi'); S.dat('sep', 'sep', 'kho', 0, 0, 0); } }
+    function xep(q) { if (!S) return; C.q = q; S.datChung(q.hoi ? q.noi : null, q.phu); if (q.nv) q.nv.forEach(([id, ten, x, z, g, d]) => S.dat(id, q.hoi && id === 'toi' && C.vai === 'nu' ? 'nu' : ten, q.noi, x, z, g, d)); else { S.dat('toi', C.vai === 'nu' ? 'nu' : 'abao', 'duong', 0, .8, -8, { cu: 'phone' }); S.dienThoai('toi'); S.dat('sep', 'sep', 'kho', 0, 0, 0); } }
     function co() { if (!S || ban) return; S.co(app.clientWidth, app.clientHeight); cheDich = doChe(); che = cheDich; S.che(che); }
     const doChe = () => { const e = $(C.hien); if (!e || e.hidden) return cheDich; const b = e.querySelector('[data-che]'); if (!b || !b.offsetHeight) return .1; const H = app.clientHeight; return kep((H - b.offsetTop) / H, 0, .74); };
     function vong(t) {
@@ -39,14 +39,14 @@
       mo, get co3d() { return !!S; }, get S() { return S; }, C, xep, nhanh,
       /** đang ở màn nào (id của section): để biết bảng nào che phía dưới */
       man(id) { C.hien = id; requestAnimationFrame(nhanh); },
-      vai(v) { C.vai = v; if (S && C.q && !C.q.nv) { S.dat('toi', v === 'nu' ? 'nu' : 'abao', 'duong', 0, .8, -8, { cu: 'phone' }); S.dienThoai('toi'); } },
+      vai(v) { C.vai = v; if (S && C.q && C.q.hoi) xep(C.q); else if (S && C.q && !C.q.nv) { S.dat('toi', v === 'nu' ? 'nu' : 'abao', 'duong', 0, .8, -8, { cu: 'phone' }); S.dienThoai('toi'); } },
       quay(m, lai) { if (S) { S.quay(m, { lai }); nhanh(); } },
       dien(id, d) { if (S) S.dien(id, d); },
       /** vào câu: đúng nét mặt, cử chỉ, góc máy ghi trong DIEN */
       vao(id, ma, gi = {}) { if (!S) return; const [mat, cu, may] = D.DIEN[ma] || []; if (may && !gi.giuMay) o.quay(gi.may || may, true); S.dien(id, { mat, cu: cu || (id === 'toi' && !C.q.nv ? 'phone' : null) }); if (mat === 'gian') { S.rung(.55); S.day(); } else if (mat === 'ngac') S.day(); },
       noi(id, hinh, dai) { if (S) S.noi_(id, hinh, dai); }, im(id) { if (S) S.im(id); }, song(id, v) { if (S) S.song(id, v); },
       no(id) { if (!S || !S.nv[id]) return; const r = S.nv[id].root.position; S.no(r.x, 1.75, r.z + .2); },
-      hang(k) { if (S) S.truong('kho').hangVe(k); }, xe(k) { if (S) { const t = S.truong('duong'); t.xong(k); t.chay(k); } },
+      hang(k) { if (S && !C.q.hoi) S.truong('kho').hangVe(k); }, xe(k) { if (S && !C.q.hoi) { const t = S.truong('duong'); t.xong(k); t.chay(k); } },
       /** ảnh tĩnh từ cảnh: vẽ một khung w×h rồi trả canvas */
       anh(may, w, h, d = {}) { if (!S) return null; ban = true; const t = S.may; S.co(w, h, 1); S.che(d.che || 0); if (d.truoc) d.truoc(S); S.quay(may, { lai: 1 }); for (let i = 0; i < (d.buoc || 24); i++) S.buoc(.05); const nv = S.nv[d.ai || 'sep']; if (nv && nv.guong) { nv.guong.cT = 0; nv.guong.chop = 9; S.buoc(.001); } S.ve(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0, w, h); ban = false; if (t) S.quay(t, { lai: 1 }); co(); return c; },
       giu(k) { ban = k; if (!k) { truoc = performance.now(); co(); } }, canvas: cv, hinhMau, hinhViet, tatHan
@@ -67,7 +67,7 @@
       const them = (o, nghi = .16) => { const d = D.DIEN[o.ma] || []; ds.push(Object.assign({ t, mat: d[0], cu: d[1], may: d[2] }, o)); t += o.dai + nghi; };
       const viec = []; C.luot.forEach((l, i) => { const k = kq[i]; if (l.sep) viec.push([l.sep, 'sep']); if (k && (k.pcm || k.mau)) viec.push([k, 'toi']); if (k && k.c && k.c.dap) viec.push([k.c.dap, 'sep']); }); if (C.ket) viec.push([tot ? C.ket.tot : C.ket.vua, 'sep', 1]);
       const bufs = await Promise.all(viec.map(([c, ai]) => ai === 'sep' ? tai(c.a) : c.mau ? tai(c.c.id) : null));
-      them({ ai: 'ke', kieu: 'mo', dai: 1.9, may: 'toiXa', mat: 'lo' }, 0);
+      them({ ai: 'ke', kieu: 'mo', dai: 1.9, may: C.hoi ? 'xa' : 'toiXa', mat: C.hoi ? 'hien' : 'lo' }, 0);
       viec.forEach(([c, ai, cuoi], i) => {
         if (ai === 'sep') them({ ai, ma: c.a, c, buf: bufs[i], dai: bufs[i].duration, hinh: hinhMau(c), cuoi }, cuoi ? .1 : .12);
         else if (c.mau) them({ ai, ma: c.c.id, c: c.c, buf: bufs[i], dai: bufs[i].duration, hinh: hinhMau(c.c), moc: ((MAU[c.c.id] || {}).moc || []).map(x => x / 100), mau: true }, .14);
@@ -76,7 +76,7 @@
           them({ ai, ma: c.c.id, c: c.c, buf: b, dai: n / 16000, hinh: D.khauHinh(D.amCau(c.c), moc.map(v => v - dau), n / 16000), moc: moc.map(v => v - dau), diem: c.diem }, .14);
         }
       });
-      if (tot) them({ ai: 'ke', kieu: 'xe', dai: 1.6, may: 'xeDi', mat: 'cuoi' }, 0); them({ ai: 'ke', kieu: 'ket', dai: 2.6 }, 0);
+      if (tot) them({ ai: 'ke', kieu: 'xe', dai: 1.6, may: C.hoi ? 'hai' : 'xeDi', mat: 'cuoi' }, 0); them({ ai: 'ke', kieu: 'ket', dai: 2.6 }, 0);
       return { ds, dai: t };
     },
     /** chữ trên phim, vẽ bằng canvas 2D */
@@ -84,21 +84,21 @@
       const mo = (a, b) => kep((u - a) / (b - a), 0, 1), vua = (s, f, w) => { let n = +f.match(/(\d+)px/)[1]; for (;;) { g.font = f.replace(/\d+px/, n + 'px'); if (g.measureText(s).width <= w || n < 18) return n; n -= 2; } };
       const vien = (s, x, y, m, d = 9) => { g.lineJoin = 'round'; g.lineWidth = d; g.strokeStyle = 'rgba(12,19,38,.88)'; g.strokeText(s, x, y); g.fillStyle = m; g.fillText(s, x, y); };
       let q = g.createLinearGradient(0, 860, 0, H); q.addColorStop(0, 'rgba(12,19,38,0)'); q.addColorStop(1, 'rgba(12,19,38,.82)'); g.fillStyle = q; g.fillRect(0, 860, W, H - 860); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      if (k.kieu === 'mo') { q = g.createLinearGradient(0, 0, 0, 420); q.addColorStop(0, 'rgba(12,19,38,.8)'); q.addColorStop(1, 'rgba(12,19,38,0)'); g.fillStyle = q; g.fillRect(0, 0, W, 420); g.save(); g.translate(W / 2, 0); const e = 1 - (1 - mo(0, .3)) ** 3; g.scale(.9 + .1 * e, .9 + .1 * e); g.globalAlpha = e; g.font = `900 74px ${U}`; vien('Sếp Trung gọi', 0, 168, '#fffdf5', 14); vien('lúc 7:30 sáng', 0, 250, '#FFD91F', 14); g.font = `700 36px ${U}`; vien('Mình trả lời bằng tiếng Trung', 0, 312, '#fffdf5', 10); g.restore(); return; }
+      if (k.kieu === 'mo') { q = g.createLinearGradient(0, 0, 0, 420); q.addColorStop(0, 'rgba(12,19,38,.8)'); q.addColorStop(1, 'rgba(12,19,38,0)'); g.fillStyle = q; g.fillRect(0, 0, W, 420); g.save(); g.translate(W / 2, 0); const e = 1 - (1 - mo(0, .3)) ** 3; g.scale(.9 + .1 * e, .9 + .1 * e); g.globalAlpha = e; g.font = `900 74px ${U}`; const [t1, t2] = p.C && p.C.phim || ['Sếp Trung gọi', 'lúc 7:30 sáng']; vua(t1, `900 74px ${U}`, 640); vien(t1, 0, 168, '#fffdf5', 14); vua(t2, `900 74px ${U}`, 640); vien(t2, 0, 250, '#FFD91F', 14); g.font = `700 36px ${U}`; vien('Mình trả lời bằng tiếng Trung', 0, 312, '#fffdf5', 10); g.restore(); return; }
       if (k.kieu === 'ket') {
-        const e = 1 - (1 - mo(0, .35)) ** 3; g.fillStyle = `rgba(12,19,38,${.93 * e})`; g.fillRect(0, 0, W, H); g.globalAlpha = e; g.font = `800 38px ${U}`; g.fillStyle = '#bcd0f5'; g.fillText(p.diem == null ? 'Lần tới, giọng trong phim là của bạn' : 'Điểm nói của mình', W / 2, 420); g.font = `900 250px ${U}`; g.fillStyle = '#FFD91F'; if (p.diem == null) { g.font = `900 120px ${Z}`; g.fillText('开口说', W / 2, 590); g.font = `800 44px ${U}`; g.fillText('kāikǒu shuō · mở miệng nói', W / 2, 656); } else g.fillText(String(Math.round(p.diem * (1 - (1 - mo(.1, .9)) ** 3))), W / 2, 650); g.font = `900 46px ${U}`; g.fillStyle = '#fffdf5'; g.fillText(p.tot ? 'Sếp yên tâm cúp máy' : 'Sếp vẫn còn lo', W / 2, 736);
+        const e = 1 - (1 - mo(0, .35)) ** 3; g.fillStyle = `rgba(12,19,38,${.93 * e})`; g.fillRect(0, 0, W, H); g.globalAlpha = e; g.font = `800 38px ${U}`; g.fillStyle = '#bcd0f5'; g.fillText(p.diem == null ? 'Lần tới, giọng trong phim là của bạn' : 'Điểm nói của mình', W / 2, 420); g.font = `900 250px ${U}`; g.fillStyle = '#FFD91F'; if (p.diem == null) { g.font = `900 120px ${Z}`; g.fillText('开口说', W / 2, 590); g.font = `800 44px ${U}`; g.fillText('kāikǒu shuō · mở miệng nói', W / 2, 656); } else g.fillText(String(Math.round(p.diem * (1 - (1 - mo(.1, .9)) ** 3))), W / 2, 650); g.font = `900 46px ${U}`; g.fillStyle = '#fffdf5'; g.fillText(p.C && p.C.xong ? p.C.xong[p.tot ? 0 : 1] : p.tot ? 'Sếp yên tâm cúp máy' : 'Sếp vẫn còn lo', W / 2, 736);
         g.fillStyle = '#FFD91F'; g.beginPath(); g.roundRect(W / 2 - 250, 900, 500, 104, 28); g.fill(); g.fillStyle = '#1D1640'; g.font = `900 50px ${U}`; g.fillText('baokhua.com', W / 2, 969); g.font = `600 27px ${U}`; g.fillStyle = '#bcd0f5'; g.fillText('Điểm máy chấm để tự luyện, không phải chứng chỉ', W / 2, 1070); g.globalAlpha = 1; return;
       }
       if (!k.c) return; const c = k.c, am = D.amCau(c), toi = k.ai === 'toi', moc = toi ? k.moc : ((MAU[c.a] || {}).moc || []).map(x => x / 100), Y = 1052;
       /* chữ Hán sáng dần theo giọng đọc */
       const n = vua(c.zh, `900 68px ${Z}`, 640), rong = g.measureText(c.zh).width; let x = (W - rong) / 2, i = 0; g.textAlign = 'left'; for (const ch of c.zh) { const la = /[\u4e00-\u9fff]/.test(ch), den = !la || u >= (moc[i] || 0) - .03; if (la) i++; const w = g.measureText(ch).width; vien(ch, x, Y, den ? toi ? '#FFD91F' : '#fffdf5' : 'rgba(255,253,245,.42)', 12); x += w; } g.textAlign = 'center';
       vua(c.py, `700 36px ${U}`, 650); vien(c.py, W / 2, Y + 54, '#bcd0f5', 8); vua(c.vi, `700 34px ${U}`, 650); vien(c.vi, W / 2, Y + 104, '#fffdf5', 8);
-      g.font = `800 27px ${U}`; const ten = toi ? (k.mau ? 'Giọng mẫu' : 'Giọng mình') : '王经理 · Quản lý Vương', r = g.measureText(ten).width + 40; g.fillStyle = toi ? '#FFD91F' : '#c8102e'; g.beginPath(); g.roundRect(W / 2 - r / 2, Y - n - 72, r, 46, 23); g.fill(); g.fillStyle = toi ? '#1D1640' : '#fff'; g.font = `800 27px ${U}`; g.fillText(ten, W / 2, Y - n - 40);
+      g.font = `800 27px ${U}`; const ten = toi ? (k.mau ? 'Giọng mẫu' : 'Giọng mình') : p.C && p.C.hoi ? `${p.C.ai.zh} · ${p.C.ai.ten}` : '王经理 · Quản lý Vương', r = g.measureText(ten).width + 40; g.fillStyle = toi ? '#FFD91F' : '#c8102e'; g.beginPath(); g.roundRect(W / 2 - r / 2, Y - n - 72, r, 46, 23); g.fill(); g.fillStyle = toi ? '#1D1640' : '#fff'; g.font = `800 27px ${U}`; g.fillText(ten, W / 2, Y - n - 40);
       if (toi && k.diem != null) { const e = kep((u - k.dai + .42) / .22, 0, 1); if (e > 0) { const s = e < 1 ? .4 + .8 * e : 1; g.save(); g.translate(W - 118, 176); g.rotate(.1); g.scale(s, s); g.fillStyle = k.diem >= 80 ? '#19a45b' : k.diem >= 60 ? '#ff9a3d' : '#e2343a'; g.beginPath(); g.arc(0, 0, 74, 0, 7); g.fill(); g.lineWidth = 7; g.strokeStyle = '#fffdf5'; g.stroke(); g.fillStyle = '#fffdf5'; g.font = `900 66px ${U}`; g.fillText(String(k.diem), 0, 16); g.font = `800 22px ${U}`; g.fillText('điểm', 0, 46); g.restore(); } }
     },
     /** diễn viên và máy quay vào một đoạn */
     vaoDoan(k) {
-      const S = San.S; if (k.kieu === 'xe') { San.xe(1); S.dien('toi', { mat: 'cuoi', cu: 'vay2', vui: 1.6 }); S.quay('xeDi', { lai: 1 }); return; } if (k.kieu === 'ket') return;
+      const S = San.S; if (k.kieu === 'xe') { San.xe(1); S.dien('toi', { mat: 'cuoi', cu: 'vay2', vui: 1.6 }); if (San.C.q.hoi) { S.dien('sep', { mat: 'cuoi', cu: 'vay2' }); San.no('toi'); } S.quay(k.may, { lai: 1 }); return; } if (k.kieu === 'ket') return;
       if (k.cuoi && k.may === 'hangVe') San.hang(1); S.dien(k.ai === 'sep' ? 'sep' : 'toi', { mat: k.mat, cu: k.cu || null }); S.quay(k.may, { lai: 1 }); if (k.mat === 'gian') { S.rung(.55); S.day(); } else if (k.mat === 'ngac') S.day(); if (k.hinh) S.noi_(k.ai, k.hinh, k.dai);
     },
     /** máy chiếu: trả hàm f(t, dt) vẽ khung ở giây t lên canvas 2D g (dùng chung cho quay trên điện thoại và tools/noi/phim-mau.js) */
@@ -111,7 +111,7 @@
       const ra = ctx.createMediaStreamDestination(), tong = ctx.createDynamicsCompressor(); tong.threshold.value = -14; tong.ratio.value = 3; const loa = ctx.createGain(); loa.gain.value = o.im ? 0 : 1; tong.connect(ra); tong.connect(loa).connect(ctx.destination);
       const nhac = Phim.nhac(ctx, tong, dai), t0 = ctx.currentTime + .25, src = Phim.tieng(ctx, ds, tong, t0);
       const lu = man.captureStream(30); ra.stream.getAudioTracks().forEach(a => lu.addTrack(a)); const loai = LOAI.find(l => MediaRecorder.isTypeSupported(l)), may = new MediaRecorder(lu, { mimeType: loai, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128e3 }), phan = []; may.ondataavailable = e => { if (e.data.size) phan.push(e.data); }; const xong = new Promise(r => { may.onstop = r; });
-      let truoc = ctx.currentTime, het = false; const chieu = Phim.may(ds, g, { diem, tot });
+      let truoc = ctx.currentTime, het = false; const chieu = Phim.may(ds, g, { diem, tot, C });
       const khung = () => { const t = Math.max(0, ctx.currentTime - t0), dt = Math.min(.08, ctx.currentTime - truoc); truoc = ctx.currentTime; chieu(t, dt); if (o.tien) o.tien(Math.min(1, t / dai)); return t; };
       khung(); may.start(1000);
       await new Promise(r => { const buoc = () => { if (het) return; if (o.huy && o.huy()) { het = true; r(); return; } const t = khung(); if (t >= dai) { het = true; r(); return; } requestAnimationFrame(buoc); }; requestAnimationFrame(buoc); });
