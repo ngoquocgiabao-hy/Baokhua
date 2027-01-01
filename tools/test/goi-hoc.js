@@ -11,6 +11,8 @@ const CAM = /miễn phí|không mất phí|không mất tiền|hoàn tiền|S-VI
 const visibleText = p => p.evaluate(() => document.body.innerText);
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true }), p = await ctx.newPage();
+  // Trang chủ có chip tài khoản (acc.js): trỏ về máy chủ cục bộ để không gọi máy chủ thật khi thử.
+  await ctx.addInitScript(a => { try { localStorage.setItem('bk_acc_api', a); } catch (e) {} }, API);
   const errs = [], res = { size: `${W}x${H}` };
   p.on('console', m => { if (m.type() === 'error' && !/qr-chuyen-khoan/.test(m.text())) errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGE ' + e.message));
   p.on('requestfailed', r => { if (!/qr-chuyen-khoan|fonts\.g/.test(r.url())) errs.push('REQ ' + r.url()); });
