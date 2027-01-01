@@ -13,6 +13,7 @@ import { REDUCED, V3, clamp, lerp, sstep, easeIO, rng, ZH, UI, INK, toon, ownToo
 import { buildLobby, ROOM, DESK_SPOT, GUEST_SPOT, DOOR_IN, DOOR_OUT, LIFT } from './w-lobby.js';
 import { buildLife, roadY, roadSlope, BR, LANE, ROUTE, mini, lifePose, LOOK, vcMerge } from './w-life.js';
 import { buildSpa, SPA } from './w-spa.js';
+import { buildPho } from './w-pho.js';
 import { abao, tick as castTick, ripples } from './w-cast.js';
 import { taoPhim } from './w-phim.js';
 import { taoHauKy } from './w-hauky.js';
@@ -718,7 +719,8 @@ const PLACES = [
   { id: 'square', ico: '⛲', name: 'Quảng trường', zh: '广场', py: 'guǎngchǎng', x: 229, z: -1, S: 17 },
   { id: 'spa', ico: '♨️', name: 'Suối nóng & quán game', zh: '温泉', py: 'wēnquán', x: SPA.x, z: SPA.z, S: 15 }
 ];
-function setModeFromS() { const m = modeOf(view.S); if (m !== mode) { mode = m; if (hooks.onMode) hooks.onMode(m); } }
+let tam = '';
+function setModeFromS() { const m = modeOf(view.S), t = view.S >= 50 ? 'vinh' : view.S >= 24 ? 'pho' : 'gan'; if (m !== mode) { mode = m; if (hooks.onMode) hooks.onMode(m); } if (t !== tam) { tam = t; if (hooks.onTam) hooks.onTam(t); } }
 /** khung bản đồ: mọi ghim chương nằm gọn trên thẻ Hành trình (màn dọc lẫn ngang) */
 function bayView() {
   const n = story.nodes; if (!n.length) return { at: new V3(51, 0, 62), S: S_BAY };
@@ -794,6 +796,7 @@ function bindInput() {
 }
 function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h, false); ov.svg.setAttribute('viewBox', `0 0 ${w} ${h}`); applyCam(); }
 function onTap(cx, cy) {
+  if (cua.length && daiPho(view.S) > .6) { const q = cv.getBoundingClientRect(), c = cuaGan(cx - q.left, cy - q.top); if (c) { cuaCham && cuaCham(c.id); return; } }
   rayAt(cx, cy);
   if (view.S < 9 && lobby) { const r = lobby.tapTest(ray); if (r && r.furn) { hooks.onFurn && hooks.onFurn(r.furn, cx, cy); return; } if (r && r.floor) return; }
   let best = null; const cand = (d, key, extra) => { if (d != null && (!best || d < best.d)) best = Object.assign({ d, key }, extra); };
@@ -841,6 +844,21 @@ function buildOverlay() {
 .w-pin small i{display:block;font-style:normal;color:#FFD91F;font-size:12px}
 .nolab .w-pin:not(.cur) small{display:none}.nolab .w-pin:not(.cur) .n{transform:rotate(-45deg) scale(.82)}
 @keyframes wpin{50%{transform:rotate(-45deg) translate(3px,-3px) scale(1.08)}}
+.w-cuas{transition:opacity .25s}
+.w-cua{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;background:none;padding:0 0 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;color:#1D1640;-webkit-tap-highlight-color:transparent}
+.w-cua .i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c,#fff);border:3px solid #fff;box-shadow:0 0 0 2.5px #1D1640,0 5px 0 1px rgba(29,22,64,.5);font-size:23px;line-height:1;position:relative;z-index:1}
+.w-cua .n{display:block;margin-top:-6px;padding:6px 9px 4px;border-radius:12px;background:#fff;border:2.5px solid #1D1640;font:900 12.5px/1.15 system-ui,sans-serif;white-space:nowrap;text-align:center}
+.w-cua .n small{display:block;font:700 11px/1.25 system-ui,sans-serif;color:#1E5AA8;margin-top:1px}
+.w-cua::after{content:'';position:absolute;left:50%;bottom:1px;width:11px;height:11px;margin-left:-5.5px;background:#fff;border:solid #1D1640;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.nho .w-cua .i{width:38px;height:38px;font-size:20px}.nho .w-cua .n{font-size:11px;padding:5px 6px 3px;letter-spacing:-.01em}.nho .w-cua .n small{font-size:9.5px}
+.lun .w-cua .n small{display:none}.lun .w-cua .i{width:31px;height:31px;font-size:16px;border-width:2px}.lun .w-cua .n{font-size:10.5px;padding:4px 5px 3px;letter-spacing:-.02em}
+.w-cua:active .i{transform:scale(.92)}
+.w-cua.dich{z-index:3}.w-cua.dich .n{background:#FFD91F}.w-cua.dich::after{background:#FFD91F}.w-cua.dich .i{animation:cuaNhay 1.1s ease-in-out infinite}
+.w-cua.dich .i::after{content:'!';position:absolute;right:-9px;top:-8px;width:21px;height:21px;border-radius:50%;background:#e8343a;border:2.5px solid #fff;color:#fff;font:900 13px/16px system-ui,sans-serif;text-align:center}
+.w-cuas.no .w-cua{animation:cuaNo .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--t) * .13s)}
+@keyframes cuaNhay{50%{transform:translateY(-9px)}}
+@keyframes cuaNo{from{opacity:0;transform:translate(-50%,-60%) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.w-cua.dich .i,.w-cuas.no .w-cua{animation:none}}
 .w-lab{position:absolute;transform:translate(-50%,-50%);font:900 12px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(22,23,27,.7),0 0 6px rgba(22,23,27,.6);white-space:nowrap;text-align:center;transition:opacity .3s}
 .w-lab span{display:block;font-size:11px;color:#FFE97A}`;
   document.head.appendChild(st);
@@ -848,9 +866,9 @@ function buildOverlay() {
   ov.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); d.appendChild(ov.svg);
   ov.pathA = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); ov.pathB = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
   for (const [p, c, dash] of [[ov.pathB, 'rgba(255,255,255,.85)', '2 10'], [ov.pathA, '#FFD91F', '']]) { p.setAttribute('fill', 'none'); p.setAttribute('stroke', c); p.setAttribute('stroke-width', '5'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); if (dash) p.setAttribute('stroke-dasharray', dash); ov.svg.appendChild(p); }
-  ov.labs = document.createElement('div'); d.appendChild(ov.labs); ov.pins = document.createElement('div'); d.appendChild(ov.pins); ov.q = document.createElement('div'); d.appendChild(ov.q);
+  ov.labs = document.createElement('div'); d.appendChild(ov.labs); ov.pins = document.createElement('div'); d.appendChild(ov.pins); ov.cuas = document.createElement('div'); ov.cuas.className = 'w-cuas'; d.appendChild(ov.cuas); ov.q = document.createElement('div'); d.appendChild(ov.q);
   ov.say = document.createElement('div'); ov.say.className = 'w-say'; d.appendChild(ov.say);
-  ov.qEls = []; ov.pinEls = []; ov.labEls = [];
+  ov.qEls = []; ov.pinEls = []; ov.labEls = []; ov.cuaEls = [];
   for (const L of [['Hòn Gai', '鸿基 Hóngjī', 200, -48], ['Vịnh Hạ Long', '下龙湾 Xiàlóng Wān', 175, 150], ['Quảng Yên', '广安 Guǎng\'ān', -250, -60]]) {
     const e = document.createElement('div'); e.className = 'w-lab'; e.innerHTML = `${L[0]}<span>${L[1]}</span>`; ov.labs.appendChild(e); ov.labEls.push({ e, p: new V3(L[2], 2, L[3]) });
   }
@@ -861,10 +879,28 @@ let sayOf = null, sayT = 0;
 function say(c, txt, s) { const i = txt.indexOf(' '), zh = i > 0 ? txt.slice(0, i) : txt, rest = i > 0 ? txt.slice(i + 1) : ''; ov.say.innerHTML = `<span class="zh" lang="zh-CN">${esc(zh)}</span><em>${esc(rest)}</em>`; sayOf = c; sayT = s; ov.say.classList.add('on'); }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let story = { nodes: [], cur: -1 }, mapHero = null, heroWalk = null;
+/* --- cửa trong phố: mỗi toà nhà một biển, chạm là Ā Bǎo chạy tới (danh sách ở pho.js, World.setCua) --- */
+let cua = [], cuaCham = null, heroDi = null; const heroPho = new V3(8, 0, 12.2), cuaDinh = new V3();
+const dinhCua = c => cuaDinh.set(c.x, c.y == null ? LOBBY_H + ST.floors * FLOOR_H + 1.4 : c.y, c.z);
+const daiPho = S => sstep(22, 27, S) * (1 - sstep(44, 52, S));
+/** khung "cả phố": mọi biển nằm gọn giữa thanh trên và thẻ việc bên dưới (màn dọc lẫn ngang) */
+function phoView() {
+  if (!cua.length) return { at: new V3(4, 0, 2), S: 36 };
+  const Wd = wrap.clientWidth || 390, H = wrap.clientHeight || 800, doc = Wd / H < 1, K = .558, us = [], vs = [];
+  cua.forEach(c => { const p = dinhCua(c); us.push((p.x - p.z) / Math.SQRT2); vs.push((p.x + p.z) / Math.SQRT2 * K - p.y * .83); });
+  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), lun = H < 480 && !doc, nho = Wd < 380, L = doc ? (nho ? 46 : 54) : lun ? 90 : 120, R = doc ? 70 : 150, top = 60 + (lun ? 46 : nho ? 76 : 86), bot = H - (lun ? 66 : doc ? (Wd < 340 ? 214 : nho ? 198 : 186) : 176);
+  ov.cuas.classList.toggle('lun', lun || Wd < 340); ov.cuas.classList.toggle('nho', nho);
+  const p = Math.min((Wd - L - R) / (u1 - u0), Math.max(90, bot - top) / (v1 - v0)), S = clamp(doc ? Wd / 2 / p : H / 2 / (1.36 * p), 28, 43), pp = doc ? Wd / 2 / S : H / 2 / (1.36 * S);
+  const uc = (u0 + u1) / 2 - ((L + Wd - R) / 2 - Wd / 2) / pp, vc = ((v0 + v1) / 2 - ((top + bot) / 2 - H / 2) / pp) / K;
+  return { at: new V3((uc + vc) / Math.SQRT2, 0, (vc - uc) / Math.SQRT2), S };
+}
+/** biển gần chỗ chạm nhất (trẻ con hay chạm vào toà nhà hơn là chạm biển) */
+function cuaGan(x, y) { let t = null, g = 52; for (const c of cua) { const a = toScr(dinhCua(c)), ax = a.x, ay = a.y, b = toScr(new V3(c.x, 0, c.z)), d = Math.min(Math.hypot(x - ax, y - ay + 30), Math.hypot(x - b.x, y - (ay + b.y) / 2)); if (d < g) { g = d; t = c; } } return t; }
+function duongDi(a, b) { const z = a.z > 17.5 && b.z > 17.5 ? 19.6 : 14.2, p = [a.clone(), new V3(a.x, 0, z), new V3(b.x, 0, z), b.clone()], l = [0]; for (let i = 1; i < 4; i++) l.push(l[i - 1] + p[i].distanceTo(p[i - 1])); return { p, l }; }
 function overlayTick(dt) {
   const S = view.S;
   // khách chờ: bong bóng + thanh kiên nhẫn
-  const showQ = S < 40;
+  const showQ = S < 27;
   while (ov.qEls.length < queueRef.length) { const e = document.createElement('div'); e.className = 'w-qt'; e.innerHTML = '<b></b><i><u></u></i>'; ov.q.appendChild(e); ov.qEls.push(e); }
   ov.qEls.forEach((e, i) => {
     const g = queueRef[i]; if (!g || !g._v || !showQ) { e.style.opacity = 0; return; }
@@ -875,7 +911,7 @@ function overlayTick(dt) {
   });
   if (sayT > 0) { sayT -= dt; const sp = toScr(sayOf.head.getWorldPosition(new V3()), .95); ov.say.style.left = sp.x + 'px'; ov.say.style.top = sp.y + 'px'; if (sayT <= 0 || S > 30) { ov.say.classList.remove('on'); sayT = 0; } }
   // bản đồ: ghim chặng, đường đi, tên vùng
-  const mapK = sstep(38, 60, S);
+  const mapK = sstep(50, 64, S), phoK = cua.length ? daiPho(S) : 0;
   ov.pins.style.opacity = mapK; ov.pins.classList.toggle('nolab', S > 105); ov.pins.style.pointerEvents = mapK > .5 ? 'auto' : 'none'; ov.svg.style.opacity = mapK; ov.labs.style.opacity = sstep(45, 70, S);
   if (mapK > .01) {
     const pts = story.nodes.map(n => toScr(new V3(n.x, 1, n.z)));
@@ -885,7 +921,16 @@ function overlayTick(dt) {
     ov.pinEls.forEach((e, i) => { const p = pts[i]; if (!p) return; e.style.left = p.x + 'px'; e.style.top = (p.y - 4) + 'px'; });
     if (ov.labs.style.opacity > .01) ov.labEls.forEach(L => { const p = toScr(L.p); L.e.style.left = p.x + 'px'; L.e.style.top = p.y + 'px'; });
   }
-  if (mapHero) {
+  if (ov.cuaMo !== phoK) { ov.cuaMo = phoK; ov.cuas.style.opacity = phoK; ov.cuas.style.pointerEvents = phoK > .5 ? 'auto' : 'none'; ov.cuas.style.visibility = phoK > .01 ? 'visible' : 'hidden'; }
+  if (phoK > .01) ov.cuaEls.forEach((e, i) => { const p = toScr(dinhCua(cua[i])); e.style.left = p.x.toFixed(1) + 'px'; e.style.top = p.y.toFixed(1) + 'px'; });
+  if (mapHero && cua.length && S < 50) {   // trong phố: Ā Bǎo đứng ở nơi vừa tới, chạy theo đường khi đi chỗ khác
+    const r = mapHero.root; r.visible = S > 10.5;
+    if (heroDi) { heroDi.t += rdt / heroDi.d; const s = easeIO(Math.min(1, heroDi.t)) * heroDi.l[3]; let i = 1; while (i < 3 && s > heroDi.l[i]) i++; const a = heroDi.p[i - 1], b = heroDi.p[i], n = heroDi.l[i] - heroDi.l[i - 1]; heroPho.lerpVectors(a, b, n > .01 ? (s - heroDi.l[i - 1]) / n : 1);
+      if (n > .01) mapHero.face = Math.atan2(b.x - a.x, b.z - a.z); mapHero.speed = 3; r.rotation.y = mapHero.face; if (S < 40 && Math.random() < dt * 14) sprite(TX.puff, heroPho.x + rnd(-.3, .3), .3, heroPho.z + rnd(-.3, .3), S / 18, .5, new V3(0, 1, 0), { grow: 1.5 });
+      if (heroDi.t >= 1) { const cb = heroDi.cb; heroDi = null; mapHero.joy = 1.2; if (cb) cb(); } }
+    else { mapHero.speed = 0; faceTo(mapHero, .78, dt); }
+    r.position.set(heroPho.x, heroPho.z < 11.4 ? .06 : 0, heroPho.z); r.scale.setScalar(clamp(S / 11, 1.1, 4)); if (r.visible) pose(mapHero, dt);
+  } else if (mapHero) {
     mapHero.root.visible = mapK > .05; const k = clamp(S / 9, 1, 22); mapHero.root.scale.setScalar(k);
     if (heroWalk) { heroWalk.t += rdt / heroWalk.d; const t = easeIO(Math.min(1, heroWalk.t)); mapHero.root.position.lerpVectors(heroWalk.a, heroWalk.b, t); mapHero.speed = heroWalk.t < 1 ? 2 : 0; mapHero.face = Math.atan2(heroWalk.b.x - heroWalk.a.x, heroWalk.b.z - heroWalk.a.z); mapHero.root.rotation.y = mapHero.face; if (heroWalk.t >= 1) { const cb = heroWalk.cb; heroWalk = null; mapHero.joy = 1.2; if (cb) cb(); } }
     else { mapHero.speed = 0; faceTo(mapHero, .78, dt); }
@@ -896,7 +941,7 @@ function overlayTick(dt) {
 /* =====================================================================
    VÒNG CẬP NHẬT
    ===================================================================== */
-let life = null, seeded = false, spa = null;
+let life = null, seeded = false, spa = null, pho = null;
 /* nắng lấp lánh trên mặt biển ban ngày (vài đốm sáng nhấp nháy quanh máy quay) */
 const glint = [];
 function glints(dt, S) {
@@ -969,6 +1014,7 @@ function update(dt, now) {
     if (x < ROUTE.x0 - 2 || x > ROUTE.x1 + 2 || Math.abs(x - view.at.x) > 120) { dyn.remove(c.g); cars.splice(i, 1); dropTap(c); } }
   if (life) life.update(dt, T, view, dark, cam, PH ? phim.F.dien : 1);
   if (spa) spa.update(dt, T, dark);
+  if (pho) { pho.root.visible = !PH && S > 9; if (pho.root.visible) { pho.update(dt, T, dark); pho.den.position.set(8.25, LOBBY_H + (ST.floors - 1) * FLOOR_H + 1.7, 9.1); } }
   if (near && !seeded) { seeded = true; for (let i = 0; i < (low ? 2 : 4); i++) { spawnPed(true); spawnCar(true); } }
   for (let i = boats.length - 1; i >= 0; i--) { const b = boats[i]; b.g.position.x += b.dir * b.sp * dt; b.g.position.y = -.22 + Math.sin(T * 1.4 + b.ph) * .08; b.g.rotation.z = Math.sin(T * 1.1 + b.ph) * .03; if (b.g.position.x < -95 || b.g.position.x > 105) { dyn.remove(b.g); boats.splice(i, 1); dropTap(b); } }
   gulls.forEach(g => { g.ph += dt * g.sp; g.s.position.set(g.cx + Math.cos(g.ph) * g.r, g.y + Math.sin(g.ph * 2) * .6, g.cz + Math.sin(g.ph) * g.r * .6); g.s.visible = S < 50 && dark < .6; });
@@ -1008,7 +1054,7 @@ const World = {
     yield ['city', .22]; buildCity(tmp);
     yield ['landmarks', .38]; buildLandmarks(tmp);
     yield ['wheel', .48]; buildWheel(tmp);
-    yield ['spa', .52]; spa = buildSpa({ tapBox }); world.add(spa.root);
+    yield ['spa', .52]; spa = buildSpa({ tapBox }); world.add(spa.root); pho = buildPho(); world.add(pho.root);
     yield ['life', .56];
     life = buildLife({ world: dyn, tapBox, lamp: lampPost, winA, winB, glassMat, nightMats, owned: id => !!ST.own[id], hour: () => hour });
     tmp.add(life.static); setSeg(old);
@@ -1056,10 +1102,11 @@ const World = {
     if (where === 'inside') flyTo(new V3(5.4, .8, 4.8), S_IN, 1.15, cb);
     else if (where === 'street') flyTo(new V3(8, .6, 10.5), S_STREET, 1.15, cb);
     else if (where === 'bay') { const b = bayView(); flyTo(b.at, b.S, 1.5, cb); }
+    else if (where === 'pho') { const b = phoView(); flyTo(b.at, b.S, 1.2, cb); }
     else flyTo(new V3(where.x, 0, where.z), where.S || 70, where.d || 1.3, cb);
   },
-  jump(where) { if (where === 'bay') { const b = bayView(); view.at.copy(b.at); view.S = b.S; } else if (where === 'inside') { view.at.set(5.4, .8, 4.8); view.S = S_IN; } else { view.at.set(8, .6, 10.5); view.S = S_STREET; } fly = null; clampView(); applyCam(); setModeFromS(); shellOpacity(-1); },
-  get mode() { return mode; }, get S() { return view.S; }, get flying() { return !!fly; },
+  jump(where) { if (where === 'pho') { const b = phoView(); view.at.copy(b.at); view.S = b.S; } else if (where === 'bay') { const b = bayView(); view.at.copy(b.at); view.S = b.S; } else if (where === 'inside') { view.at.set(5.4, .8, 4.8); view.S = S_IN; } else { view.at.set(8, .6, 10.5); view.S = S_STREET; } fly = null; clampView(); applyCam(); setModeFromS(); shellOpacity(-1); },
+  get mode() { return mode; }, get S() { return view.S; }, get tam() { return tam; }, get flying() { return !!fly; },
   setActive(v) { active = v; if (v && ready && !raf) { lastF = 0; raf = requestAnimationFrame(frame); } },
   setLow(v) { low = !!v; fpsCap = low ? 30 : 60; renderer.setPixelRatio(Math.min(low ? 1 : 2, devicePixelRatio || 1)); resize(); },
   toScreen(what) { const p = what === 'door' ? new V3(DOOR_X, 0, 9.6) : what === 'hotel' ? new V3(5, LOBBY_H + ST.floors * FLOOR_H, 8) : new V3(what.x, what.y || 0, what.z); const r = cv.getBoundingClientRect(), s = toScr(p, what === 'door' ? 2.4 : 0); return { x: r.left + s.x, y: r.top + s.y, vis: s.vis }; },
@@ -1073,6 +1120,24 @@ const World = {
   },
   walkHero(i0, i1, cb) { const a = story.nodes[i0], b = story.nodes[i1]; if (!a || !b || !mapHero) { if (cb) cb(); return; } heroWalk = { a: new V3(a.x, 1, a.z + 2), b: new V3(b.x, 1, b.z + 2), t: 0, d: clamp(Math.hypot(b.x - a.x, b.z - a.z) / 90, 1.4, 3.2), cb }; },
   nodeScreen(i) { const n = story.nodes[i]; if (!n) return null; const r = cv.getBoundingClientRect(), s = toScr(new V3(n.x, 1, n.z)); return { x: r.left + s.x, y: r.top + s.y, vis: s.vis }; },
+  /** cửa trong phố (pho.js): ds = [{ id, ico, vi, zh, py, mau, x, y, z (đỉnh biển; y trống = nóc khách sạn), dx, dz (chỗ Ā Bǎo đứng), cx, cz, S (máy quay khi tới) }] */
+  setCua(ds, cham) {
+    cua = ds; cuaCham = cham; ov.cuaMo = -1; ov.cuas.innerHTML = '';
+    ov.cuaEls = ds.map((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'w-cua'; b.dataset.cua = c.id; b.style.setProperty('--c', c.mau); b.style.setProperty('--t', i); b.innerHTML = `<span class="i" aria-hidden="true">${c.ico}</span><span class="n">${esc(c.vi)}<small><span lang="zh-CN">${esc(c.zh)}</span> ${esc(c.py)}</small></span>`; b.onclick = e => { e.stopPropagation(); cham && cham(c.id); }; ov.cuas.appendChild(b); return b; });
+    if (!mapHero) { mapHero = abao('somi', dyn); mapHero.root.castShadow = false; }
+  },
+  /** nơi cần tới: biển đổi vàng và nhảy */
+  cuaDich(id) { ov.cuaEls.forEach(e => e.classList.toggle('dich', e.dataset.cua === id)); },
+  /** lần đầu ra phố: các biển bật lên lần lượt */
+  cuaNo() { ov.cuas.classList.remove('no'); void ov.cuas.offsetWidth; ov.cuas.classList.add('no'); setTimeout(() => ov.cuas.classList.remove('no'), 2200); },
+  /** Ā Bǎo chạy tới cửa c, máy quay tới cùng lúc; ngay = nhảy tới luôn (mở từ đường dẫn) */
+  diToi(id, cb, ngay) {
+    const c = cua.find(x => x.id === id); if (!c) { if (cb) cb(); return; }
+    vel.set(0, 0, 0); const b = new V3(c.dx, 0, c.dz), at = new V3(c.cx, 0, c.cz);
+    if (ngay || REDUCED) { heroDi = null; heroPho.copy(b); if (ngay) { view.at.copy(at); view.S = c.S; fly = null; clampView(); applyCam(); if (cb) cb(); } else flyTo(at, c.S, .01, cb); return; }
+    const g = duongDi(heroPho, b), d = clamp(g.l[3] / 46, .7, 1.7); let n = 2; const xong = () => { if (!--n && cb) cb(); };
+    if (g.l[3] > .6) heroDi = { ...g, t: 0, d, cb: xong }; else n = 1; flyTo(at, c.S, Math.max(1, d), xong);
+  },
   /** các khu để bay nhanh tới (nút 📍) */
   places: PLACES,
   /** v9 · phim tương tác: World.phimMo() trả về bộ điều khiển (w-phim.js); phimDong() trả phố lại cho game */

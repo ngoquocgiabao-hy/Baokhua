@@ -12,6 +12,7 @@ Chạy (hai tiến trình một lúc thì ghim nhân: taskset -c 0,1 … --phan 
       BK_VIET=<kho> <v>/bin/python tools/noi/viet.py doc [--luot 8] [--phan 0/2] [--chi b1,t2]   đọc các lượt vào <kho>/luot
       BK_VIET=<kho> <v>/bin/python tools/noi/viet.py chon [--chi …]                             chấm, giữ lượt hay nhất vào <kho>/chon và in bảng
       BK_VIET=<kho> <v>/bin/python tools/noi/viet.py xuat                                       ghi hotel/noi/tieng/v-*.mp3 và hotel/noi/viet.js
+      Việc bà nhờ ngoài phố: doc, chon, xuat đều thêm --chi pho/ → hotel/phim/ba/*.mp3 (lời ở hotel/pho.js)
       Câu của phim: --chi phim2/ lấy cả tập 2; nằm ở <kho>/chon/phim2/01.wav… → python3 tools/phim/giong_viet.py <kho>/chon/phim2 --tap 2
 """
 import argparse, glob, hashlib, json, os, re, subprocess, sys, tempfile, unicodedata
@@ -34,7 +35,9 @@ def cau():
     for tap, kieu in PHIM.items():
         ra = subprocess.run([sys.executable, os.path.join(R, 'tools/phim/giong_viet.py'), '--in', '--tap', str(tap)], capture_output=True, text=True, check=True).stdout
         for m in re.finditer(r'^[✓·] (\d+) (\w+)\|(.+)$', ra, re.M): ds.append((f'phim{tap}/{m[1]}', m[3], kieu.get(int(m[1]), 'ke'), m[2] == 'batre'))
-    return ds
+    # việc bà nhờ ngoài phố (hotel/pho.js): --chi pho/ → hotel/phim/ba/*.mp3
+    q = json.loads(subprocess.run(['node', '-e', 'global.window={};require(process.argv[1]);const p=window.BKPho;console.log(JSON.stringify(Object.assign({},p.LOI,Object.fromEntries(Object.entries(p.VIEC).map(([n,v])=>["v"+n,v.loi])))))', os.path.join(R, 'hotel/pho.js')], capture_output=True, text=True, check=True).stdout)
+    return ds + [(f'pho/{k}', t, 'vui' if k in ('mo', 'xong', 'v2', 'v10') else 'ke', False) for k, t in q.items()]
 
 hop = lambda a, k: not a.chi or any(k == x or x.endswith('/') and k.startswith(x) for x in a.chi.split(','))
 
@@ -86,11 +89,14 @@ def xuat(a):
     sys.path.insert(0, os.path.join(R, 'tools/phim')); from giong import khau_hinh
     b = {}
     for k, t, *_ in cau():
-        if k.startswith('phim') or not os.path.exists(f'{KHO}/chon/{k}.wav'): continue
+        pho = k.startswith('pho/')
+        if k.startswith('phim') or bool(a.chi) != pho or not os.path.exists(f'{KHO}/chon/{k}.wav'): continue
         y, sr = librosa.load(f'{KHO}/chon/{k}.wav', sr=24000); y, _ = librosa.effects.trim(y, top_db=38, frame_length=1024, hop_length=256); m = int(sr * .012); y[:m] *= np.linspace(0, 1, m); y[-m * 3:] *= np.linspace(1, 0, m * 3); y = np.concatenate([np.zeros(int(sr * .04)), y, np.zeros(int(sr * .12))]).astype(np.float32)
         with tempfile.NamedTemporaryFile(suffix='.wav') as f:
-            sf.write(f.name, y, sr); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f.name, '-af', 'highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=9', '-ac', '1', '-ar', '24000', '-b:a', '56k', '-map_metadata', '-1', os.path.join(R, f'hotel/noi/tieng/v-{k}.mp3')], check=True)
+            sf.write(f.name, y, sr); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f.name, '-af', 'highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=9', '-ac', '1', '-ar', '24000', '-b:a', '56k', '-map_metadata', '-1', os.path.join(R, f'hotel/phim/ba/{k[4:]}.mp3' if pho else f'hotel/noi/tieng/v-{k}.mp3')], check=True)
+        if pho: print(k, round(len(y) / sr, 1)); continue
         b[k] = [round(len(y) / sr, 2), khau_hinh(y, sr, t, viet=True)]
+    if a.chi: return
     open(os.path.join(R, 'hotel/noi/viet.js'), 'w', encoding='utf8').write('/* Tự sinh bằng tools/noi/viet.py xuat, đừng sửa tay. mã câu Việt: [số giây, khẩu hình [[giây, hình]…]] */\nwindow.BKNoiViet = {\n' + ',\n'.join('  ' + json.dumps(k) + ': ' + json.dumps(v, separators=(',', ':')) for k, v in b.items()) + '\n};\n'); print(len(b), 'câu')
 
 if __name__ == '__main__':

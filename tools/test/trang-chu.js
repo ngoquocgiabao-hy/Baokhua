@@ -8,7 +8,8 @@ const L = [], sai = [], kiem = (n, ok, them = '') => { L.push((ok ? '✓ ' : '�
   const b = await chromium.launch(), cx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DT ? 2 : 1, isMobile: DT, hasTouch: DT, locale: 'vi-VN' }), loi = [], tai = [];
   const trang = async h => { const p = await cx.newPage(); p.on('pageerror', e => loi.push(String(e))); p.on('request', r => tai.push(r.url())); await p.goto(GOC + (h || '')); await p.waitForTimeout(900); return p; };
   const p = await trang(), man = () => p.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-  if (DT) { const m = await man(), tran = H < 700 ? 15.7 : 12; kiem('Trang ngắn', m <= tran, `${m.toFixed(1)} màn, trần ${tran}`); }
+  if (DT) { const m = await man(), tran = H < 700 ? 17 : 12.4;   // 01/01/2027: thêm mục "cả thành phố" (một màn) theo lời Bảo
+    kiem('Trang ngắn', m <= tran, `${m.toFixed(1)} màn, trần ${tran}`); }
   const vt = await p.evaluate(() => ['sep-goi', 'game', 'goi-hoc', 've-minh', 'chon', 'lop-dua-top', 'hoi-dap', 'lien-he'].map(i => (document.getElementById(i).getBoundingClientRect().top + scrollY) / innerHeight));
   kiem('Đúng thứ tự, sếp gọi ở màn 2', vt.every((v, i) => !i || v > vt[i - 1]) && vt[0] < 1.5, vt.map(v => v.toFixed(1)).join(' '));
   kiem('Nút đầu trang vào cảnh nói', await p.evaluate(() => document.querySelector('.hero__cta a').getAttribute('href') === 'hotel/noi.html'));

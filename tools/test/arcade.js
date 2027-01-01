@@ -59,7 +59,7 @@ async function playXiao(fr, page) {
   /* D */
   await p.goto(B); await p.waitForFunction(() => !document.getElementById('boot') || document.getElementById('boot').classList.contains('done'), null, { timeout: 40000 }); await p.waitForTimeout(1500);
   await p.evaluate(() => document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on')));
-  r.chip = await p.evaluate(() => { const c = document.getElementById('spaChip'); return !!c && getComputedStyle(c).display !== 'none'; });
+  r.chip = await p.evaluate(() => { const c = document.getElementById('spaChip'); return !!c && getComputedStyle(c).display !== 'none' || !!document.querySelector('.w-cua[data-cua=spa]'); });   // v13: nút nổi nhường chỗ cho biển trong phố
   await p.evaluate(() => document.getElementById('spaChip').click()); await p.waitForTimeout(2600);
   r.frame = p.frames().some(f => f.url().includes('arcade.html')) && await p.evaluate(() => !document.getElementById('evt').hidden);
   r.spaPlace = await p.evaluate(() => !!(__hotel.Scene.W && __hotel.Scene.W.places.find(x => x.id === 'spa')));

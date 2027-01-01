@@ -74,13 +74,14 @@ async function playRoom(fr, page, tag, shots) {
   res.askedB = await playRoom(page.mainFrame(), page, 'B', true);
   res.inbox = await page.evaluate(() => JSON.parse(localStorage.getItem('bk_xiao_inbox') || 'null'));
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('bk_hotel_v3')).coins);
-  await page.click('#toHotel'); await page.waitForURL(/hotel\/(index\.html)?$/, { timeout: 10000 }); await page.waitForTimeout(3500);
+  await page.click('#toHotel'); await page.waitForURL(/hotel\/(index\.html)?(#cua-spa)?$/, { timeout: 10000 }); await page.waitForTimeout(3500);
   res.coinsB = [before, await page.evaluate(() => __hotel.S.coins)];
   res.inboxAfter = await page.evaluate(() => localStorage.getItem('bk_xiao_inbox'));
   await page.screenshot({ path: `${OUT}/xiao-B-back-${W}.png` });
 
   /* ---------- C. tab Ôn tập có nút ôn bằng ghép 3 ---------- */
   await page.evaluate(() => document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on')));
+  await page.click('#ptX', { timeout: 2000 }).catch(() => {});   // v13: về từ trò chơi thì đứng ở suối nóng, bấm Cả phố mới thấy hàng nút
   await page.click('.dk-btn[data-tab=review]').catch(() => {}); await page.waitForTimeout(400);
   res.reviewBtn = await page.evaluate(() => !!document.getElementById('xiaoRv'));
 
