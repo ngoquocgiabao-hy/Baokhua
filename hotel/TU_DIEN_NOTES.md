@@ -12,7 +12,7 @@ Vì sao có: app trọn đời (tặng kèm gói học 1-1) cần từ điển t
 ## Thẻ
 Cấp 1 (300 từ), từ khách sạn, địa danh, họ người Việt mở cho mọi người. Cấp 2, 3 và từ nghề: ai cũng xem được chữ, pinyin, nghĩa, nghe từ; câu ví dụ, nói thử, tập viết, sổ học cần thẻ. Luật ở hàm `mo()` trong `tu-dien.js`. Thẻ đọc từ `bk_hotel_v3.card` (trang này chỉ đọc).
 
-**Thẻ trọn đời** (mã `BKTD-XXXX-XXXX`): `CARD_DAYS.BKTD` = 36.525 ngày, hiện "Dùng trọn đời, suốt thời gian app còn hoạt động". Chưa bán lẻ, không ghi giá trên trang. Mã gốc ở Google Sheet `MA_THE_HOC_VIEN_KHACH_SAN`, trang tính `TRON_DOI`; repo chỉ có dấu băm trong `CARD_HASHES`. Tạo thêm: `node tools/lop-server/tao-ma.mjs --loai BKTD --so 40 --ds <tệp ngoài repo> --them-vao-game`.
+**Thẻ trọn đời** (mã `BKTD-XXXX-XXXX`): `CARD_DAYS.BKTD` = 36.525 ngày, hiện "Dùng trọn đời, suốt thời gian app còn hoạt động". Quà kèm gói 1-1; bán ở `membership.html` (gói `trondoi`), giá chỉ ghi ở trang Gói học và trang chủ. Mã gốc ở Google Sheet `MA_THE_HOC_VIEN_KHACH_SAN`, trang tính `TRON_DOI`; repo chỉ có dấu băm trong `CARD_HASHES`. Tạo thêm: `node tools/lop-server/tao-ma.mjs --loai BKTD --so 40 --ds <tệp ngoài repo> --them-vao-game`.
 
 ## Tệp
 - `tu-dien.html`, `tu-dien.js` giao diện · `tu-noi.js` micro và chấm câu bất kỳ (dùng `noi-may.js`, `noi-core.js`, `noi-data.js`)

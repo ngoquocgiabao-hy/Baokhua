@@ -5,7 +5,7 @@
        npx wrangler d1 execute baokhua-lop --remote --file /duong/dan/ngoai/repo/kho.sql   (rồi XOÁ tệp kho.sql)
    - Game chỉ giữ dấu băm (SHA-256 của CARD_SALT + mã, 16 ký tự đầu) – thêm `--them-vao-game` để
      chèn dấu băm mới vào CARD_HASHES trong hotel/index.html (giống 300 mã cũ).
-   - Mã trọn đời BKTD (từ 30/12/2026): quà kèm gói 1-1, Bảo gửi tay từng mã nên KHÔNG nạp D1. Dùng `--ds <tệp ngoài repo>`
+   - Mã trọn đời BKTD (từ 30/12/2026): mã quà kèm gói 1-1 do Bảo gửi tay thì KHÔNG nạp D1 (mã bán trên trang thì tạo lô riêng bằng --sql như trên). Mã quà dùng `--ds <tệp ngoài repo>`
      thay cho --sql để lấy danh sách mã, mỗi dòng một mã, rồi chép vào Google Sheet riêng của Bảo và xoá tệp.
    Bộ chữ không có O, I, 0, 1 – khớp lời nhắc trong game. */
 import { readFileSync, writeFileSync } from 'node:fs';

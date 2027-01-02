@@ -339,7 +339,7 @@
       <h2>Cách bạn xử lý việc</h2>${G.kq.map(k => `<div class="the xl c${k.y}"><div>${zh(k.c.zh)}<i>${esc(k.c.py)}</i><em>${esc(k.c.vi)}</em>${k.bo ? 'Bạn đã bỏ qua câu này.' : esc(k.c.sao)}</div></div>`).join('')}
       <div class="hang" style="margin-top:14px"><button class="nut" id="kLai">${ic('lai')} ${MAT ? 'Diễn lại' : 'Gọi lại'}</button>${t.tong === null ? '' : `<button class="nut phu" id="kKhoe">${ic('anh')} Lưu kết quả</button>`}</div>${TRUYEN ? '<button class="nut nghe" id="kTiep" style="width:100%;margin-top:10px">Xem tiếp chuyện</button>' : ''}
       ${NGAN || TRUYEN ? '' : `<h2>Cảnh khác</h2>${dsCanh(1)}`}
-      ${coThe() ? '' : `<div class="ban2"><h2>${MAT ? 'Mai lại có khách thì sao?' : 'Mai sếp lại gọi thì sao?'}</h2><p>Muốn trả lời trơn thì phải có sẵn câu trong đầu. Trong game Khách sạn Vịnh Ā Bǎo, ngày nào bạn cũng gặp khách Trung. Có thẻ thì mở đủ 6 cảnh nói, đủ từ điển và cả game. Thẻ tự học 99.000đ dùng 3 tháng, 299.000đ dùng 1 năm.</p><a class="nut" href="../membership.html" target="_top">Xem thẻ tự học</a></div>`}
+      ${coThe() ? '' : `<div class="ban2"><h2>${MAT ? 'Mai lại có khách thì sao?' : 'Mai sếp lại gọi thì sao?'}</h2><p>Muốn trả lời trơn thì phải có sẵn câu trong đầu. Trong game Khách sạn Vịnh Ā Bǎo, ngày nào bạn cũng gặp khách Trung. Có thẻ thì mở đủ 6 cảnh nói, đủ từ điển và cả game. Thẻ tự học 99.000đ dùng 3 tháng, 297.000đ dùng 1 năm.</p><a class="nut" href="../membership.html" target="_top">Xem thẻ tự học</a></div>`}
       <p class="ghi" style="margin-top:12px">Điểm do máy chấm theo giọng phổ thông, để bạn tự luyện, không phải chứng chỉ. Giọng nói không được lưu: đóng trang là mất.</p></div>`;
     Sep.ve(); { const dot = G.chay; setTimeout(() => { if (dot === G.chay && !$('kq').hidden && !Tieng.dang && $('phim').hidden && !MAT) Ke.doc(tot ? 'tot' : 'vua'); }, 700); ganCanh($('kq')); }
     $('kVe').onclick = roi; if ($('kTiep')) $('kTiep').onclick = roi; $('kLai').onclick = () => { G.chay++; batDau(); }; if ($('kHay')) $('kHay').onclick = () => Tieng.giong(hay.pcm); if ($('kKhoe')) $('kKhoe').onclick = khoe; if ($('kBao')) $('kBao').onclick = guiBao; San.man('kq');
@@ -416,7 +416,7 @@
   /** cảnh cần thẻ: nói rõ mở được gì, giá, và lối nhập mã cho người đã có thẻ */
   function canThe(m) {
     const q = D.CANH[typeof m === 'string' ? m : MA], c1 = q.luot[0].chon[0];
-    hop(`<h2>${esc(q.ten)}</h2><div class="the">${zh(c1.zh, 'z')}<br>${py(c1.py, 'p')}<br>${esc(c1.vi)}</div><p>Cảnh này mở bằng thẻ tự học. Một thẻ mở đủ 6 cảnh nói, từ điển 1.000 từ và cả game: 99.000đ dùng 3 tháng, 299.000đ dùng 1 năm.</p>
+    hop(`<h2>${esc(q.ten)}</h2><div class="the">${zh(c1.zh, 'z')}<br>${py(c1.py, 'p')}<br>${esc(c1.vi)}</div><p>Cảnh này mở bằng thẻ tự học. Một thẻ mở đủ 6 cảnh nói, từ điển 1.000 từ và cả game: 99.000đ dùng 3 tháng, 297.000đ dùng 1 năm.</p>
       <div class="doc"><a class="nut" href="../membership.html" target="_top">Xem thẻ tự học</a>${IN_FRAME ? '' : '<a class="nut phu" href="./#the">Tôi có mã thẻ rồi</a>'}<button class="nut toi" id="cVe">Xem cảnh khác</button></div>`); $('cVe').onclick = chonCanh;
   }
 

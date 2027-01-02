@@ -66,7 +66,7 @@ Bước 1–2 và bước 5 là **việc chủ tự làm**: tạo tài khoản, 
 3. Trước khi mở phòng, giáo viên phải tích đồng ý 4 điều (luật 9 V7: biệt danh, không SĐT/ngày sinh, lớp từ 16 tuổi, điểm không đổi ra tiền/quà) – lưu trên máy (`bk_lop_dy_phong`), đổi `DY_PHONG` thì hỏi lại.
 
 ## F. Bán gói: trả tiền là nhận mã (thay Google Form)
-Bảng giá nằm ở máy chủ (`GOI` trong `src/index.js`), trang chỉ hiển thị. Theo Hiến chương V7 (29/11): Thẻ tự học 3 tháng 99.000đ (mã `BK3M`), 1 năm 299.000đ (`BK1Y`), Lớp 8 buổi cùng Bảo 1.200.000đ (`lop8`: kèm `BK3M`, có lớp nên bắt buộc để lại Zalo/SĐT; lớp mở khi đủ 3 người đã trả tiền). Gói Đồng hành và Chuyên sâu đã bỏ ngày 29/11. Đổi giá thì sửa cùng lúc `GOI`, chữ trên `membership.html` và mục Gói học ở `index.html`, rồi deploy máy chủ **trước** khi đăng trang.
+Bảng giá nằm ở máy chủ (`GOI` trong `src/index.js`), trang chỉ hiển thị. Hiện là: Thẻ tự học 3 tháng 99.000đ (mã `BK3M`), 1 năm 297.000đ (`BK1Y`), trọn đời 993.000đ (`trondoi`: `BKTD`; trước khi deploy phải tạo và nạp một lô mã BKTD riêng bằng `--sql`, không dùng lô mã quà kèm 1-1), Lớp 8 buổi cùng Bảo 1.576.000đ (`lop8`: kèm `BK3M`, có lớp nên bắt buộc để lại Zalo/SĐT; lớp mở khi đủ 3 người đã trả tiền). Gói Đồng hành và Chuyên sâu đã bỏ ngày 29/11. Đổi giá thì sửa cùng lúc `GOI`, chữ trên `membership.html` và mục Gói học ở `index.html`, rồi deploy máy chủ **trước** khi đăng trang.
 
 1. **Kho mã thẻ** (`kho_ma`): mã gốc chỉ nằm ở D1 và ở người mua, **không nằm trong repo**. Game kiểm mã bằng dấu băm (`CARD_HASHES` trong `hotel/index.html`). Tạo thêm mã:
    ```bash
