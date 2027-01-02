@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gói học · Bảo Khựa 阿宝</title>
 <meta name="theme-color" content="#FFD91F">
-<meta name="description" content="Gói học Bảo Khựa 阿宝: thẻ tự học 99.000đ/3 tháng, 297.000đ/năm hoặc 993.000đ trọn đời; lớp 8 buổi cùng Bảo 1.576.000đ. Mã thẻ hiện ngay trên trang khi tiền về.">
+<meta name="description" content="Gói học Bảo Khựa 阿宝: thẻ tự học 99.000đ/3 tháng, 297.000đ/năm hoặc 993.000đ trọn đời; lớp 8 buổi cùng Bảo 1.576.000đ. Mã thẻ hiện trên trang khi Bảo xác nhận tiền về.">
 <meta property="og:title" content="Gói học · Bảo Khựa 阿宝">
 <meta property="og:description" content="Game 3D + nhóm Zalo bài giảng HSK0 → HSK4. Cần người thật sửa phát âm thì vào lớp 8 buổi cùng Bảo.">
 <meta property="og:image" content="https://baokhua.com/v4/og-home.jpg?v=2">
@@ -205,7 +205,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
         <ul>
           <li class="plus">8 buổi học trực tuyến, Bảo dạy và sửa phát âm ngay trong buổi</li>
           <li class="plus">Luyện nói câu dùng khi đi làm, mỗi buổi ai cũng phải mở miệng</li>
-          <li>Kèm thẻ game Tự học 3 tháng, mã hiện ngay khi tiền về</li>
+          <li>Kèm thẻ game Tự học 3 tháng</li>
           <li>Lớp mở khi đủ 3 người đã đóng học phí</li>
         </ul>
         <button class="btn btn--main" type="button" data-goi="lop8">Đăng ký lớp 8 buổi</button>
@@ -234,7 +234,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
     <div class="mem__terms">
       <b>Nói rõ trước khi bạn chọn</b>
       <ul>
-        <li>Gói nào cũng kèm mã thẻ game. Mã hiện ngay trên trang này khi tiền về, không cần chờ tin nhắn.</li>
+        <li>Gói nào cũng kèm mã thẻ game. <span id="ghiMa">Mã hiện trên trang này khi Bảo xác nhận tiền về, thường trong ngày.</span></li>
         <li>Lớp 8 buổi mở khi đủ 3 người đã đóng học phí. Lịch học chốt cùng cả lớp qua Zalo.</li>
         <li>“Trọn đời” là suốt thời gian app còn hoạt động. Từ điển hiện có tới HSK 3.0 cấp 3.</li>
         <li>Câu hỏi trong game là luyện tập theo khung HSK, không phải đề thi chính thức.</li>
@@ -249,6 +249,7 @@ const BANK_BIN = "970407"; /* mã ngân hàng NAPAS của Techcombank cho VietQR
         <thead><tr><th>Có gì trong gói</th><th>Tự học 3 tháng</th><th>Tự học 1 năm</th><th>Trọn đời</th><th>Lớp 8 buổi</th></tr></thead>
         <tbody>
           <tr><td>Game 3D mở 3★ → 5★, Thử thách Boss</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          <tr><td>Trọn 12 tập phim “Bức thư phòng 203”</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
           <tr><td>Từ điển 1.000 từ, 6 cảnh nói</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
           <tr><td>Tài liệu + nhóm Zalo bài giảng HSK0 → HSK4</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
           <tr><td>8 buổi học trực tuyến cùng Bảo</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
@@ -302,7 +303,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
   (function () { const f = $('memFormBtn'), z = $('memZaloBtn'); if (f) { let u = GOOGLE_FORM_LINK; if (u && u.indexOf('THAY_') < 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=web'; f.href = u; } if (z) z.href = HOI_RIENG; document.querySelectorAll('[data-hoi]').forEach(a => { a.href = HOI_RIENG; }); })();
 
   let poll = 0, auto = false;
-  fetch(SERVER_CF + '/api/goi').then(r => r.json()).then(j => { auto = !!j.tu_dong; if (auto) $('faqTime').textContent = 'Thường 10–60 giây sau khi tiền vào tài khoản, mã tự hiện trên trang này. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.'; }).catch(() => {});
+  fetch(SERVER_CF + '/api/goi').then(r => r.json()).then(j => { auto = !!j.tu_dong; if (auto) $('ghiMa').textContent = 'Mã tự hiện trên trang này khi tiền về, không cần chờ tin nhắn.'; if (auto) $('faqTime').textContent = 'Thường 10–60 giây sau khi tiền vào tài khoản, mã tự hiện trên trang này. Bạn có thể đóng trang, lúc mở lại vẫn thấy đơn ở mục “Đơn của bạn”.'; }).catch(() => {});
 
   /* QR VietQR có sẵn số tiền và nội dung (mã đơn), theo chuẩn NAPAS – cùng tài khoản với ảnh QR của Bảo.
      Ảnh QR tĩnh (QR_IMAGE) chỉ còn là dự phòng khi không tạo được mã. Bộ tạo QR chép từ lop/index.html. */
@@ -487,7 +488,7 @@ const SERVER_CF = (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new U
 })();
 </script>
 <!-- MEMBERSHIP END -->
-<footer class="foot"><div class="wrap">© 2026 Bảo Khựa <span class="han">阿宝</span> · <a href="./">Trang chủ</a> · <a href="hotel/">Game Khách sạn Vịnh Ā Bǎo</a> · <a href="game.html">Game Đánh Boss</a> · Hạ Long, Quảng Ninh</div></footer>
+<footer class="foot"><div class="wrap">© 2027 Bảo Khựa <span class="han">阿宝</span> · <a href="./">Trang chủ</a> · <a href="hotel/">Game Khách sạn Vịnh Ā Bǎo</a> · <a href="game.html">Game Đánh Boss</a> · Hạ Long, Quảng Ninh</div></footer>
 
 </body>
 </html>

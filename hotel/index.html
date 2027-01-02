@@ -2082,7 +2082,7 @@ const Gate = (() => {
       <p style="margin:6px 0">Bản thường đang mở: khách sạn tới <b>${cardCap()}★</b> · Hành trình chặng 1–2 (HSK0–HSK1).</p>${perks()}${prices()}${buy()}${form('me')}</div>`;
   }
   function code() {
-    showOv('🎫', 'Nhập mã thẻ tự học', `<p>Mua gói ở trang Gói học: chuyển khoản đúng mã đơn, mã thẻ hiện ngay trên trang. Mã dạng <b>BK3M-XXXX-XXXX</b> (3 tháng), <b>BK1Y-XXXX-XXXX</b> (1 năm) hoặc <b>BKTD-XXXX-XXXX</b> (trọn đời).</p>${form('ov')}
+    showOv('🎫', 'Nhập mã thẻ tự học', `<p>Mua gói ở trang Gói học: chuyển khoản đúng mã đơn, mã thẻ hiện trên trang khi Bảo xác nhận tiền về. Mã dạng <b>BK3M-XXXX-XXXX</b> (3 tháng), <b>BK1Y-XXXX-XXXX</b> (1 năm) hoặc <b>BKTD-XXXX-XXXX</b> (trọn đời).</p>${form('ov')}
       <p class="note" style="margin-top:10px">Chưa có mã? <a href="${withUtm(CARD_URL, FORM_UTM_CARD)}" style="color:#FFD91F;font-weight:800">Xem thẻ tự học</a> · thẻ gồm game, tài liệu và nhóm Zalo bài giảng, không gồm Zoom.</p>`, 'Để sau', null);
     bind('ov'); setTimeout(() => { const i = $('cardIn_ov'); if (i) try { i.focus(); } catch (e) {} }, 250);
   }
