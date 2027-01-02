@@ -78,13 +78,15 @@ function countGt(d) {
 }
 const cleanText = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, n);
 
-/* Gói bán (giá do máy chủ quyết), theo bảng giá Hiến chương V7 (29/11/2026).
+/* Gói bán (giá do máy chủ quyết). Giá lẻ có phép tính (31/12/2026): 1 năm = 3 × 99.000; trọn đời = 1.000 từ × 993đ;
+   lớp 8 buổi = 8 × 197.000. Đổi một số thì sửa cả dòng phép tính trên membership.html và index.html.
    the: loại mã game cấp kèm. lop: gói có lớp với người thật (bắt buộc để lại liên hệ để xếp lớp).
    Đơn cũ mang gói đã bỏ (donghanh, chuyensau) vẫn đọc được: payOrder cấp mã theo GOI.the1y. */
 const GOI = {
   the3m: {ten: 'Thẻ tự học 3 tháng', gia: 99000, the: 'BK3M', lop: false},
-  the1y: {ten: 'Thẻ tự học 1 năm', gia: 299000, the: 'BK1Y', lop: false},
-  lop8:  {ten: 'Lớp 8 buổi cùng Bảo', gia: 1200000, the: 'BK3M', lop: true}
+  the1y: {ten: 'Thẻ tự học 1 năm', gia: 297000, the: 'BK1Y', lop: false},
+  trondoi: {ten: 'Thẻ tự học trọn đời', gia: 993000, the: 'BKTD', lop: false},   // cần nạp mã BKTD vào kho_ma TRƯỚC khi deploy (README mục F)
+  lop8:  {ten: 'Lớp 8 buổi cùng Bảo', gia: 1576000, the: 'BK3M', lop: true}
 };
 const DEM_BUOC = ['trang', 'goi', 'qr'];   // mốc phễu trang gửi lên (tạo đơn, đã trả đếm từ don_hang)
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // không có O, I, 0, 1 (dễ nhầm)
