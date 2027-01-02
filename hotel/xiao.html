@@ -201,7 +201,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   <p class="note" id="mapNote"></p>
   <button type="button" class="vipbtn" id="vipBtn"></button>
   <div class="tower" id="tower"></div>
-  <div class="mfoot"><a class="big alt" id="homeBtn" href="./">🏨 Về khách sạn</a><button type="button" class="big" id="goBtn">▶ Chơi tiếp</button></div>
+  <div class="mfoot"><a class="big alt" id="homeBtn" href="./#cua-spa">🏙️ Ra phố</a><button type="button" class="big" id="goBtn">▶ Chơi tiếp</button></div>
 </section>
 
 <!-- CHƠI -->
@@ -310,7 +310,7 @@ const Bridge = {
   reward(coins, pts, room, stars) { this.pend.coins += coins; this.pend.pts += pts; if (IN_FRAME) this.post({ kind: 'done', coins, pts, room, stars }); else this.inbox(b => { b.coins += coins; b.pts += pts; b.rooms++; b.last = { room, stars, coins }; }); },
   pendingInbox() { const b = Store.get(INBOX_KEY, null); return b ? b.coins || 0 : 0; },
   coins() { return (HS ? HS.coins || 0 : 0) + (IN_FRAME ? 0 : this.pendingInbox()); },
-  close() { if (FROM_ARC) { location.href = 'arcade.html' + (IN_FRAME ? '?in=1' : ''); return; } if (IN_FRAME) this.post({ kind: 'close' }); else { location.href = './'; } },
+  close() { if (FROM_ARC) { location.href = 'arcade.html' + (IN_FRAME ? '?in=1' : ''); return; } if (IN_FRAME) this.post({ kind: 'close' }); else { location.href = './#cua-spa'; } },
 };
 addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'bk-xiao-state') return; HS = Object.assign(HS || {}, e.data.hs || {}); renderWallet(); });
 
@@ -882,7 +882,7 @@ async function win() {
     <p class="sub">${G.score.toLocaleString('vi')} điểm</p>
     <div class="gain"><span class="chip">🪙 +${coins} gửi về khách sạn</span>${pts ? `<span class="chip">✨ +${pts} điểm sao khách sạn</span>` : ''}${gifts.map(g => `<span class="chip">${g}</span>`).join('')}</div>
     ${wordsHtml()}
-    <div class="row"><button type="button" class="big alt" id="toHotel">${FROM_ARC ? '♨️ Khu trò chơi' : `🏨 ${IN_FRAME ? 'Về khách sạn' : 'Mang xu về khách sạn'}`}</button>${canNext ? `<button type="button" class="big" id="toNext">${esc(next.name)} ▶</button>` : `<button type="button" class="big" id="toMap">Bản đồ ▶</button>`}</div>`);
+    <div class="row"><button type="button" class="big alt" id="toHotel">${FROM_ARC ? '♨️ Khu trò chơi' : `🏙️ ${IN_FRAME ? 'Về phố' : 'Ra phố'}`}</button>${canNext ? `<button type="button" class="big" id="toNext">${esc(next.name)} ▶</button>` : `<button type="button" class="big" id="toMap">Bản đồ ▶</button>`}</div>`);
   $('stars').querySelectorAll('span').forEach((s, i) => setTimeout(() => { if (i < stars) { s.classList.add('on'); Sfx.coin(); } }, 250 + i * 320));
   bindWords();
   $('toHotel').onclick = () => { Sfx.ui(); Bridge.close(); };
@@ -950,7 +950,7 @@ icons();
 requestAnimationFrame(draw);
 const want = +QS.get('lv');
 if (QS.get('vip')) startLevel(0, { vip: true }); else if (want && roomOpen(want)) startLevel(want); else if (QS.get('lv') === 'next') { const c = curRoom(); startLevel(roomOpen(c) ? c : 1); } else showMap();
-if (IN_FRAME) { $('homeBtn').innerHTML = '🏨 Về khách sạn'; Bridge.post({ kind: 'ready' }); }
+if (IN_FRAME) { $('homeBtn').innerHTML = '🏙️ Về phố'; Bridge.post({ kind: 'ready' }); }
 if (FROM_ARC) $('homeBtn').innerHTML = '♨️ Khu trò chơi';
 
 /* móc kiểm thử (tools/test/xiao.js) */

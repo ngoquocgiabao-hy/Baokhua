@@ -26,7 +26,7 @@
     /** thưởng xu trong game (không đổi ra tiền); rooms: số "lượt" để game Khách sạn giới hạn xu nhận từ hộp thư */
     reward(coins, pts, tag) { if (IN_FRAME) this.post({ kind: 'done', coins, pts, room: tag || 'mini' }); else this.inbox(b => { b.coins += coins; b.pts += pts; b.rooms++; b.last = { room: tag || 'mini', coins }; }); },
     coins() { const h = hotel(); return (h ? h.coins || 0 : 0) + (IN_FRAME ? 0 : ((Store.get(INBOX_KEY, null) || {}).coins || 0)); },
-    close() { if (IN_FRAME) this.post({ kind: 'close' }); else location.href = './'; },
+    close() { if (IN_FRAME) this.post({ kind: 'close' }); else location.href = './#cua-' + (root.BK_CUA || { 'ca.html': 'hotel', 'tu-dien.html': 'sach', 'noi.html': 'vp' }[location.pathname.split('/').pop()] || 'spa'); },   // v13: ra phố, đứng đúng toà nhà của trò này
   };
   addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'bk-xiao-state') return; HS = Object.assign(HS || {}, e.data.hs || {}); if (root.onHotelState) root.onHotelState(); });
 

@@ -411,7 +411,7 @@ const zhTrong = s => esc(s).replace(/[\u4e00-\u9fff]+/g, m => `<b lang="zh-CN">$
 function dung() { if (G) G.chay = false; Noi.im(); tatSang(); }
 function danhSach() {
   dung(); $('phu').hidden = true; const mo = moDen(), biet = TU.filter(t => muc(t[0]) >= 3).length, d = $('ds'), nay = SV.ngay.d === dayOf(), chuoi = SV.chuoi.d === dayOf() || SV.chuoi.d === dayOf(-1) ? SV.chuoi.n : 0;
-  d.innerHTML = `<div class="trong"><div class="dau"><button type="button" class="ib" id="ve" aria-label="Về khách sạn">🏨</button><h1>Ca trực lễ tân<small>${zh('前台值班')} qiántái zhíbān</small></h1><button type="button" class="ib" id="tieng" aria-label="Bật hoặc tắt tiếng">${SV.mute ? '🔇' : '🔊'}</button></div>
+  d.innerHTML = `<div class="trong"><div class="dau"><button type="button" class="ib" id="ve" aria-label="Ra phố">🏙️</button><h1>Ca trực lễ tân<small>${zh('前台值班')} qiántái zhíbān</small></h1><button type="button" class="ib" id="tieng" aria-label="Bật hoặc tắt tiếng">${SV.mute ? '🔇' : '🔊'}</button></div>
     <div class="tien"><b>Bạn đã nắm ${biet}/${TU.length} từ</b> · hiểu đúng ${so(SV.hieu)} câu${chuoi ? ` · 🔥 ${chuoi} ngày` : ''}<i><u style="width:${biet / TU.length * 100}%"></u></i></div>
     <button type="button" class="nay" id="nay" ${qua(2) || DAU ? '' : 'disabled'}><span class="ic">🔥</span><span><b>Ca hôm nay</b><small>${qua(2) || DAU ? `${DAU ? `Vượt mốc ${so(DAU)} điểm của bạn bạn. ` : ''}${nay ? `Hôm nay: ${so(SV.ngay.diem)} · kỷ lục ${so(SV.kl)}` : 'Khách tới không ngừng, mỗi ngày một khay. Lượt đầu xu nhân đôi.'}` : 'Xong ca 2 là mở. Khách tới không ngừng, đua kỷ lục.'}</small></span></button>
     ${CA.map(c => { const the = c.id > THU && !coThe(), khoa = the || c.id > mo, b = SV.best[c.id]; return `<button type="button" class="ca${khoa ? ' khoa' : ''}${c.id === mo && !khoa ? ' moi' : ''}" data-c="${c.id}"><span class="n">${the ? '🎫' : khoa ? '🔒' : c.id}</span><span class="t"><b>${esc(c.vi)}</b><small>${zh(c.zh)} ${esc(c.py)}</small></span><span class="s">${b ? [1, 2, 3].map(i => i <= b.sao ? '⭐' : '<span>⭐</span>').join('') : the ? '' : ''}</span></button>`; }).join('')}
@@ -428,7 +428,7 @@ function the() {
   $('cacca').onclick = danhSach;
 }
 function roi() { dung(); save(); Bridge.close(); }
-$('thoat').onclick = () => { if (!G || !G.chay) return danhSach(); G.chay = false; Noi.im(); moPhu(`<h2>Tạm nghỉ</h2><p>Khách vẫn đứng chờ bạn.</p><button type="button" class="nut" id="tt">▶ Trực tiếp</button><button type="button" class="nut p" id="cacca">Các ca trực</button><button type="button" class="nut p" id="roi">🏨 Về khách sạn</button>`); $('tt').onclick = () => { $('phu').hidden = true; G.chay = true; }; $('cacca').onclick = danhSach; $('roi').onclick = roi; };
+$('thoat').onclick = () => { if (!G || !G.chay) return danhSach(); G.chay = false; Noi.im(); moPhu(`<h2>Tạm nghỉ</h2><p>Khách vẫn đứng chờ bạn.</p><button type="button" class="nut" id="tt">▶ Trực tiếp</button><button type="button" class="nut p" id="cacca">Các ca trực</button><button type="button" class="nut p" id="roi">🏙️ Ra phố</button>`); $('tt').onclick = () => { $('phu').hidden = true; G.chay = true; }; $('cacca').onclick = danhSach; $('roi').onclick = roi; };
 window.onHotelState = () => { if (!$('ds').hidden) danhSach(); };
 
 /* ---------- mở trang ---------- */

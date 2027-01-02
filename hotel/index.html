@@ -411,7 +411,23 @@ body.in-on .spa-chip,body.onb-on .spa-chip,body.st-on .spa-chip,body.ev-on .spa-
 .evt[hidden]{display:none}
 .evt-top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#16171B;color:#FFD91F;font-size:13.5px}
 .evt-top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.evt-top button{background:none;border:0;color:#fff;font-size:18px;padding:2px 6px;cursor:pointer}
+.evt-top button{flex:none;background:#FFD91F;border:0;border-radius:12px;color:#1D1640;font:inherit;font-size:15px;font-weight:900;min-height:40px;padding:6px 13px;cursor:pointer}.evt-top b{text-align:right}
+/* v13: trang con mở ra từ đúng toà nhà (vòng tròn nở), trong lúc tải thì hiện tên nơi đó */
+.evt{animation:evtMo .55s cubic-bezier(.3,.9,.4,1)}@keyframes evtMo{from{clip-path:circle(7% at 50% 42%)}to{clip-path:circle(150% at 50% 42%)}}@media (prefers-reduced-motion:reduce){.evt{animation:none}}
+.evt-cho{position:absolute;inset:52px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0b3d5c;color:#fff;text-align:center;transition:opacity .35s;pointer-events:none}.evt-cho.het{opacity:0}.evt-cho i{font-style:normal;font-size:64px;line-height:1.1}.evt-cho b{font-size:38px;font-weight:900}.evt-cho span{font-size:17px;color:#FFD91F;font-weight:700}
+/* v13: thẻ "ở đây làm gì" khi tới một toà nhà (pho.js) */
+.pho-the-k{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:32;width:min(520px,calc(100% - 16px));background:#fff;color:#1D1640;border:2.5px solid #1D1640;border-radius:22px;box-shadow:0 5px 0 #1D1640;padding:10px;animation:inUp .32s cubic-bezier(.2,1.2,.4,1);max-height:min(62vh,440px);overflow-y:auto}
+.pho-the-k[hidden]{display:none}.pt-d{display:flex;align-items:center;gap:9px;margin-bottom:8px}.pt-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2.5px solid #1D1640;font-size:23px}.pt-t{flex:1;min-width:0;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:2px 0;cursor:pointer}.pt-t b{display:block;font-size:18.5px;font-weight:900;line-height:1.15}.pt-t small{display:block;font-size:14px;font-weight:700;color:#1E5AA8;margin-top:1px}
+.pt-x{flex:none;border:0;border-radius:12px;background:#1D1640;color:#fff;font:inherit;font-size:14.5px;font-weight:900;min-height:44px;padding:6px 12px;cursor:pointer}
+.pt-ds{display:grid;gap:7px}.pt-v{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;border:0;border-radius:15px;background:#eef3ff;color:inherit;font:inherit;text-align:left;padding:7px 12px;cursor:pointer}.pt-v>span:first-child{flex:none;font-size:25px;width:32px;text-align:center}.pt-v>span:nth-child(2){flex:1;min-width:0}.pt-v b{display:block;font-size:16.5px;font-weight:900;line-height:1.2}.pt-v small{display:block;font-size:13px;line-height:1.3;color:#4c4668;margin-top:1px}.pt-v u{flex:none;text-decoration:none;font-size:15px}.pt-v.dich{background:#FFD91F;box-shadow:inset 0 0 0 2.5px #1D1640}.pt-v.dich small{color:#5a3b00;font-weight:800}.pt-v:active{transform:scale(.985)}
+@media (max-height:560px) and (min-aspect-ratio:1/1){.pho-the-k{left:auto;right:8px;transform:none;width:min(420px,46%);max-height:calc(100vh - 20px)}}
+body.pho-the .dock,body.pho-the .ca-chip,body.pho-the .evt-banner,body.pho-the .zoom-pad,body.pho-di .ca-chip,body.pho-di .evt-banner{display:none}body.in-on .pho-the-k,body.dr-on .pho-the-k,body.st-on .pho-the-k,body.ph-on .pho-the-k{display:none}
+/* v13: cột phải còn 5 nút, nút ít dùng nằm sau dấu ⋯ */
+.side:not(.mo) .phu{display:none}body:not(.mo-phu) .zoom-pad{display:none}@media (hover:hover) and (pointer:fine){body:not(.mo-phu) .zoom-pad{display:flex}}body.co-cua .spa-chip{display:none}@media (max-height:660px){.side:not(.mo) #muteBtn{display:none}}
+body[data-tam=pho] .scene-tip{display:none}
+/* điện thoại xoay ngang, lúc thấy cả phố: thẻ dẫn đường nằm góc trái, hàng nút nằm góc phải, chừa giữa cho các biển */
+@media (max-height:480px) and (min-width:700px){body[data-tam=pho] .ca-chip{left:8px;right:auto;transform:none;bottom:8px;margin:0;max-width:330px}body[data-tam=pho] .ca-chip.ba .cc-t b{font-size:13.5px}body[data-tam=pho] .ca-chip.ba .cc-t small{font-size:12px}body[data-tam=pho] .ca-chip.ba .cc-i img{width:42px;height:42px}body[data-tam=pho] .dock{left:auto;right:8px;transform:none;width:min(430px,calc(100% - 350px))}}
+body.pho-the #toast,body[data-tam=pho]:not(.ph-on):not(.in-on):not(.dr-on) #toast{bottom:auto!important;top:calc(62px + env(safe-area-inset-top))}
 .evt iframe{flex:1;width:100%;border:0;background:#0b3d5c}
 body.in-on,body.ev-on{overflow:hidden}
 #toast{position:fixed;z-index:85;bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -590,7 +606,8 @@ body.st-on .dock,body.st-on .jcard,body.onb-on .dock,body.onb-on .hud,body.onb-o
 .onb-slide .big{font-size:58px;display:block;animation:spinIn .8s cubic-bezier(.2,1.5,.4,1)}.onb-slide p{font-size:14.5px;line-height:1.55;margin:6px 0}.onb-slide .onb-d{font-size:13px;background:rgba(255,255,255,.12);border-radius:12px;padding:7px 9px}
 .onb-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}.onb-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.onb-dots i.on{background:#FFD91F;width:22px;border-radius:5px}
 .onb-ab{display:block;height:150px;margin:-6px auto 4px}
-.ca-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:28;display:flex;align-items:center;gap:10px;border:2.5px solid #1D1640;border-radius:18px;background:#e8343a;color:#fff;padding:8px 13px;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 #1D1640;max-width:calc(100% - 24px)}
+.ca-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:28;display:flex;align-items:center;gap:10px;border:2.5px solid #1D1640;border-radius:18px;background:#e8343a;color:#fff;padding:8px 13px;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 #1D1640;max-width:calc(100% - 24px);width:max-content}
+.ca-chip.ba{left:8px;right:8px;transform:none;width:auto;max-width:520px;margin:0 auto;background:#fff8e1;color:#1D1640;padding:7px 12px 7px 7px}.ca-chip.ba:active{transform:translateY(3px)}.ca-chip.ba .cc-t{flex:1;min-width:0}.ca-chip.ba .cc-t b{font-size:16px;line-height:1.28}.ca-chip.ba .cc-t small{color:#a3262b;font-size:13.5px;font-weight:800;margin-top:2px;white-space:normal}.ca-chip.ba .cc-g{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#e8343a;color:#fff;font-size:15px}.cc-i img{display:block;border-radius:10px;width:54px;height:40px;object-fit:cover}.ca-chip.ba .cc-i img{width:58px;height:58px;border-radius:50%;border:2.5px solid #FFD91F}
 .ca-chip:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #1D1640}
 .cc-i{font-size:25px}.cc-t b{display:block;font-weight:900;font-size:15.5px;line-height:1.15}.cc-t small{display:block;font-size:12.5px;font-weight:700;line-height:1.25;color:#ffe9a8;white-space:nowrap}.cc-g{font-size:14px}
 body[data-mode=bay] .ca-chip,body.in-on .ca-chip,body.dr-on .ca-chip,body.st-on .ca-chip,body.onb-on .ca-chip,body.ev-on .ca-chip{display:none}
@@ -605,6 +622,7 @@ body[data-mode=bay] .ca-chip,body.in-on .ca-chip,body.dr-on .ca-chip,body.st-on 
 <script src="phim-data.js"></script>
 <script src="phim-giong.js"></script>
 <script src="phim.js"></script>
+<script src="pho.js"></script>
 </head>
 <body>
 <div class="boot" id="boot"><div class="boot__in"><span class="boot__seal" aria-hidden="true">宝</span><b>Khách sạn Vịnh Ā Bǎo</b><small><span lang="zh-CN">下龙湾</span> Xiàlóng Wān · vịnh Hạ Long</small><small id="bootMsg" aria-live="polite">Đang tải phố Bãi Cháy…</small><span class="boot__bar" id="bootBar"><i></i></span>
@@ -617,21 +635,22 @@ body[data-mode=bay] .ca-chip,body.in-on .ca-chip,body.dr-on .ca-chip,body.st-on 
 <div id="app">
  <div class="scene-wrap" id="sceneWrap">
   <canvas id="scene" aria-label="Phố Bãi Cháy bên vịnh Hạ Long và khách sạn Vịnh Ā Bǎo"></canvas>
-  <div class="scene-tip" id="sceneTip">☝️ Kéo để đi · 🤏 chụm hoặc chạm đúp để phóng · 📍 đi tới các khu · chạm người dân để học từ</div>
+  <div class="scene-tip" id="sceneTip">👆 Chạm một biển là Ā Bǎo chạy tới đó · ☝️ kéo để ngắm phố · 🤏 chụm để phóng</div>
  </div>
  <header class="hud">
   <div class="pill coin" id="coinPill"><span>🪙</span><b id="coinTxt">0</b></div>
   <div class="pill star"><div class="top"><span id="starTxt">★</span><span id="starNext" style="opacity:.8"></span></div><div class="mini"><i id="starBar"></i></div></div>
   <div class="pill sat" id="satPill" title="Độ hài lòng của khách"><span id="satFace">😊</span><b id="satTxt">80%</b></div>
  </header>
- <div class="side">
+ <div class="side" id="side">
   <a class="sbtn" id="homeBtn" href="../" aria-label="Về trang chủ baokhua.com" title="Trang chủ baokhua.com">🏠</a>
-  <button class="sbtn" id="fsBtn" type="button" aria-label="Chơi toàn màn hình" title="Toàn màn hình">⛶</button>
-  <button class="sbtn" id="musicBtn" type="button" aria-label="Bật/tắt nhạc lofi" title="Nhạc lofi chill">🎧</button>
-  <button class="sbtn" id="muteBtn" type="button" aria-label="Tắt/bật tiếng">🔊</button>
-  <button class="sbtn map" id="zoomBtn" type="button" aria-label="Bản đồ Hành trình" title="Bản đồ Hành trình · toàn vịnh">🗺️</button>
+  <button class="sbtn map" id="zoomBtn" type="button" aria-label="Cả phố">🏙️</button>
   <button class="sbtn" id="placeBtn" type="button" aria-label="Đi tới các khu trong thành phố" title="Đi tới: chợ đêm, khu vui chơi, vòng quay, Hòn Gai…" aria-expanded="false">📍</button>
-  <button class="sbtn clock" id="clockBtn" type="button" title="Đổi tốc độ thời gian">🕘 00:00</button>
+  <button class="sbtn" id="muteBtn" type="button" aria-label="Tắt/bật tiếng">🔊</button>
+  <button class="sbtn" id="themBtn" type="button" aria-label="Thêm nút: toàn màn hình, nhạc, giờ" aria-expanded="false">⋯</button>
+  <button class="sbtn phu" id="fsBtn" type="button" aria-label="Chơi toàn màn hình" title="Toàn màn hình">⛶</button>
+  <button class="sbtn phu" id="musicBtn" type="button" aria-label="Bật/tắt nhạc lofi" title="Nhạc lofi chill">🎧</button>
+  <button class="sbtn clock phu" id="clockBtn" type="button" title="Đổi tốc độ thời gian">🕘 00:00</button>
  </div>
  <div class="place-menu" id="placeMenu" hidden role="menu" aria-label="Đi tới"></div>
  <div class="zoom-pad"><button class="sbtn" id="zinBtn" type="button" aria-label="Phóng to">＋</button><button class="sbtn" id="zoutBtn" type="button" aria-label="Thu nhỏ">－</button></div>
@@ -695,11 +714,13 @@ body[data-mode=bay] .ca-chip,body.in-on .ca-chip,body.dr-on .ca-chip,body.st-on 
  <div class="in-word" id="inWord" hidden></div>
  <div class="in-card" id="inCard"></div>
 </div>
+<div class="pho-the-k" id="phoThe" hidden role="region" aria-label="Ở đây làm gì"></div>
 <div class="jcard" id="jcard" hidden></div>
 <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Chương Hành trình"><div class="story-card" id="storyCard"></div></div>
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-label="Bắt đầu chơi"><div class="onb-card"></div></div>
 <div class="evt" id="evt" hidden role="dialog" aria-label="Sự kiện">
- <div class="evt-top"><b id="evtTitle">Sự kiện</b><button type="button" id="evtClose" aria-label="Đóng sự kiện">✕</button></div>
+ <div class="evt-top"><button type="button" id="evtClose">🏙️ Về phố</button><b id="evtTitle">Sự kiện</b></div>
+ <div class="evt-cho" id="evtCho" aria-hidden="true"></div>
  <iframe id="evtFrame" title="Sự kiện" allow="microphone; autoplay" src="about:blank"></iframe>
 </div>
 <div class="toast" id="toast"></div>
@@ -1465,9 +1486,10 @@ const Scene = (() => {
       const opts = { canvas: $('scene'), wrap: $('sceneWrap'), low, hooks: {
         hour: gameHour, tick,
         onWord: (k, x, y) => wordAt(k, x, y),
+        onTam: t => { document.body.dataset.tam = t; const z = $('zoomBtn'); z.textContent = t === 'pho' ? '🗺️' : '🏙️'; z.title = t === 'pho' ? 'Cả vịnh · bản đồ Hành trình' : 'Cả phố'; z.setAttribute('aria-label', z.title); if (t !== 'gan' && !document.body.classList.contains('pho-di')) Pho.dongThe(); },
         onHotel: () => { Snd.unlock(); if (!hotelOpen()) { toast('🔒 Nhà nghỉ của bà còn đóng cửa · xem Tập 1 là mở'); return; } Snd.play('ui'); Inside.show(); },
         onFurn: id => Inside.tapWord(id),
-        onSpa: () => { Snd.unlock(); Snd.play('ui'); Xiao.arcade(); },
+        onSpa: () => { Snd.unlock(); Snd.play('ui'); Pho.toi('spa'); },
         onMode: m => { document.body.dataset.mode = m; Inside.sync(m); Journey.onMode(m); },
         onCoin: () => { S.coins += 1; save(); renderHud(); },
         onBoom: () => Snd.boom(),
@@ -1478,7 +1500,7 @@ const Scene = (() => {
       // v8.3: dựng theo từng bước, nhả luồng chính giữa các bước (màn chờ có tiến độ, trang không đứng hình)
       const go = w.initAsync && !window.__syncInit ? w.initAsync(opts, bootStep) : new Promise(r => r(w.init(opts)));
       go.then(() => {
-        attaching = false; W = w; W.queue = queue; sync(); W.jump(S.lv == null || !hotelOpen() ? 'bay' : 'street'); Journey.refresh();
+        attaching = false; W = w; W.queue = queue; sync(); document.body.classList.add('co-cua'); Pho.gan(); if (!phim) W.jump('pho'); Journey.refresh();
         if (!active) W.setActive(false);
         bootDone();
       }).catch(e => { attaching = false; W = null; console.warn(e); noGL(); });
@@ -1498,7 +1520,7 @@ const Scene = (() => {
     rebuild(k) { buildRooms(); sync(); if (W && k) W.cheer(); },
     setActive(v) { active = v; if (W) W.setActive(v); },
     queueRect() { if (W) return W.queueRect(); const r = $('serveBtn').getBoundingClientRect(); return { x: r.left, y: r.top - 120, w: r.width, h: 100 }; },
-    focusHotel() { if (W && W.mode !== 'street') W.flyTo('street'); },
+    focusHotel() { if (W && (W.mode !== 'street' || W.tam !== 'gan')) W.flyTo('street'); },
     flyTo(w, cb) { if (W) W.flyTo(w, cb); else if (cb) cb(); },
     get mode() { return W ? W.mode : 'street'; }, get W() { return W; }, set phim(v) { phim = v; if (!v) sync(); },
     /** phố 3D còn đang dựng (chưa biết có mở được không) */
@@ -1539,7 +1561,7 @@ function guestPatience() {
   const k = 1 + PATIENCE_STAFF * owned('staff') + (owned('desk') ? PATIENCE_DESK : 0) + .05 * zonesDone();
   return base * k * (S.served < 5 ? 1.5 : 1) * rnd(.85, 1.15);   // vài khách đầu dễ tính cho người mới
 }
-function patienceRate() { return Tut.active || ovOpen ? 0 : 1; }
+function patienceRate() { return Tut.active || ovOpen || !S.served ? 0 : 1; }   // chưa đón ai bao giờ thì khách cứ đứng chờ, không bỏ đi
 function arrivalFactor() { return 1.6 - Math.max(0, Math.min(100, S.sat)) / 100; }   // hài lòng cao → khách tới nhanh hơn
 function moodFromWait(g) { return Math.round(100 - 55 * Math.min(1, g.wait / g.pat)); }
 function moodFace(m) { return m >= 85 ? '😍' : m >= HAPPY_AT ? '🙂' : m >= 35 ? '😐' : '😠'; }
@@ -1594,7 +1616,7 @@ const Tut = (() => {
     { id: 'scene', at: () => $('zoomBtn'), btn: 'Bắt đầu chơi 🎉',
       txt: '🗺️ Bấm nút bản đồ (hoặc chụm 2 ngón kéo ra xa) để thấy <b>cả vịnh Hạ Long</b> và các chương <b>Hành trình</b>.<br>🔎 Chạm xe, người, quán, đảo… để nghe và học từ mới (+2 🪙 mỗi từ).' }
   ];
-  let i = -1, tmr = 0, el = null, ngan = false;
+  let i = -1, tmr = 0, el = null, ngan = false, toi = '';
   const active = () => i >= 0;
   function buyTarget() {
     const b = document.querySelector('#tab-build [data-fbuy="table"]:not(:disabled)') || document.querySelector('#tab-build [data-fbuy]:not(:disabled)');
@@ -1636,7 +1658,7 @@ const Tut = (() => {
   function go(n) {
     if (n < 0) return;
     while (n < STEPS.length && STEPS[n].skipIf && STEPS[n].skipIf()) n++;
-    if (n >= STEPS.length) return end(false);
+    if (n >= STEPS.length || (toi && n > STEPS.findIndex(x => x.id === toi))) return end(false);
     i = n; const st = STEPS[i];
     if (st.id === 'buy') { switchTab('build'); const b = buyTarget(); if (b) b.scrollIntoView({ block: 'center' }); }
     $('coachStep').textContent = ngan ? 'Hướng dẫn' : `Hướng dẫn ${i + 1}/${STEPS.length}`;
@@ -1646,20 +1668,22 @@ const Tut = (() => {
     el.classList.toggle('nodim', !!st.noDim);
     layout();
   }
-  function start(tu) {
-    ngan = !!tu; mount(); el.hidden = false; S.tut = ''; save(); question.used = false;
+  /** tu, den: chỉ chạy đoạn từ bước tu tới bước den (việc bà nhờ ngoài phố); để trống là cả 10 bước */
+  function start(tu, den) {
+    ngan = !!tu; toi = den || ''; mount(); el.hidden = false; S.tut = ''; save(); question.used = false;
     Scene.focusHotel();
     clearInterval(tmr); tmr = setInterval(layout, 200);
-    if (tu) return go(STEPS.findIndex(x => x.id === tu));
+    if (tu && tu !== 'serve') return go(STEPS.findIndex(x => x.id === tu));
     // chờ khách đầu tiên đứng vào quầy
-    const wait = () => { if (Scene.queue[0] && Scene.queue[0].here) go(0); else setTimeout(wait, 250); };
+    const wait = () => { if (Scene.queue[0] && Scene.queue[0].here) go(Math.max(0, STEPS.findIndex(x => x.id === tu))); else setTimeout(wait, 250); };
     i = -2; wait();
   }
   function end(skipped) {
     i = -1; clearInterval(tmr); if (el) el.hidden = true;
     S.tut = 'done'; S.intro = true; save();
     Scene.queue.forEach(g => { g.wait = 0; });   // khách đang chờ được tính lại từ đầu
-    if (skipped) toast('Xem lại hướng dẫn ở tab 🏆 Thành tích');
+    if (toi) { toi = ''; if (skipped) toast('Xem lại hướng dẫn ở tab 🏆 Của tôi'); return; }
+    if (skipped) toast('Xem lại hướng dẫn ở tab 🏆 Của tôi');
     else { const r = rectOf($('serveBtn')); if (r) burstAt(r.left + r.width / 2, r.top, 30, 140); Snd.starUp(); toast('🎉 Xong hướng dẫn! Giữ khách hài lòng để lên 5★'); }
   }
   function ev(name) {
@@ -2153,12 +2177,12 @@ const Inside = (() => {
     if (on) card();
   }
   function show(placeId) {
-    if (!hotelOpen()) { toast('🔒 Nhà nghỉ còn đóng cửa · trực ca đầu tiên (nút 🛎️ Ca trực) là mở'); return; }
+    if (!hotelOpen()) { toast('🔒 Nhà nghỉ còn đóng cửa · xem xong Tập 1 là mở'); return; }
     if (!open) { if (!$('drawer').hidden) closeDrawer(); ui(true); if (!placeId) Scene.flyTo('inside'); }
     if (placeId) { const W = Scene.W; if (W) W.place(placeId); }
     card(); Tut.ev('insideOpen');
   }
-  function close() { if (!open) return; ui(false); if (Scene.mode === 'inside') Scene.flyTo('street'); Snd.play('ui'); Tut.ev('insideClosed'); }
+  function close() { if (!open) return; ui(false); if (Scene.mode === 'inside') Scene.flyTo('pho'); Snd.play('ui'); Tut.ev('insideClosed'); }
   /** người chơi tự chụm/kéo camera vào hoặc ra → đồng bộ nút, bảng đồ */
   function sync(mode) {
     if (mode === 'inside' && !open) { if (!hotelOpen()) { Scene.flyTo('street'); return; } ui(true); Tut.ev('insideOpen'); }
@@ -2395,8 +2419,7 @@ function hotelOpen() { return S.lv != null && (S.lv >= 1 || !!S.ca); }   // v8.8
 function caQua() { try { const b = (JSON.parse(localStorage.getItem('bk_ca_v1') || 'null') || {}).best || {}; return Object.keys(b).filter(k => b[k] && b[k].sao > 0).length; } catch (e) { return 0; } }
 function caUi() {
   const n = caQua(), b = $('caChip'); if (n && S.lv != null) { const moi = !S.ca; S.ca = n; if (moi) { save(); Scene.rebuild(); Scene.refill(); Journey.refresh(); } }
-  if (!b) return; const k = Phim.tapKe(), d = Phim.docDuoc();   // v9: nút chính của game là tập phim kế tiếp; xem hết 12 tập thì thành ca trực mỗi ngày
-  $('caIco').textContent = k ? '🎬' : '🛎️'; $('caTit').textContent = k ? `Tập ${k}. ${Phim.TAP[k - 1].vi}` : 'Ca trực hôm nay'; $('caTxt').textContent = k ? (d ? `Đọc được ${d}/${Phim.N} dòng thư` : 'Phim: Bức thư phòng 203') : 'Mỗi ngày một ca mới';
+  if (b) Pho.ui();   // v13: nút chính là thẻ dẫn đường (pho.js): việc bà nhờ, rồi tập phim kế tiếp, xem hết 12 tập thì ca trực mỗi ngày
 }
 function lvCap() { return S.lv == null ? 1 : S.lv >= 4 ? FREE_MAX_STAR : Math.max(1, S.lv); }
 /** cấp HSK của câu khách hỏi: theo sao khách sạn, nhưng không thấp hơn trình độ người chơi đã chọn */
@@ -2655,12 +2678,12 @@ const Journey = (() => {
   function partUp(p, before) {
     const P = PARTS[p], after = star(); Snd.starUp(); vib([30, 40, 30, 40, 80]);
     if (p === 0) {
-      showOv('🏨', S.ca ? 'Xong chặng 1!' : 'Nhà nghỉ của bà mở cửa!', `<p>Xong <b>Chặng 1 · ${P.lv}</b>. Ā Bǎo ${S.ca ? 'đón khách ở nhà nghỉ' : 'mở lại nhà nghỉ'} ở Bãi Cháy: <b lang="zh-CN">欢迎！</b> <i>huānyíng</i> (chào mừng)!</p><p>Khách Trung Quốc bắt đầu xếp hàng ở cửa. Họ chỉ nói câu ngắn đúng trình độ của bạn: chào hỏi, số người, số ngày.</p><p class="note">Hành trình vẫn chờ bạn ở bản đồ: mỗi chặng xong, khách sạn mở thêm một hạng sao.</p>`, '🛎️ Ra đón khách', () => { Scene.flyTo('street', () => { if (S.tut !== 'done') Tut.start(); }); Scene.refill(); });
+      showOv('🏨', S.ca ? 'Xong chặng 1!' : 'Nhà nghỉ của bà mở cửa!', `<p>Xong <b>Chặng 1 · ${P.lv}</b>. Ā Bǎo ${S.ca ? 'đón khách ở nhà nghỉ' : 'mở lại nhà nghỉ'} ở Bãi Cháy: <b lang="zh-CN">欢迎！</b> <i>huānyíng</i> (chào mừng)!</p><p>Khách Trung Quốc bắt đầu xếp hàng ở cửa. Họ chỉ nói câu ngắn đúng trình độ của bạn: chào hỏi, số người, số ngày.</p><p class="note">Hành trình vẫn chờ bạn ở bản đồ: mỗi chặng xong, khách sạn mở thêm một hạng sao.</p>`, '🏙️ Ra phố', () => { Pho.ra(); Scene.refill(); });
       Scene.rebuild(); Scene.refill(); return;
     }
     Scene.rebuild();
     showOv(P.ico, `Xong chặng ${p + 1} · ${P.lv}!`, `<p><b>${esc(P.reward)}</b>.</p>${after > before ? '' : Gate.partNote(p)}${p === 3 ? '<p>⚔️ Thử thách Boss HSK3, HSK4 sẽ đến như sự kiện khi khách sạn đạt 4★, 5★.</p>' : '<p>Khách mới sẽ nói câu dài hơn một chút. Cứ bình tĩnh: luôn có pinyin và nghĩa sau mỗi câu trả lời.</p>'}`,
-      after > before ? 'Tuyệt!' : 'Về khách sạn ▶', () => { if (after > before) starUp(after); else Scene.flyTo('street'); });
+      after > before ? 'Tuyệt!' : '🏙️ Ra phố', () => { if (after > before) starUp(after); else Pho.ra(); });
     Gate.bindNote(after);
   }
   /** xem xong một tập phim: thưởng, thẻ từ, mở chặng như học xong chương (chang: chặng vừa xong, để báo khi về khách sạn) */
@@ -2698,11 +2721,11 @@ const Onboard = (() => {
   /** v9: người mới vào thẳng Tập 1, bức thư hiện lên trước cả khi phố dựng xong; không có trang giới thiệu nào */
   function batDau(n) {
     if (S.lv == null) { S.lv = 0; if (!S.story || !S.story.done) S.story = { done: {} }; S.intro = true; S.tut = 'done-hotel-later'; S.star = star(); save(); renderHud(); renderBuild(); Scene.rebuild(); Journey.refresh(); }
-    hide(); bootDone(); Phim.xem(n || 1);
+    hide(); if (n === 0) return caUi(); bootDone(); Phim.xem(n || 1);
   }
   /** vừa rời ca trực lần đầu: khách sạn mở cửa, chỉ cách tiêu xu */
   function sauCa() {
-    if (!S.ca || S.caMo) return; S.caMo = 1; const cu = S.tut === 'done'; save(); if (cu) return;
+    if (!S.ca || S.caMo) return; Pho.sauTap();
     Scene.flyTo('street', () => showOv('🏨', 'Khách sạn mở cửa!', `<p>${zw('欢迎光临！', 'huānyíng guānglín', 'chào mừng quý khách')}</p><p>Bạn có <b>${S.coins} 🪙</b> từ ca trực đầu tiên. Mua món đồ đầu tiên cho sảnh nhé, mỗi món là một từ mới.</p>`, '🛒 Mua món đầu tiên', () => Tut.start('buy')));
   }
   function pick() {
@@ -2766,16 +2789,24 @@ const Phim = (() => {
     /** trước khi chiếu: dọn mọi bảng đang mở, giao phố cho phim */
     truoc() { sao0 = star(); if (Inside.open) Inside.close(); if (!$('drawer').hidden) closeDrawer(); if ($('sheet').classList.contains('on')) closeSheet(); $('placeMenu').hidden = true; hideTipNow(); Scene.phim = true; },
     /** hết phim: kq = 've' về khách sạn · 'do' dở dang · 'the' cần thẻ */
+    viec: n => { const v = Pho.viecNay(); return v && v.n === n ? { loi: v.loi, xu: 20 } : null; },
     sau(kq, n) {
       Scene.phim = false; Xiao.quenSao(); caUi(); renderHud(); renderBuild(); Journey.refresh(); Learn.badge(); const c = chang; chang = -1;
       if (kq === 'the') { Gate.show('part', STORY[n].part); return; }
-      if (!hotelOpen()) { Scene.flyTo('bay'); return; }
-      if (S.ca && !S.caMo && S.tut !== 'done') { Onboard.sauCa(); return; }
-      if (c >= 0) Journey.partUp(c, sao0); else if (star() > sao0) starUp(star()); else if (kq !== 'do') Scene.flyTo('street');
+      if (!hotelOpen()) { Pho.ra(); return; }
+      if (c >= 0) { Journey.partUp(c, sao0); Pho.ra(); } else if (star() > sao0) { starUp(star()); Pho.ra(); } else if (kq !== 'do') Pho.sauTap(); else Pho.ra();
     }
   });
   return P;
 })();
+
+/* ---------- v13 · Một thành phố: mỗi trò, mỗi bài là một toà nhà trong phố; việc bà nhờ sau mỗi tập (pho.js, PHO_NOTES.md) ---------- */
+const Pho = taoPho({
+  get S() { return S; }, save, esc, speak, Snd, Scene, NEEDS, hasCard, hotelOpen, caQua, switchTab, closeDrawer, openServe, toast: m => toast(m, true), renderHud: () => renderHud(), hideTip: () => hideTipNow(),
+  get Learn() { return Learn; }, get Xiao() { return Xiao; }, get Inside() { return Inside; }, get Tut() { return Tut; }, get Ev() { return Ev; }, Phim: () => Phim,
+  /** giọng bà (hotel/phim/ba/<mã>.mp3); chưa có tệp hay đang tắt tiếng thì chỉ hiện chữ */
+  loiBa(k) { if (S.muted) return; const B = window.BKGiong || (window.BKGiong = {}); B['ba|~' + k] = ['../ba/' + k + '.mp3', 4, []]; Phim.giong.phat('ba', '~' + k); }, imBa() { Phim.giong.dung(); }
+});
 
 /* ===== GIÁO TRÌNH + ÔN THẺ KIỂU ANKI (SM-2 rút gọn) + NHẮC ÔN =====
    Thẻ vào Bộ thẻ khi: khách nói câu có từ của bài đang học (đúng/sai đều vào), mua đồ (tên món), xong việc đi chợ.
@@ -2896,7 +2927,8 @@ const Xiao = (() => {
   let trang = '';
   function show(q, t, page) {
     if (open) return; Learn.exportCat(); open = true; trang = page || ''; task = t || ''; got = { coins: 0, learn: 0, rooms: 0, games: 0 };
-    $('evtTitle').innerHTML = page === 'ca.html' ? '🛎️ <span lang="zh-CN">前台值班</span> · Ca trực lễ tân' : page === 'noi.html' ? '📞 <span lang="zh-CN">开口说</span> · Nói bằng giọng của bạn' : page === 'tu-dien.html' ? '📖 <span lang="zh-CN">词典</span> · Từ điển 1.000 từ HSK 3.0' : page === 'arcade.html' ? '♨️ <span lang="zh-CN">温泉电玩城</span> · Khu trò chơi Suối nóng' : '✨ Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ'; $('evt').hidden = false; document.body.classList.add('ev-on');
+    $('evtTitle').innerHTML = page === 'ca.html' ? '🛎️ <span lang="zh-CN">前台值班</span> · Ca trực lễ tân' : page === 'noi.html' ? '📞 <span lang="zh-CN">开口说</span> · Nói bằng giọng của bạn' : page === 'tu-dien.html' ? '📖 <span lang="zh-CN">词典</span> · Từ điển 1.000 từ HSK 3.0' : page === 'arcade.html' ? '♨️ <span lang="zh-CN">温泉电玩城</span> · Khu trò chơi Suối nóng' : page === 'chill.html' ? '🫧 <span lang="zh-CN">泡温泉</span> · Ngâm suối nóng' : page === '../lop/' ? '🏁 <span lang="zh-CN">抢答</span> · Lớp đua top' : page === '../top/' ? '🏆 Bảng đua top' : '✨ <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ'; $('evtClose').textContent = Phim.choTro ? '🎬 Về phim' : '🏙️ Về phố';
+    { const c = $('evtCho'), o = Pho.noiCua(page || 'xiao.html', q || ''); c.className = 'evt-cho'; c.innerHTML = `<i>${o.ico}</i><b lang="zh-CN">${o.zh}</b><span>${o.py} · ${o.vi}</span>`; } $('evt').hidden = false; document.body.classList.add('ev-on');
     Scene.setActive(false); if (Inside.open) Inside.send({ bk: 'pause' }); Snd.suspend(); Voice.stop(); hideTipNow();
     $('evtFrame').src = (page || 'xiao.html') + '?in=1' + (q || '');
   }
@@ -2910,7 +2942,7 @@ const Xiao = (() => {
     if (!open) return; open = false; $('evt').hidden = true; $('evtFrame').src = 'about:blank'; document.body.classList.remove('ev-on');
     Scene.setActive(true); Snd.resume(); caUi(); renderHud(); renderBuild(); if (Phim.troDong()) return;   // mở từ phim: quay lại xem tiếp
     if (Inside.open) Inside.card();
-    report(got);
+    report(got); Pho.veTuTrang(got);
     if (trang === 'ca.html') Onboard.sauCa(); if (trang === 'tu-dien.html') { Learn.badge(); if ($('tab-review').classList.contains('on')) renderReview(); }
     if (starTo) { const s = starTo; starTo = 0; setTimeout(() => starUp(s), 900); }   // lên sao: báo sau khi đóng khung (không bị khung che)
   }
@@ -2929,6 +2961,8 @@ const Xiao = (() => {
     const after = star(), before = S.star || 1; S.star = after; save(); renderHud(); renderBuild();
     if (after > before) starTo = after;
   }
+  /* trang con tải xong thì mở màn chờ; trang con tự quay về trang chủ hay game thì đóng khung, không lồng game trong game */
+  $('evtFrame').addEventListener('load', () => { $('evtCho').classList.add('het'); if (!open) return; try { const w = $('evtFrame').contentWindow.location, goc = new URL('../', location.href).pathname; if (w.protocol !== 'about:' && (w.pathname === goc || w.pathname === goc + 'index.html' || w.pathname === goc + 'hotel/' || w.pathname === goc + 'hotel/index.html')) close(); } catch (e) {} });
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'bk-xiao' || !open) return;
     if (e.source !== $('evtFrame').contentWindow) return;
@@ -2951,7 +2985,7 @@ const Xiao = (() => {
   }
   /** đợi màn chờ dựng phố xong mới báo (để người chơi thấy "+X 🪙" thay vì báo dưới màn chờ hay bị lời nhắc ôn đè) */
   function afterBoot(f, n = 0) { const b = document.getElementById('boot'); if (!b || b.classList.contains('done') || n > 120) setTimeout(f, Math.max(700, 3300 - performance.now())); else setTimeout(() => afterBoot(f, n + 1), 300); }   // sau lời nhắc ôn (2,5 giây) để không bị đè
-  return { show, close, pickup, arcade, ca: q => show(q || '', '', 'ca.html'), tuDien: h => show(h ? '#' + h : '', '', 'tu-dien.html'), noi: (k, phim) => show((phim ? '&phim=1' : '') + '&canh=' + (k || 'sep730'), '', 'noi.html'), quenSao() { starTo = 0; }, get open() { return open; } };
+  return { show, close, pickup, arcade, ca: q => show(q || '', '', 'ca.html'), tuDien: h => show(h ? '#' + h : '', '', 'tu-dien.html'), noi: (k, phim) => show((phim ? '&phim=1' : '') + '&canh=' + (k || 'sep730'), '', 'noi.html'), quenSao() { starTo = 0; }, _got(o) { Object.assign(got, o); }, get open() { return open; } };
 })();
 /* --- nhắc ôn: thông báo (sw.js), lịch .ics, cài app --- */
 let installEvt = null, swReg = null;
@@ -3166,7 +3200,8 @@ function init() {
   $('satPill').onclick = () => { Snd.play('ui'); toast(`${satFace(S.sat)} Hài lòng ${Math.round(S.sat)}% · đón nhanh + trả lời đúng để tăng · cao thì khách đông, boa nhiều`); };
   $('shClose').onclick = () => { if (Q && Q.locked && Q.kind === 'serve') return; closeSheet(); };
   $('muteBtn').onclick = () => { S.muted = !S.muted; save(); Snd.unlock(); Snd.setMuted(S.muted); if (S.muted) Voice.stop(); renderHud(); if (!S.muted) Snd.play('ui'); };
-  $('zoomBtn').onclick = () => { Snd.unlock(); Snd.play('ui'); Scene.flyTo(Scene.mode === 'bay' ? 'street' : 'bay'); };
+  $('zoomBtn').onclick = () => { Snd.unlock(); Snd.play('ui'); if (Inside.open) Inside.close(); const t = Scene.W && Scene.W.tam; if (t === 'pho') { Pho.dongThe(); Scene.flyTo('bay'); } else Pho.ra(); };
+  $('themBtn').onclick = () => { Snd.play('ui'); const m = $('side').classList.toggle('mo'); document.body.classList.toggle('mo-phu', m); $('themBtn').setAttribute('aria-expanded', m); };
   setTimeout(() => { const t = $('sceneTip'); if (t) t.style.opacity = '0'; }, 8000);
   $('clockBtn').onclick = () => {
     if (S.clock === 'real') { S.clock = 'fast'; setHour(nowHour()); toast('⏩ Thời gian nhanh: 1 ngày = 12 phút'); }
@@ -3188,7 +3223,8 @@ function init() {
     const tone = !TONE10S ? '' : `<a class="pm-wide" role="menuitem" href="../tone10s.html"${EMBED ? ' target="_top"' : ''}><span class="pi">🎵</span><span class="pn">Thanh điệu 10 giây<small><span lang="zh-CN">声调 shēngdiào</span> · thanh điệu</small></span></a>`;
     const xiao = `<button type="button" class="pm-wide" role="menuitem" id="pmTu"><span class="pi">📖</span><span class="pn">Từ điển 1.000 từ HSK 3.0<small><span lang="zh-CN">词典 cídiǎn</span> · tra từ, học 10 từ mỗi ngày, tập viết, nói thử</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmNoi"><span class="pi">📞</span><span class="pn">Nói tiếng Trung, 6 cảnh đi làm<small><span lang="zh-CN">开口说 kāikǒu shuō</span> · sếp gọi, lễ tân, phỏng vấn, gọi món, kiểm hàng, đón đoàn</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmSpa"><span class="pi">♨️</span><span class="pn">Khu trò chơi Suối nóng<small><span lang="zh-CN">温泉电玩城 wēnquán diànwánchéng</span> · 消消乐, Ngâm chill, Đánh Boss</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmXiao"><span class="pi">✨</span><span class="pn">Ā Bǎo <span lang="zh-CN">消消乐</span> · ghép 3 ôn từ<small><span lang="zh-CN">xiāoxiāolè</span> · dọn phòng, kiếm xu</small></span></button>`;
     const phim = `<button type="button" class="pm-wide" role="menuitem" id="pmPhim"><span class="pi">🎬</span><span class="pn">Phim: Bức thư phòng 203<small>${Phim.CHIEU < Phim.N ? `Đang chiếu Tập ${Phim.CHIEU > 1 ? '1 đến ' : ''}${Phim.CHIEU}` : `${Phim.N} tập`} · đọc được ${Phim.docDuoc()}/${Phim.N} dòng thư</small></span></button><button type="button" class="pm-wide" role="menuitem" id="pmCa"><span class="pi">🛎️</span><span class="pn">Ca trực lễ tân<small><span lang="zh-CN">前台值班 qiántái zhíbān</span> · 12 ca, thêm ca mỗi ngày</small></span></button>`;
-    pm.innerHTML = '<b>📍 Đi tới</b>' + phim + xiao + tone + (has3d ? W.places.map(p => `<button type="button" role="menuitem" data-pl="${p.id}"><span class="pi">${p.ico}</span><span class="pn">${esc(p.name)}<small lang="zh-CN">${p.zh} ${p.py}</small></span></button>`).join('') : '<small class="pm-note">Máy chưa mở được hình 3D</small>');
+    pm.innerHTML = '<b>📍 Đi tới</b>' + phim + xiao + tone + (has3d ? W.places.map(p => `<button type="button" role="menuitem" data-pl="${p.id}"><span class="pi">${p.ico}</span><span class="pn">${esc(p.name)}<small lang="zh-CN">${p.zh} ${p.py}</small></span></button>`).join('') : Pho.CUA.map(c => `<button type="button" role="menuitem" data-cua="${c.id}"><span class="pi">${c.ico}</span><span class="pn">${esc(c.vi)}<small lang="zh-CN">${c.zh} ${c.py}</small></span></button>`).join(''));
+    pm.querySelectorAll('[data-cua]').forEach(b => b.onclick = () => { placeClose(); Snd.play('ui'); Pho.toi(b.dataset.cua); });
     $('pmPhim').onclick = () => { placeClose(); Snd.play('ui'); Phim.ds(); }; $('pmCa').onclick = () => { placeClose(); Snd.play('ui'); if (Inside.open) Inside.close(); Xiao.ca(); };
     $('pmXiao').onclick = () => { placeClose(); Snd.play('ui'); if (Inside.open) Inside.close(); Xiao.show('&lv=next'); };
     $('pmNoi').onclick = () => { placeClose(); Snd.play('ui'); Xiao.noi('sep730&chon=1'); }; $('pmTu').onclick = () => { placeClose(); Snd.play('ui'); if (Inside.open) Inside.close(); Xiao.tuDien(); };
@@ -3200,7 +3236,8 @@ function init() {
   $('zinBtn').onclick = () => { Snd.play('ui'); const W = Scene.W; if (W && W.zoomBy) W.zoomBy(.7); };
   $('zoutBtn').onclick = () => { Snd.play('ui'); const W = Scene.W; if (W && W.zoomBy) W.zoomBy(1.42); };
   $('insideBtn').onclick = () => { Snd.unlock(); Snd.play('ui'); if (Inside.open) Inside.close(); else Inside.show(); };
-  $('caChip').onclick = () => { Snd.unlock(); Snd.play('ui'); if (Inside.open) Inside.close(); if (Phim.tapKe()) Phim.xem(); else Xiao.ca(); }; caUi();
+  $('caChip').onclick = () => Pho.di(); caUi();
+  setInterval(() => { if (!document.hidden && !Phim.mo && !Xiao.open && !ovOpen && !Q && !Inside.open && !Tut.active && $('drawer').hidden && $('evt').hidden && Pho.kiem()) setTimeout(() => { if (!Phim.mo && !Xiao.open && !Inside.open && !Q) Pho.ra(); }, 900); }, 1200);
   $('spaChip').onclick = () => { Snd.unlock(); Snd.play('ui'); Xiao.arcade(); }; if (S.spaSeen) $('spaNew').hidden = true;
   $('bootSkip').hidden = false; $('bootSkip').onclick = () => { Snd.unlock(); bootDone(); };
   $('bootXiao').onclick = e => { e.preventDefault(); Snd.unlock(); bootDone(); if (S.lv == null && !RAW.pts && !RAW.served) Onboard.batDau(1); else Xiao.ca(); };
@@ -3230,14 +3267,14 @@ function init() {
   }
   Voice.init();
   Journey.cta();
-  if (S.lv == null && !RAW.pts && !RAW.served) setTimeout(() => { if (!Phim.mo && !Xiao.open) Onboard.batDau(1); }, 120);   // người mới: vào thẳng Tập 1
+  if (S.lv == null && !RAW.pts && !RAW.served) { if (/^#(pho$|cua-)/.test(location.hash)) Onboard.batDau(0); else setTimeout(() => { if (!Phim.mo && !Xiao.open) Onboard.batDau(1); }, 120); }   // người mới: vào thẳng Tập 1; bấm một toà nhà ở trang chủ thì ra phố trước
   else {
     if (S.lv == null) {   // người chơi bản cũ: giữ nguyên sao, đánh dấu các chặng tương ứng, báo có gì mới
       let s0 = 0; STAR_PTS.forEach(t => { if (S.pts >= t) s0++; }); s0 = Math.max(1, Math.min(FREE_MAX_STAR, s0));
       S.lv = s0 >= 4 ? 4 : s0; S.story = S.story && S.story.done ? S.story : { done: {} }; STORY.forEach(c => { if (c.part < S.lv) S.story.done[c.id] = S.story.done[c.id] || 2; });
       S.intro = true; S.star = star(); save(); Scene.rebuild(); Scene.refill(); Journey.refresh();
       setTimeout(() => Onboard.whatsNew(), 700);
-    } else if (hotelOpen() && S.tut !== 'done') setTimeout(() => Tut.start(), 900);
+    }
     if (away > 0) { S.coins += away; save(); setTimeout(() => toast(`🧑‍💼 Nhân viên thu được +${away} 🪙 khi bạn vắng`), 1600); renderHud(); }
   }
   save();
@@ -3275,6 +3312,8 @@ function arrive(p) {
     if (H === 'the') { if (S.lv != null && !busy) { clearInterval(t); Gate.code(); } }
     else if (H === 'xiao') { if (S.lv != null && !busy) { clearInterval(t); Xiao.show('&lv=next'); } }
     else if (H === 'phim' || /^tap\d+$/.test(H)) { if (Phim.mo) { clearInterval(t); return; } if (S.lv != null && !busy) { clearInterval(t); const k = Phim.tapKe(), m = +H.slice(3) || 0; if (H === 'phim') Phim.ds(); else Phim.xem(k && m > k ? k : m); } }
+    else if (H === 'pho') { clearInterval(t); }
+    else if (/^cua-/.test(H)) { if (S.lv != null && !busy && !Scene.dang3D) { clearInterval(t); Pho.toi(H.slice(4), '', true); } }
     else if (H === 'tudien') { if (S.lv != null && !busy) { clearInterval(t); Xiao.tuDien(); } }
     else if (H === 'noi') { if (S.lv != null && !busy) { clearInterval(t); Xiao.noi(); } }
     else if (H === 'ca') { if (S.lv != null && !busy) { clearInterval(t); Xiao.ca(); } }
@@ -3287,7 +3326,7 @@ function arrive(p) {
 /* hook kiểm thử (không ảnh hưởng chơi) */
 window.__hotel = {
   get S() { return S; }, get Q() { return Q; }, get queue() { return Scene.queue; }, ITEMS, QUESTIONS, star, fare, Scene, setHour, Journey, Onboard, STORY, guestLv, hotelOpen, gameHour, Voice, Tut, Snd,
-  openServe, Gate, Mkt, BossQ, BOSSES, openBuy: id => openBuy(ITEM[id]), openFurnBuy: id => openFurnBuy(FURNI[id]), furnGot: id => furnGot(FURNI[id]), FURN, ZONES, Inside, Ev, Learn, Xiao, Phim, nextFurn, furnLock, zonesDone,
+  openServe, Gate, Mkt, BossQ, BOSSES, openBuy: id => openBuy(ITEM[id]), openFurnBuy: id => openFurnBuy(FURNI[id]), furnGot: id => furnGot(FURNI[id]), FURN, ZONES, Inside, Ev, Learn, Xiao, Phim, nextFurn, furnLock, zonesDone, Pho,
   answer(correct) {
     if (!Q || Q.locked) return false;
     const q = Q.q;
