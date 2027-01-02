@@ -51,6 +51,8 @@ Tập 1 tới 6 mở sẵn (chặng 1, 2 như `FREE_PARTS`); tập 7 tới 12 c�
 `canh` nơi (`pho`, `phong`, `thuyen`) và giờ, mưa, trạng thái khách sạn · `dat` `di` `doi` `quay` `lam` diễn viên · `may` máy quay [vị trí, nhìn vào, góc mở, {p, l, s: trôi tới đâu trong mấy giây, vao}] · `lia` · `ke` lời dẫn · `viet` nói tiếng Việt · `noi` nói tiếng Trung · `kin` câu nhân vật chưa hiểu · `mat` nét mặt · `cu` cử chỉ · `nhin` nhìn ai · `moMan` màn tên phim · `moThu` chạm chữ đầu tiên · `chon` câu trả lời (câu đầu là đúng, máy tự xáo) kèm câu phản ứng khi sai · `cham` chạm vật · `chu` chữ lớn · `manh` nghe ra thêm một mảnh câu của bà · `anh` tấm ảnh cũ · `den` đèn ô cửa thứ i · `dien` k, giây: điện cả phố từ 0 (tắt) tới 1, `canh` cũng nhận `dien` · `dentay` vai, 1: cầm đèn dầu soi sáng quanh người · `mua` `gio` `set` `tieng` `fx` `ks` `xe` `docThu`.
 Máy yếu, không có WebGL: phim vẫn chạy trên ảnh bìa, đủ lời và câu chọn. Giảm chuyển động: máy quay đứng yên.
 
+Hết tập (v13): nút chính là việc bà nhờ ngoài phố (`A.viec`, pho.js), nút phụ là xem tập tiếp; xem PHO_NOTES.md.
+
 ## Công cụ
 - `node tools/phim/khung.js 1,2,3 <thư mục> [rộng cao]`: mỗi góc máy một ảnh.
 - `node tools/phim/quay.js <tệp .mp4> <tập>`: quay cả tập đúng như người chơi thấy, có giọng (khoảng 8 phút).
